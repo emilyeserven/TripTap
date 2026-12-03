@@ -22,6 +22,7 @@ import { Route as ExercisesRouteImport } from './routes/exercises'
 import { Route as CaptureRouteImport } from './routes/capture'
 import { Route as AttentionRouteImport } from './routes/attention'
 import { Route as AnkiRouteImport } from './routes/anki'
+import { Route as AllRouteImport } from './routes/all'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WritingPromptsIndexRouteImport } from './routes/writing-prompts.index'
 import { Route as TutorsIndexRouteImport } from './routes/tutors.index'
@@ -201,6 +202,11 @@ const AttentionRoute = AttentionRouteImport.update({
 const AnkiRoute = AnkiRouteImport.update({
   id: '/anki',
   path: '/anki',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AllRoute = AllRouteImport.update({
+  id: '/all',
+  path: '/all',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -782,6 +788,7 @@ const AnswerSheetsIdEditRoute = AnswerSheetsIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/all': typeof AllRoute
   '/anki': typeof AnkiRoute
   '/attention': typeof AttentionRoute
   '/capture': typeof CaptureRoute
@@ -912,6 +919,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/all': typeof AllRoute
   '/anki': typeof AnkiRoute
   '/attention': typeof AttentionRoute
   '/capture': typeof CaptureRoute
@@ -1027,6 +1035,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/all': typeof AllRoute
   '/anki': typeof AnkiRoute
   '/attention': typeof AttentionRoute
   '/capture': typeof CaptureRoute
@@ -1159,6 +1168,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/all'
     | '/anki'
     | '/attention'
     | '/capture'
@@ -1289,6 +1299,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/all'
     | '/anki'
     | '/attention'
     | '/capture'
@@ -1403,6 +1414,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/all'
     | '/anki'
     | '/attention'
     | '/capture'
@@ -1534,6 +1546,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AllRoute: typeof AllRoute
   AnkiRoute: typeof AnkiRoute
   AttentionRoute: typeof AttentionRoute
   CaptureRoute: typeof CaptureRoute
@@ -1722,6 +1735,13 @@ declare module '@tanstack/react-router' {
       path: '/anki'
       fullPath: '/anki'
       preLoaderRoute: typeof AnkiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/all': {
+      id: '/all'
+      path: '/all'
+      fullPath: '/all'
+      preLoaderRoute: typeof AllRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -2754,6 +2774,7 @@ const TutorsIdRouteWithChildren = TutorsIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AllRoute: AllRoute,
   AnkiRoute: AnkiRoute,
   AttentionRoute: AttentionRoute,
   CaptureRoute: CaptureRoute,

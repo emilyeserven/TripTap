@@ -43,7 +43,7 @@ describe("nav data", () => {
     expect(duplicated).toEqual([]);
   });
 
-  it("gives every destination a homepage blurb", () => {
+  it("gives every destination a All pages blurb", () => {
     const missing = allDestinations.filter(d => !d.description?.trim()).map(d => d.to);
     expect(missing).toEqual([]);
   });
@@ -60,13 +60,13 @@ describe("nav data", () => {
     for (const parent of allParents) expect(parent.children.length).toBeGreaterThan(0);
   });
 
-  it("tiles every destination exactly once on the homepage", () => {
+  it("tiles every destination exactly once on the All pages index", () => {
     const tiled = allNavSections.flatMap(sectionTiles).map(t => t.to);
     expect([...tiled].sort()).toEqual([...allDestinations.map(d => d.to)].sort());
   });
 
-  it("puts the pinned footer items on the homepage too", () => {
-    // The sidebar pins Profile/Settings to its bottom edge; the homepage folds them into Setup so
+  it("puts the pinned footer items on the All pages index too", () => {
+    // The sidebar pins Profile/Settings to its bottom edge; the All pages index folds them into Setup so
     // it stays the exhaustive index.
     const tiled = allNavSections.flatMap(sectionTiles).map(t => t.to);
     for (const item of navFooterItems) expect(tiled).toContain(item.to);
@@ -191,8 +191,8 @@ describe("nav sections", () => {
     },
   );
 
-  it("shows fewer sidebar rows than the homepage shows tiles", () => {
-    // The point of folding children into their hub: the sidebar is a map, the homepage is the index.
+  it("shows fewer sidebar rows than the All pages index shows tiles", () => {
+    // The point of folding children into their hub: the sidebar is a map, the All pages index is the index.
     const rows = sections.flatMap(s => s.items).length;
     const tiles: NavDestination[] = allNavSections.flatMap(sectionTiles);
     expect(rows).toBeLessThan(tiles.length);
