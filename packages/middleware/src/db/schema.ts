@@ -1317,3 +1317,25 @@ export const kanjiStatus = pgTable("kanji_status", {
 
 export type KanjiStatusRow = typeof kanjiStatus.$inferSelect;
 export type NewKanjiStatusRow = typeof kanjiStatus.$inferInsert;
+
+/* ── Study API log ──────────────────────────────────────────────────────────────────────────
+ * One row per call the LLM makes to the study API (`/api/study/*` and the bookmark reading-state
+ * proxy), so the LLM log page can show exactly what was sent and returned. Pruned after 30 days.
+ */
+export const studyApiLog = pgTable("study_api_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+  method: text("method").notNull(),
+  path: text("path").notNull(),
+  query: text("query"),
+  requestBody: jsonb("request_body"),
+  responseBody: jsonb("response_body"),
+  statusCode: integer("status_code").notNull(),
+  durationMs: integer("duration_ms").notNull(),
+}, table => [
+  index("study_api_log_created_at_idx").on(table.createdAt),
+]);
+
+export type StudyApiLogRow = typeof studyApiLog.$inferSelect;

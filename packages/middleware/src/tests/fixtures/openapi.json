@@ -332,6 +332,493 @@
         }
       }
     },
+    "/api/bookmarks/{id}/reading": {
+      "get": {
+        "summary": "A bookmark's sections, next unread section, progress and Content Status",
+        "tags": [
+          "bookmarks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/bookmarks/{id}/sections/{sectionId}": {
+      "patch": {
+        "summary": "Mark one section done/undone (a chapter cascades to its parts)",
+        "tags": [
+          "bookmarks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "isFavorite": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "propertyId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "sectionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/bookmarks/{id}/sections": {
+      "patch": {
+        "summary": "Mark several sections done: { ids } or { upTo }",
+        "tags": [
+          "bookmarks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "upTo": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "completed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "propertyId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/bookmarks/{id}/progress/{property}": {
+      "put": {
+        "summary": "Set one progress value",
+        "tags": [
+          "bookmarks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "current"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "current": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "total": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "property",
+            "required": true,
+            "description": "Custom property id or slug, e.g. content-status"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/bookmarks/{id}/choices/{property}": {
+      "put": {
+        "summary": "Set one choices value (e.g. content-status), by option label or slug",
+        "tags": [
+          "bookmarks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "values"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "property",
+            "required": true,
+            "description": "Custom property id or slug, e.g. content-status"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/study/daily-options": {
+      "get": {
+        "summary": "Everything an LLM needs to propose today's study: status, goals, fixed items, ranked options, paths",
+        "tags": [
+          "study"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": -840,
+              "maximum": 840,
+              "default": 0
+            },
+            "in": "query",
+            "name": "tzOffsetMinutes",
+            "required": false,
+            "description": "The caller's Date#getTimezoneOffset() (New York in winter = 300)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "date",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/study/daily-question/answer": {
+      "post": {
+        "summary": "Save an answer (and optional feedback as its correction) into the sheet's working attempt",
+        "tags": [
+          "study"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "questionSheetId",
+                  "slotId",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "questionSheetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "slotId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "feedback": {
+                    "type": "object",
+                    "required": [
+                      "correct"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "correct": {
+                        "type": "boolean"
+                      },
+                      "correction": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "reasoning": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "intendedMeaning": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "actualMeaning": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": -840,
+              "maximum": 840,
+              "default": 0
+            },
+            "in": "query",
+            "name": "tzOffsetMinutes",
+            "required": false,
+            "description": "The caller's Date#getTimezoneOffset() (New York in winter = 300)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/study/log": {
+      "get": {
+        "summary": "The LLM call log, newest first",
+        "tags": [
+          "study"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "path",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "in": "query",
+            "name": "since",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/settings/study": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "publicBaseUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/dictionary/search": {
       "get": {
         "tags": [
@@ -15472,6 +15959,10 @@
     {
       "name": "terms",
       "description": "Cross-feature usage of a borrowed taxonomy term (tag)"
+    },
+    {
+      "name": "study",
+      "description": "LLM-facing daily study options, answers, and the call log"
     }
   ]
 }

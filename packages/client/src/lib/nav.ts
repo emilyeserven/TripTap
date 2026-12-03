@@ -6,6 +6,7 @@ import {
   BookMarkedIcon,
   BookOpenIcon,
   BookOpenTextIcon,
+  BotIcon,
   BrainIcon,
   CameraIcon,
   ChartColumnIcon,
@@ -403,6 +404,12 @@ const setupSection: NavSection = {
           description: "Export sentences to Anki flashcards.",
         },
       ],
+    },
+    {
+      title: "LLM log",
+      to: "/study-log",
+      icon: BotIcon,
+      description: "Every call an LLM made to the study API, with what it sent and got back.",
     },
   ],
 };

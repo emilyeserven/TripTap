@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as VocabularyRouteImport } from './routes/vocabulary'
 import { Route as VocabRouteImport } from './routes/vocab'
 import { Route as ThemesRouteImport } from './routes/themes'
+import { Route as StudyLogRouteImport } from './routes/study-log'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RenshuuRouteImport } from './routes/renshuu'
@@ -150,6 +151,11 @@ const VocabRoute = VocabRouteImport.update({
 const ThemesRoute = ThemesRouteImport.update({
   id: '/themes',
   path: '/themes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudyLogRoute = StudyLogRouteImport.update({
+  id: '/study-log',
+  path: '/study-log',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StartRoute = StartRouteImport.update({
@@ -785,6 +791,7 @@ export interface FileRoutesByFullPath {
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
   '/start': typeof StartRoute
+  '/study-log': typeof StudyLogRoute
   '/themes': typeof ThemesRoute
   '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
@@ -914,6 +921,7 @@ export interface FileRoutesByTo {
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
   '/start': typeof StartRoute
+  '/study-log': typeof StudyLogRoute
   '/themes': typeof ThemesRoute
   '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
@@ -1028,6 +1036,7 @@ export interface FileRoutesById {
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
   '/start': typeof StartRoute
+  '/study-log': typeof StudyLogRoute
   '/themes': typeof ThemesRoute
   '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
@@ -1159,6 +1168,7 @@ export interface FileRouteTypes {
     | '/renshuu'
     | '/settings'
     | '/start'
+    | '/study-log'
     | '/themes'
     | '/vocab'
     | '/vocabulary'
@@ -1288,6 +1298,7 @@ export interface FileRouteTypes {
     | '/renshuu'
     | '/settings'
     | '/start'
+    | '/study-log'
     | '/themes'
     | '/vocab'
     | '/vocabulary'
@@ -1401,6 +1412,7 @@ export interface FileRouteTypes {
     | '/renshuu'
     | '/settings'
     | '/start'
+    | '/study-log'
     | '/themes'
     | '/vocab'
     | '/vocabulary'
@@ -1531,6 +1543,7 @@ export interface RootRouteChildren {
   RenshuuRoute: typeof RenshuuRoute
   SettingsRoute: typeof SettingsRoute
   StartRoute: typeof StartRoute
+  StudyLogRoute: typeof StudyLogRoute
   ThemesRoute: typeof ThemesRoute
   VocabRoute: typeof VocabRoute
   VocabularyRoute: typeof VocabularyRoute
@@ -1639,6 +1652,13 @@ declare module '@tanstack/react-router' {
       path: '/themes'
       fullPath: '/themes'
       preLoaderRoute: typeof ThemesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/study-log': {
+      id: '/study-log'
+      path: '/study-log'
+      fullPath: '/study-log'
+      preLoaderRoute: typeof StudyLogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/start': {
@@ -2743,6 +2763,7 @@ const rootRouteChildren: RootRouteChildren = {
   RenshuuRoute: RenshuuRoute,
   SettingsRoute: SettingsRoute,
   StartRoute: StartRoute,
+  StudyLogRoute: StudyLogRoute,
   ThemesRoute: ThemesRoute,
   VocabRoute: VocabRoute,
   VocabularyRoute: VocabularyRoute,

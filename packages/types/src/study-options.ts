@@ -1,0 +1,895 @@
+/**
+ * The LLM-facing daily study options (`GET /api/study/daily-options`): the Start page's ranked pool,
+ * re-shaped for a model that chooses what to show. The API stays the engine (it ranks, filters and
+ * explains with structured `reasons`); the LLM is the presenter that narrows the pool. Every item
+ * carries an absolute `url` to do it in TripTap and `actions` — filled-in example calls — to do it
+ * from the chat, so the model never has to search the API surface.
+ *
+ * Frontend analogy: this is a route loader / backend-for-frontend view model for one page, and the
+ * `actions` are the mutations that page would wire up.
+ *
+ * Pure: the middleware gathers the inputs, this module shapes them, so a test can pin the output.
+ */
+
+import type { DailyQuestion, DailyQuestionStep } from "./daily-question.js";
+import type { BookmarkResource, BookmarkSectionMatch } from "./index.js";
+import type { LearnerGoal } from "./learner-profile.js";
+import type { LearningArea } from "./question-sheet.js";
+import type { StartRecommendationInput, StartSuggestion } from "./start-plan.js";
+import type {
+  DailyLineup,
+  DailyTask,
+  LineupItem,
+  LineupSessionType,
+  ScheduledTask,
+  StartSettings,
+  StartSuggestionKind,
+} from "./start.js";
+
+import { resourceLearningAreas, resourceMaterialTypes } from "./bookmark-resource-tags.js";
+import { dailyQuestionQueue } from "./daily-question.js";
+import { buildStartSuggestions, lowestXpArea, SESSION_TYPE_ROUTES } from "./start-plan.js";
+
+/** A ready-to-send API call the LLM can make to act on an item. `body` is a filled-in example. */
+export interface StudyAction {
+  name: string;
+  method: "GET" | "POST" | "PUT" | "PATCH";
+  /** Same-origin API path (prefix it with the response's `apiBaseUrl`). */
+  path: string;
+  body?: Record<string, unknown>;
+  /** One line on when to use it and what to change in `body`. */
+  note: string;
+}
+
+export const STUDY_REASON_CODES = [
+  "due",
+  "lowest-area",
+  "area",
+  "basket",
+  "favorite",
+  "started",
+  "content-status",
+  "goal",
+  "drill",
+] as const;
+
+export type StudyReasonCode = typeof STUDY_REASON_CODES[number];
+
+/** Why an option was proposed, as data the LLM can weigh (replaces the Start page's prose line). */
+export interface StudyReason {
+  code: StudyReasonCode;
+  detail: string;
+}
+
+/** One proposed thing to do today, with everything TripTap knows about what it involves. */
+export interface StudyOption {
+  /** Same ids as the Start page: `section-…`, `resource-…`, `due-…`, `area-…`, `drill-nudge`, … */
+  id: string;
+  kind: StartSuggestionKind;
+  area: LearningArea | null;
+  title: string;
+  /** Absolute link to do it in TripTap (relative when no public base URL is configured). */
+  url: string;
+  /** Rough time it takes — a per-kind default until session durations are tracked. */
+  estMinutes: number;
+  /** 1-based position in the ranked pool (lower = the engine's stronger pick). */
+  rank: number;
+  reasons: StudyReason[];
+  resource: StudyOptionResource | null;
+  section: { id: string;
+    label: string;
+    startValue: string | null;
+    endValue: string | null; } | null;
+  /** Grammar the item is tagged with (sheet grammar terms, or the grammar note it opens). */
+  grammar: { id: string;
+    title: string; }[];
+  sessionType: LineupSessionType | null;
+  actions: StudyAction[];
+}
+
+/** The bookmark resource behind an option. */
+export interface StudyOptionResource {
+  id: string;
+  title: string;
+  url: string | null;
+  mediaType: string | null;
+  materialTypes: string[];
+  learningAreas: LearningArea[];
+  complexity: { min: number;
+    max: number; } | null;
+  contentStatus: string | null;
+  progress: { current: number;
+    total: number; } | null;
+}
+
+/** A pre-built bundle of options; the LLM can offer one or mix its own. */
+export interface StudyPath {
+  id: "light-day" | "neglected-area" | "keep-going" | "mixed";
+  label: string;
+  optionIds: string[];
+  estMinutes: number;
+}
+
+/** A fixed (non-optional) item for today, such as a daily task or a scheduled task. */
+export interface StudyFixedItem {
+  id: string;
+  title: string;
+  done: boolean;
+  url: string;
+  actions: StudyAction[];
+}
+
+export interface StudyQuestionOfTheDay {
+  questionSheetId: string;
+  questionSheetTitle: string;
+  /** The working attempt the answer goes into; null when the first answer will start one. */
+  answerSheetId: string | null;
+  slotId: string;
+  context: DailyQuestionStep[];
+  label: string;
+  text: string | null;
+  choices: string[] | null;
+  /** Questions left in the queue after this one. */
+  remaining: number;
+  url: string;
+  actions: StudyAction[];
+}
+
+/** The `GET /api/study/daily-options` response. */
+export interface DailyStudyOptions {
+  /** Calendar date (YYYY-MM-DD) in the caller's time zone; the lineup is keyed by it. */
+  date: string;
+  generatedAt: string;
+  /** Prefix for every `actions[].path`, and the base of every `url`. Empty when unconfigured. */
+  apiBaseUrl: string;
+  appBaseUrl: string;
+  status: {
+    todayXp: number;
+    dailyXpGoal: number | null;
+    streak: number | null;
+    areaXp: { area: LearningArea;
+      xp: number; }[];
+    lowestArea: LearningArea | null;
+  };
+  /** The learner's goals, first = main. Separate from `options` on purpose: the LLM does the matching. */
+  goals: {
+    main: LearnerGoal | null;
+    subs: LearnerGoal[];
+  };
+  goalStatus: {
+    /** True when no goal is set: the LLM should suggest setting one. */
+    noGoal: boolean;
+  };
+  /** Shown regardless of what the LLM picks. */
+  fixed: {
+    dueSheets: StudyOption[];
+    questionOfTheDay: StudyQuestionOfTheDay | null;
+    dailyTasks: StudyFixedItem[];
+    scheduledToday: StudyFixedItem[];
+    carriedOver: StudyFixedItem[];
+  };
+  /** The ranked pool (top `limit`), excluding due sheets (those are in `fixed`). */
+  options: StudyOption[];
+  paths: StudyPath[];
+  /** What's already committed for today (empty when nothing is). */
+  lineup: DailyLineup;
+  /** Machine-readable notes the LLM should mention (e.g. no goal set). */
+  signals: { code: string;
+    severity: "info" | "warn";
+    message: string; }[];
+}
+
+/** Everything {@link buildDailyStudyOptions} reads: the ranker's input plus the day's settings. */
+export interface StudyOptionsInput extends Omit<StartRecommendationInput, "exclusions" | "favoriteResourceIds"> {
+  /** Calendar date (YYYY-MM-DD) in the caller's time zone. */
+  date: string;
+  startSettings: StartSettings;
+  /** Public base URL (no trailing slash) or "" for relative links. */
+  baseUrl: string;
+  /** How many ranked options to return. */
+  limit: number;
+}
+
+/** Rough per-activity minutes, keyed by the suggestion's link target. A guess until durations are tracked. */
+const EST_MINUTES: Record<string, number> = {
+  "/question-sheets/$id": 20,
+  "/reading-sessions/new": 20,
+  "/listening-sessions/new": 15,
+  "/shadowing/new": 10,
+  "/writing-prompts/$id": 15,
+  "/my-writing": 15,
+  "/grammar-notes/$id": 10,
+  "/grammar-notes": 10,
+  "/practice": 10,
+  "/drill-sessions/new": 10,
+};
+
+const DEFAULT_MINUTES = 10;
+
+/**
+ * Encode one search value the way TanStack Router's default `stringifySearch` does: a string that
+ * itself parses as JSON (`"3"`, `"true"`, a JSON-encoded section ref) is JSON-quoted so the router
+ * reads it back as that string instead of the parsed value.
+ */
+function encodeSearchValue(value: string): string {
+  try {
+    JSON.parse(value);
+    return JSON.stringify(value);
+  }
+  catch {
+    return value;
+  }
+}
+
+/** Build a TripTap page link from a router target (`/x/$id`), its params, and its search. */
+export function studyUrl(
+  baseUrl: string,
+  to: string,
+  params?: Record<string, string>,
+  search?: Record<string, string>,
+): string {
+  const path = to.replace(/\$([A-Za-z]+)/g, (_, key: string) => encodeURIComponent(params?.[key] ?? ""));
+  const query = new URLSearchParams(
+    Object.entries(search ?? {}).map(([key, value]) => [key, encodeSearchValue(value)]),
+  ).toString();
+  return `${baseUrl}${path}${query ? `?${query}` : ""}`;
+}
+
+/** The lineup session type a link target belongs to, if any. */
+export function sessionTypeFor(to: string): LineupSessionType | null {
+  for (const [type, routes] of Object.entries(SESSION_TYPE_ROUTES) as [LineupSessionType, string[]][]) {
+    if (routes.includes(to)) return type;
+  }
+  return null;
+}
+
+/** Shared lookups computed once per build. */
+interface Context {
+  input: StudyOptionsInput;
+  lowest: LearningArea | null;
+  favoriteIds: Set<string>;
+  sectionsById: Map<string, BookmarkSectionMatch>;
+  sectionsByBookmark: Map<string, BookmarkSectionMatch[]>;
+}
+
+function contextFor(input: StudyOptionsInput): Context {
+  const sectionsById = new Map<string, BookmarkSectionMatch>();
+  const sectionsByBookmark = new Map<string, BookmarkSectionMatch[]>();
+  for (const match of input.sections ?? []) {
+    sectionsById.set(match.section.id, match);
+    sectionsByBookmark.set(match.bookmarkId, [...(sectionsByBookmark.get(match.bookmarkId) ?? []), match]);
+  }
+  return {
+    input,
+    lowest: lowestXpArea(input.summary, currentLineup(input).exclusions.learningAreas),
+    favoriteIds: new Set(input.startSettings.favoriteResourceIds),
+    sectionsById,
+    sectionsByBookmark,
+  };
+}
+
+/** The stored lineup when it's today's; otherwise an empty one for `date`. */
+function currentLineup(input: StudyOptionsInput): DailyLineup {
+  const stored = input.startSettings.lineup;
+  if (stored && stored.date === input.date) return stored;
+  return {
+    date: input.date,
+    items: [],
+    exclusions: {
+      mediaTypes: [],
+      sessionTypes: [],
+      learningAreas: [],
+      complexityMin: null,
+      complexityMax: null,
+    },
+  };
+}
+
+/** Structured reasons for a resource-backed pick, mirroring the ranker's tie-break order. */
+function resourceReasons(ctx: Context, resource: BookmarkResource, area: LearningArea | null): StudyReason[] {
+  const reasons: StudyReason[] = [];
+  if (area && area === ctx.lowest) {
+    reasons.push({
+      code: "lowest-area",
+      detail: `${area} is your lowest-XP area.`,
+    });
+  }
+  else if (area) {
+    reasons.push({
+      code: "area",
+      detail: `Practices ${area}.`,
+    });
+  }
+  if (ctx.favoriteIds.has(resource.id)) {
+    reasons.push({
+      code: "basket",
+      detail: "In your basket.",
+    });
+  }
+  else if (resource.favorite) {
+    reasons.push({
+      code: "favorite",
+      detail: "Favorited in the bookmarks app.",
+    });
+  }
+  const sections = ctx.sectionsByBookmark.get(resource.id) ?? [];
+  if ((resource.progress?.current ?? 0) > 0 || sections.some(s => s.section.completed)) {
+    reasons.push({
+      code: "started",
+      detail: resource.progress ? `Already started (${resource.progress.label}).` : "Already started.",
+    });
+  }
+  if (resource.contentStatus) {
+    reasons.push({
+      code: "content-status",
+      detail: `Content Status: ${resource.contentStatus}.`,
+    });
+  }
+  return reasons;
+}
+
+/** Structured reasons for one suggestion. */
+function reasonsFor(ctx: Context, s: StartSuggestion, resource: BookmarkResource | undefined): StudyReason[] {
+  if (s.kind === "due-sheet") {
+    return [{
+      code: "due",
+      detail: s.description ?? "Due soon.",
+    }];
+  }
+  if (s.kind === "starred-grammar") {
+    return [{
+      code: "basket",
+      detail: "This grammar point is in your basket.",
+    }];
+  }
+  if (s.kind === "goal") {
+    return [{
+      code: "goal",
+      detail: s.description ?? "Part of a goal.",
+    }];
+  }
+  if (s.id === "drill-nudge") {
+    return [{
+      code: "drill",
+      detail: "Short, targeted reps on what you get wrong.",
+    }];
+  }
+  if (resource) return resourceReasons(ctx, resource, s.area);
+  if (s.area && s.area === ctx.lowest) {
+    return [{
+      code: "lowest-area",
+      detail: `${s.area} is your lowest-XP area.`,
+    }];
+  }
+  return s.area
+    ? [{
+      code: "area",
+      detail: `Some ${s.area} practice.`,
+    }]
+    : [];
+}
+
+function resourceView(ctx: Context, resource: BookmarkResource): StudyOptionResource {
+  return {
+    id: resource.id,
+    title: resource.title,
+    url: resource.url,
+    mediaType: resource.mediaType,
+    materialTypes: resourceMaterialTypes(resource.tagIds, ctx.input.materialTypeTags ?? {}),
+    learningAreas: resourceLearningAreas(resource.tagIds, ctx.input.areaTags ?? {}),
+    complexity: resource.complexity,
+    contentStatus: resource.contentStatus,
+    progress: resource.progress
+      ? {
+        current: resource.progress.current,
+        total: resource.progress.total,
+      }
+      : null,
+  };
+}
+
+/** Grammar the suggestion is about: a due sheet's grammar terms, or the grammar note it opens. */
+function grammarFor(ctx: Context, s: StartSuggestion): StudyOption["grammar"] {
+  if (s.kind === "due-sheet" && s.params?.id) {
+    const sheet = (ctx.input.questionSheets ?? []).find(q => q.id === s.params?.id);
+    return (sheet?.grammarTerms ?? []).map(term => ({
+      id: term.id,
+      title: term.name,
+    }));
+  }
+  if (s.to === "/grammar-notes/$id" && s.params?.id) {
+    const note = (ctx.input.grammarNotes ?? []).find(n => n.id === s.params?.id);
+    return note
+      ? [{
+        id: note.id,
+        title: note.title,
+      }]
+      : [];
+  }
+  return [];
+}
+
+/** Example log-session body for a bookmark-backed session route. */
+function sessionBody(ctx: Context, s: StartSuggestion, extra: Record<string, unknown>): Record<string, unknown> {
+  const section = s.sectionId ? ctx.sectionsById.get(s.sectionId)?.section : undefined;
+  return {
+    date: ctx.input.date,
+    language: "ja",
+    ...(s.search?.bookmarkId
+      ? {
+        bookmarkId: s.search.bookmarkId,
+        bookmarkTitle: s.search.bookmarkTitle,
+        bookmarkUrl: s.search.bookmarkUrl ?? null,
+      }
+      : {}),
+    ...(section
+      ? {
+        section: {
+          id: section.id,
+          label: section.label,
+          type: section.type,
+          startValue: section.startValue,
+          endValue: section.endValue,
+        },
+      }
+      : {}),
+    ...(s.area
+      ? {
+        learningArea: s.area,
+      }
+      : {}),
+    ...extra,
+  };
+}
+
+/** Write-back to the bookmarks app for a resource pick: finish the section, set Content Status. */
+function bookmarkActions(s: StartSuggestion): StudyAction[] {
+  if (!s.resourceId) return [];
+  const id = encodeURIComponent(s.resourceId);
+  const actions: StudyAction[] = [{
+    name: "readingState",
+    method: "GET",
+    path: `/api/bookmarks/${id}/reading`,
+    note: "Sections (with ids), the next unread one, progress and Content Status options for this resource.",
+  }];
+  if (s.sectionId) {
+    actions.push({
+      name: "markSectionDone",
+      method: "PATCH",
+      path: `/api/bookmarks/${id}/sections/${encodeURIComponent(s.sectionId)}`,
+      body: {
+        completed: true,
+      },
+      note: "After the learner finishes this section. Completing a chapter completes its parts.",
+    });
+  }
+  actions.push({
+    name: "markSectionsDoneUpTo",
+    method: "PATCH",
+    path: `/api/bookmarks/${id}/sections`,
+    body: {
+      upTo: s.sectionId ?? "<section id from readingState>",
+    },
+    note: "When they read several sections: everything through `upTo` is marked done. Or send { ids: [...] }.",
+  }, {
+    name: "setContentStatus",
+    method: "PUT",
+    path: `/api/bookmarks/${id}/choices/content-status`,
+    body: {
+      values: ["reading"],
+    },
+    note: "Option label or slug; readingState lists the valid options. e.g. \"finished\" when they complete it.",
+  });
+  return actions;
+}
+
+/** The calls the LLM can make to act on one suggestion from the chat. */
+function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
+  switch (s.to) {
+    case "/reading-sessions/new":
+      return [{
+        name: "logSession",
+        method: "POST",
+        path: "/api/reading-sessions",
+        body: sessionBody(ctx, s, {
+          title: s.search?.title ?? s.title,
+          mode: "summary",
+          summary: "<what they read, in their words>",
+          timeSpentMinutes: 20,
+          wordNotes: [],
+        }),
+        note: "Log what they read. Then markSectionDone. Words they looked up go to POST /api/vocab/offer (it skips blocked and known words).",
+      }, ...bookmarkActions(s)];
+    case "/listening-sessions/new":
+      return [{
+        name: "logSession",
+        method: "POST",
+        path: "/api/listening-sessions",
+        body: sessionBody(ctx, s, {
+          title: s.search?.bookmarkTitle ?? s.title,
+          durationMinutes: 15,
+        }),
+        note: "Log the listening from their description or a screenshot.",
+      }, ...bookmarkActions(s)];
+    case "/shadowing/new":
+      return [{
+        name: "logSession",
+        method: "POST",
+        path: "/api/shadowing-sessions",
+        body: sessionBody(ctx, s, {
+          title: s.search?.bookmarkTitle ?? s.title,
+          completedLoops: 3,
+        }),
+        note: "Log the shadowing session.",
+      }, ...bookmarkActions(s)];
+    case "/drill-sessions/new":
+      return [{
+        name: "logSession",
+        method: "POST",
+        path: "/api/drill-sessions",
+        body: {
+          date: ctx.input.date,
+          title: s.title,
+          questions: 20,
+          mistakes: [{
+            id: "m1",
+            prompt: "<the question as shown>",
+            correctAnswer: "<the right answer>",
+            reasons: [{
+              categoryId: "<id from GET /api/drill-reason-categories>",
+            }],
+          }],
+        },
+        note: "Drills take mistake reasons only (no corrections). Read mistakes from screenshots; reason ids come from GET /api/drill-reason-categories.",
+      }];
+    case "/writing-prompts/$id": {
+      const prompt = (ctx.input.writingPrompts ?? []).find(p => p.id === s.params?.id);
+      return [{
+        name: "saveWriting",
+        method: "POST",
+        path: "/api/writings",
+        body: {
+          date: ctx.input.date,
+          language: "ja",
+          text: "<what they wrote>",
+          promptTitle: prompt?.title ?? null,
+          promptText: prompt?.text ?? null,
+        },
+        note: "Save what they wrote in the chat, with the prompt snapshotted. Corrections can be added later.",
+      }];
+    }
+    case "/my-writing":
+      return [{
+        name: "saveWriting",
+        method: "POST",
+        path: "/api/writings",
+        body: {
+          date: ctx.input.date,
+          language: "ja",
+          text: "<what they wrote>",
+        },
+        note: "Save free writing from the chat.",
+      }];
+    case "/question-sheets/$id":
+      return [{
+        name: "getSheet",
+        method: "GET",
+        path: `/api/question-sheets/${encodeURIComponent(s.params?.id ?? "")}`,
+        note: "The full sheet (parts, questions, choices) to walk through with them.",
+      }, {
+        name: "listAttempts",
+        method: "GET",
+        path: `/api/answer-sheets?questionSheetId=${encodeURIComponent(s.params?.id ?? "")}`,
+        note: "Existing answer sheets; continue the newest unfinished one with PATCH /api/answer-sheets/:id.",
+      }];
+    default:
+      return [];
+  }
+}
+
+function toOption(ctx: Context, s: StartSuggestion, rank: number): StudyOption {
+  const resource = s.resourceId ? ctx.input.resourcesById?.[s.resourceId] : undefined;
+  const section = s.sectionId ? ctx.sectionsById.get(s.sectionId)?.section : undefined;
+  return {
+    id: s.id,
+    kind: s.kind,
+    area: s.area,
+    title: s.title,
+    url: studyUrl(ctx.input.baseUrl, s.to, s.params, s.search),
+    estMinutes: EST_MINUTES[s.to] ?? DEFAULT_MINUTES,
+    rank,
+    reasons: reasonsFor(ctx, s, resource),
+    resource: resource ? resourceView(ctx, resource) : null,
+    section: section
+      ? {
+        id: section.id,
+        label: section.label,
+        startValue: section.startValue,
+        endValue: section.endValue,
+      }
+      : null,
+    grammar: grammarFor(ctx, s),
+    sessionType: sessionTypeFor(s.to),
+    actions: actionsFor(ctx, s),
+  };
+}
+
+/** Pre-built bundles. Each is a suggestion the LLM may offer as-is, mix, or ignore. */
+export function buildStudyPaths(options: StudyOption[], fixedMinutes: number): StudyPath[] {
+  const total = (ids: StudyOption[]) => fixedMinutes + ids.reduce((sum, o) => sum + o.estMinutes, 0);
+  const paths: StudyPath[] = [{
+    id: "light-day",
+    label: "Light day: just the fixed items",
+    optionIds: [],
+    estMinutes: fixedMinutes,
+  }];
+  const neglected = options.filter(o => o.reasons.some(r => r.code === "lowest-area")).slice(0, 2);
+  if (neglected.length > 0) {
+    paths.push({
+      id: "neglected-area",
+      label: `Neglected area: ${neglected[0].area ?? "your lowest area"}`,
+      optionIds: neglected.map(o => o.id),
+      estMinutes: total(neglected),
+    });
+  }
+  const started = options.filter(o => o.reasons.some(r => r.code === "started")).slice(0, 2);
+  if (started.length > 0) {
+    paths.push({
+      id: "keep-going",
+      label: "Keep going with what you've started",
+      optionIds: started.map(o => o.id),
+      estMinutes: total(started),
+    });
+  }
+  const seenAreas = new Set<string>();
+  const mixed = options.filter((o) => {
+    if (!o.area || seenAreas.has(o.area)) return false;
+    seenAreas.add(o.area);
+    return true;
+  }).slice(0, 3);
+  if (mixed.length > 1) {
+    paths.push({
+      id: "mixed",
+      label: "Mixed: one pick from each of a few areas",
+      optionIds: mixed.map(o => o.id),
+      estMinutes: total(mixed),
+    });
+  }
+  return paths;
+}
+
+function questionOfTheDay(ctx: Context, queue: DailyQuestion[]): StudyQuestionOfTheDay | null {
+  const q = queue[0];
+  if (!q) return null;
+  return {
+    questionSheetId: q.sheet.id,
+    questionSheetTitle: q.sheet.title,
+    answerSheetId: q.answerSheet?.id ?? null,
+    slotId: q.slotId,
+    context: q.context,
+    label: q.label,
+    text: q.text,
+    choices: q.choices,
+    remaining: queue.length - 1,
+    url: studyUrl(ctx.input.baseUrl, "/start"),
+    actions: [{
+      name: "answer",
+      method: "POST",
+      path: "/api/study/daily-question/answer",
+      body: {
+        questionSheetId: q.sheet.id,
+        slotId: q.slotId,
+        value: "<their answer>",
+      },
+      note: "Saves the answer into the sheet's working attempt (starting one if needed).",
+    }, {
+      name: "answerWithCorrection",
+      method: "POST",
+      path: "/api/study/daily-question/answer",
+      body: {
+        questionSheetId: q.sheet.id,
+        slotId: q.slotId,
+        value: "<their answer>",
+        feedback: {
+          correct: false,
+          correction: "<the corrected answer>",
+          reasoning: "<why>",
+        },
+      },
+      note: "Only when they ask for feedback. Stored as the answer's correction for the usual review.",
+    }],
+  };
+}
+
+function fixedFromLineupItem(ctx: Context, item: LineupItem, actions: StudyAction[] = []): StudyFixedItem {
+  return {
+    id: item.id,
+    title: item.title,
+    done: item.done,
+    url: studyUrl(ctx.input.baseUrl, item.to, item.params, item.search),
+    actions,
+  };
+}
+
+function dailyTaskItem(ctx: Context, task: DailyTask, doneIds: Set<string>): StudyFixedItem {
+  const resource = ctx.input.resourcesById?.[task.resourceId];
+  return {
+    id: task.id,
+    title: task.label ?? resource?.title ?? task.resourceTitle,
+    done: doneIds.has(task.id),
+    url: studyUrl(ctx.input.baseUrl, "/start"),
+    actions: bookmarkActions({
+      id: task.id,
+      kind: "area",
+      area: task.area,
+      title: task.resourceTitle,
+      description: null,
+      to: "/reading-sessions/new",
+      resourceId: task.resourceId,
+    }),
+  };
+}
+
+function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
+  const target = task.target;
+  const title = task.label
+    ?? (target.kind === "resource" ? target.resourceTitle : target.title)
+    ?? "Scheduled task";
+  const url = target.kind === "resource"
+    ? studyUrl(ctx.input.baseUrl, "/start")
+    : target.kind === "question-sheet"
+      ? studyUrl(ctx.input.baseUrl, "/question-sheets/$id", {
+        id: target.questionSheetId,
+      })
+      : studyUrl(ctx.input.baseUrl, "/answer-sheets/$id", {
+        id: target.answerSheetId,
+      });
+  return {
+    id: task.id,
+    title,
+    done: task.done,
+    url,
+    actions: target.kind === "resource" && target.section
+      ? bookmarkActions({
+        id: task.id,
+        kind: "area",
+        area: null,
+        title,
+        description: null,
+        to: "/reading-sessions/new",
+        resourceId: target.resourceId,
+        sectionId: target.section.id,
+      })
+      : [],
+  };
+}
+
+/** Build the whole LLM-facing day from already-gathered inputs. */
+export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): DailyStudyOptions {
+  const ctx = contextFor(input);
+  const lineup = currentLineup(input);
+  const suggestions = buildStartSuggestions({
+    ...input,
+    exclusions: lineup.exclusions,
+    favoriteResourceIds: input.startSettings.favoriteResourceIds,
+  });
+  const all = suggestions.map((s, i) => toOption(ctx, s, i + 1));
+  const dueSheets = all.filter(o => o.kind === "due-sheet");
+  const options = all.filter(o => o.kind !== "due-sheet").slice(0, input.limit);
+
+  const settings = input.startSettings;
+  const doneIds = new Set(settings.dailyTaskDone?.date === input.date ? settings.dailyTaskDone.doneIds : []);
+  const queue = dailyQuestionQueue(input.questionSheets ?? [], input.answerSheets ?? []);
+  const fixed: DailyStudyOptions["fixed"] = {
+    dueSheets,
+    questionOfTheDay: questionOfTheDay(ctx, queue),
+    dailyTasks: settings.dailyTasks.map(task => dailyTaskItem(ctx, task, doneIds)),
+    scheduledToday: settings.scheduledTasks.filter(t => t.date === input.date).map(t => scheduledItem(ctx, t)),
+    carriedOver: settings.deferred.filter(d => d.deferredTo <= input.date).map(d => fixedFromLineupItem(ctx, d)),
+  };
+  const fixedMinutes = dueSheets.reduce((sum, o) => sum + o.estMinutes, 0)
+    + (fixed.questionOfTheDay ? 3 : 0)
+    + fixed.dailyTasks.filter(t => !t.done).length * DEFAULT_MINUTES
+    + fixed.scheduledToday.filter(t => !t.done).length * DEFAULT_MINUTES;
+
+  const goals = input.profile?.goals ?? [];
+  const signals: DailyStudyOptions["signals"] = [];
+  if (goals.length === 0) {
+    signals.push({
+      code: "no-goal",
+      severity: "warn",
+      message: "No goal is set. Suggest setting one.",
+    });
+  }
+  if (input.baseUrl === "") {
+    signals.push({
+      code: "no-public-base-url",
+      severity: "info",
+      message: "Links are relative: set the Public base URL in TripTap Settings to make them clickable.",
+    });
+  }
+
+  return {
+    date: input.date,
+    generatedAt: now.toISOString(),
+    apiBaseUrl: input.baseUrl,
+    appBaseUrl: input.baseUrl,
+    status: {
+      todayXp: input.summary.today.totalXp,
+      dailyXpGoal: input.profile?.dailyXpGoal ?? null,
+      streak: input.summary.streak?.current ?? null,
+      areaXp: input.summary.areas.map(a => ({
+        area: a.area,
+        xp: a.xp,
+      })),
+      lowestArea: ctx.lowest,
+    },
+    goals: {
+      main: goals[0] ?? null,
+      subs: goals.slice(1),
+    },
+    goalStatus: {
+      noGoal: goals.length === 0,
+    },
+    fixed,
+    options,
+    paths: buildStudyPaths(options, fixedMinutes),
+    lineup,
+    signals,
+  };
+}
+
+/** `GET/PATCH /api/settings/study`. */
+export interface StudySettings {
+  /**
+   * The address TripTap is reached at (e.g. a Tailnet URL), used to make study links absolute. The
+   * server can't reliably learn its own public address behind the gateway, so it's configured.
+   */
+  publicBaseUrl: string | null;
+}
+
+/** Tri-state per field: omit = leave, null/"" = clear. */
+export interface UpdateStudySettingsInput {
+  publicBaseUrl?: string | null;
+}
+
+/** Body of `POST /api/study/daily-question/answer`. */
+export interface AnswerStudyQuestionInput {
+  questionSheetId: string;
+  slotId: string;
+  value: string;
+  /** Only when the learner asked for feedback; stored as the entry's correction. */
+  feedback?: {
+    correct: boolean;
+    correction?: string | null;
+    reasoning?: string | null;
+    intendedMeaning?: string | null;
+    actualMeaning?: string | null;
+  };
+}
+
+/** One logged call to the study API, as the LLM log page shows it. */
+export interface StudyApiLogEntry {
+  id: string;
+  createdAt: string;
+  method: string;
+  path: string;
+  query: string | null;
+  requestBody: unknown;
+  responseBody: unknown;
+  statusCode: number;
+  durationMs: number;
+}
+
+/** Base URL normalised for link building: trimmed, no trailing slash; "" when unset. */
+export function normalizeBaseUrl(raw: string | null | undefined): string {
+  return (raw ?? "").trim().replace(/\/+$/, "");
+}
+
+/**
+ * The calendar date (YYYY-MM-DD) for `now` in a zone whose `Date#getTimezoneOffset()` is
+ * `tzOffsetMinutes` (New York in winter = 300). Lineups and daily-task check-offs are keyed by it.
+ */
+export function calendarDateAt(now: Date, tzOffsetMinutes: number): string {
+  return new Date(now.getTime() - tzOffsetMinutes * 60_000).toISOString().slice(0, 10);
+}
