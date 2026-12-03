@@ -18,6 +18,7 @@ import {
   InboxIcon,
   LandmarkIcon,
   LanguagesIcon,
+  LayoutGridIcon,
   LayersIcon,
   LightbulbIcon,
   ListChecksIcon,
@@ -40,7 +41,7 @@ import {
 } from "lucide-react";
 
 /**
- * The single source of truth for app navigation: the sidebar and the homepage tile grid are both
+ * The single source of truth for app navigation: the sidebar and the All pages index tile grid are both
  * derived from the sections below, so a new feature is added in exactly one place.
  *
  * The sections answer "what am I doing?", not "what table is this?":
@@ -54,16 +55,16 @@ import {
  * **A parent that has its own page must list its children on that page, because the sidebar will
  * not.** The sidebar renders a page-backed parent as a single plain link and only expands
  * grouping-only parents (the ones with no `to`), so a hub page is the way in to its children. The
- * homepage is the exhaustive index and still tiles every child alongside its parent.
+ * All pages is the exhaustive index and still tiles every child alongside its parent.
  */
 
-/** A place you can navigate to — a sidebar link and a homepage tile. */
+/** A place you can navigate to — a sidebar link and an All pages tile. */
 export interface NavDestination {
   /** Sidebar label and tile title. */
   title: string;
   to: string;
   icon: LucideIcon;
-  /** One-line, second-person blurb shown on the homepage tile. */
+  /** One-line, second-person blurb shown on the All pages index tile. */
   description: string;
 }
 
@@ -86,7 +87,7 @@ export type NavEntry = NavDestination | NavParent;
 
 export interface NavSection {
   label: string;
-  /** Shown under the section heading on the homepage; the sidebar renders the label only. */
+  /** Shown under the section heading on the All pages index; the sidebar renders the label only. */
   description: string;
   items: readonly NavEntry[];
 }
@@ -94,7 +95,7 @@ export interface NavSection {
 /** The primary call to action. The sidebar renders it as its own button with an XP progress bar. */
 export const startSomething: NavDestination = {
   title: "Today",
-  to: "/start",
+  to: "/",
   icon: SparklesIcon,
   description:
     "See your XP per learning area and get a recommendation for what to practice next.",
@@ -407,6 +408,17 @@ const setupSection: NavSection = {
   ],
 };
 
+/**
+ * The exhaustive index page, which tiles every destination below. It is deliberately not in a
+ * section — it would tile itself — so the sidebar footer and the Today page link to it by hand.
+ */
+export const allPages: NavDestination = {
+  title: "All pages",
+  to: "/all",
+  icon: LayoutGridIcon,
+  description: "Every part of the app, grouped by what you'd be doing.",
+};
+
 /** Pinned to the bottom of the sidebar, below the scrolling sections. */
 export const navFooterItems: readonly NavDestination[] = [
   {
@@ -434,7 +446,7 @@ export const navSections: readonly NavSection[] = [
 ];
 
 /**
- * Every section as the homepage renders them. The footer items join Setup there, so the homepage
+ * Every section as the All pages index renders them. The footer items join Setup there, so the All pages index
  * stays the exhaustive index while the sidebar keeps them pinned to its bottom edge.
  */
 export const allNavSections: readonly NavSection[] = [
@@ -445,7 +457,7 @@ export const allNavSections: readonly NavSection[] = [
   },
 ];
 
-/** Flatten a section into homepage tiles: nested children sit alongside their parent. */
+/** Flatten a section into All pages tiles: nested children sit alongside their parent. */
 export function sectionTiles(section: NavSection): NavDestination[] {
   return section.items.flatMap((item) => {
     if (!("children" in item)) return [item];

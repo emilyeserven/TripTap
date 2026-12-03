@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useLearnerProfile } from "@/hooks/useSettings";
 import { useXpSummary } from "@/hooks/useXp";
-import { navFooterItems, navSections, startSomething } from "@/lib/nav";
+import { allPages, navFooterItems, navSections, startSomething } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 function isItemActive(pathname: string, to: string) {
@@ -317,6 +317,10 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
       <SidebarFooter>
         <SidebarMenu>
+          <NavItem
+            item={allPages}
+            pathname={pathname}
+          />
           <PwaUpdateItem />
           {navFooterItems.map(item => (
             <NavItem
