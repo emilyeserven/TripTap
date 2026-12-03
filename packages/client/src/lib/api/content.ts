@@ -3,10 +3,14 @@ import type {
   CreateSentenceInput,
   CreateShadowingListInput,
   CreateSourceInput,
+  BlockWordInput,
   CreateVocabInput,
   KanjiDetail,
   KanjiListQuery,
   KanjiSummary,
+  OfferSkipReason,
+  OfferWordInput,
+  RenshuuWordStatus,
   Sentence,
   SentenceImportInput,
   SentenceKind,
@@ -18,6 +22,7 @@ import type {
   UpdateSourceInput,
   UpdateVocabInput,
   Vocab,
+  VocabBlocklistEntry,
 } from "@sentence-bank/types";
 
 import { crudApi } from "./crud";
@@ -135,6 +140,54 @@ export const vocabApi = {
   /** Absolute path to a vocab item's stored audio/image (present only when `hasAudio`/`hasImage`). */
   audioUrl: (id: string) => `${BASE}/vocab/${id}/audio`,
   imageUrl: (id: string) => `${BASE}/vocab/${id}/image`,
+};
+
+/** What `POST /vocab/offer` did with each offered word. */
+export interface OfferWordsResult {
+  created: Vocab[];
+  skipped: { term: string;
+    reading: string | null;
+    reason: OfferSkipReason; }[];
+}
+
+/** What `POST /vocab/renshuu-check` established. */
+export interface RenshuuCheckResult {
+  checked: Vocab[];
+  unreadable: number;
+}
+
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+/** The Renshuu vocabulary queue and its blocklist (see `types/src/vocab-queue.ts`). */
+export const vocabQueueApi = {
+  offer: (words: OfferWordInput[]) => post<OfferWordsResult>("/vocab/offer", {
+    words,
+  }),
+  markAdded: (ids: string[]) => post<Vocab[]>("/vocab/mark-added", {
+    ids,
+  }),
+  checkRenshuu: (ids: string[]) => post<RenshuuCheckResult>("/vocab/renshuu-check", {
+    ids,
+  }),
+  eject: (id: string, reason?: string | null) => post<Vocab>(`/vocab/${id}/eject`, {
+    reason: reason ?? null,
+  }),
+  restore: (id: string) => request<Vocab>(`/vocab/${id}/restore`, {
+    method: "POST",
+  }),
+  setRenshuuStatus: (id: string, status: RenshuuWordStatus) =>
+    post<Vocab>(`/vocab/${id}/renshuu-status`, {
+      status,
+    }),
+  blocklist: () => request<VocabBlocklistEntry[]>("/vocab-blocklist"),
+  block: (input: BlockWordInput) => post<VocabBlocklistEntry[]>("/vocab-blocklist", input),
+  unblock: (id: string) => request<undefined>(`/vocab-blocklist/${id}`, {
+    method: "DELETE",
+  }),
 };
 
 export const sourcesApi = {

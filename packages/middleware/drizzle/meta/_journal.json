@@ -610,6 +610,13 @@
       "when": 1796323454699,
       "tag": "0086_grammar_points_rule_slug",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796324811208,
+      "tag": "0087_vocab_queue",
+      "breakpoints": true
     }
   ]
 }
