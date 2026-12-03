@@ -20,6 +20,7 @@ export * from "./furigana.js";
 export * from "./grammar-analysis.js";
 export * from "./grammar-note.js";
 export * from "./grammar-point.js";
+export * from "./vocab-queue.js";
 export * from "./handwriting.js";
 export * from "./kanji.js";
 export * from "./kanji-chars.js";
@@ -52,6 +53,7 @@ export * from "./writing-prompt.js";
 export * from "./xp.js";
 
 import type { LearningArea } from "./question-sheet.js";
+import type { RenshuuWordStatus, VocabQueueState } from "./vocab-queue.js";
 
 import { z } from "zod";
 
@@ -135,6 +137,14 @@ export interface Vocab {
   hasAudio: boolean;
   /** True when an image is stored for this vocab item (fetch from `/api/vocab/:id/image`). */
   hasImage: boolean;
+  /** Where the word stands in the Renshuu queue — see `vocab-queue.ts`. */
+  queueState: VocabQueueState;
+  /** What the last Renshuu lookup said about the word. */
+  renshuuStatus: RenshuuWordStatus;
+  /** Renshuu's id for the matching dictionary word, once a lookup found one. */
+  renshuuWordId: string | null;
+  /** ISO-8601 timestamp of the last Renshuu lookup, or null when never checked. */
+  renshuuCheckedAt: string | null;
   createdAt: string;
 }
 

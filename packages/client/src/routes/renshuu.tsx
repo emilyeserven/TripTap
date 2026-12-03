@@ -49,7 +49,8 @@ function RenshuuPage() {
     searchExtra: [s.tags, s.notes],
   })), [sentences]);
 
-  const vocabItems: ExportItem[] = useMemo(() => (vocab ?? []).map(v => ({
+  // Only words still waiting in the queue: added and ejected ones have nothing left to export.
+  const vocabItems: ExportItem[] = useMemo(() => (vocab ?? []).filter(v => v.queueState === "queued").map(v => ({
     id: v.id,
     label: v.term,
     sublabel: [v.reading, v.meaning].filter(Boolean).join(" · "),
