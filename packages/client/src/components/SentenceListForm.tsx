@@ -1,4 +1,4 @@
-import type { ShadowingList } from "@sentence-bank/types";
+import type { SentenceList } from "@sentence-bank/types";
 
 import { useState } from "react";
 
@@ -6,21 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateShadowingList, useUpdateShadowingList } from "@/hooks/useShadowingLists";
+import { useCreateSentenceList, useUpdateSentenceList } from "@/hooks/useSentenceLists";
 
 /**
- * Create/edit form for a shadowing list (name + notes). Membership is managed from sentence cards, not
+ * Create/edit form for a sentence list (name + notes). Membership is managed from sentence cards, not
  * here — editing only renames/re-notes, leaving the list's sentences untouched.
  */
-export function ShadowingListForm({
+export function SentenceListForm({
   list,
   onSuccess,
 }: {
-  list?: ShadowingList;
+  list?: SentenceList;
   onSuccess?: (id: string) => void;
 }) {
-  const create = useCreateShadowingList();
-  const update = useUpdateShadowingList();
+  const create = useCreateSentenceList();
+  const update = useUpdateSentenceList();
   const editing = list !== undefined;
 
   const [name, setName] = useState(list?.name ?? "");
@@ -53,9 +53,9 @@ export function ShadowingListForm({
       }}
     >
       <div className="space-y-1.5">
-        <Label htmlFor="shadowing-list-name">Name</Label>
+        <Label htmlFor="sentence-list-name">Name</Label>
         <Input
-          id="shadowing-list-name"
+          id="sentence-list-name"
           value={name}
           onChange={e => setName(e.target.value)}
           placeholder="Morning drill"
@@ -63,9 +63,9 @@ export function ShadowingListForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="shadowing-list-notes">Notes (optional)</Label>
+        <Label htmlFor="sentence-list-notes">Notes (optional)</Label>
         <Textarea
-          id="shadowing-list-notes"
+          id="sentence-list-notes"
           value={notes}
           onChange={e => setNotes(e.target.value)}
           placeholder="What this list is for, or how you practice it."

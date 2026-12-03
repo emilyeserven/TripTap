@@ -30,7 +30,7 @@ describe("filterNavSections", () => {
   });
 
   it("matches the route, so a URL-ish query still lands", () => {
-    expect(tileTitles("shadowing-lists")).toEqual(["Shadowing Lists"]);
+    expect(tileTitles("sentence-lists")).toEqual(["Sentence Lists"]);
   });
 
   it("finds tiles nested under a parent entry", () => {

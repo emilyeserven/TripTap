@@ -4,6 +4,7 @@ import type {
   CreateSentenceInput,
   SentenceImportInput,
   SentenceKind,
+  ShadowableState,
   UpdateSentenceInput,
 } from "@sentence-bank/types";
 import { idParams } from "@/routes/schemas/params";
@@ -27,6 +28,7 @@ import { handleUpstreamError } from "@/routes/upstream-errors";
 import {
   createSentenceJsonSchema,
   SENTENCE_KINDS,
+  SHADOWABLE_STATES,
   sentenceImportJsonSchema,
   sentenceReadingJsonSchema,
 } from "@sentence-bank/types";
@@ -101,8 +103,9 @@ const listQuery = {
     needsCorrection: {
       type: "boolean",
     },
-    shadowingCandidate: {
-      type: "boolean",
+    shadowable: {
+      type: "string",
+      enum: [...SHADOWABLE_STATES],
     },
   },
 } as const;
@@ -114,7 +117,7 @@ interface ListQuery {
   writingId?: string;
   captureId?: string;
   needsCorrection?: boolean;
-  shadowingCandidate?: boolean;
+  shadowable?: ShadowableState;
 }
 
 /** Map the query string onto the service's filter shape. */
@@ -127,7 +130,7 @@ function toFilters(query: ListQuery): SentenceFilters {
     writingId: query.writingId,
     captureId: query.captureId,
     needsCorrection: query.needsCorrection,
-    shadowingCandidate: query.shadowingCandidate,
+    shadowable: query.shadowable,
   };
 }
 

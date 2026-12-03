@@ -3,6 +3,7 @@ import type { ListeningEntry, ShadowingSession } from "@sentence-bank/types";
 
 import { useEffect, useRef, useState } from "react";
 
+import { effectiveShadowable } from "@sentence-bank/types";
 import { ExternalLink, Play, RotateCcw, SkipForward, Square, Volume2 } from "lucide-react";
 
 import { speak } from "@/components/ai-lesson/speak";
@@ -15,8 +16,8 @@ import { TimestampModeToggle } from "@/components/TimestampModeToggle";
 import { Button } from "@/components/ui/button";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import { useSegmentLoop } from "@/hooks/useSegmentLoop";
+import { useSentenceLists } from "@/hooks/useSentenceLists";
 import { useSentences } from "@/hooks/useSentences";
-import { useShadowingLists } from "@/hooks/useShadowingLists";
 import { useUpdateShadowingSession } from "@/hooks/useShadowingSessions";
 import { shadowingSessionsApi } from "@/lib/api";
 import { formatTime, parseYouTubeId } from "@/lib/time";
@@ -149,8 +150,8 @@ export function ShadowingSessionView({
         </p>
       )}
 
-      {session.shadowingListId
-        ? <ShadowingScript listId={session.shadowingListId} />
+      {session.sentenceListId
+        ? <ShadowingScript listId={session.sentenceListId} />
         : null}
 
       <div className="space-y-3 rounded-md border p-4">
@@ -275,9 +276,11 @@ export function ShadowingSessionView({
 }
 
 /**
- * The linked shadowing list's sentences as the session's practice script, resolved client-side the
- * same way ShadowingListView does (my-sentences prefer their corrected form; ids that no longer
- * resolve are silently dropped). Rendered only when the session was started from a list.
+ * The linked sentence list's sentences as the session's practice script, resolved client-side the
+ * same way SentenceListView does (my-sentences prefer their corrected form; ids that no longer
+ * resolve are silently dropped). Sentences that are (effectively) not shadowable are left out of the
+ * script, with a count, since a list is a general collection. Rendered only when the session was
+ * started from a list.
  */
 function ShadowingScript({
   listId,
@@ -286,7 +289,7 @@ function ShadowingScript({
 }) {
   const {
     data: lists,
-  } = useShadowingLists();
+  } = useSentenceLists();
   const list = lists?.find(l => l.id === listId) ?? null;
   const {
     data: sentences,
@@ -296,8 +299,13 @@ function ShadowingScript({
 
   const byId = new Map((sentences ?? []).map(s => [s.id, s] as const));
   // For a corrected mine-kind sentence, the fix is what gets shadowed.
+  let skipped = 0;
   const lines = list.sentenceIds.flatMap((id) => {
     const s = byId.get(id);
+    if (s && effectiveShadowable(s) === false) {
+      skipped += 1;
+      return [];
+    }
     return s
       ? [{
         key: s.id,
@@ -315,6 +323,13 @@ function ShadowingScript({
         <h2 className="text-lg font-semibold">Practice script</h2>
         <span className="text-sm text-muted-foreground">{list.name}</span>
       </div>
+      {skipped > 0
+        ? (
+          <p className="text-xs text-muted-foreground">
+            {skipped} {skipped === 1 ? "sentence" : "sentences"} marked not shadowable left out.
+          </p>
+        )
+        : null}
       <ol className="space-y-2">
         {lines.map(line => (
           <li

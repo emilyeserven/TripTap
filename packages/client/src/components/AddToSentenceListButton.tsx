@@ -1,4 +1,4 @@
-import type { ShadowingList } from "@sentence-bank/types";
+import type { SentenceList } from "@sentence-bank/types";
 
 import { useState } from "react";
 
@@ -9,32 +9,32 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  useCreateShadowingList,
-  useShadowingLists,
-  useUpdateShadowingList,
-} from "@/hooks/useShadowingLists";
+  useCreateSentenceList,
+  useSentenceLists,
+  useUpdateSentenceList,
+} from "@/hooks/useSentenceLists";
 
 /**
- * A drop-in control for adding one sentence (any kind) to any number of named shadowing lists.
+ * A drop-in control for adding one sentence (any kind) to any number of named sentence lists.
  * Shows a checkbox per existing list plus an inline "create a list with this sentence in it" field.
  */
-export function AddToShadowingListButton({
+export function AddToSentenceListButton({
   id,
 }: {
   id: string;
 }) {
   const {
     data: lists,
-  } = useShadowingLists();
-  const update = useUpdateShadowingList();
-  const create = useCreateShadowingList();
+  } = useSentenceLists();
+  const update = useUpdateSentenceList();
+  const create = useCreateSentenceList();
   const [open, setOpen] = useState(false);
   const [newName, setNewName] = useState("");
 
-  const isIn = (l: ShadowingList) => l.sentenceIds.includes(id);
+  const isIn = (l: SentenceList) => l.sentenceIds.includes(id);
   const memberOfCount = (lists ?? []).filter(isIn).length;
 
-  const toggle = (l: ShadowingList) => {
+  const toggle = (l: SentenceList) => {
     const next = isIn(l) ? l.sentenceIds.filter(x => x !== id) : [...l.sentenceIds, id];
     update.mutate({
       id: l.id,
@@ -73,8 +73,8 @@ export function AddToShadowingListButton({
       ? "text-primary"
       : "text-muted-foreground"}
           `}
-          aria-label="Add to a shadowing list"
-          title={memberOfCount > 0 ? `In ${memberOfCount} shadowing list(s)` : "Add to a shadowing list"}
+          aria-label="Add to a sentence list"
+          title={memberOfCount > 0 ? `In ${memberOfCount} sentence list(s)` : "Add to a sentence list"}
         >
           <ListPlus className="size-4" />
         </Button>
@@ -83,7 +83,7 @@ export function AddToShadowingListButton({
         className="w-64 space-y-2"
         align="end"
       >
-        <p className="text-xs font-medium text-muted-foreground">Shadowing lists</p>
+        <p className="text-xs font-medium text-muted-foreground">Sentence lists</p>
         {(lists ?? []).length === 0
           ? <p className="text-xs text-muted-foreground">No lists yet — create one below.</p>
           : (lists ?? []).map(l => (

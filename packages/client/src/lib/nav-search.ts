@@ -14,7 +14,7 @@ export interface FilteredNavSection {
  *
  * A section whose own label or description matches keeps every one of its tiles, so searching a
  * heading ("Library", "Collections") shows the whole group rather than nothing. Otherwise tiles are
- * matched on title, description, and route — the route lets a search like "shadowing-lists" or
+ * matched on title, description, and route — the route lets a search like "sentence-lists" or
  * "renshuu" land even when the wording differs. Sections left with no tiles are dropped; an empty
  * query returns everything unchanged.
  */

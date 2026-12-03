@@ -4,11 +4,11 @@ import { buildApp } from "@/app";
 
 // These tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.
 
-test("POST /api/shadowing-lists rejects a payload missing name", async () => {
+test("POST /api/sentence-lists rejects a payload missing name", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "POST",
-    url: "/api/shadowing-lists",
+    url: "/api/sentence-lists",
     payload: {
       notes: "no name here",
     },
@@ -17,11 +17,11 @@ test("POST /api/shadowing-lists rejects a payload missing name", async () => {
   await app.close();
 });
 
-test("POST /api/shadowing-lists rejects a non-uuid in sentenceIds", async () => {
+test("POST /api/sentence-lists rejects a non-uuid in sentenceIds", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "POST",
-    url: "/api/shadowing-lists",
+    url: "/api/sentence-lists",
     payload: {
       name: "Morning drill",
       sentenceIds: ["not-a-uuid"],
@@ -31,11 +31,11 @@ test("POST /api/shadowing-lists rejects a non-uuid in sentenceIds", async () => 
   await app.close();
 });
 
-test("POST /api/shadowing-lists accepts a valid payload (not rejected as invalid)", async () => {
+test("POST /api/sentence-lists accepts a valid payload (not rejected as invalid)", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "POST",
-    url: "/api/shadowing-lists",
+    url: "/api/sentence-lists",
     payload: {
       name: "Morning drill",
       notes: "warm-up sentences",
@@ -47,11 +47,11 @@ test("POST /api/shadowing-lists accepts a valid payload (not rejected as invalid
   await app.close();
 });
 
-test("GET /api/shadowing-lists/:id rejects a non-uuid id", async () => {
+test("GET /api/sentence-lists/:id rejects a non-uuid id", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "GET",
-    url: "/api/shadowing-lists/not-a-uuid",
+    url: "/api/sentence-lists/not-a-uuid",
   });
   assert.equal(res.statusCode, 400);
   await app.close();

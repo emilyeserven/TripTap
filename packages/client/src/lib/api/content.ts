@@ -1,7 +1,7 @@
-/** Bank-content APIs: sentences (all kinds), vocab, sources, and shadowing lists. */
+/** Bank-content APIs: sentences (all kinds), vocab, sources, and sentence lists. */
 import type {
   CreateSentenceInput,
-  CreateShadowingListInput,
+  CreateSentenceListInput,
   CreateSourceInput,
   CreateVocabInput,
   KanjiDetail,
@@ -10,10 +10,11 @@ import type {
   Sentence,
   SentenceImportInput,
   SentenceKind,
-  ShadowingList,
+  ShadowableState,
+  SentenceList,
   Source,
   UpdateSentenceInput,
-  UpdateShadowingListInput,
+  UpdateSentenceListInput,
   UpdateKanjiStatusInput,
   UpdateSourceInput,
   UpdateVocabInput,
@@ -33,7 +34,8 @@ export interface SentenceListFilters {
   writingId?: string;
   captureId?: string;
   needsCorrection?: boolean;
-  shadowingCandidate?: boolean;
+  /** Stored shadowability (`unset` = undecided; does not apply the mine-kind default). */
+  shadowable?: ShadowableState;
 }
 
 /** The query string for a filtered sentence list ("" when unfiltered). */
@@ -46,7 +48,7 @@ function sentenceListQuery(filters: SentenceListFilters = {}): string {
   if (filters.writingId) params.set("writingId", filters.writingId);
   if (filters.captureId) params.set("captureId", filters.captureId);
   if (filters.needsCorrection !== undefined) params.set("needsCorrection", String(filters.needsCorrection));
-  if (filters.shadowingCandidate !== undefined) params.set("shadowingCandidate", String(filters.shadowingCandidate));
+  if (filters.shadowable) params.set("shadowable", filters.shadowable);
   const qs = params.toString();
   return qs ? `?${qs}` : "";
 }
@@ -154,7 +156,7 @@ export const sourcesApi = {
   }),
 };
 
-export const shadowingListsApi = crudApi<ShadowingList, CreateShadowingListInput, UpdateShadowingListInput>("/shadowing-lists");
+export const sentenceListsApi = crudApi<SentenceList, CreateSentenceListInput, UpdateSentenceListInput>("/sentence-lists");
 
 /**
  * The Kanji tracker. Not `crudApi()`: there is nothing to create or delete — the grid is derived

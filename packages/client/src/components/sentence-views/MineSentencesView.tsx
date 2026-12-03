@@ -1,3 +1,5 @@
+import type { ShadowableFilter } from "@/lib/shadowable-filter";
+
 import { useMemo, useState } from "react";
 
 import { Link } from "@tanstack/react-router";
@@ -8,6 +10,7 @@ import { MySentenceCard } from "@/components/MySentenceCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSentences } from "@/hooks/useSentences";
+import { matchesShadowableFilter, SHADOWABLE_FILTER_OPTIONS } from "@/lib/shadowable-filter";
 
 /** The My Sentences view of the unified Sentences page: learner-produced rows + correction flow. */
 export function MineSentencesView({
@@ -23,19 +26,19 @@ export function MineSentencesView({
   });
   const [search, setSearch] = useState("");
   const [onlyNeedsCorrection, setOnlyNeedsCorrection] = useState(needsCorrectionParam ?? false);
-  const [onlyShadowing, setOnlyShadowing] = useState(false);
+  const [shadowableFilter, setShadowableFilter] = useState<ShadowableFilter>("all");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (mySentences ?? []).filter((ms) => {
       if (onlyNeedsCorrection && !ms.needsCorrection) return false;
-      if (onlyShadowing && !ms.shadowingCandidate) return false;
+      if (!matchesShadowableFilter(ms, shadowableFilter)) return false;
       if (!q) return true;
       return ms.text.toLowerCase().includes(q)
         || (ms.translation ?? "").toLowerCase().includes(q)
         || (ms.correction ?? "").toLowerCase().includes(q);
     });
-  }, [mySentences, search, onlyNeedsCorrection, onlyShadowing]);
+  }, [mySentences, search, onlyNeedsCorrection, shadowableFilter]);
 
   const nothing = !isLoading && shown.length === 0;
 
@@ -80,14 +83,24 @@ export function MineSentencesView({
           />
           Needs correction only
         </label>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={onlyShadowing}
-            onChange={e => setOnlyShadowing(e.target.checked)}
-          />
-          Shadowing candidates only
-        </label>
+        <select
+          aria-label="Filter by shadowability"
+          className="
+            rounded-md border bg-background px-2 py-1 text-sm
+            text-muted-foreground
+          "
+          value={shadowableFilter}
+          onChange={e => setShadowableFilter(e.target.value as ShadowableFilter)}
+        >
+          {SHADOWABLE_FILTER_OPTIONS.map(o => (
+            <option
+              key={o.value}
+              value={o.value}
+            >
+              {o.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
