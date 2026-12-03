@@ -4,7 +4,6 @@ import type {
   DeferredLineupItem,
   LearningArea,
   LineupItem,
-  LineupSessionType,
 } from "@sentence-bank/types";
 
 import { newId } from "@/lib/id";
@@ -161,15 +160,5 @@ export function removeItem(items: LineupItem[], id: string): LineupItem[] {
   return items.filter(item => item.id !== id);
 }
 
-/**
- * The route targets each excludable session type produces, used to drop suggestions for excluded
- * activities. Due question sheets deliberately map to no session type — deadlines always surface.
- */
-export const SESSION_TYPE_ROUTES: Record<LineupSessionType, string[]> = {
-  reading: ["/reading-sessions/new"],
-  listening: ["/listening-sessions/new"],
-  shadowing: ["/shadowing/new"],
-  writing: ["/my-writing", "/writing-prompts/$id"],
-  drills: ["/drill-sessions/new"],
-  practice: ["/practice"],
-};
+// Shared with the API (types/src/start-plan.ts).
+export { SESSION_TYPE_ROUTES } from "@sentence-bank/types";

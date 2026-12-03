@@ -7,11 +7,14 @@
 
 export * from "./activity.js";
 export * from "./answer-sheet.js";
+export * from "./answer-sheet-slots.js";
 export * from "./attention.js";
+export * from "./bookmark-resource-tags.js";
 export * from "./ai-lesson.js";
 export * from "./chunk-card.js";
 export * from "./correction.js";
 export * from "./culture-note.js";
+export * from "./daily-question.js";
 export * from "./dialogue.js";
 export * from "./dictionary.js";
 export * from "./rule-group.js";
@@ -45,6 +48,7 @@ export * from "./tatoeba.js";
 export * from "./json-schema.js";
 export * from "./learner-profile.js";
 export * from "./start.js";
+export * from "./start-plan.js";
 export * from "./writing.js";
 export * from "./writing-prompt.js";
 export * from "./xp.js";
