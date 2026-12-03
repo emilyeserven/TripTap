@@ -1,5 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type {
+  StudySettings,
+  UpdateStudySettingsInput,
   AttentionKind,
   AttentionSettings,
   BookmarksSettings,
@@ -315,6 +317,25 @@ export async function updateDictionarySettings(
     await setSetting(DICTIONARY_KEYS.provider, input.provider ?? null);
   }
   return getDictionarySettings();
+}
+
+/** Settings key for the study API's public base URL (absolute links in the LLM daily options). */
+const STUDY_PUBLIC_BASE_URL_KEY = "study.publicBaseUrl";
+
+/** The study API settings. The base URL is not a secret. */
+export async function getStudySettings(): Promise<StudySettings> {
+  const stored = await getSettings([STUDY_PUBLIC_BASE_URL_KEY]);
+  return {
+    publicBaseUrl: stored[STUDY_PUBLIC_BASE_URL_KEY] ?? null,
+  };
+}
+
+/** Tri-state update: `undefined` leaves the value, `""`/`null` clears it. Returns the new view. */
+export async function updateStudySettings(input: UpdateStudySettingsInput): Promise<StudySettings> {
+  if (input.publicBaseUrl !== undefined) {
+    await setSetting(STUDY_PUBLIC_BASE_URL_KEY, input.publicBaseUrl?.trim() || null);
+  }
+  return getStudySettings();
 }
 
 /** Settings key holding the learner profile's goals as one JSON-encoded array. Not a secret. */

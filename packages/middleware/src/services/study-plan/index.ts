@@ -1,0 +1,113 @@
+import type { DailyStudyOptions } from "@sentence-bank/types";
+
+import { buildDailyStudyOptions, calendarDateAt, normalizeBaseUrl } from "@sentence-bank/types";
+
+import { listAnswerSheets } from "@/services/answer-sheets";
+import { listAllSections, listBookmarkResources } from "@/services/bookmarks";
+import { listGrammarNotes } from "@/services/grammar-notes";
+import { listQuestionSheets } from "@/services/question-sheets";
+import {
+  getBookmarksSettings,
+  getLearnerProfile,
+  getStartSettings,
+  getStudySettings,
+} from "@/services/settings";
+import { listWritingPrompts } from "@/services/writing-prompts";
+import { getXpSummary } from "@/services/xp";
+
+/**
+ * Gather everything the Start page's ranker reads — server-side, in one go — and shape it into the
+ * LLM-facing daily options with the shared pure {@link buildDailyStudyOptions}. The bookmarks host is
+ * best-effort: when it's down the options still come back, minus resource picks, with a signal.
+ */
+
+export interface DailyOptionsQuery {
+  /** `Date#getTimezoneOffset()` of the caller (New York in winter = 300). */
+  tzOffsetMinutes: number;
+  /** Override the calendar date (YYYY-MM-DD); defaults to today in the caller's zone. */
+  date?: string;
+  limit: number;
+  /** Used for links when no public base URL is configured (the request's own origin). */
+  fallbackBaseUrl: string;
+}
+
+/** Run a bookmarks call, returning `fallback` (and noting the failure) if the host is unreachable. */
+async function bestEffort<T>(run: () => Promise<T>, fallback: T, failures: string[], label: string): Promise<T> {
+  try {
+    return await run();
+  }
+  catch (err) {
+    failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
+    return fallback;
+  }
+}
+
+export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new Date()): Promise<DailyStudyOptions> {
+  const failures: string[] = [];
+  const [
+    summary,
+    profile,
+    questionSheets,
+    answerSheets,
+    grammarNotes,
+    writingPrompts,
+    bookmarksSettings,
+    startSettings,
+    studySettings,
+    resourceList,
+    sections,
+  ] = await Promise.all([
+    getXpSummary(7, query.tzOffsetMinutes),
+    getLearnerProfile(),
+    listQuestionSheets(),
+    listAnswerSheets(),
+    listGrammarNotes(),
+    listWritingPrompts(),
+    getBookmarksSettings(),
+    getStartSettings(),
+    getStudySettings(),
+    bestEffort(() => listBookmarkResources(), {
+      resources: [],
+      complexityScale: null,
+    }, failures, "resources"),
+    bestEffort(() => listAllSections(), [], failures, "sections"),
+  ]);
+
+  const baseUrl = normalizeBaseUrl(studySettings.publicBaseUrl) || normalizeBaseUrl(query.fallbackBaseUrl);
+  const options = buildDailyStudyOptions({
+    date: query.date ?? calendarDateAt(now, query.tzOffsetMinutes),
+    summary,
+    profile,
+    questionSheets,
+    answerSheets,
+    grammarNotes,
+    writingPrompts,
+    areaTags: bookmarksSettings.learningAreaTags,
+    materialTypeTags: bookmarksSettings.materialTypeTags,
+    sections,
+    resources: resourceList.resources,
+    resourcesById: Object.fromEntries(resourceList.resources.map(r => [r.id, r])),
+    complexityScale: resourceList.complexityScale,
+    startSettings,
+    baseUrl,
+    limit: query.limit,
+    now,
+  }, now);
+
+  if (!studySettings.publicBaseUrl) {
+    options.signals = options.signals.filter(s => s.code !== "no-public-base-url");
+    options.signals.push({
+      code: "no-public-base-url",
+      severity: "info",
+      message: `No Public base URL is set in Settings, so links use ${baseUrl || "relative paths"}.`,
+    });
+  }
+  if (failures.length > 0) {
+    options.signals.push({
+      code: "bookmarks-unavailable",
+      severity: "warn",
+      message: `The bookmarks app didn't answer, so book/video picks are missing (${failures.join("; ")}).`,
+    });
+  }
+  return options;
+}

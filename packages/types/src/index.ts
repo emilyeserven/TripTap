@@ -53,6 +53,8 @@ export * from "./json-schema.js";
 export * from "./learner-profile.js";
 export * from "./start.js";
 export * from "./start-plan.js";
+export * from "./study-options.js";
+export * from "./bookmark-reading.js";
 export * from "./writing.js";
 export * from "./writing-prompt.js";
 export * from "./xp.js";

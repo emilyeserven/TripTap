@@ -8,6 +8,8 @@ import { termUsageRoutes } from "@/routes/term-usage";
 import { aiLessonRoutes } from "@/routes/ai-lessons";
 import { answerSheetRoutes } from "@/routes/answer-sheets";
 import { bookmarksRoutes } from "@/routes/bookmarks";
+import { bookmarkReadingRoutes } from "@/routes/bookmark-reading";
+import { registerStudyCallLog, studyRoutes } from "@/routes/study";
 import { captureRoutes } from "@/routes/captures";
 import { chunkCardsRoutes } from "@/routes/chunk-cards";
 import { correctionsRoutes } from "@/routes/corrections";
@@ -258,6 +260,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           name: "terms",
           description: "Cross-feature usage of a borrowed taxonomy term (tag)",
         },
+        {
+          name: "study",
+          description: "LLM-facing daily study options, answers, and the call log",
+        },
       ],
     },
   });
@@ -265,8 +271,11 @@ export async function buildApp(): Promise<FastifyInstance> {
     routePrefix: "/docs",
   });
 
+  registerStudyCallLog(app);
   await app.register(healthRoutes);
   await app.register(bookmarksRoutes);
+  await app.register(bookmarkReadingRoutes);
+  await app.register(studyRoutes);
   await app.register(dictionaryRoutes);
   await app.register(handwritingRoutes);
   await app.register(tatoebaRoutes);

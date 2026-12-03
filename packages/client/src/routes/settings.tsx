@@ -7,6 +7,7 @@ import { OcrKeysCard } from "@/components/OcrKeysCard";
 import { PracticeBreakdownSkillCard } from "@/components/PracticeBreakdownSkillCard";
 import { RenshuuKeyCard } from "@/components/RenshuuKeyCard";
 import { SkillInstallCard } from "@/components/SkillInstallCard";
+import { StudyApiCard } from "@/components/StudyApiCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { XpRatesCard } from "@/components/XpRatesCard";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -57,6 +58,7 @@ function SettingsPage() {
           <RenshuuKeyCard />
           <DictionaryCard />
           <MediaStorageCard />
+          <StudyApiCard />
         </TabsContent>
         <TabsContent
           value="tagging"
