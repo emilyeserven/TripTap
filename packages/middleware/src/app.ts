@@ -16,6 +16,7 @@ import { tatoebaRoutes } from "@/routes/tatoeba";
 import { dialoguesRoutes } from "@/routes/dialogues";
 import { cultureNoteRoutes } from "@/routes/culture-notes";
 import { cultureTopicRoutes } from "@/routes/culture-topics";
+import { themeRoutes } from "@/routes/themes";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
 import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
@@ -150,6 +151,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "The flat app-internal topic taxonomy culture content is filed under",
         },
         {
+          name: "themes",
+          description: "TripTap's own theme tags (what an item is about), beside the bookmarks channels",
+        },
+        {
           name: "sentence-lists",
           description: "Named collections of shadowing-candidate sentences",
         },
@@ -279,6 +284,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(tutorRoutes);
   await app.register(cultureNoteRoutes);
   await app.register(cultureTopicRoutes);
+  await app.register(themeRoutes);
   await app.register(grammarNoteRoutes);
   await app.register(grammarPointRoutes);
   await app.register(grammarAnalysisRoutes);

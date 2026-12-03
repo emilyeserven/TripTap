@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { NotebookPen, PenLine, TriangleAlert } from "lucide-react";
 
 import { TermCategoryBadges } from "@/components/TermCategoryBadges";
+import { ThemeBadges } from "@/components/ThemeBadges";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -80,6 +81,7 @@ export function MySentenceMetaBadges({
         terms={ms.terms}
         omitCategories={omitCategories}
       />
+      <ThemeBadges ids={ms.themeIds} />
     </div>
   );
 }

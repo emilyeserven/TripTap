@@ -45,6 +45,7 @@ export * from "./text-segments.js";
 export * from "./theory-session.js";
 export * from "./renshuu.js";
 export * from "./tatoeba.js";
+export * from "./theme.js";
 export * from "./json-schema.js";
 export * from "./learner-profile.js";
 export * from "./start.js";
