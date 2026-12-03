@@ -231,3 +231,15 @@ export async function analyzeSentence(
   if (cacheKey) remember(cacheKey, result);
   return result;
 }
+
+/**
+ * Which rules fire in a sentence, ignoring the vetting gate — for internal tooling only (proposing
+ * which rule a grammar point should link to). Never expose this as grammar point output.
+ */
+export async function ruleSlugsIn(
+  sentence: string,
+  tokenizeFn: (text: string) => Promise<AnalyzedToken[]> = tokenize,
+): Promise<Set<string>> {
+  const tokens = await tokenizeFn(normalizeText(sentence));
+  return new Set(findHits(tokens, RULES).map(h => h.rule.slug));
+}

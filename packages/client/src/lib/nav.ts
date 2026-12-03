@@ -45,8 +45,9 @@ import {
  * derived from the sections below, so a new feature is added in exactly one place.
  *
  * The sections answer "what am I doing?", not "what table is this?":
- *   Today     — the queue waiting on you right now.
+ *   Today     — the plan for the day and everything flagged for later.
  *   Practice  — sitting down and doing the work (everything that earns XP).
+ *   Review    — looking back at mistakes: corrections, their patterns, drill statistics.
  *   Knowledge — the reference bank the practice builds up.
  *   Material  — where the study material comes from.
  *   Setup     — moving data in and out, and how the app is wired up.
@@ -100,7 +101,10 @@ export const startSomething: NavDestination = {
     "See your XP per learning area and get a recommendation for what to practice next.",
 };
 
-/** The backlogs that are waiting on you — the first thing to look at when you sit down. */
+/**
+ * The first thing to look at when you sit down. The sidebar draws this section without a heading:
+ * `startSomething` is its big button, and the rest sit directly under it — so "Today" appears once.
+ */
 const todaySection: NavSection = {
   label: "Today",
   description: "What's waiting on you right now.",
@@ -112,32 +116,6 @@ const todaySection: NavSection = {
       icon: InboxIcon,
       description: "Everything you flagged for later — corrections, grading, words, flashcards.",
     },
-    {
-      title: "Mistake Review",
-      to: "/corrections",
-      icon: ListChecksIcon,
-      description: "Work through the corrections you've been given.",
-      children: [
-        {
-          title: "Triage",
-          to: "/corrections/triage",
-          icon: SpellCheckIcon,
-          description: "Sort new corrections into the rules you want to fix.",
-        },
-        {
-          title: "Error Log",
-          to: "/corrections/log",
-          icon: ScrollTextIcon,
-          description: "Every correction you've logged, in one place.",
-        },
-        {
-          title: "Contrast sets",
-          to: "/corrections/groups",
-          icon: LayersIcon,
-          description: "Contrast sets and phrase cards built from mistakes that keep coming back.",
-        },
-      ],
-    },
   ],
 };
 
@@ -146,12 +124,6 @@ const practiceSection: NavSection = {
   label: "Practice",
   description: "Sit down and do the work.",
   items: [
-    {
-      title: "Capture",
-      to: "/capture",
-      icon: CameraIcon,
-      description: "Snap or paste text and run it through OCR to mine sentences.",
-    },
     {
       title: "Reading & Writing",
       to: "/reading-writing",
@@ -197,12 +169,6 @@ const practiceSection: NavSection = {
           description: "Repeat audio to sharpen pronunciation and rhythm.",
         },
         {
-          title: "Sentence Lists",
-          to: "/sentence-lists",
-          icon: ListMusicIcon,
-          description: "Named collections of sentences, ready to practise as a shadowing session.",
-        },
-        {
           title: "Dialogues",
           to: "/dialogues",
           icon: MessagesSquareIcon,
@@ -234,12 +200,6 @@ const practiceSection: NavSection = {
           icon: FolderTreeIcon,
           description: "The reasons you tag drill mistakes with.",
         },
-        {
-          title: "Statistics",
-          to: "/drill-sessions/stats",
-          icon: ChartColumnIcon,
-          description: "See which mistakes keep coming back.",
-        },
       ],
     },
     {
@@ -247,6 +207,60 @@ const practiceSection: NavSection = {
       to: "/theory-sessions",
       icon: BrainIcon,
       description: "Sit down with a grammar or theory topic and take notes.",
+    },
+    {
+      title: "Tutor Lessons",
+      to: "/lessons",
+      icon: BookAIcon,
+      description: "Records of your tutoring lessons.",
+      children: [
+        {
+          title: "Start Lesson",
+          to: "/lessons/new",
+          icon: NotebookPenIcon,
+          description: "Write up a tutoring lesson while it's still fresh.",
+        },
+      ],
+    },
+  ],
+};
+
+/** Looking back at what went wrong — corrections from people, and the patterns in your drills. */
+const reviewSection: NavSection = {
+  label: "Review",
+  description: "Look back at your mistakes and what they have in common.",
+  items: [
+    {
+      title: "Mistake Review",
+      to: "/corrections",
+      icon: ListChecksIcon,
+      description: "Work through the corrections you've been given.",
+      children: [
+        {
+          title: "Triage",
+          to: "/corrections/triage",
+          icon: SpellCheckIcon,
+          description: "Sort new corrections into the rules you want to fix.",
+        },
+        {
+          title: "Error Log",
+          to: "/corrections/log",
+          icon: ScrollTextIcon,
+          description: "Every correction you've logged, in one place.",
+        },
+        {
+          title: "Contrast sets",
+          to: "/corrections/groups",
+          icon: LayersIcon,
+          description: "Contrast sets and phrase cards built from mistakes that keep coming back.",
+        },
+      ],
+    },
+    {
+      title: "Drill statistics",
+      to: "/drill-sessions/stats",
+      icon: ChartColumnIcon,
+      description: "See which drill mistakes keep coming back.",
     },
   ],
 };
@@ -269,6 +283,12 @@ const knowledgeSection: NavSection = {
           to: "/themes",
           icon: TagsIcon,
           description: "Manage the themes your sentences are tagged with.",
+        },
+        {
+          title: "Sentence Lists",
+          to: "/sentence-lists",
+          icon: ListMusicIcon,
+          description: "Named collections of sentences of any kind, to shadow or just keep together.",
         },
       ],
     },
@@ -319,6 +339,26 @@ const materialSection: NavSection = {
       description: "The books, shows, and articles you're working through.",
     },
     {
+      title: "AI Lessons",
+      to: "/ai-lessons",
+      icon: GraduationCapIcon,
+      description: "AI Lesson notes and material to draw from.",
+    },
+    {
+      title: "Captures",
+      to: "/captures",
+      icon: ImagesIcon,
+      description: "Everything you've captured, ready to process.",
+      children: [
+        {
+          title: "Capture",
+          to: "/capture",
+          icon: CameraIcon,
+          description: "Snap or paste text and run it through OCR to mine sentences.",
+        },
+      ],
+    },
+    {
       // The local free-text provenance table for sentences, kept a sibling of Resources rather than
       // nested under it: /collections is the bookmarks-backed browser and never links here, and a
       // hub may only own children it actually surfaces. The rename off "Sources" separates the two.
@@ -328,36 +368,10 @@ const materialSection: NavSection = {
       description: "Where your sentences come from — books, shows, articles.",
     },
     {
-      title: "Tutor Lessons",
-      to: "/lessons",
-      icon: BookAIcon,
-      description: "Records of your tutoring lessons.",
-      children: [
-        {
-          title: "Start Lesson",
-          to: "/lessons/new",
-          icon: NotebookPenIcon,
-          description: "Write up a tutoring lesson while it's still fresh.",
-        },
-      ],
-    },
-    {
-      title: "AI Lessons",
-      to: "/ai-lessons",
-      icon: GraduationCapIcon,
-      description: "AI Lesson notes and material to draw from.",
-    },
-    {
       title: "Tutors",
       to: "/tutors",
       icon: UserRoundIcon,
       description: "The tutors you take lessons with.",
-    },
-    {
-      title: "Captures",
-      to: "/captures",
-      icon: ImagesIcon,
-      description: "Everything you've captured, ready to process.",
     },
   ],
 };
@@ -416,10 +430,11 @@ export const navFooterItems: readonly NavDestination[] = [
   },
 ];
 
-/** The sections the sidebar lists below its Today button, in order. */
+/** The sidebar's sections, in order. The first is Today, which the sidebar folds into its button. */
 export const navSections: readonly NavSection[] = [
   todaySection,
   practiceSection,
+  reviewSection,
   knowledgeSection,
   materialSection,
   setupSection,

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Tags } from "lucide-react";
+import { ListMusic, Tags } from "lucide-react";
 
 import { AllSentencesView } from "@/components/sentence-views/AllSentencesView";
 import { BankSentencesView } from "@/components/sentence-views/BankSentencesView";
@@ -103,16 +103,28 @@ function SentencesPage() {
             ))}
           </TabsList>
         </Tabs>
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-        >
-          <Link to="/themes">
-            <Tags className="size-4" />
-            Manage themes
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+          >
+            <Link to="/sentence-lists">
+              <ListMusic className="size-4" />
+              Sentence lists
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+          >
+            <Link to="/themes">
+              <Tags className="size-4" />
+              Manage themes
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {view === "bank" ? <BankSentencesView sourceParam={source} /> : null}

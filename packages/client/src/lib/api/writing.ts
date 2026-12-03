@@ -15,6 +15,8 @@ import type {
   GrammarNote,
   GrammarPoint,
   GrammarPointStatus,
+  GrammarRuleSummary,
+  RuleLinkSuggestion,
   CreateGrammarNoteInput,
   UpdateGrammarNoteInput,
   UpdateGrammarPointInput,
@@ -76,6 +78,10 @@ export const grammarPointsApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
+  /** Every analyzer rule, with the settled points linked to it. */
+  rules: () => request<GrammarRuleSummary[]>("/grammar/rules"),
+  /** A proposed analyzer rule for every settled point (read-only; apply with `update`). */
+  ruleLinkSuggestions: () => request<RuleLinkSuggestion[]>("/grammar/rule-links/suggestions"),
   condenseExport: () => request<GrammarCondenseExport>("/grammar-points/condense/export"),
   condenseApply: (decisions: CondenseDecision[]) =>
     request<ApplyCondenseResult>("/grammar-points/condense/apply", {

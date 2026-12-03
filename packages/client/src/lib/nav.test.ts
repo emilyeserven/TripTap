@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { allNavSections, navFooterItems, navSections, sectionTiles } from "./nav";
+import { allNavSections, navFooterItems, navSections, sectionTiles, startSomething } from "./nav";
 import { filterNavSections } from "./nav-search";
 
 const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -142,8 +142,22 @@ describe("nav sections", () => {
     }
   });
 
-  it("leads with Today so the backlogs sit under Start Something", () => {
+  it("leads with Today, whose page is the sidebar's button", () => {
+    // The sidebar folds the first section into its Today button, so it must be Today and must
+    // carry something besides the button's own page.
     expect(sections[0]?.label).toBe("Today");
+    expect(sections[0]?.items[0]).toBe(startSomething);
+    expect(sections[0]?.items.length).toBeGreaterThan(1);
+  });
+
+  it("groups the sidebar into the six sections", () => {
+    expect(sections.map(s => s.label))
+      .toEqual(["Today", "Practice", "Review", "Knowledge", "Material", "Setup"]);
+  });
+
+  it("keeps looking back at mistakes out of Today and Practice", () => {
+    const review = sections.find(s => s.label === "Review");
+    expect(review?.items.map(item => item.to)).toEqual(["/corrections", "/drill-sessions/stats"]);
   });
 
   it("keeps section labels unique", () => {

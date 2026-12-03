@@ -1,4 +1,4 @@
-import type { NavDestination, NavParent } from "@/lib/nav";
+import type { NavDestination, NavEntry, NavParent } from "@/lib/nav";
 import type * as React from "react";
 
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -146,6 +146,57 @@ function NavSection({
   );
 }
 
+/**
+ * One row per entry. A parent with its own page is one plain row: its hub page is where the
+ * children live. Only grouping-only parents, which have no page to link from, expand here.
+ */
+function NavRows({
+  items,
+  pathname,
+}: {
+  items: readonly NavEntry[];
+  pathname: string;
+}) {
+  return (
+    <>
+      {items.map((item) => {
+        if (!("children" in item)) {
+          return (
+            <NavItem
+              key={item.to}
+              item={item}
+              pathname={pathname}
+            />
+          );
+        }
+        return item.to
+          ? (
+            <NavItem
+              key={item.to}
+              item={{
+                title: item.title,
+                to: item.to,
+                icon: item.icon,
+              }}
+              pathname={pathname}
+            />
+          )
+          : (
+            <NavNestedItem
+              key={item.title}
+              item={item}
+              pathname={pathname}
+            />
+          );
+      })}
+    </>
+  );
+}
+
+/** The first section is Today; its button is drawn separately, so it is dropped from the rows. */
+const [todaySection, ...restSections] = navSections;
+const todayRows = (todaySection?.items ?? []).filter(item => item.to !== startSomething.to);
+
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const pathname = useRouterState({
     select: state => state.location.pathname,
@@ -194,7 +245,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Primary action — the Today page is its own top-level link. */}
+        {/* The Today section: its page is the big button, so the word appears once. */}
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -241,48 +292,24 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            {/* The rest of the Today section sits right under its button, with no heading. */}
+            <NavRows
+              items={todayRows}
+              pathname={pathname}
+            />
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Today first — the backlogs waiting on you sit directly below the Today button. */}
-        {navSections.map(section => (
+        {restSections.map(section => (
           <NavSection
             key={section.label}
             label={section.label}
           >
             <SidebarMenu>
-              {section.items.map((item) => {
-                // A parent with its own page is one plain row: its hub page is where the children
-                // live. Only grouping-only parents, which have no page to link from, expand here.
-                if ("children" in item) {
-                  return item.to
-                    ? (
-                      <NavItem
-                        key={item.to}
-                        item={{
-                          title: item.title,
-                          to: item.to,
-                          icon: item.icon,
-                        }}
-                        pathname={pathname}
-                      />
-                    )
-                    : (
-                      <NavNestedItem
-                        key={item.title}
-                        item={item}
-                        pathname={pathname}
-                      />
-                    );
-                }
-                return (
-                  <NavItem
-                    key={item.to}
-                    item={item}
-                    pathname={pathname}
-                  />
-                );
-              })}
+              <NavRows
+                items={section.items}
+                pathname={pathname}
+              />
             </SidebarMenu>
           </NavSection>
         ))}
