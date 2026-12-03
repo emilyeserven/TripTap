@@ -43,6 +43,7 @@ import { sourceRoutes } from "@/routes/sources";
 import { theorySessionRoutes } from "@/routes/theory-sessions";
 import { tutorRoutes } from "@/routes/tutors";
 import { vocabRoutes } from "@/routes/vocab";
+import { vocabQueueRoutes } from "@/routes/vocab-queue";
 import { writingRoutes } from "@/routes/writings";
 import { writingPromptRoutes } from "@/routes/writing-prompts";
 import { xpRoutes } from "@/routes/xp";
@@ -218,6 +219,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "Standalone vocabulary bank",
         },
         {
+          name: "vocab-queue",
+          description: "The Renshuu vocabulary queue: offer, mark added, eject/restore, blocklist",
+        },
+        {
           name: "parse-templates",
           description: "Saved capture-parsing templates",
         },
@@ -294,6 +299,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(chunkCardsRoutes);
   await app.register(sourceRoutes);
   await app.register(vocabRoutes);
+  await app.register(vocabQueueRoutes);
   await app.register(captureRoutes);
   await app.register(parseTemplateRoutes);
   await app.register(aiLessonRoutes);
