@@ -260,7 +260,30 @@ test("GET /api/sentences accepts the lineage and state filters", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "GET",
-    url: "/api/sentences?derivedFromId=6f1f2f60-0000-4000-8000-000000000000&needsCorrection=true&shadowingCandidate=false",
+    url: "/api/sentences?derivedFromId=6f1f2f60-0000-4000-8000-000000000000&needsCorrection=true&shadowable=unset",
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});
+
+test("GET /api/sentences rejects an unknown shadowable state", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "GET",
+    url: "/api/sentences?shadowable=maybe",
+  });
+  assert.equal(res.statusCode, 400);
+  await app.close();
+});
+
+test("PATCH /api/sentences/:id accepts clearing shadowable back to undecided", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/api/sentences/6f1f2f60-0000-4000-8000-000000000000",
+    payload: {
+      shadowable: null,
+    },
   });
   assert.notEqual(res.statusCode, 400);
   await app.close();

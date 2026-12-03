@@ -1,35 +1,39 @@
-import type { Sentence, ShadowingList } from "@sentence-bank/types";
+import type { Sentence, SentenceList } from "@sentence-bank/types";
 
+import { effectiveShadowable } from "@sentence-bank/types";
 import { Link } from "@tanstack/react-router";
 import { Repeat2, Volume2, X } from "lucide-react";
 
 import { speak } from "@/components/ai-lesson/speak";
+import { ShadowableToggle } from "@/components/ShadowableToggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useUpdateSentenceList } from "@/hooks/useSentenceLists";
 import { useSentences } from "@/hooks/useSentences";
-import { useUpdateShadowingList } from "@/hooks/useShadowingLists";
 
 interface Member {
   id: string;
   text: string;
   translation: string | null;
+  sentence: Sentence;
 }
 
 /**
- * Read-only view of a shadowing list: its notes plus every member sentence, resolved from the
- * unified sentences store (any kind — for a corrected mine-kind sentence the fix is what gets
- * shadowed). Each row can be removed from the list (which PATCHes the list's id array); ids that no
+ * View of a sentence list: its notes plus every member sentence, resolved from the
+ * unified sentences store (any kind — for a corrected mine-kind sentence the fix is what is shown and
+ * shadowed). Each row carries its shadowable picker; "Practice this list" appears once at least one
+ * member is shadowable (the session's script skips the rest). Each row can be removed from the list (which PATCHes the list's id array); ids that no
  * longer resolve are silently dropped.
  */
-export function ShadowingListView({
+export function SentenceListView({
   list,
 }: {
-  list: ShadowingList;
+  list: SentenceList;
 }) {
   const {
     data: sentences,
   } = useSentences();
-  const update = useUpdateShadowingList();
+  const update = useUpdateSentenceList();
 
   const byId = new Map((sentences ?? []).map(s => [s.id, s] as const));
 
@@ -40,7 +44,9 @@ export function ShadowingListView({
       id: s.id,
       text: s.correction?.trim() ? s.correction : s.text,
       translation: s.translation,
+      sentence: s,
     }));
+  const shadowableCount = members.filter(m => effectiveShadowable(m.sentence) !== false).length;
 
   const removeMember = (id: string) => {
     update.mutate({
@@ -57,13 +63,16 @@ export function ShadowingListView({
         <div>
           <h1 className="text-2xl font-bold">{list.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {members.length} {members.length === 1 ? "sentence" : "sentences"} to shadow
+            {members.length} {members.length === 1 ? "sentence" : "sentences"}
+            {shadowableCount < members.length
+              ? ` · ${shadowableCount} shadowable`
+              : null}
           </p>
           {list.notes
             ? <p className="mt-2 text-sm whitespace-pre-wrap">{list.notes}</p>
             : null}
         </div>
-        {members.length > 0
+        {shadowableCount > 0
           ? (
             <Button asChild>
               <Link
@@ -92,7 +101,7 @@ export function ShadowingListView({
               Sentences
             </Link>
             {" "}
-            page using the “Add to shadowing list” button on a card.
+            page using the “Add to sentence list” button on a card.
           </p>
         )
         : (
@@ -119,16 +128,19 @@ export function ShadowingListView({
                         : null}
                     </div>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="size-8 shrink-0 text-muted-foreground"
-                    aria-label="Remove from this list"
-                    disabled={update.isPending}
-                    onClick={() => removeMember(m.id)}
-                  >
-                    <X className="size-4" />
-                  </Button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <ShadowableToggle sentence={m.sentence} />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-8 shrink-0 text-muted-foreground"
+                      aria-label="Remove from this list"
+                      disabled={update.isPending}
+                      onClick={() => removeMember(m.id)}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

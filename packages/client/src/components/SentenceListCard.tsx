@@ -1,15 +1,15 @@
-import type { ShadowingList } from "@sentence-bank/types";
+import type { SentenceList } from "@sentence-bank/types";
 
 import { Link } from "@tanstack/react-router";
 import { Headphones } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 
-/** Compact list-item for one shadowing list: name link, member count, and a snippet of notes. */
-export function ShadowingListCard({
+/** Compact list-item for one sentence list: name link, member count, and a snippet of notes. */
+export function SentenceListCard({
   list,
 }: {
-  list: ShadowingList;
+  list: SentenceList;
 }) {
   const count = list.sentenceIds.length;
   return (
@@ -17,7 +17,7 @@ export function ShadowingListCard({
       <CardContent className="space-y-2 p-4">
         <div className="flex items-start justify-between gap-2">
           <Link
-            to="/shadowing-lists/$id"
+            to="/sentence-lists/$id"
             params={{
               id: list.id,
             }}

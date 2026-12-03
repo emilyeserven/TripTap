@@ -556,10 +556,15 @@
           },
           {
             "schema": {
-              "type": "boolean"
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unset"
+              ]
             },
             "in": "query",
-            "name": "shadowingCandidate",
+            "name": "shadowable",
             "required": false
           }
         ],
@@ -705,8 +710,11 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                     }
                   },
-                  "shadowingCandidate": {
-                    "type": "boolean"
+                  "shadowable": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
                   "needsCorrection": {
                     "type": "boolean"
@@ -1173,8 +1181,11 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                     }
                   },
-                  "shadowingCandidate": {
-                    "type": "boolean"
+                  "shadowable": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   },
                   "needsCorrection": {
                     "type": "boolean"
@@ -1768,8 +1779,11 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                           }
                         },
-                        "shadowingCandidate": {
-                          "type": "boolean"
+                        "shadowable": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
                         },
                         "needsCorrection": {
                           "type": "boolean"
@@ -4963,7 +4977,7 @@
                   "countsTowardXp": {
                     "type": "boolean"
                   },
-                  "shadowingListId": {
+                  "sentenceListId": {
                     "type": [
                       "string",
                       "null"
@@ -5302,7 +5316,7 @@
                   "countsTowardXp": {
                     "type": "boolean"
                   },
-                  "shadowingListId": {
+                  "sentenceListId": {
                     "type": [
                       "string",
                       "null"
@@ -5398,10 +5412,10 @@
         }
       }
     },
-    "/api/shadowing-lists": {
+    "/api/sentence-lists": {
       "get": {
         "tags": [
-          "shadowing-lists"
+          "sentence-lists"
         ],
         "responses": {
           "200": {
@@ -5411,7 +5425,7 @@
       },
       "post": {
         "tags": [
-          "shadowing-lists"
+          "sentence-lists"
         ],
         "requestBody": {
           "required": true,
@@ -5454,10 +5468,10 @@
         }
       }
     },
-    "/api/shadowing-lists/{id}": {
+    "/api/sentence-lists/{id}": {
       "get": {
         "tags": [
-          "shadowing-lists"
+          "sentence-lists"
         ],
         "parameters": [
           {
@@ -5478,7 +5492,7 @@
       },
       "patch": {
         "tags": [
-          "shadowing-lists"
+          "sentence-lists"
         ],
         "requestBody": {
           "required": true,
@@ -5530,7 +5544,7 @@
       },
       "delete": {
         "tags": [
-          "shadowing-lists"
+          "sentence-lists"
         ],
         "parameters": [
           {
@@ -8266,6 +8280,91 @@
             "required": true
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/grammar/analyze-sentence": {
+      "get": {
+        "tags": [
+          "grammar-analysis"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "in": "query",
+            "name": "sentence",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "in": "query",
+            "name": "context",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "in": "query",
+            "name": "minConfidence",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "grammar-analysis"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sentence"
+                ],
+                "properties": {
+                  "sentence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "context": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "minConfidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Default Response"
@@ -15042,6 +15141,10 @@
       "description": "Multi-speaker scripts rendered as chat transcripts"
     },
     {
+      "name": "grammar-analysis",
+      "description": "Deterministic grammar-pattern parser; returns only vetted grammar points"
+    },
+    {
       "name": "kanji",
       "description": "Per-character view of the learner's corpus, derived on read"
     },
@@ -15082,7 +15185,7 @@
       "description": "The flat app-internal topic taxonomy culture content is filed under"
     },
     {
-      "name": "shadowing-lists",
+      "name": "sentence-lists",
       "description": "Named collections of shadowing-candidate sentences"
     },
     {

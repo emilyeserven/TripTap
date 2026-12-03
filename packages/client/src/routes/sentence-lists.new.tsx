@@ -1,16 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
-import { ShadowingListForm } from "@/components/ShadowingListForm";
+import { SentenceListForm } from "@/components/SentenceListForm";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-export const Route = createFileRoute("/shadowing-lists/new")({
-  component: NewShadowingListPage,
+export const Route = createFileRoute("/sentence-lists/new")({
+  component: NewSentenceListPage,
 });
 
-function NewShadowingListPage() {
-  usePageTitle("New shadowing list");
+function NewSentenceListPage() {
+  usePageTitle("New sentence list");
   const navigate = useNavigate();
 
   return (
@@ -20,15 +20,15 @@ function NewShadowingListPage() {
         variant="ghost"
         size="sm"
       >
-        <Link to="/shadowing-lists">
+        <Link to="/sentence-lists">
           <ArrowLeft className="size-4" />
-          All shadowing lists
+          All sentence lists
         </Link>
       </Button>
-      <ShadowingListForm
+      <SentenceListForm
         onSuccess={id =>
           navigate({
-            to: "/shadowing-lists/$id",
+            to: "/sentence-lists/$id",
             params: {
               id,
             },

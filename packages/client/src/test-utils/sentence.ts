@@ -22,7 +22,7 @@ export function makeSentence(overrides: Partial<Sentence> = {}): Sentence {
     notes: null,
     tags: null,
     terms: null,
-    shadowingCandidate: false,
+    shadowable: null,
     needsCorrection: false,
     correction: null,
     writingId: null,

@@ -57,7 +57,7 @@ export interface BasketSentence {
   reading: FuriToken[] | null;
   /**
    * Which table the id belongs to. Absent on items persisted before this field existed, which is
-   * treated as "unknown" — the shadowing-list door skips those rather than storing an id that would
+   * treated as "unknown" — the sentence-list door skips those rather than storing an id that would
    * never resolve.
    */
   source?: BasketSource;

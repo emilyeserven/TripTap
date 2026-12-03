@@ -142,8 +142,10 @@ export const sentences = pgTable("sentences", {
   audioMime: text("audio_mime"),
   imageKey: text("image_key"),
   imageMime: text("image_mime"),
-  // Marked by the learner as a good sentence to shadow (practise aloud).
-  shadowingCandidate: boolean("shadowing_candidate").notNull().default(false),
+  // Whether the learner judged this a good sentence to shadow (practise aloud): true = shadowable,
+  // false = not (e.g. unnatural phrasing), null = not decided yet. See `effectiveShadowable` in
+  // `types/src/shadowable.ts` for how an unset mine-kind row is read.
+  shadowable: boolean("shadowable"),
   // Learner-produced text starts as "needs review". The DB default is false (safe for bank rows and
   // raw inserts); the service flips the default to true when creating mine/practice rows.
   needsCorrection: boolean("needs_correction").notNull().default(false),
@@ -531,9 +533,9 @@ export const shadowingSessions = pgTable("shadowing_sessions", {
   learningArea: text("learning_area").$type<LearningArea>(),
   // When false the session earns no XP — sourced rather than produced work.
   countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
-  // The shadowing list whose sentences serve as this session's practice script; null for ad-hoc
-  // sessions. (Lazy reference: shadowingLists is declared later in this file.)
-  shadowingListId: uuid("shadowing_list_id").references((): AnyPgColumn => shadowingLists.id, {
+  // The sentence list whose sentences serve as this session's practice script; null for ad-hoc
+  // sessions. (Lazy reference: sentenceLists is declared later in this file.)
+  sentenceListId: uuid("shadowing_list_id").references((): AnyPgColumn => sentenceLists.id, {
     onDelete: "set null",
   }),
   createdAt: timestamp("created_at", {
@@ -619,10 +621,11 @@ export type TutorRow = typeof tutors.$inferSelect;
 export type NewTutorRow = typeof tutors.$inferInsert;
 
 /**
- * `shadowing_lists` — named collections of shadowing-candidate sentences. Membership is stored inline
- * as one jsonb id array (many-to-many into the unified `sentences` table, any kind).
+ * `shadowing_lists` — "Sentence Lists": named collections of sentences (any kind). Membership is
+ * stored inline as one jsonb id array (many-to-many into the unified `sentences` table). The table
+ * keeps its original name; shadowability is a per-sentence property (`sentences.shadowable`).
  */
-export const shadowingLists = pgTable("shadowing_lists", {
+export const sentenceLists = pgTable("shadowing_lists", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   notes: text("notes"),
@@ -635,8 +638,8 @@ export const shadowingLists = pgTable("shadowing_lists", {
   }).notNull().defaultNow(),
 });
 
-export type ShadowingListRow = typeof shadowingLists.$inferSelect;
-export type NewShadowingListRow = typeof shadowingLists.$inferInsert;
+export type SentenceListRow = typeof sentenceLists.$inferSelect;
+export type NewSentenceListRow = typeof sentenceLists.$inferInsert;
 
 /**
  * `grammar_notes` — a rich, personal write-up of a single grammar *usage*, keyed to one tag from the

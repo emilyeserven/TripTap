@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
-import { useShadowingLists } from "@/hooks/useShadowingLists";
+import { useSentenceLists } from "@/hooks/useSentenceLists";
 import {
   useCreateShadowingSession,
   useUpdateShadowingSession,
@@ -61,7 +61,7 @@ export function ShadowingSessionForm({
   onSuccess?: (id: string) => void;
   /** Seed a brand-new session from a bookmark (e.g. from the Resources page); ignored when editing. */
   initialBookmark?: SeedBookmark;
-  /** Link a brand-new session to a shadowing list to practise from; ignored when editing. */
+  /** Link a brand-new session to a sentence list to practise from; ignored when editing. */
   initialListId?: string;
 }) {
   const create = useCreateShadowingSession();
@@ -103,12 +103,12 @@ export function ShadowingSessionForm({
   const [countsTowardXp, setCountsTowardXp] = useState(session?.countsTowardXp ?? true);
 
   // The linked list is fixed at creation (or carried through an edit); resolve its name for display.
-  const shadowingListId = session?.shadowingListId ?? initialListId ?? null;
+  const sentenceListId = session?.sentenceListId ?? initialListId ?? null;
   const {
-    data: shadowingLists,
-  } = useShadowingLists();
-  const linkedList = shadowingListId
-    ? shadowingLists?.find(l => l.id === shadowingListId) ?? null
+    data: sentenceLists,
+  } = useSentenceLists();
+  const linkedList = sentenceListId
+    ? sentenceLists?.find(l => l.id === sentenceListId) ?? null
     : null;
 
   // Seed an empty title from the list name once it resolves, so "Practice this list" is one click.
@@ -148,7 +148,7 @@ export function ShadowingSessionForm({
       defaultGapMs,
       segments: segments.length > 0 ? segments : null,
       entries: session?.entries ?? null,
-      shadowingListId,
+      sentenceListId,
     };
     const saved = editing
       ? await update.mutateAsync({

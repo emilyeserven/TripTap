@@ -196,10 +196,10 @@ const practiceSection: NavSection = {
           description: "Repeat audio to sharpen pronunciation and rhythm.",
         },
         {
-          title: "Shadowing Lists",
-          to: "/shadowing-lists",
+          title: "Sentence Lists",
+          to: "/sentence-lists",
           icon: ListMusicIcon,
-          description: "Line up the clips you want to shadow in one sitting.",
+          description: "Named collections of sentences, ready to practise as a shadowing session.",
         },
         {
           title: "Dialogues",
