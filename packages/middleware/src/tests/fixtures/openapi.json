@@ -8529,6 +8529,30 @@
         }
       }
     },
+    "/api/grammar/rules": {
+      "get": {
+        "tags": [
+          "grammar-analysis"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/grammar/rule-links/suggestions": {
+      "get": {
+        "tags": [
+          "grammar-analysis"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/kanji": {
       "get": {
         "tags": [
