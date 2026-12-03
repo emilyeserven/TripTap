@@ -38,6 +38,7 @@ function toGrammarPoint(row: GrammarPointRow): GrammarPoint {
     tagId: row.tagId,
     tagName: row.tagName,
     renshuuGrammarId: row.renshuuGrammarId,
+    ruleSlug: row.ruleSlug,
     origin: row.origin,
     status: row.status,
     mergedIntoId: row.mergedIntoId,

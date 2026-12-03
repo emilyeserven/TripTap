@@ -666,6 +666,9 @@ export const grammarPoints = pgTable("grammar_points", {
   tagName: text("tag_name"),
   // The matching grammar entry on renshuu.org, stored so it never has to be looked up again.
   renshuuGrammarId: text("renshuu_grammar_id"),
+  // The sentence analyzer's rule for this point, when one exists — the join between "the analyzer
+  // matched rule X" and the learner's write-up of it. Null for points no rule covers.
+  ruleSlug: text("rule_slug"),
   origin: text("origin").$type<GrammarPointOrigin>().notNull(),
   status: text("status").$type<GrammarPointStatus>().notNull().default("new"),
   mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => grammarPoints.id, {

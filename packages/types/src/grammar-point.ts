@@ -68,6 +68,8 @@ export interface GrammarPoint {
    * looked up there again.
    */
   renshuuGrammarId: string | null;
+  /** The sentence analyzer's rule slug for this point, when a rule covers it; else null. */
+  ruleSlug: string | null;
   origin: GrammarPointOrigin;
   status: GrammarPointStatus;
   /** The point this one was folded into (`status: "merged"`), else null. */
@@ -92,6 +94,7 @@ export const updateGrammarPointSchema = z.object({
   tagId: z.string().min(1).nullable(),
   tagName: z.string().min(1).nullable(),
   renshuuGrammarId: z.string().min(1).nullable(),
+  ruleSlug: z.string().min(1).nullable(),
   // "merged" is reachable only through the condensing pass, which also sets `mergedIntoId`.
   status: z.enum(["settled", "new", "dropped"]),
 }).partial();

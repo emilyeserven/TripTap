@@ -8234,6 +8234,13 @@
                     ],
                     "minLength": 1
                   },
+                  "ruleSlug": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1
+                  },
                   "status": {
                     "type": "string",
                     "enum": [

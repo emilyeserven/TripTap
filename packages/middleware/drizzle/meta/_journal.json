@@ -603,6 +603,13 @@
       "when": 1796322853607,
       "tag": "0085_grammar_points_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796323454699,
+      "tag": "0086_grammar_points_rule_slug",
+      "breakpoints": true
     }
   ]
 }
