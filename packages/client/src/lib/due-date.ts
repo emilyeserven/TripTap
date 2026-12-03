@@ -1,12 +1,9 @@
+// Shared with the API (types/src/start-plan.ts).
+export { isDueSoon } from "@sentence-bank/types";
+
 /** True when a due date (ISO string) is in the past relative to `now`. */
 export function isOverdue(dueDate: string, now: Date): boolean {
   return new Date(dueDate).getTime() < now.getTime();
-}
-
-/** True when a due date has passed, or falls within the next `days` days. */
-export function isDueSoon(dueDate: string, now: Date, days: number): boolean {
-  const horizon = now.getTime() + days * 24 * 60 * 60 * 1000;
-  return new Date(dueDate).getTime() <= horizon;
 }
 
 /** Short human-readable date for a due-date badge, e.g. "Aug 1, 2026". */
