@@ -1,7 +1,9 @@
 import type { GrammarRule, TokenTest } from "@/services/grammar-analysis/dsl";
 
 /**
- * Phase-1 rules: common N5–N4 points whose form alone identifies them, so no sense scoring is needed.
+ * Phase-1 rules: common points (N5 through N2) whose form alone identifies them, so no sense scoring
+ * is needed. JLPT level is not a gate: the goal is a rule for every settled grammar point, at any
+ * level, and this set is just the frequent starting batch.
  * Polysemous forms (は/が, 〜られる, 〜ている's aspects, 〜のだ, 〜そう) arrive with the phase-2 sense
  * scorer; `te-iru` is matched here as one point and split into senses there.
  *
@@ -47,6 +49,51 @@ const NEGATIVE_END: TokenTest[] = [
     optional: true,
   },
 ];
+
+/** A non-independent noun (ところ, うち, たび…) followed by a particle, e.g. 〜うちに. */
+function nounParticle(
+  slug: string,
+  title: string,
+  noun: string,
+  particle: string | RegExp,
+  optionalParticle = false,
+): GrammarRule {
+  return {
+    slug,
+    title,
+    patterns: [[
+      {
+        lemma: noun,
+        pos: "noun",
+        feature: slug,
+      },
+      {
+        surface: particle,
+        optional: optionalParticle,
+      },
+    ]],
+  };
+}
+
+/** A verb stem plus a helper verb that marks aspect: 読み始める, 読み終わる, 読み続ける. */
+function stemHelper(slug: string, title: string, lemma: string): GrammarRule {
+  return {
+    slug,
+    title,
+    patterns: [[
+      {
+        ...VERB,
+        form: "continuative",
+      },
+      {
+        lemma,
+        pos: "verb",
+        posDetail: "非自立",
+        feature: slug,
+      },
+    ]],
+  };
+}
 
 /** A non-independent helper verb after the te-form: 〜てしまう, 〜ておく, 〜てみる… */
 function teHelper(slug: string, title: string, lemma: string | RegExp, feature: string): GrammarRule {
@@ -708,6 +755,311 @@ export const RULES: GrammarRule[] = [
       },
     ]],
   },
+  /* ---- N3 and above ---- */
+  {
+    slug: "ba-hodo",
+    title: "〜ば〜ほど (the more…the more)",
+    patterns: [[
+      {
+        pos: ["verb", "adjective"],
+        form: "conditional",
+      },
+      {
+        surface: "ば",
+        pos: "particle",
+      },
+      {
+        pos: ["verb", "adjective"],
+        form: "plain",
+      },
+      {
+        surface: "ほど",
+        pos: "particle",
+        feature: "hodo",
+      },
+    ]],
+  },
+  {
+    slug: "ta-bakari",
+    title: "〜たばかり (just did)",
+    patterns: [[
+      {
+        ...AUX_TA,
+      },
+      {
+        surface: "ばかり",
+        pos: "particle",
+        feature: "bakari",
+      },
+    ]],
+  },
+  {
+    slug: "ta-kiri",
+    title: "〜たきり (since doing, and no more)",
+    patterns: [[
+      {
+        ...AUX_TA,
+      },
+      {
+        lemma: "きり",
+        pos: "noun",
+        feature: "kiri",
+      },
+    ]],
+  },
+  nounParticle("tokoro-da", "〜ところだ (about to / in the middle of / just did)", "ところ", /^(だ|です)$/, true),
+  nounParticle("uchi-ni", "〜うちに (while / before)", "うち", "に"),
+  nounParticle("tabi-ni", "〜たびに (every time)", "たび", "に"),
+  nounParticle("sei-de", "〜せいで (because of, blame)", "せい", /^(で|だ)$/, true),
+  nounParticle("okage-de", "〜おかげで (thanks to)", "おかげ", /^(で|だ)$/, true),
+  {
+    slug: "koto-ni-suru",
+    title: "〜ことにする (decide to)",
+    patterns: [[
+      {
+        lemma: "こと",
+        pos: "noun",
+      },
+      {
+        surface: "に",
+        pos: "particle",
+      },
+      {
+        lemma: "する",
+        pos: "verb",
+        feature: "suru",
+      },
+    ]],
+  },
+  {
+    slug: "koto-ni-naru",
+    title: "〜ことになる (it's been decided that)",
+    patterns: [[
+      {
+        lemma: "こと",
+        pos: "noun",
+      },
+      {
+        surface: "に",
+        pos: "particle",
+      },
+      {
+        lemma: "なる",
+        pos: "verb",
+        feature: "naru",
+      },
+    ]],
+  },
+  {
+    slug: "you-ni-suru",
+    title: "〜ようにする (make sure to)",
+    patterns: [[
+      {
+        lemma: "よう",
+        pos: "noun",
+      },
+      {
+        surface: "に",
+        pos: "particle",
+      },
+      {
+        lemma: "する",
+        pos: "verb",
+        feature: "suru",
+      },
+    ]],
+  },
+  {
+    slug: "wake-dewa-nai",
+    title: "〜わけではない (it's not that)",
+    patterns: [[
+      {
+        lemma: "わけ",
+        pos: "noun",
+        feature: "wake",
+      },
+      {
+        lemma: "だ",
+        pos: "auxiliary",
+        form: "continuative",
+      },
+      {
+        surface: "は",
+        pos: "particle",
+      },
+      {
+        lemma: /^(ない|ある)$/,
+      },
+      {
+        lemma: "ます",
+        optional: true,
+      },
+      {
+        lemma: "ん",
+        optional: true,
+      },
+    ]],
+  },
+  {
+    slug: "wake-da",
+    title: "〜わけだ (no wonder / that's why)",
+    patterns: [[
+      {
+        lemma: "わけ",
+        pos: "noun",
+        feature: "wake",
+      },
+      {
+        lemma: /^(だ|です)$/,
+        pos: "auxiliary",
+        form: "plain",
+      },
+    ]],
+  },
+  {
+    slug: "hazu-ga-nai",
+    title: "〜はずがない (can't possibly)",
+    patterns: [[
+      {
+        lemma: "はず",
+        pos: "noun",
+        feature: "hazu",
+      },
+      {
+        surface: /^[がは]$/,
+        pos: "particle",
+      },
+      {
+        lemma: "ない",
+        feature: "nai",
+      },
+    ]],
+  },
+  {
+    slug: "ni-mo-kakawarazu",
+    title: "〜にもかかわらず (despite)",
+    patterns: [[
+      {
+        surface: "に",
+        pos: "particle",
+      },
+      {
+        surface: "も",
+        pos: "particle",
+      },
+      {
+        lemma: /^(かかわる|拘わる|関わる)$/,
+        pos: "verb",
+        feature: "kakawaru",
+      },
+      {
+        lemma: "ぬ",
+        pos: "auxiliary",
+      },
+    ]],
+  },
+  {
+    slug: "ni-yoru-to",
+    title: "〜によると (according to)",
+    patterns: [[
+      {
+        surface: "に",
+        pos: "particle",
+      },
+      {
+        lemma: "よる",
+        pos: "verb",
+        feature: "yoru",
+      },
+      {
+        surface: /^(と|ば)$/,
+        pos: "particle",
+      },
+    ]],
+  },
+  {
+    slug: "zu-ni",
+    title: "〜ずに (without doing)",
+    patterns: [[
+      {
+        pos: "verb",
+        form: "irrealis",
+      },
+      {
+        surface: "ず",
+        lemma: "ぬ",
+        pos: "auxiliary",
+        feature: "zu",
+      },
+      {
+        surface: "に",
+        pos: "particle",
+      },
+    ]],
+  },
+  {
+    slug: "sae",
+    title: "〜さえ (even)",
+    patterns: [[
+      {
+        surface: "さえ",
+        pos: "particle",
+        feature: "sae",
+      },
+    ]],
+  },
+  {
+    slug: "beki",
+    title: "〜べき (should)",
+    patterns: [[
+      {
+        lemma: "べし",
+        pos: "auxiliary",
+        feature: "beki",
+      },
+    ]],
+  },
+  {
+    slug: "causative",
+    title: "Causative 〜せる/〜させる (make / let)",
+    patterns: [[
+      {
+        pos: "verb",
+        form: "irrealis",
+      },
+      {
+        lemma: /^(せる|させる)$/,
+        pos: "verb",
+        posDetail: "接尾",
+        feature: "causative-suffix",
+      },
+    ]],
+  },
+  {
+    slug: "ni-tsuite",
+    title: "〜について (about)",
+    patterns: [[
+      {
+        surface: /^(について|につき)$/,
+        pos: "particle",
+        feature: "ni-tsuite",
+      },
+    ]],
+  },
+  {
+    slug: "toshite",
+    title: "〜として (as)",
+    patterns: [[
+      {
+        surface: /^(として|としては|としても)$/,
+        pos: "particle",
+        feature: "toshite",
+      },
+    ]],
+  },
+  stemHelper("hajimeru", "〜始める (start doing)", "始める"),
+  stemHelper("owaru", "〜終わる (finish doing)", "終わる"),
+  stemHelper("tsuzukeru", "〜続ける (keep doing)", "続ける"),
   {
     slug: "masu",
     title: "〜ます (polite)",

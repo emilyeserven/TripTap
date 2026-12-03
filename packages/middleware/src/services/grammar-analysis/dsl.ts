@@ -130,23 +130,20 @@ export function findHits(tokens: AnalyzedToken[], rules: GrammarRule[]): RuleHit
 }
 
 const length = (h: RuleHit) => h.end - h.start;
-const contains = (outer: RuleHit, inner: RuleHit) =>
-  outer.start <= inner.start && inner.end <= outer.end;
 const overlaps = (a: RuleHit, b: RuleHit) => a.start < b.end && b.start < a.end;
 
 /**
- * Keep nested hits (て inside てしまう are both real), but where two hits partially overlap — or the
- * same rule matched twice over the same tokens — keep the longer one. Result is sorted by start, then
- * longest first, so a parent always precedes its children.
+ * Drop repeat hits of the same rule over the same tokens, keeping the longest. Different rules may
+ * overlap freely: points chain through shared tokens (しまい in 食べてしまいたい is both the end of
+ * 〜てしまう and the stem 〜たい attaches to), and nested ones (volitional inside 〜うと思う) are
+ * linked parent-to-child later. Result is sorted by start, then longest first, so a parent always
+ * precedes its children.
  */
 export function resolveOverlaps(hits: RuleHit[]): RuleHit[] {
   const ranked = [...hits].sort((a, b) => length(b) - length(a) || a.start - b.start);
   const kept: RuleHit[] = [];
   for (const hit of ranked) {
-    const clash = kept.some(k =>
-      overlaps(k, hit)
-      && (k.rule.slug === hit.rule.slug || !(contains(k, hit) || contains(hit, k))));
-    if (!clash) kept.push(hit);
+    if (!kept.some(k => k.rule.slug === hit.rule.slug && overlaps(k, hit))) kept.push(hit);
   }
   return kept.sort((a, b) => a.start - b.start || length(b) - length(a));
 }
