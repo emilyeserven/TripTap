@@ -1,41 +1,16 @@
 import type { FuriToken } from "@sentence-bank/types";
 
-import KuroshiroImport from "kuroshiro";
-import KuromojiAnalyzerImport from "kuroshiro-analyzer-kuromoji";
-
 import { db } from "@/db";
 import { vocab } from "@/db/schema";
-
-// CJS→ESM interop is inconsistent across these two packages: kuroshiro's real class hides under
-// `.default`, the analyzer's does not. Unwrap defensively.
-const Kuroshiro = (KuroshiroImport as unknown as { default?: typeof KuroshiroImport }).default
-  ?? KuroshiroImport;
-const KuromojiAnalyzer
-  = (KuromojiAnalyzerImport as unknown as { default?: typeof KuromojiAnalyzerImport }).default
-    ?? KuromojiAnalyzerImport;
+import { getKuroshiro } from "@/services/nlp/tokenize";
 
 /**
- * Auto-generated furigana. `kuroshiro` (a pure-JS MeCab tokenizer) converts Japanese text into ruby
- * HTML with correct okurigana alignment; we parse that into a compact token array so the client can
- * render `<ruby>` without trusting raw HTML. Readings are best-effort — analyzers misread proper
- * nouns and ambiguous words — so treat them as a starting point, not ground truth.
+ * Auto-generated furigana. `kuroshiro` (over the shared kuromoji analyzer in `services/nlp/`) converts
+ * Japanese text into ruby HTML with correct okurigana alignment; we parse that into a compact token
+ * array so the client can render `<ruby>` without trusting raw HTML. Readings are best-effort —
+ * analyzers misread proper nouns and ambiguous words — so treat them as a starting point, not ground
+ * truth.
  */
-
-type KuroshiroInstance = InstanceType<typeof Kuroshiro>;
-
-let ready: Promise<KuroshiroInstance> | null = null;
-
-/** Lazily initialize a shared kuroshiro instance (loads the dictionary once). */
-function getKuroshiro(): Promise<KuroshiroInstance> {
-  if (!ready) {
-    ready = (async () => {
-      const instance = new Kuroshiro();
-      await instance.init(new KuromojiAnalyzer());
-      return instance;
-    })();
-  }
-  return ready;
-}
 
 const RUBY = /<ruby>(.*?)<rp>\(<\/rp><rt>(.*?)<\/rt><rp>\)<\/rp><\/ruby>/g;
 
