@@ -10,6 +10,7 @@ import { z } from "zod";
 import { FuriganaEditor } from "./FuriganaEditor";
 import { SourcePicker } from "./SourcePicker";
 import { TermPicker } from "./TermPicker";
+import { ThemePicker } from "./ThemePicker";
 import { VocabLinkPicker } from "./VocabLinkPicker";
 import {
   useCreateSentence,
@@ -98,6 +99,7 @@ export function SentenceForm({
   const [grammarTerms, setGrammarTerms] = useState<SentenceTermRef[]>(termGroups?.grammar ?? []);
   const [generalTerms, setGeneralTerms] = useState<SentenceTermRef[]>(termGroups?.general ?? []);
   const [resourceTerms, setResourceTerms] = useState<SentenceTermRef[]>(termGroups?.resource ?? []);
+  const [themeIds, setThemeIds] = useState<string[]>(sentence?.themeIds ?? []);
   const [editFuri, setEditFuri] = useState(false);
 
   const hasKanji = sentence ? HAS_KANJI_RE.test(sentence.text) : false;
@@ -126,6 +128,7 @@ export function SentenceForm({
         page: value.page || null,
         tags: value.tags || null,
         terms: terms.length > 0 ? terms : null,
+        themeIds: themeIds.length > 0 ? themeIds : null,
         notes: value.notes || null,
       };
       if (sentence) {
@@ -287,6 +290,19 @@ export function SentenceForm({
           label="Resources"
           value={resourceTerms}
           onChange={setResourceTerms}
+        />
+      </div>
+
+      <div
+        className="
+          space-y-1.5
+          sm:col-span-2
+        "
+      >
+        <Label>Themes</Label>
+        <ThemePicker
+          value={themeIds}
+          onChange={setThemeIds}
         />
       </div>
 

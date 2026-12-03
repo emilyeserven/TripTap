@@ -1,5 +1,9 @@
 import type { RuleLinkChange } from "@/lib/grammar-rule-links";
-import type { CondenseDecision, GrammarPointStatus } from "@sentence-bank/types";
+import type {
+  CondenseDecision,
+  GrammarPointStatus,
+  UpdateGrammarPointInput,
+} from "@sentence-bank/types";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -12,6 +16,28 @@ export function useGrammarPoints(status?: GrammarPointStatus) {
   return useQuery({
     queryKey: [...GRAMMAR_POINTS_KEY, "list", status ?? "all"],
     queryFn: () => grammarPointsApi.list(status),
+  });
+}
+
+/** One grammar point by id. Ids match the grammar note or AI-lesson pattern the point came from. */
+export function useGrammarPoint(id: string) {
+  return useQuery({
+    queryKey: [...GRAMMAR_POINTS_KEY, "one", id],
+    queryFn: () => grammarPointsApi.get(id),
+  });
+}
+
+/** Patch one grammar point (its Renshuu id, text, status…); refreshes every grammar-point query. */
+export function useUpdateGrammarPoint() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id, input,
+    }: { id: string;
+      input: UpdateGrammarPointInput; }) => grammarPointsApi.update(id, input),
+    onSuccess: () => queryClient.invalidateQueries({
+      queryKey: GRAMMAR_POINTS_KEY,
+    }),
   });
 }
 

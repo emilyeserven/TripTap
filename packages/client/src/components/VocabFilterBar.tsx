@@ -47,7 +47,7 @@ function FilterSelect({
   );
 }
 
-/** The Vocabulary page's filter row: scope, level, category, and Renshuu-status selects. */
+/** The AI-lesson words filter row: level, category, and Renshuu-status selects. */
 export function VocabFilterBar({
   filters,
   onPatch,
@@ -61,24 +61,6 @@ export function VocabFilterBar({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Select
-        value={filters.scope}
-        onValueChange={scope => onPatch({
-          scope,
-        })}
-      >
-        <SelectTrigger
-          className="w-40"
-          aria-label="Vocab scope"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All vocab</SelectItem>
-          <SelectItem value="yours">Yours</SelectItem>
-          <SelectItem value="lessons">From AI Lessons</SelectItem>
-        </SelectContent>
-      </Select>
       <FilterSelect
         value={filters.level}
         onChange={level => onPatch({

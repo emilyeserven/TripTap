@@ -17,9 +17,9 @@ import type {
   GrammarPointStatus,
   GrammarRuleSummary,
   RuleLinkSuggestion,
-  UpdateGrammarPointInput,
   CreateGrammarNoteInput,
   UpdateGrammarNoteInput,
+  UpdateGrammarPointInput,
   WritingPrompt,
   CreateWritingPromptInput,
   UpdateWritingPromptInput,
@@ -72,6 +72,7 @@ export const answerSheetsApi = {
 export const grammarPointsApi = {
   list: (status?: GrammarPointStatus) =>
     request<GrammarPoint[]>(`/grammar-points${status ? `?status=${status}` : ""}`),
+  get: (id: string) => request<GrammarPoint>(`/grammar-points/${id}`),
   update: (id: string, input: UpdateGrammarPointInput) =>
     request<GrammarPoint>(`/grammar-points/${id}`, {
       method: "PATCH",

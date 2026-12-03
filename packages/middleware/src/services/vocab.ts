@@ -23,6 +23,10 @@ export function toVocab(row: VocabRow): Vocab {
     captureId: row.captureId,
     hasAudio: row.audioKey != null,
     hasImage: row.imageKey != null,
+    queueState: row.queueState,
+    renshuuStatus: row.renshuuStatus,
+    renshuuWordId: row.renshuuWordId,
+    renshuuCheckedAt: row.renshuuCheckedAt ? toIso(row.renshuuCheckedAt) : null,
     createdAt: toIso(row.createdAt),
   };
 }

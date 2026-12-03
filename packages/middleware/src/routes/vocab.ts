@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { idOf, notFound, sendMedia } from "@/routes/handlers";
 import { idParams } from "@/routes/schemas/params";
 import type { CreateVocabInput, UpdateVocabInput } from "@sentence-bank/types";
-import { createVocabJsonSchema } from "@sentence-bank/types";
+import { createVocabJsonSchema, isBlockedWord } from "@sentence-bank/types";
 import {
   createVocab,
   createVocabMany,
@@ -12,6 +12,7 @@ import {
   listVocab,
   updateVocab,
 } from "@/services/vocab";
+import { listBlocklist, withoutBlocked } from "@/services/vocab-queue";
 import { handleUpstreamError } from "@/routes/upstream-errors";
 
 const createVocabBody = createVocabJsonSchema;
@@ -65,7 +66,14 @@ export async function vocabRoutes(app: FastifyInstance): Promise<void> {
       body: createVocabBody,
     },
   }, async (req, reply) => {
-    const created = await createVocab(req.body as CreateVocabInput);
+    const input = req.body as CreateVocabInput;
+    // An ejected word stays ejected: adding it by hand means lifting the block first.
+    if (isBlockedWord(await listBlocklist(), input)) {
+      return reply.code(409).send({
+        message: `"${input.term}" is on your vocabulary blocklist. Remove it from the blocklist to add it.`,
+      });
+    }
+    const created = await createVocab(input);
     return reply.code(201).send(created);
   });
 
@@ -78,7 +86,8 @@ export async function vocabRoutes(app: FastifyInstance): Promise<void> {
     const {
       vocab: inputs,
     } = req.body as { vocab: CreateVocabInput[] };
-    const created = await createVocabMany(inputs);
+    // Blocklisted words are dropped silently, so a capture or import can't re-queue an ejected word.
+    const created = await createVocabMany(await withoutBlocked(inputs));
     return reply.code(201).send(created);
   });
 

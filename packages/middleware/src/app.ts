@@ -16,6 +16,7 @@ import { tatoebaRoutes } from "@/routes/tatoeba";
 import { dialoguesRoutes } from "@/routes/dialogues";
 import { cultureNoteRoutes } from "@/routes/culture-notes";
 import { cultureTopicRoutes } from "@/routes/culture-topics";
+import { themeRoutes } from "@/routes/themes";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
 import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
@@ -42,6 +43,7 @@ import { sourceRoutes } from "@/routes/sources";
 import { theorySessionRoutes } from "@/routes/theory-sessions";
 import { tutorRoutes } from "@/routes/tutors";
 import { vocabRoutes } from "@/routes/vocab";
+import { vocabQueueRoutes } from "@/routes/vocab-queue";
 import { writingRoutes } from "@/routes/writings";
 import { writingPromptRoutes } from "@/routes/writing-prompts";
 import { xpRoutes } from "@/routes/xp";
@@ -149,6 +151,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "The flat app-internal topic taxonomy culture content is filed under",
         },
         {
+          name: "themes",
+          description: "TripTap's own theme tags (what an item is about), beside the bookmarks channels",
+        },
+        {
           name: "sentence-lists",
           description: "Named collections of shadowing-candidate sentences",
         },
@@ -213,6 +219,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "Standalone vocabulary bank",
         },
         {
+          name: "vocab-queue",
+          description: "The Renshuu vocabulary queue: offer, mark added, eject/restore, blocklist",
+        },
+        {
           name: "parse-templates",
           description: "Saved capture-parsing templates",
         },
@@ -274,6 +284,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(tutorRoutes);
   await app.register(cultureNoteRoutes);
   await app.register(cultureTopicRoutes);
+  await app.register(themeRoutes);
   await app.register(grammarNoteRoutes);
   await app.register(grammarPointRoutes);
   await app.register(grammarAnalysisRoutes);
@@ -288,6 +299,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(chunkCardsRoutes);
   await app.register(sourceRoutes);
   await app.register(vocabRoutes);
+  await app.register(vocabQueueRoutes);
   await app.register(captureRoutes);
   await app.register(parseTemplateRoutes);
   await app.register(aiLessonRoutes);
