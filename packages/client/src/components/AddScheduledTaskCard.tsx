@@ -62,7 +62,7 @@ export function AddScheduledTaskCard({
   const parts = selectedQuestionSheet ? questionSheetParts(selectedQuestionSheet) : [];
 
   function sheetLabel(sheet: QuestionSheet): string {
-    return questionSheetDisplayTitle(sheet).trim() || "Untitled question sheet";
+    return questionSheetDisplayTitle(sheet).trim() || "Untitled exercise";
   }
 
   const canAdd = date.length > 0
@@ -157,7 +157,7 @@ export function AddScheduledTaskCard({
                     variant={kind === k ? "default" : "outline"}
                     onClick={() => setKind(k)}
                   >
-                    {k === "resource" ? "Resource" : "Question sheet"}
+                    {k === "resource" ? "Resource" : "Exercise"}
                   </Button>
                 ))}
               </div>
@@ -187,7 +187,7 @@ export function AddScheduledTaskCard({
                   "
                 >
                   <div className="space-y-1.5">
-                    <Label>Question sheet</Label>
+                    <Label>Exercise</Label>
                     <Select
                       value={questionSheetId}
                       onValueChange={(v) => {
@@ -196,7 +196,7 @@ export function AddScheduledTaskCard({
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Pick a question sheet" />
+                        <SelectValue placeholder="Pick an exercise" />
                       </SelectTrigger>
                       <SelectContent>
                         {questionSheets.map(sheet => (

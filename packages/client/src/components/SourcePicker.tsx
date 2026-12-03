@@ -75,10 +75,10 @@ export function SourcePicker({
   if (creating) {
     return (
       <div className="space-y-2 rounded-md border p-3">
-        <p className="text-sm font-medium">New source</p>
+        <p className="text-sm font-medium">New origin</p>
         <Input
           placeholder="Name (e.g. よつばと！ vol. 1)"
-          aria-label="Source name"
+          aria-label="Origin name"
           value={name}
           onChange={e => setName(e.target.value)}
         />
@@ -90,20 +90,20 @@ export function SourcePicker({
         >
           <Input
             placeholder="Type (book, show, …)"
-            aria-label="Source type"
+            aria-label="Origin type"
             value={type}
             onChange={e => setType(e.target.value)}
           />
           <Input
             placeholder="Author"
-            aria-label="Source author"
+            aria-label="Origin author"
             value={author}
             onChange={e => setAuthor(e.target.value)}
           />
         </div>
         <Input
           placeholder="URL (e.g. https://app.renshuu.org/text/70231/0)"
-          aria-label="Source URL"
+          aria-label="Origin URL"
           value={url}
           onChange={e => setUrl(e.target.value)}
         />
@@ -139,7 +139,7 @@ export function SourcePicker({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="source-picker">Source</Label>
+      <Label htmlFor="source-picker">Origin</Label>
       <Select
         value={value ?? NONE}
         onValueChange={(next) => {
@@ -157,7 +157,7 @@ export function SourcePicker({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NONE}>No source</SelectItem>
+          <SelectItem value={NONE}>No origin</SelectItem>
           {flattenSourceTree(sources ?? []).map(({
             source, depth,
           }) => (
@@ -168,7 +168,7 @@ export function SourcePicker({
               {`${sourceMenuIndent(depth)}${source.name}`}
             </SelectItem>
           ))}
-          <SelectItem value={NEW}>+ New source…</SelectItem>
+          <SelectItem value={NEW}>+ New origin…</SelectItem>
         </SelectContent>
       </Select>
     </div>

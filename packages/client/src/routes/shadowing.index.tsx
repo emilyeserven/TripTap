@@ -11,7 +11,7 @@ export const Route = createFileRoute("/shadowing/")({
 });
 
 function ShadowingIndexPage() {
-  usePageTitle("Shadowing Practice");
+  usePageTitle("Shadowing Sessions");
   const {
     data, isLoading, error,
   } = useShadowingSessions();

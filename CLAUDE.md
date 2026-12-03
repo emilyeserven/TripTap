@@ -91,6 +91,41 @@ Root layout is `routes/__root.tsx`; the homepage/dashboard is `routes/index.tsx`
 prose — consumed by `SentenceCorrector`. The middleware `services/furigana.ts` wraps kuroshiro and
 emits a compact `FuriToken[]` so the client renders `<ruby>` without trusting raw HTML.
 
+## Glossary — one word, one meaning
+
+The UI uses the names below. **The code, URLs, tables and API still use the older names** in the right
+column; that mismatch is deliberate for now (labels were renamed first, routes and types follow later),
+so don't "fix" one side in passing. When adding a feature, pick its UI word from this list rather than
+reusing a word that already means something else — "source", "practice", "lesson", "daily" and "notes"
+each used to cover several unrelated things.
+
+| UI name | What it is | Code / URL name |
+|---|---|---|
+| Today | The daily planner page (XP, suggestions, the plan) | `start`, `/start`, "Start Something" |
+| Today's plan | The ordered, locked-in list of what to do today | `DailyLineup`, `lineup` |
+| Question of the day | One exercise question served at a time | `daily-question` |
+| Daily tasks | Recurring things to do every day (e.g. flashcards) | `DailyTask` |
+| Inbox | Everything flagged for later | `attention`, `/attention` |
+| Tutor Lessons | Records of tutoring sessions | `lessons` |
+| AI Lessons | AI-generated study units; kept separate from curated material on purpose | `ai-lessons` |
+| Theory Sessions | Logged theory/grammar study time | `theory-sessions`, XP feature `theoryStudy` |
+| Shadowing Sessions | Logged shadowing sessions | `shadowing`, `shadowing-sessions` |
+| Drill Log | Mistakes logged from drills run elsewhere | `drill-sessions` |
+| Drill mistake reasons | The taxonomy drill mistakes are tagged with | `drill-reason-categories` |
+| Exercise | A reusable textbook/worksheet exercise definition | `question-sheets`, `QuestionSheet` |
+| Attempt | One dated, filled-in go at an exercise | `answer-sheets`, `AnswerSheet` |
+| Breakdowns | Sentence study cards with the worksheet | `sentences` with `kind: "practice"` |
+| Mistake Review | The correction-triage pipeline | `corrections`, `/corrections` |
+| To triage | The queue of corrections waiting in Mistake Review (not the Inbox) | corrections inbox |
+| Mistake pattern | A named, recurring error category | `rule-tags`, `RuleTag` |
+| Contrast set | The minimal-pair card set a recurring mistake pattern earns | `rule-groups`, `RuleGroup` |
+| Phrase card | The card a collocation correction produces | `chunk-cards`, `ChunkCard` |
+| Flagged words | Words noted mid-session, waiting to be banked | `wordNotes`, `WordNote` |
+| Library | Books, shows and articles from the bookmarks app | `collections`, `/collections`, bookmark "resources" |
+| Origin | Where a sentence, vocab item or capture came from (local table) | `sources`, `/sources`, `sourceId` |
+| Tag channel | One of the four bookmarks-backed tag pickers | `bookmarks.*Source` settings, `SentenceTermCategory` |
+| Corrected by | Who made a correction (tutor, native speaker, app, self) | `CorrectionSource`, `corrections.source` |
+
 ## Key commands
 
 ```

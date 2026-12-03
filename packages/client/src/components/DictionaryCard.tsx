@@ -78,7 +78,7 @@ export function DictionaryCard() {
       <CardHeader>
         <CardTitle>Dictionary lookup</CardTitle>
         <CardDescription>
-          Backs the “Look up” button on a lesson’s word notes. Point it at
+          Backs the “Look up” button on a lesson’s flagged words. Point it at
           {" "}
           <a
             href="https://jisho.org"

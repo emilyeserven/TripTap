@@ -47,7 +47,7 @@ export function CorrectionLogView({
   if (empty) {
     return (
       <p className="text-muted-foreground">
-        Nothing triaged yet. Corrections you keep will group here by rule tag.
+        Nothing triaged yet. Corrections you keep will group here by mistake pattern.
       </p>
     );
   }
@@ -75,7 +75,7 @@ export function CorrectionLogView({
                         {group.occurrenceCount === 1 ? " strike" : " strikes"}
                       </Badge>
                       {group.meetsGate
-                        ? <Badge>Earned a rule group</Badge>
+                        ? <Badge>Earned a contrast set</Badge>
                         : (
                           <span className="text-xs text-muted-foreground">
                             {log.gate - group.occurrenceCount} more before it earns a group

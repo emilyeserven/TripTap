@@ -34,7 +34,7 @@ describe("sourceFilterOptions", () => {
     expect(sourceFilterOptions(SOURCES)).toEqual([
       {
         value: ALL_SOURCES,
-        label: "All sources",
+        label: "All origins",
       },
       {
         value: "mag",
@@ -58,7 +58,7 @@ describe("sourceFilterOptions", () => {
   it("still offers the reset option before the sources have loaded", () => {
     expect(sourceFilterOptions(undefined)).toEqual([{
       value: ALL_SOURCES,
-      label: "All sources",
+      label: "All origins",
     }]);
   });
 });

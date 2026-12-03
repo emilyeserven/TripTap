@@ -135,7 +135,7 @@ describe("dailyQuestionSlots", () => {
     });
   });
 
-  it("uses grid cell ids matching the answer sheet", () => {
+  it("uses grid cell ids matching the attempt", () => {
     const slots = dailyQuestionSlots(sheet({
       layout: "grid",
       questions: [],

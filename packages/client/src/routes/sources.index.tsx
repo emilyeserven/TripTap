@@ -175,7 +175,7 @@ function SourceForm({
 }
 
 function SourcesPage() {
-  usePageTitle("Sentence Origins");
+  usePageTitle("Origins");
   const {
     data: sources, isLoading, error,
   } = useSources();
@@ -244,7 +244,7 @@ function SourcesPage() {
           ? (
             <Button onClick={() => setCreating(null)}>
               <Plus className="size-4" />
-              New source
+              New origin
             </Button>
           )
           : null}
@@ -255,7 +255,7 @@ function SourcesPage() {
           <Card>
             <CardHeader>
               <CardTitle>
-                {creating ? `New source in ${parentName(creating) ?? "…"}` : "New source"}
+                {creating ? `New origin in ${parentName(creating) ?? "…"}` : "New origin"}
               </CardTitle>
             </CardHeader>
             <CardContent>

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/lessons/")({
 });
 
 function LessonsPage() {
-  usePageTitle("Lessons");
+  usePageTitle("Tutor Lessons");
   const [tutorId, setTutorId] = useState<string | null>(null);
   const {
     data: lessons, isLoading, error,
@@ -48,7 +48,7 @@ function LessonsPage() {
         <div>
           <p className="text-sm text-muted-foreground">
             A record of your tutoring lessons: the date, the tutor, notes taken while listening, words
-            you noted, and the answer sheets you worked through. Open one to review it.
+            you noted, and the attempts you worked through. Open one to review it.
           </p>
         </div>
         <Button asChild>

@@ -12,7 +12,7 @@ export function TheorySessionView({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold">{session.title ?? "Theory study"}</h1>
+        <h1 className="text-2xl font-bold">{session.title ?? "Theory session"}</h1>
         <div
           className="
             flex flex-wrap items-center gap-2 text-sm text-muted-foreground

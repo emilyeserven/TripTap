@@ -55,7 +55,7 @@ function GrammarNotesPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            Rich notes on grammar points from your Grammar source — constructions, related grammar,
+            Rich notes on grammar points from your Grammar channel — constructions, related grammar,
             resources, and every sentence that uses them.
           </p>
         </div>

@@ -83,7 +83,7 @@ export function LearnerGoalsEditor() {
       {goals.length === 0 && (
         <p className="text-sm text-muted-foreground">
           No goals yet. Set up to {MAX_LEARNER_GOALS} — each can target learning areas, grammar
-          points, or resources, and Start Something will steer suggestions toward them.
+          points, or resources, and the Today page will steer suggestions toward them.
         </p>
       )}
 

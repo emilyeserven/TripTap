@@ -145,7 +145,7 @@ function SpeakingListeningPage() {
       </div>
 
       <HubSection
-        title="Resources"
+        title="Library"
         action={resourcesAction}
       >
         <ResourceRow
@@ -190,7 +190,7 @@ function SpeakingListeningPage() {
       </HubSection>
 
       <HubSection
-        title="Shadowing Practice"
+        title="Shadowing Sessions"
         action={shadowingViewAll}
       >
         {(shadowingSessions.data ?? []).length === 0

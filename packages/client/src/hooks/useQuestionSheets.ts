@@ -5,7 +5,7 @@ import { questionSheetsApi } from "@/lib/api";
 const hooks = createEntityHooks({
   key: ["question-sheets"] as const,
   api: questionSheetsApi,
-  label: "question sheet",
+  label: "exercise",
 });
 
 export const useQuestionSheets = hooks.useList;

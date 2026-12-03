@@ -21,7 +21,7 @@ export const Route = createFileRoute("/question-sheets/new")({
 });
 
 function NewQuestionSheetPage() {
-  usePageTitle("New question sheet");
+  usePageTitle("New exercise");
   const navigate = useNavigate();
   const {
     bookmarkId, bookmarkTitle, bookmarkUrl,
@@ -41,7 +41,7 @@ function NewQuestionSheetPage() {
           }}
         >
           <ArrowLeft className="size-4" />
-          All question sheets
+          All exercises
         </Link>
       </Button>
       <div>

@@ -30,7 +30,7 @@ export const Route = createFileRoute("/answer-sheets/new")({
  * is chosen, then the learner is dropped into the autosaving editor to fill in answers and corrections.
  */
 function NewAnswerSheetPage() {
-  usePageTitle("New answer sheet");
+  usePageTitle("New attempt");
   const navigate = useNavigate();
   const {
     questionSheetId: initial,
@@ -48,7 +48,7 @@ function NewAnswerSheetPage() {
     // A brand-new sheet includes every part, so this is just "<sheet> — <date>" (parts are named only
     // once some are hidden, on the edit page).
     const derivedTitle = title.trim()
-      || (selected ? generateAnswerSheetTitle(selected) : "Answer sheet");
+      || (selected ? generateAnswerSheetTitle(selected) : "Attempt");
     const saved = await create.mutateAsync({
       questionSheetId,
       // The learner's local calendar day (as UTC midnight) — not `new Date().toISOString()`, whose UTC
@@ -79,12 +79,12 @@ function NewAnswerSheetPage() {
           }}
         >
           <ArrowLeft className="size-4" />
-          All answer sheets
+          All attempts
         </Link>
       </Button>
       <div>
         <p className="text-sm text-muted-foreground">
-          Pick a question sheet to start — you’ll fill in your answers and corrections next, and it all
+          Pick an exercise to start — you’ll fill in your answers and corrections next, and it all
           saves automatically.
         </p>
       </div>
@@ -96,7 +96,7 @@ function NewAnswerSheetPage() {
         }}
       >
         <div className="space-y-1.5">
-          <Label>Question sheet</Label>
+          <Label>Exercise</Label>
           <Combobox
             value={questionSheetId}
             onChange={setQuestionSheetId}
@@ -104,8 +104,8 @@ function NewAnswerSheetPage() {
               value: s.id,
               label: s.title,
             }))}
-            ariaLabel="Question sheet"
-            placeholder={sheets.isLoading ? "Loading…" : "Choose a question sheet…"}
+            ariaLabel="Exercise"
+            placeholder={sheets.isLoading ? "Loading…" : "Choose an exercise…"}
             className="w-full max-w-md"
           />
         </div>
@@ -123,7 +123,7 @@ function NewAnswerSheetPage() {
           type="submit"
           disabled={!questionSheetId || create.isPending}
         >
-          {create.isPending ? "Creating…" : "Create answer sheet"}
+          {create.isPending ? "Creating…" : "Create attempt"}
         </Button>
       </form>
     </section>

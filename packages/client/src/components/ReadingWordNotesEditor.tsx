@@ -60,7 +60,7 @@ export function ReadingWordNotesEditor({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <Label>Word notes</Label>
+          <Label>Flagged words</Label>
           <p className="text-xs text-muted-foreground">
             Words you were shaky on or didn’t know. Flag any you want on a flashcard list later.
           </p>

@@ -116,7 +116,7 @@ export function QuestionSheetResourceGroup({
         ))}
       </ul>
       {/* Pre-fills the new-sheet form with this resource. Only for real resources — the "no resource"
-          group is covered by the page-level "New question sheet" button. */}
+          group is covered by the page-level "New exercise" button. */}
       {bookmarkId
         ? (
           <Button

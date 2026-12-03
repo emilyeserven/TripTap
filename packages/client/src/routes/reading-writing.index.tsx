@@ -156,7 +156,7 @@ function ReadingWritingPage() {
       </div>
 
       <HubSection
-        title="Resources"
+        title="Library"
         action={resourcesAction}
       >
         <ResourceRow

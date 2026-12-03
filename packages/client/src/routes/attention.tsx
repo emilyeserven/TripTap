@@ -48,7 +48,7 @@ function itemLinkProps(item: Partial<Pick<AttentionItem, "to" | "params" | "sear
 }
 
 function AttentionPage() {
-  usePageTitle("Needs attention");
+  usePageTitle("Inbox");
   const {
     groups,
     isLoading,

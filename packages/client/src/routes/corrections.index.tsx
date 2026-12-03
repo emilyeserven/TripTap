@@ -14,7 +14,7 @@ export const Route = createFileRoute("/corrections/")({
 });
 
 function CorrectionsInboxPage() {
-  usePageTitle("Correction Triage");
+  usePageTitle("Mistake Review");
   const {
     data: untriaged, isLoading,
   } = useCorrections({
@@ -46,7 +46,7 @@ function CorrectionsInboxPage() {
           >
             <Link to="/corrections/groups">
               <Layers className="size-4" />
-              Rule groups
+              Contrast sets
             </Link>
           </Button>
           <Button
@@ -75,7 +75,7 @@ function CorrectionsInboxPage() {
 
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-muted-foreground">
-          Inbox {count > 0 ? `(${count})` : ""}
+          To triage {count > 0 ? `(${count})` : ""}
         </h2>
         {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
         {!isLoading && count === 0

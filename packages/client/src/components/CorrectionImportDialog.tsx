@@ -22,7 +22,7 @@ import { useImportCandidates, useImportCorrections } from "@/hooks/useCorrection
 const KIND_LABELS: Record<CorrectionImportKind, string> = {
   my_sentence: "My Sentences",
   writing: "Writing",
-  answer_sheet: "Answer Sheets",
+  answer_sheet: "Attempts",
   reading_session: "Reading",
   practice_sentence: "Practice",
 };
@@ -91,7 +91,7 @@ export function CorrectionImportDialog() {
         <DialogHeader>
           <DialogTitle>Import existing corrections</DialogTitle>
           <DialogDescription>
-            Bring corrected output you already recorded into the triage Inbox. Already-imported items
+            Bring corrected output you already recorded into the triage queue. Already-imported items
             are hidden.
           </DialogDescription>
         </DialogHeader>

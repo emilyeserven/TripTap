@@ -160,8 +160,8 @@ function ExercisesPage() {
   return (
     <section className="space-y-8">
       <p className="text-sm text-muted-foreground">
-        Question sheets and answer sheets for working through textbook exercises. Build a question
-        sheet once, then answer it as many times as you like.
+        Textbook and worksheet exercises, and your attempts at them. Build an exercise once, then
+        answer it as many times as you like.
       </p>
 
       <HubSection
@@ -191,8 +191,8 @@ function ExercisesPage() {
         onValueChange={setTab}
       >
         <TabsList>
-          <TabsTrigger value="questions">Question Sheets</TabsTrigger>
-          <TabsTrigger value="answers">Answer Sheets</TabsTrigger>
+          <TabsTrigger value="questions">Exercises</TabsTrigger>
+          <TabsTrigger value="answers">Attempts</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -200,8 +200,8 @@ function ExercisesPage() {
         <Input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder={tab === "questions" ? "Search question sheets…" : "Search answer sheets…"}
-          aria-label={tab === "questions" ? "Search question sheets" : "Search answer sheets"}
+          placeholder={tab === "questions" ? "Search exercises…" : "Search attempts…"}
+          aria-label={tab === "questions" ? "Search exercises" : "Search attempts"}
           className="max-w-sm"
         />
         <SheetFilters
@@ -217,7 +217,7 @@ function ExercisesPage() {
               <Button asChild>
                 <Link to="/question-sheets/new">
                   <Plus className="size-4" />
-                  New question sheet
+                  New exercise
                 </Link>
               </Button>
             )
@@ -225,7 +225,7 @@ function ExercisesPage() {
               <Button asChild>
                 <Link to="/answer-sheets/new">
                   <Plus className="size-4" />
-                  New answer sheet
+                  New attempt
                 </Link>
               </Button>
             )}
@@ -242,7 +242,7 @@ function ExercisesPage() {
             {!questionSheetsLoading && shownQuestionSheets.length === 0
               ? (
                 <p className="text-muted-foreground">
-                  No question sheets yet. Create one with “New question sheet”.
+                  No exercises yet. Create one with “New exercise”.
                 </p>
               )
               : null}
@@ -277,7 +277,7 @@ function ExercisesPage() {
             {!answerSheetsLoading && shownAnswerSheets.length === 0
               ? (
                 <p className="text-muted-foreground">
-                  No answer sheets yet. Create one with “New answer sheet”, or answer a question
+                  No attempts yet. Create one with “New attempt”, or answer a question
                   sheet directly.
                 </p>
               )

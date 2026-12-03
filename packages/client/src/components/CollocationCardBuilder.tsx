@@ -37,7 +37,7 @@ export function CollocationCardBuilder({
               size="sm"
               onClick={() => setBuilding(true)}
             >
-              Make a chunk card
+              Make a phrase card
             </Button>
           )}
       </div>

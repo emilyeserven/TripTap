@@ -181,7 +181,7 @@ export function QuestionListEditor({
           Set questions
         </Button>
         <p className="w-full text-xs text-muted-foreground">
-          Generates that many questions so the answer sheet has the right number of inputs — you
+          Generates that many questions so the attempt has the right number of inputs — you
           don’t have to type each one. Pick a label style (A, B, C / I, II, III / 1, 2, 3…) to
           prefill each question’s prompt, or “Blank” for empty prompts. Editing below still works.
         </p>

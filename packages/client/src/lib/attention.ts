@@ -326,13 +326,13 @@ export function toHiddenItem(item: AttentionItem, now: Date): HiddenAttentionIte
  * kind that, being hidden, produces no group to read a label off.
  */
 export const ATTENTION_KIND_LABELS: Record<AttentionKind, string> = {
-  "sheet-due": "Question sheets due soon",
+  "sheet-due": "Exercises due soon",
   "sentence-correction": "Sentences to correct",
-  "ungraded-sheet": "Answer sheets to grade",
+  "ungraded-sheet": "Attempts to grade",
   "word-note-sentence": "Words to bank",
   "flashcard-pending": "Flashcards to make",
   "recurring-drill": "Recurring drill mistakes",
-  "rule-group-ready": "Rule groups ready to build",
+  "rule-group-ready": "Contrast sets ready to build",
   "rewrite-ready": "Ready to rewrite blind",
 };
 

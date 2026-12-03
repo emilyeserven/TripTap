@@ -40,7 +40,7 @@ export function useCreateAnswerSheet() {
   return useMutation({
     mutationFn: (input: CreateAnswerSheetInput) => answerSheetsApi.create(input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't save the answer sheet", {
+    onError: err => toast.error("Couldn't save the attempt", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -57,7 +57,7 @@ export function useUpdateAnswerSheet() {
       input: UpdateAnswerSheetInput; }) =>
       answerSheetsApi.update(id, input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't update the answer sheet", {
+    onError: err => toast.error("Couldn't update the attempt", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -70,7 +70,7 @@ export function useDeleteAnswerSheet() {
   return useMutation({
     mutationFn: (id: string) => answerSheetsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the answer sheet", {
+    onError: err => toast.error("Couldn't delete the attempt", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });

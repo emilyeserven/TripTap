@@ -13,7 +13,7 @@ export const Route = createFileRoute("/answer-sheets/$id/edit")({
 });
 
 function EditAnswerSheetPage() {
-  usePageTitle("Edit answer sheet");
+  usePageTitle("Edit attempt");
   const {
     id,
   } = Route.useParams();
@@ -26,7 +26,7 @@ function EditAnswerSheetPage() {
   return (
     <EntityEditPage
       query={useAnswerSheet(id)}
-      noun="Answer sheet"
+      noun="Attempt"
       backLink={(
         <Link
           to="/answer-sheets/$id"
@@ -35,7 +35,7 @@ function EditAnswerSheetPage() {
           }}
         >
           <BackIcon className="size-4" />
-          Done — back to answer sheet
+          Done — back to attempt
         </Link>
       )}
       deletePending={remove.isPending}

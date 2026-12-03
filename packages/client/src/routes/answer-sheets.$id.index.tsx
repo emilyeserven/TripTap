@@ -19,7 +19,7 @@ function ViewAnswerSheetPage() {
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
-  if (!data) return <p className="text-muted-foreground">Answer sheet not found.</p>;
+  if (!data) return <p className="text-muted-foreground">Attempt not found.</p>;
 
   return (
     <section className="max-w-3xl space-y-6">
@@ -36,7 +36,7 @@ function ViewAnswerSheetPage() {
             }}
           >
             <ArrowLeft className="size-4" />
-            All answer sheets
+            All attempts
           </Link>
         </Button>
         <div className="flex items-center gap-2">

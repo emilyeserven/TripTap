@@ -151,7 +151,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
     select: state => state.location.pathname,
   });
 
-  // Drive the Start Something button as a daily-XP progress meter: fill = today's XP toward the goal,
+  // Drive the Today button as a daily-XP progress meter: fill = today's XP toward the goal,
   // and a glow once the goal is met. Shares the Start page's cached queries, so no extra request.
   const summary = useXpSummary();
   const profile = useLearnerProfile();
@@ -194,7 +194,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Primary action — the Start Something page is its own top-level link. */}
+        {/* Primary action — the Today page is its own top-level link. */}
         <SidebarGroup>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -244,7 +244,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Today first — the backlogs waiting on you sit directly below Start Something. */}
+        {/* Today first — the backlogs waiting on you sit directly below the Today button. */}
         {navSections.map(section => (
           <NavSection
             key={section.label}

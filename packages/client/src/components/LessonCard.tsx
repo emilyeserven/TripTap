@@ -57,7 +57,7 @@ export function LessonCard({
           {sheetCount > 0
             ? (
               <Badge variant="outline">
-                {sheetCount} {sheetCount === 1 ? "answer sheet" : "answer sheets"}
+                {sheetCount} {sheetCount === 1 ? "attempt" : "attempts"}
               </Badge>
             )
             : null}

@@ -25,12 +25,12 @@ function CorrectionLogPage() {
       >
         <Link to="/corrections">
           <ArrowLeft className="size-4" />
-          Inbox
+          Mistake Review
         </Link>
       </Button>
       <div>
         <p className="text-sm text-muted-foreground">
-          Your kept corrections, grouped by rule tag and sorted by frequency. Individually the
+          Your kept corrections, grouped by mistake pattern and sorted by frequency. Individually the
           failures look random; grouped, one gap turns out to be behind many of them.
         </p>
       </div>
