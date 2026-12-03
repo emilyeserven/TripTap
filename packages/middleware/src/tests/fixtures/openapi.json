@@ -7769,6 +7769,91 @@
         }
       }
     },
+    "/api/grammar/analyze-sentence": {
+      "get": {
+        "tags": [
+          "grammar-analysis"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "in": "query",
+            "name": "sentence",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "in": "query",
+            "name": "context",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "in": "query",
+            "name": "minConfidence",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "grammar-analysis"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sentence"
+                ],
+                "properties": {
+                  "sentence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "context": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "minConfidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/kanji": {
       "get": {
         "tags": [
@@ -14195,6 +14280,10 @@
     {
       "name": "dialogues",
       "description": "Multi-speaker scripts rendered as chat transcripts"
+    },
+    {
+      "name": "grammar-analysis",
+      "description": "Deterministic grammar-pattern parser; returns only vetted grammar points"
     },
     {
       "name": "kanji",

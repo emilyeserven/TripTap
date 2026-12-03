@@ -18,6 +18,7 @@ import { cultureNoteRoutes } from "@/routes/culture-notes";
 import { cultureTopicRoutes } from "@/routes/culture-topics";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
+import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
 import { grammarNoteRoutes } from "@/routes/grammar-notes";
 import { handwritingRoutes } from "@/routes/handwriting";
 import { healthRoutes } from "@/routes/health";
@@ -101,6 +102,10 @@ export async function buildApp(): Promise<FastifyInstance> {
         {
           name: "dialogues",
           description: "Multi-speaker scripts rendered as chat transcripts",
+        },
+        {
+          name: "grammar-analysis",
+          description: "Deterministic grammar-pattern parser; returns only vetted grammar points",
         },
         {
           name: "kanji",
@@ -265,6 +270,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cultureNoteRoutes);
   await app.register(cultureTopicRoutes);
   await app.register(grammarNoteRoutes);
+  await app.register(grammarAnalysisRoutes);
   await app.register(kanjiRoutes);
   await app.register(lessonRoutes);
   await app.register(drillReasonCategoryRoutes);
