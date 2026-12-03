@@ -131,7 +131,7 @@ const constructionSlotSchema = z.object({
   alternatives: z.array(constructionAlternativeSchema),
 });
 
-const constructionSchema = z.object({
+export const constructionSchema = z.object({
   id: z.string(),
   pattern: z.string(),
   slots: z.array(constructionSlotSchema).optional(),
@@ -140,14 +140,14 @@ const constructionSchema = z.object({
   sentenceIds: z.array(z.string()).optional(),
 });
 
-const relationSchema = z.object({
+export const relationSchema = z.object({
   tagId: z.string(),
   tagName: z.string(),
   kind: z.enum(["similar", "antonym"]),
   note: z.string().nullable().optional(),
 });
 
-const resourceSchema = z.object({
+export const resourceSchema = z.object({
   id: z.string(),
   title: z.string(),
   url: z.string().nullable().optional(),

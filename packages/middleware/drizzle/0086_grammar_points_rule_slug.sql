@@ -1,0 +1,1 @@
+ALTER TABLE "grammar_points" ADD COLUMN "rule_slug" text;
