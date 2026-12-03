@@ -16,6 +16,8 @@ import type {
   FuriToken,
   GrammarConstruction,
   GrammarExample,
+  GrammarPointOrigin,
+  GrammarPointStatus,
   GrammarRelation,
   GrammarResourceRef,
   KanjiStatus,
@@ -634,6 +636,59 @@ export const grammarNotes = pgTable("grammar_notes", {
 
 export type GrammarNoteRow = typeof grammarNotes.$inferSelect;
 export type NewGrammarNoteRow = typeof grammarNotes.$inferInsert;
+
+/**
+ * `grammar_points` — the **master grammar type**: one row per grammar usage, whether the learner
+ * wrote it up (`grammar_notes`) or it arrived with an AI lesson (`ai_lesson_grammar`). Every row of
+ * both source tables is copied in **keeping its id** (`origin` says which it was), so anything that
+ * referenced a note or an AI-lesson pattern resolves here unchanged — there is no remap table.
+ *
+ * The source tables stay the write path until the readers move over; `services/grammar-points.ts`
+ * re-syncs from them, and they are dropped only once that move is settled.
+ *
+ * `status` is what keeps AI output from reading as curated: notes arrive `settled`, AI-lesson
+ * patterns arrive `new`, and the condensing pass folds a `new` point into a settled one (`merged`,
+ * with `merged_into_id`), promotes it, or marks it `dropped`. Unlike `grammar_notes`, `tag_id` is
+ * **not** unique — several uncondensed points may share a Grammar Source tag.
+ */
+export const grammarPoints = pgTable("grammar_points", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  nuance: text("nuance"),
+  summary: text("summary"),
+  constructions: jsonb("constructions").$type<GrammarConstruction[]>(),
+  relations: jsonb("relations").$type<GrammarRelation[]>(),
+  resources: jsonb("resources").$type<GrammarResourceRef[]>(),
+  examples: jsonb("examples").$type<GrammarExample[]>(),
+  easyExamples: jsonb("easy_examples").$type<GrammarExample[]>(),
+  starred: boolean("starred").notNull().default(false),
+  tagId: text("tag_id"),
+  tagName: text("tag_name"),
+  // The matching grammar entry on renshuu.org, stored so it never has to be looked up again.
+  renshuuGrammarId: text("renshuu_grammar_id"),
+  // The sentence analyzer's rule for this point, when one exists — the join between "the analyzer
+  // matched rule X" and the learner's write-up of it. Null for points no rule covers.
+  ruleSlug: text("rule_slug"),
+  origin: text("origin").$type<GrammarPointOrigin>().notNull(),
+  status: text("status").$type<GrammarPointStatus>().notNull().default("new"),
+  mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => grammarPoints.id, {
+    onDelete: "set null",
+  }),
+  // Deliberately not a foreign key: deleting an AI lesson cascades its `ai_lesson_grammar` rows
+  // away, but a point condensed out of it should outlive the lesson.
+  aiLessonId: uuid("ai_lesson_id"),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+}, t => [
+  index("grammar_points_tag_id_idx").on(t.tagId),
+  index("grammar_points_status_idx").on(t.status),
+]);
+
+export type GrammarPointRow = typeof grammarPoints.$inferSelect;
 
 /**
  * `lessons` — a tutoring session: a `date`, a single associated `tutor` (`onDelete: "set null"` so a

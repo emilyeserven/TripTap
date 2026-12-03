@@ -19,6 +19,7 @@ import { cultureTopicRoutes } from "@/routes/culture-topics";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
 import { grammarNoteRoutes } from "@/routes/grammar-notes";
+import { grammarPointRoutes } from "@/routes/grammar-points";
 import { handwritingRoutes } from "@/routes/handwriting";
 import { healthRoutes } from "@/routes/health";
 import { kanjiRoutes } from "@/routes/kanji";
@@ -151,6 +152,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "Rich notes on grammar usages, linking sentences, resources, and related grammar",
         },
         {
+          name: "grammar-points",
+          description: "The master grammar type — learner notes and AI-lesson patterns in one store, plus the condensing pass",
+        },
+        {
           name: "drill-sessions",
           description: "Drill Buddy — logged mistakes and reflections from drilling",
         },
@@ -265,6 +270,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cultureNoteRoutes);
   await app.register(cultureTopicRoutes);
   await app.register(grammarNoteRoutes);
+  await app.register(grammarPointRoutes);
   await app.register(kanjiRoutes);
   await app.register(lessonRoutes);
   await app.register(drillReasonCategoryRoutes);

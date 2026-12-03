@@ -81,6 +81,7 @@ import { Route as LessonsNewRouteImport } from './routes/lessons.new'
 import { Route as LessonsIdRouteImport } from './routes/lessons.$id'
 import { Route as KanjiCharRouteImport } from './routes/kanji.$char'
 import { Route as GrammarNotesNewRouteImport } from './routes/grammar-notes.new'
+import { Route as GrammarNotesCondenseRouteImport } from './routes/grammar-notes.condense'
 import { Route as GrammarNotesIdRouteImport } from './routes/grammar-notes.$id'
 import { Route as DrillSessionsStatsRouteImport } from './routes/drill-sessions.stats'
 import { Route as DrillSessionsReasonsRouteImport } from './routes/drill-sessions.reasons'
@@ -492,6 +493,11 @@ const GrammarNotesNewRoute = GrammarNotesNewRouteImport.update({
   path: '/grammar-notes/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GrammarNotesCondenseRoute = GrammarNotesCondenseRouteImport.update({
+  id: '/grammar-notes/condense',
+  path: '/grammar-notes/condense',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GrammarNotesIdRoute = GrammarNotesIdRouteImport.update({
   id: '/grammar-notes/$id',
   path: '/grammar-notes/$id',
@@ -775,6 +781,7 @@ export interface FileRoutesByFullPath {
   '/drill-sessions/reasons': typeof DrillSessionsReasonsRoute
   '/drill-sessions/stats': typeof DrillSessionsStatsRoute
   '/grammar-notes/$id': typeof GrammarNotesIdRouteWithChildren
+  '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
   '/grammar-notes/new': typeof GrammarNotesNewRoute
   '/kanji/$char': typeof KanjiCharRoute
   '/lessons/$id': typeof LessonsIdRouteWithChildren
@@ -894,6 +901,7 @@ export interface FileRoutesByTo {
   '/drill-sessions/new': typeof DrillSessionsNewRoute
   '/drill-sessions/reasons': typeof DrillSessionsReasonsRoute
   '/drill-sessions/stats': typeof DrillSessionsStatsRoute
+  '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
   '/grammar-notes/new': typeof GrammarNotesNewRoute
   '/kanji/$char': typeof KanjiCharRoute
   '/lessons/new': typeof LessonsNewRoute
@@ -1008,6 +1016,7 @@ export interface FileRoutesById {
   '/drill-sessions/reasons': typeof DrillSessionsReasonsRoute
   '/drill-sessions/stats': typeof DrillSessionsStatsRoute
   '/grammar-notes/$id': typeof GrammarNotesIdRouteWithChildren
+  '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
   '/grammar-notes/new': typeof GrammarNotesNewRoute
   '/kanji/$char': typeof KanjiCharRoute
   '/lessons/$id': typeof LessonsIdRouteWithChildren
@@ -1134,6 +1143,7 @@ export interface FileRouteTypes {
     | '/drill-sessions/reasons'
     | '/drill-sessions/stats'
     | '/grammar-notes/$id'
+    | '/grammar-notes/condense'
     | '/grammar-notes/new'
     | '/kanji/$char'
     | '/lessons/$id'
@@ -1253,6 +1263,7 @@ export interface FileRouteTypes {
     | '/drill-sessions/new'
     | '/drill-sessions/reasons'
     | '/drill-sessions/stats'
+    | '/grammar-notes/condense'
     | '/grammar-notes/new'
     | '/kanji/$char'
     | '/lessons/new'
@@ -1366,6 +1377,7 @@ export interface FileRouteTypes {
     | '/drill-sessions/reasons'
     | '/drill-sessions/stats'
     | '/grammar-notes/$id'
+    | '/grammar-notes/condense'
     | '/grammar-notes/new'
     | '/kanji/$char'
     | '/lessons/$id'
@@ -1491,6 +1503,7 @@ export interface RootRouteChildren {
   DrillSessionsReasonsRoute: typeof DrillSessionsReasonsRoute
   DrillSessionsStatsRoute: typeof DrillSessionsStatsRoute
   GrammarNotesIdRoute: typeof GrammarNotesIdRouteWithChildren
+  GrammarNotesCondenseRoute: typeof GrammarNotesCondenseRoute
   GrammarNotesNewRoute: typeof GrammarNotesNewRoute
   KanjiCharRoute: typeof KanjiCharRoute
   LessonsIdRoute: typeof LessonsIdRouteWithChildren
@@ -2057,6 +2070,13 @@ declare module '@tanstack/react-router' {
       path: '/grammar-notes/new'
       fullPath: '/grammar-notes/new'
       preLoaderRoute: typeof GrammarNotesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grammar-notes/condense': {
+      id: '/grammar-notes/condense'
+      path: '/grammar-notes/condense'
+      fullPath: '/grammar-notes/condense'
+      preLoaderRoute: typeof GrammarNotesCondenseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grammar-notes/$id': {
@@ -2662,6 +2682,7 @@ const rootRouteChildren: RootRouteChildren = {
   DrillSessionsReasonsRoute: DrillSessionsReasonsRoute,
   DrillSessionsStatsRoute: DrillSessionsStatsRoute,
   GrammarNotesIdRoute: GrammarNotesIdRouteWithChildren,
+  GrammarNotesCondenseRoute: GrammarNotesCondenseRoute,
   GrammarNotesNewRoute: GrammarNotesNewRoute,
   KanjiCharRoute: KanjiCharRoute,
   LessonsIdRoute: LessonsIdRouteWithChildren,
