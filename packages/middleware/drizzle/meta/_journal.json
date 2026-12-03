@@ -614,8 +614,22 @@
     {
       "idx": 87,
       "version": "7",
-      "when": 1796324811208,
-      "tag": "0087_vocab_queue",
+      "when": 1796324449082,
+      "tag": "0087_sentence_shadowable",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796324450335,
+      "tag": "0088_backfill_sentence_shadowable",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796324451687,
+      "tag": "0089_drop_sentence_shadowing_candidate",
       "breakpoints": true
     }
   ]
