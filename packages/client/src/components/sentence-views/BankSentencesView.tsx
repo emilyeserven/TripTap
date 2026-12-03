@@ -33,6 +33,7 @@ import {
 import { useAiLessonContent } from "@/hooks/useAiLessons";
 import { useBackfillFurigana, useSentences } from "@/hooks/useSentences";
 import { useSources } from "@/hooks/useSources";
+import { useThemes } from "@/hooks/useThemes";
 import { dedupeGrammarTags, grammarTermsOf } from "@/lib/grammar-links";
 import { matchesShadowableFilter, SHADOWABLE_FILTER_OPTIONS } from "@/lib/shadowable-filter";
 import { matchesSourceFilter, sourceFilterOptions } from "@/lib/source-options";
@@ -53,6 +54,9 @@ export function BankSentencesView({
   const {
     data: sources,
   } = useSources();
+  const {
+    data: themes,
+  } = useThemes();
   const sourceName = (id: string | null) =>
     (id ? sources?.find(s => s.id === id)?.name ?? null : null);
 
@@ -71,6 +75,7 @@ export function BankSentencesView({
   const [sourceFilter, setSourceFilter] = useState(sourceParam ?? "all");
   const [grammarTag, setGrammarTag] = useState("all"); // "all" | grammar-tag id
   const [deckFilter, setDeckFilter] = useState("all"); // "all" | migaku deck name
+  const [themeFilter, setThemeFilter] = useState("all"); // "all" | theme id
   const [shadowableFilter, setShadowableFilter] = useState<ShadowableFilter>("all");
 
   const manual = sentences ?? [];
@@ -114,6 +119,16 @@ export function BankSentencesView({
   }, [manual.length, aiLessons]);
 
   const sourceOptions = useMemo(() => sourceFilterOptions(sources), [sources]);
+  const themeOptions = useMemo(() => [
+    {
+      value: "all",
+      label: "All themes",
+    },
+    ...(themes ?? []).map(t => ({
+      value: t.id,
+      label: t.name,
+    })),
+  ], [themes]);
 
   // Migaku deck options: every `deck:*` tag in use across the manual (bank) sentences.
   const deckOptions = useMemo(() => {
@@ -142,12 +157,13 @@ export function BankSentencesView({
     ? manual.filter(s =>
       bySource(s.sourceId)
       && byDeck(s.tags)
+      && (themeFilter === "all" || (s.themeIds ?? []).includes(themeFilter))
       && byGrammarTag(grammarTermsOf(s))
       && matchesShadowableFilter(s, shadowableFilter)
       && matches(search, s.text, s.translation, s.source, s.tags, s.notes))
     : [];
-  // AI-Lesson-mined sentences carry no source/deck tag or shadowable flag, so those filters hide them.
-  const aiLessonShown = (shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all"
+  // AI-Lesson-mined sentences carry no source/deck/theme tag or shadowable flag, so those filters hide them.
+  const aiLessonShown = (themeFilter !== "all" || shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all"
     ? []
     : filter === "mine"
       ? []
@@ -308,6 +324,13 @@ export function BankSentencesView({
             value: grammarTag,
             onChange: setGrammarTag,
             options: grammarTagOptions,
+          },
+          {
+            key: "theme",
+            label: "Theme",
+            value: themeFilter,
+            onChange: setThemeFilter,
+            options: themeOptions,
           },
           {
             key: "deck",

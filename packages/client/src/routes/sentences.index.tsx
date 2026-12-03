@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Tags } from "lucide-react";
 
 import { AllSentencesView } from "@/components/sentence-views/AllSentencesView";
 import { BankSentencesView } from "@/components/sentence-views/BankSentencesView";
 import { MineSentencesView } from "@/components/sentence-views/MineSentencesView";
 import { PracticeSentencesView } from "@/components/sentence-views/PracticeSentencesView";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -81,25 +83,37 @@ function SentencesPage() {
 
   return (
     <div className="space-y-6">
-      <Tabs
-        value={view}
-        onValueChange={v => void navigate({
-          search: {
-            view: v as SentencesView,
-          },
-        })}
-      >
-        <TabsList>
-          {VIEWS.map(v => (
-            <TabsTrigger
-              key={v.value}
-              value={v.value}
-            >
-              {v.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs
+          value={view}
+          onValueChange={v => void navigate({
+            search: {
+              view: v as SentencesView,
+            },
+          })}
+        >
+          <TabsList>
+            {VIEWS.map(v => (
+              <TabsTrigger
+                key={v.value}
+                value={v.value}
+              >
+                {v.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+        >
+          <Link to="/themes">
+            <Tags className="size-4" />
+            Manage themes
+          </Link>
+        </Button>
+      </div>
 
       {view === "bank" ? <BankSentencesView sourceParam={source} /> : null}
       {view === "mine"

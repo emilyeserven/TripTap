@@ -100,6 +100,7 @@ export function toSentence(row: SentenceRow, vocabCount = 0, inlineImage = false
     notes: row.notes,
     tags: row.tags,
     terms: row.terms ?? null,
+    themeIds: row.themeIds ?? null,
     shadowable: row.shadowable,
     needsCorrection: row.needsCorrection,
     correction: row.correction,
@@ -153,6 +154,7 @@ function toInsert(input: CreateSentenceInput) {
     notes: input.notes ?? null,
     tags: input.tags ?? null,
     terms: input.terms ?? null,
+    themeIds: input.themeIds?.length ? input.themeIds : null,
     shadowable: input.shadowable ?? null,
     // Learner-produced text (mine/practice) starts as "needs review"; bank examples don't.
     needsCorrection: input.needsCorrection ?? kind !== "bank",

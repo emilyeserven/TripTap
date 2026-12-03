@@ -33,6 +33,7 @@ import type {
   QuestionSheetGrid,
   QuestionSheetQuestion,
   ReadingLine,
+  RenshuuWordStatus,
   RuleGroupStatus,
   SentenceMark,
   SentenceTermRef,
@@ -41,6 +42,7 @@ import type {
   SourceVocab,
   TheoryDensity,
   TheoryEntryMode,
+  VocabQueueState,
   Triage,
   WordNote,
   WritingCorrection,
@@ -121,6 +123,8 @@ export const sentences = pgTable("sentences", {
   // Structured taxonomy tags borrowed from the external bookmarks app (distinct from free-text
   // `tags`). Denormalized so display never needs a live bookmarks call. Null until any are attached.
   terms: jsonb("terms").$type<SentenceTermRef[]>(),
+  // Ids into `themes` (TripTap's own taxonomy). jsonb with no FK, like culture `topic_ids`.
+  themeIds: jsonb("theme_ids").$type<string[]>(),
   // The capture this was mined from, for traceability. Nulled (not deleted) if the capture is removed.
   captureId: uuid("capture_id").references((): AnyPgColumn => captures.id, {
     onDelete: "set null",
@@ -225,6 +229,15 @@ export const vocab = pgTable("vocab", {
   audioMime: text("audio_mime"),
   imageKey: text("image_key"),
   imageMime: text("image_mime"),
+  // The Renshuu queue (see `types/src/vocab-queue.ts`). Renshuu is where vocabulary is studied; a row
+  // here is a word on its way there. `queue_state` is where it stands, `renshuu_status` is what the
+  // last Renshuu lookup said (`not_found` = must be added there by hand).
+  queueState: text("queue_state").$type<VocabQueueState>().notNull().default("queued"),
+  renshuuStatus: text("renshuu_status").$type<RenshuuWordStatus>().notNull().default("unchecked"),
+  renshuuWordId: text("renshuu_word_id"),
+  renshuuCheckedAt: timestamp("renshuu_checked_at", {
+    withTimezone: true,
+  }),
   createdAt: timestamp("created_at", {
     withTimezone: true,
   }).notNull().defaultNow(),
@@ -232,6 +245,27 @@ export const vocab = pgTable("vocab", {
 
 export type VocabRow = typeof vocab.$inferSelect;
 export type NewVocabRow = typeof vocab.$inferInsert;
+
+/**
+ * `vocab_blocklist` — words the learner ejected from the queue as not worth studying. Every intake
+ * (`offerWords`) checks it, so an ejected word can't be queued again from another source. `reading`
+ * is `''` (not null) when the entry blocks the term under any reading, so the unique index holds.
+ */
+export const vocabBlocklist = pgTable(
+  "vocab_blocklist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    term: text("term").notNull(),
+    reading: text("reading").notNull().default(""),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  t => [uniqueIndex("vocab_blocklist_term_reading_unique").on(t.term, t.reading)],
+);
+
+export type VocabBlocklistRow = typeof vocabBlocklist.$inferSelect;
 
 /** `sentence_vocab` — many-to-many link: a sentence teaches vocab; a word has example sentences. */
 export const sentenceVocab = pgTable(
@@ -1073,6 +1107,24 @@ export const cultureTopics = pgTable("culture_topics", {
     withTimezone: true,
   }).notNull().defaultNow(),
 });
+
+/**
+ * `themes` — TripTap's own flat tag list for what an item is about (travel, work, food…): the second
+ * tag dimension beside the bookmarks-app channels. Referenced by id from jsonb `theme_ids` arrays with
+ * no FK, so deleting a theme degrades gracefully at render time.
+ */
+export const themes = pgTable("themes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+});
+
+export type ThemeRow = typeof themes.$inferSelect;
 
 export type CultureTopicRow = typeof cultureTopics.$inferSelect;
 export type NewCultureTopicRow = typeof cultureTopics.$inferInsert;

@@ -1,4 +1,5 @@
 import type { Vocab } from "@sentence-bank/types";
+import type { ReactNode } from "react";
 
 import { Link } from "@tanstack/react-router";
 import { Camera } from "lucide-react";
@@ -14,11 +15,13 @@ interface VocabBankCardProps {
   /** Vocab has no edit page, so (per the delete-only-on-edit-page convention) this is the one listing
    * that keeps a delete — callers guard it with a confirm to avoid accidental deletion. */
   onDelete?: (id: string) => void;
+  /** Queue actions (mark added, eject, restore…) shown along the bottom of the card. */
+  actions?: ReactNode;
 }
 
 /** A single standalone vocab entry (term / reading / meaning), peer of {@link SentenceCard}. */
 export function VocabBankCard({
-  vocab: v, sourceName, onDelete,
+  vocab: v, sourceName, onDelete, actions,
 }: VocabBankCardProps) {
   const meta = [sourceName, v.page ? `p. ${v.page}` : null]
     .filter(Boolean)
@@ -83,6 +86,7 @@ export function VocabBankCard({
                 )
                 : null}
             </div>
+            {actions ? <div className="flex flex-wrap gap-2 pt-1">{actions}</div> : null}
           </div>
           <VocabBankCardMedia vocab={v} />
         </div>

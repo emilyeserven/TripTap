@@ -7,6 +7,7 @@ import { termCategory } from "../lib/terms";
 import { DrillReasonPicker } from "@/components/DrillReasonPicker";
 import { ExplanationSyntaxHint } from "@/components/ExplanationSyntaxHint";
 import { TermPicker } from "@/components/TermPicker";
+import { ThemePicker } from "@/components/ThemePicker";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -89,6 +90,7 @@ export function MySentenceForm({
   const [incorrectGrammarTerms, setIncorrectGrammarTerms] = useState<SentenceTermRef[]>(
     mySentence?.incorrectGrammarTerms ?? [],
   );
+  const [themeIds, setThemeIds] = useState<string[]>(mySentence?.themeIds ?? []);
 
   const pending = create.isPending || update.isPending;
   const canSubmit = text.trim().length > 0 && language.trim().length > 0 && !pending;
@@ -106,6 +108,7 @@ export function MySentenceForm({
       actualMeaning: actualMeaning.trim() || null,
       explanation: explanation.trim() || null,
       terms: terms.length > 0 ? terms : null,
+      themeIds: themeIds.length > 0 ? themeIds : null,
       incorrectGrammarTerms: incorrectGrammarTerms.length > 0 ? incorrectGrammarTerms : null,
       lessonId: mySentence?.lessonId ?? lessonId ?? null,
       reasons: reasons.length > 0 ? reasons : null,
@@ -258,6 +261,14 @@ export function MySentenceForm({
           label="Resources"
           value={resourceTerms}
           onChange={setResourceTerms}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Themes</Label>
+        <ThemePicker
+          value={themeIds}
+          onChange={setThemeIds}
         />
       </div>
 

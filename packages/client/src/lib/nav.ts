@@ -262,6 +262,14 @@ const knowledgeSection: NavSection = {
       to: "/sentences",
       icon: ScrollTextIcon,
       description: "Every sentence you've banked, written, or set aside to study.",
+      children: [
+        {
+          title: "Themes",
+          to: "/themes",
+          icon: TagsIcon,
+          description: "Manage the themes your sentences are tagged with.",
+        },
+      ],
     },
     {
       title: "Vocabulary",
