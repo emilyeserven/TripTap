@@ -1,9 +1,15 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-/**
- * Layout for a single shadowing list. It only renders its child route — the view
- * (`/shadowing-lists/$id/`) or the edit form (`/shadowing-lists/$id/edit`).
- */
+/** Legacy route — Shadowing Lists were renamed Sentence Lists once they became general collections. */
 export const Route = createFileRoute("/shadowing-lists/$id")({
-  component: Outlet,
+  beforeLoad: ({
+    params,
+  }) => {
+    throw redirect({
+      to: "/sentence-lists/$id",
+      params: {
+        id: params.id,
+      },
+    });
+  },
 });

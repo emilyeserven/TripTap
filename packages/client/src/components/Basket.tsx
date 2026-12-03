@@ -6,7 +6,7 @@ import type {
   BasketSentence,
   BasketVocab,
 } from "@/stores/basketStore";
-import type { ShadowingList } from "@sentence-bank/types";
+import type { SentenceList } from "@sentence-bank/types";
 
 import { useState } from "react";
 
@@ -19,10 +19,10 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { useBasketItems, useBasketToggle, useClearBasket } from "@/hooks/useBasket";
-// `useSentences` is deliberately not imported: the shadowing-list door reads each snapshot's own
+// `useSentences` is deliberately not imported: the sentence-list door reads each snapshot's own
 // `source` instead of intersecting against the whole bank to guess where a sentence came from.
+import { useSentenceLists, useUpdateSentenceList } from "@/hooks/useSentenceLists";
 import { useCreateSentencesMany } from "@/hooks/useSentences";
-import { useShadowingLists, useUpdateShadowingList } from "@/hooks/useShadowingLists";
 import { basketKey, useBasketStore } from "@/stores/basketStore";
 import { useDisplayStore } from "@/stores/displayStore";
 
@@ -181,7 +181,7 @@ function GrammarRow({
 
 /**
  * Send-to actions for the basket's sentence section — the basket's exit doors. "To practice" bulk-
- * creates practice sentences from the snapshots; "To list" appends them to a chosen shadowing list.
+ * creates practice sentences from the snapshots; "To list" appends them to a chosen sentence list.
  * Sent items leave the basket on success.
  */
 function SentenceSendActions({
@@ -193,8 +193,8 @@ function SentenceSendActions({
   const createPractice = useCreateSentencesMany();
   const {
     data: lists,
-  } = useShadowingLists();
-  const updateList = useUpdateShadowingList();
+  } = useSentenceLists();
+  const updateList = useUpdateSentenceList();
   const [listOpen, setListOpen] = useState(false);
 
   const pending = createPractice.isPending || updateList.isPending;
@@ -216,14 +216,14 @@ function SentenceSendActions({
     );
   };
 
-  const addToList = (list: ShadowingList) => {
+  const addToList = (list: SentenceList) => {
     // A list holds `Sentence` ids of any kind, so bank / mine / practice all qualify. AI-lesson source
     // sentences don't — they aren't `sentences` rows, and their ids would never resolve. Items added
     // before the basket carried a `source` have unknown provenance, so they're skipped too.
     const resolvable = sentences.filter(s => s.source != null && s.source !== "ai-lesson");
     const skipped = sentences.length - resolvable.length;
     if (resolvable.length === 0) {
-      toast.error("None of these are saved sentences, so they can't join a shadowing list.");
+      toast.error("None of these are saved sentences, so they can't join a sentence list.");
       return;
     }
     updateList.mutate(
@@ -283,7 +283,7 @@ function SentenceSendActions({
           {(lists ?? []).length === 0
             ? (
               <p className="p-1 text-xs text-muted-foreground">
-                No shadowing lists yet — create one from a sentence card first.
+                No sentence lists yet — create one from a sentence card first.
               </p>
             )
             : (

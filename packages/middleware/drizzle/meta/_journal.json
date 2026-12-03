@@ -589,6 +589,27 @@
       "when": 1795136919537,
       "tag": "0083_calm_mimic",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796323816185,
+      "tag": "0084_sentence_shadowable",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796323817547,
+      "tag": "0085_backfill_sentence_shadowable",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796323823328,
+      "tag": "0086_drop_sentence_shadowing_candidate",
+      "breakpoints": true
     }
   ]
 }

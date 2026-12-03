@@ -55,8 +55,8 @@ export interface ShadowingSession extends SessionXp, BookmarkRef {
   entries: ListeningEntry[] | null;
   /** Borrowed bookmark terms tagging this session; null if none. */
   terms: SentenceTermRef[] | null;
-  /** The shadowing list whose sentences serve as this session's practice script; null for ad-hoc sessions. */
-  shadowingListId: string | null;
+  /** The sentence list whose sentences serve as this session's practice script; null for ad-hoc sessions. */
+  sentenceListId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,8 +89,8 @@ export const createShadowingSessionSchema = z.object({
   terms: termsListSchema.optional(),
   learningArea: learningAreaField(),
   countsTowardXp: z.boolean().optional(),
-  /** Links the session to a shadowing list to practise from; null/omitted for ad-hoc sessions. */
-  shadowingListId: z.guid().nullable().optional(),
+  /** Links the session to a sentence list to practise from; null/omitted for ad-hoc sessions. */
+  sentenceListId: z.guid().nullable().optional(),
 });
 
 /** JSON Schema (draft-07) for the create payload, used verbatim as the route body. */

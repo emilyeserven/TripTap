@@ -1,3 +1,4 @@
+import type { ShadowableFilter } from "@/lib/shadowable-filter";
 import type { Sentence } from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
@@ -33,6 +34,7 @@ import { useAiLessonContent } from "@/hooks/useAiLessons";
 import { useBackfillFurigana, useSentences } from "@/hooks/useSentences";
 import { useSources } from "@/hooks/useSources";
 import { dedupeGrammarTags, grammarTermsOf } from "@/lib/grammar-links";
+import { matchesShadowableFilter, SHADOWABLE_FILTER_OPTIONS } from "@/lib/shadowable-filter";
 import { matchesSourceFilter, sourceFilterOptions } from "@/lib/source-options";
 
 /** The bank view of the unified Sentences page: reference examples + AI-Lesson-mined sentences. */
@@ -69,7 +71,7 @@ export function BankSentencesView({
   const [sourceFilter, setSourceFilter] = useState(sourceParam ?? "all");
   const [grammarTag, setGrammarTag] = useState("all"); // "all" | grammar-tag id
   const [deckFilter, setDeckFilter] = useState("all"); // "all" | migaku deck name
-  const [shadowingOnly, setShadowingOnly] = useState(false);
+  const [shadowableFilter, setShadowableFilter] = useState<ShadowableFilter>("all");
 
   const manual = sentences ?? [];
 
@@ -141,11 +143,11 @@ export function BankSentencesView({
       bySource(s.sourceId)
       && byDeck(s.tags)
       && byGrammarTag(grammarTermsOf(s))
-      && (!shadowingOnly || s.shadowingCandidate)
+      && matchesShadowableFilter(s, shadowableFilter)
       && matches(search, s.text, s.translation, s.source, s.tags, s.notes))
     : [];
-  // AI-Lesson-mined sentences carry no source/deck tag or shadowing flag, so those filters hide them.
-  const aiLessonShown = (shadowingOnly || sourceFilter !== "all" || deckFilter !== "all"
+  // AI-Lesson-mined sentences carry no source/deck tag or shadowable flag, so those filters hide them.
+  const aiLessonShown = (shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all"
     ? []
     : filter === "mine"
       ? []
@@ -314,17 +316,15 @@ export function BankSentencesView({
             onChange: setDeckFilter,
             options: deckOptions,
           },
+          {
+            key: "shadowable",
+            label: "Shadowing",
+            value: shadowableFilter,
+            onChange: v => setShadowableFilter(v as ShadowableFilter),
+            options: SHADOWABLE_FILTER_OPTIONS,
+          },
         ]}
       />
-
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={shadowingOnly}
-          onChange={e => setShadowingOnly(e.target.checked)}
-        />
-        Shadowing candidates only
-      </label>
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}

@@ -1,29 +1,29 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { BackIcon, EntityEditPage } from "@/components/EntityPage";
-import { ShadowingListForm } from "@/components/ShadowingListForm";
+import { SentenceListForm } from "@/components/SentenceListForm";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useDeleteShadowingList, useShadowingList } from "@/hooks/useShadowingLists";
+import { useDeleteSentenceList, useSentenceList } from "@/hooks/useSentenceLists";
 
-export const Route = createFileRoute("/shadowing-lists/$id/edit")({
-  component: EditShadowingListPage,
+export const Route = createFileRoute("/sentence-lists/$id/edit")({
+  component: EditSentenceListPage,
 });
 
-function EditShadowingListPage() {
-  usePageTitle("Edit shadowing list");
+function EditSentenceListPage() {
+  usePageTitle("Edit sentence list");
   const {
     id,
   } = Route.useParams();
   const navigate = useNavigate();
-  const remove = useDeleteShadowingList();
+  const remove = useDeleteSentenceList();
 
   return (
     <EntityEditPage
-      query={useShadowingList(id)}
-      noun="Shadowing list"
+      query={useSentenceList(id)}
+      noun="Sentence list"
       backLink={(
         <Link
-          to="/shadowing-lists/$id"
+          to="/sentence-lists/$id"
           params={{
             id,
           }}
@@ -36,16 +36,16 @@ function EditShadowingListPage() {
       onDelete={() =>
         remove.mutate(id, {
           onSuccess: () => navigate({
-            to: "/shadowing-lists",
+            to: "/sentence-lists",
           }),
         })}
     >
       {entity => (
-        <ShadowingListForm
+        <SentenceListForm
           list={entity}
           onSuccess={() =>
             navigate({
-              to: "/shadowing-lists/$id",
+              to: "/sentence-lists/$id",
               params: {
                 id,
               },

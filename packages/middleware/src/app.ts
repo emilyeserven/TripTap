@@ -34,7 +34,7 @@ import { ruleGroupsRoutes } from "@/routes/rule-groups";
 import { ruleTagsRoutes } from "@/routes/rule-tags";
 import { sentenceRoutes } from "@/routes/sentences";
 import { settingsRoutes } from "@/routes/settings";
-import { shadowingListRoutes } from "@/routes/shadowing-lists";
+import { sentenceListRoutes } from "@/routes/sentence-lists";
 import { shadowingSessionsRoutes } from "@/routes/shadowing-sessions";
 import { sourceRoutes } from "@/routes/sources";
 import { theorySessionRoutes } from "@/routes/theory-sessions";
@@ -143,7 +143,7 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "The flat app-internal topic taxonomy culture content is filed under",
         },
         {
-          name: "shadowing-lists",
+          name: "sentence-lists",
           description: "Named collections of shadowing-candidate sentences",
         },
         {
@@ -258,7 +258,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(listeningSessionsRoutes);
   await app.register(dialoguesRoutes);
   await app.register(shadowingSessionsRoutes);
-  await app.register(shadowingListRoutes);
+  await app.register(sentenceListRoutes);
   await app.register(readingSessionsRoutes);
   await app.register(writingPromptRoutes);
   await app.register(tutorRoutes);

@@ -1,25 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Pencil } from "lucide-react";
 
-import { ShadowingListView } from "@/components/ShadowingListView";
+import { SentenceListView } from "@/components/SentenceListView";
 import { Button } from "@/components/ui/button";
-import { useShadowingList } from "@/hooks/useShadowingLists";
+import { useSentenceList } from "@/hooks/useSentenceLists";
 
-export const Route = createFileRoute("/shadowing-lists/$id/")({
-  component: ViewShadowingListPage,
+export const Route = createFileRoute("/sentence-lists/$id/")({
+  component: ViewSentenceListPage,
 });
 
-function ViewShadowingListPage() {
+function ViewSentenceListPage() {
   const {
     id,
   } = Route.useParams();
   const {
     data, isLoading, error,
-  } = useShadowingList(id);
+  } = useSentenceList(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
-  if (!data) return <p className="text-muted-foreground">Shadowing list not found.</p>;
+  if (!data) return <p className="text-muted-foreground">Sentence list not found.</p>;
 
   return (
     <section className="space-y-6">
@@ -29,9 +29,9 @@ function ViewShadowingListPage() {
           variant="ghost"
           size="sm"
         >
-          <Link to="/shadowing-lists">
+          <Link to="/sentence-lists">
             <ArrowLeft className="size-4" />
-            All shadowing lists
+            All sentence lists
           </Link>
         </Button>
         <Button
@@ -40,7 +40,7 @@ function ViewShadowingListPage() {
           size="sm"
         >
           <Link
-            to="/shadowing-lists/$id/edit"
+            to="/sentence-lists/$id/edit"
             params={{
               id,
             }}
@@ -51,7 +51,7 @@ function ViewShadowingListPage() {
         </Button>
       </div>
 
-      <ShadowingListView list={data} />
+      <SentenceListView list={data} />
     </section>
   );
 }

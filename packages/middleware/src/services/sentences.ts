@@ -3,8 +3,10 @@ import type {
   CreateSentenceInput,
   Sentence,
   SentenceKind,
+  ShadowableState,
   UpdateSentenceInput,
 } from "@sentence-bank/types";
+import { shadowableFromState } from "@sentence-bank/types";
 import { db } from "@/db";
 import { sentenceImages, sentences, sentenceVocab, type SentenceRow } from "@/db/schema";
 import {
@@ -26,7 +28,8 @@ export interface SentenceFilters {
   writingId?: string;
   captureId?: string;
   needsCorrection?: boolean;
-  shadowingCandidate?: boolean;
+  /** `yes`/`no` match the stored flag; `unset` matches rows nobody has decided on yet. */
+  shadowable?: ShadowableState;
 }
 
 /** Number of vocab items linked to one sentence. */
@@ -97,7 +100,7 @@ export function toSentence(row: SentenceRow, vocabCount = 0, inlineImage = false
     notes: row.notes,
     tags: row.tags,
     terms: row.terms ?? null,
-    shadowingCandidate: row.shadowingCandidate,
+    shadowable: row.shadowable,
     needsCorrection: row.needsCorrection,
     correction: row.correction,
     writingId: row.writingId,
@@ -150,7 +153,7 @@ function toInsert(input: CreateSentenceInput) {
     notes: input.notes ?? null,
     tags: input.tags ?? null,
     terms: input.terms ?? null,
-    shadowingCandidate: input.shadowingCandidate ?? false,
+    shadowable: input.shadowable ?? null,
     // Learner-produced text (mine/practice) starts as "needs review"; bank examples don't.
     needsCorrection: input.needsCorrection ?? kind !== "bank",
     correction: input.correction ?? null,
@@ -175,6 +178,13 @@ function toInsert(input: CreateSentenceInput) {
   };
 }
 
+/** The WHERE condition for the `shadowable` filter (stored value only, not the mine-kind default). */
+function shadowableCondition(state: ShadowableState | undefined) {
+  if (state === undefined) return undefined;
+  const value = shadowableFromState(state);
+  return value === null ? isNull(sentences.shadowable) : eq(sentences.shadowable, value);
+}
+
 /** Build the WHERE conditions for a filtered list. */
 function filterConditions(filters: SentenceFilters) {
   const kinds = filters.kinds ?? [];
@@ -187,9 +197,7 @@ function filterConditions(filters: SentenceFilters) {
     filters.needsCorrection !== undefined
       ? eq(sentences.needsCorrection, filters.needsCorrection)
       : undefined,
-    filters.shadowingCandidate !== undefined
-      ? eq(sentences.shadowingCandidate, filters.shadowingCandidate)
-      : undefined,
+    shadowableCondition(filters.shadowable),
   ].filter(c => c !== undefined);
 }
 

@@ -191,8 +191,12 @@ export interface Sentence {
    */
   terms: SentenceTermRef[] | null;
 
-  /** Marked by the learner as a good sentence to shadow (practise aloud). */
-  shadowingCandidate: boolean;
+  /**
+   * Whether the learner judged this a good sentence to shadow (practise aloud): `true` shadowable,
+   * `false` not (e.g. unnatural), `null` undecided. Read it through `effectiveShadowable`, which
+   * treats an undecided, uncorrected mine-kind sentence as not shadowable.
+   */
+  shadowable: boolean | null;
 
   /* Correction pair — defaults on create: false for bank, true for mine/practice. */
   /** Whether it still needs correction (learner-produced text starts true). */
@@ -275,7 +279,7 @@ export const createSentenceSchema = z.object({
   terms: termsListSchema.optional(),
   /** Vocab items to link to this sentence (many-to-many). */
   vocabIds: z.array(z.guid()).optional(),
-  shadowingCandidate: z.boolean().optional(),
+  shadowable: z.boolean().nullable().optional(),
   needsCorrection: z.boolean().optional(),
   correction: z.string().nullable().optional(),
   // Mine facet.
