@@ -3,6 +3,7 @@ import type { Sentence } from "@sentence-bank/types";
 import { Link } from "@tanstack/react-router";
 import { Camera, Database } from "lucide-react";
 
+import { ThemeBadges } from "@/components/ThemeBadges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { groupTermsByCategory, TERM_CATEGORIES } from "@/lib/terms";
@@ -130,6 +131,7 @@ export function SentenceCardMeta({
           </span>
         );
       })}
+      <ThemeBadges ids={sentence.themeIds} />
     </div>
   );
 }

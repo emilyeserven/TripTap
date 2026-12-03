@@ -121,6 +121,8 @@ export const sentences = pgTable("sentences", {
   // Structured taxonomy tags borrowed from the external bookmarks app (distinct from free-text
   // `tags`). Denormalized so display never needs a live bookmarks call. Null until any are attached.
   terms: jsonb("terms").$type<SentenceTermRef[]>(),
+  // Ids into `themes` (TripTap's own taxonomy). jsonb with no FK, like culture `topic_ids`.
+  themeIds: jsonb("theme_ids").$type<string[]>(),
   // The capture this was mined from, for traceability. Nulled (not deleted) if the capture is removed.
   captureId: uuid("capture_id").references((): AnyPgColumn => captures.id, {
     onDelete: "set null",
@@ -1073,6 +1075,24 @@ export const cultureTopics = pgTable("culture_topics", {
     withTimezone: true,
   }).notNull().defaultNow(),
 });
+
+/**
+ * `themes` — TripTap's own flat tag list for what an item is about (travel, work, food…): the second
+ * tag dimension beside the bookmarks-app channels. Referenced by id from jsonb `theme_ids` arrays with
+ * no FK, so deleting a theme degrades gracefully at render time.
+ */
+export const themes = pgTable("themes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+});
+
+export type ThemeRow = typeof themes.$inferSelect;
 
 export type CultureTopicRow = typeof cultureTopics.$inferSelect;
 export type NewCultureTopicRow = typeof cultureTopics.$inferInsert;

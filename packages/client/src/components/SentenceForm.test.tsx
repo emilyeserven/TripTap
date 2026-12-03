@@ -39,6 +39,9 @@ vi.mock("../hooks/useSentences", () => ({
 vi.mock("./TermPicker", () => ({
   TermPicker: () => null,
 }));
+vi.mock("./ThemePicker", () => ({
+  ThemePicker: () => null,
+}));
 vi.mock("./SourcePicker", () => ({
   SourcePicker: () => null,
 }));
