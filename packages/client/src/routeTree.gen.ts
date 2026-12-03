@@ -82,6 +82,7 @@ import { Route as ListeningSessionsIdRouteImport } from './routes/listening-sess
 import { Route as LessonsNewRouteImport } from './routes/lessons.new'
 import { Route as LessonsIdRouteImport } from './routes/lessons.$id'
 import { Route as KanjiCharRouteImport } from './routes/kanji.$char'
+import { Route as GrammarNotesRulesRouteImport } from './routes/grammar-notes.rules'
 import { Route as GrammarNotesNewRouteImport } from './routes/grammar-notes.new'
 import { Route as GrammarNotesCondenseRouteImport } from './routes/grammar-notes.condense'
 import { Route as GrammarNotesIdRouteImport } from './routes/grammar-notes.$id'
@@ -500,6 +501,11 @@ const KanjiCharRoute = KanjiCharRouteImport.update({
   path: '/kanji/$char',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GrammarNotesRulesRoute = GrammarNotesRulesRouteImport.update({
+  id: '/grammar-notes/rules',
+  path: '/grammar-notes/rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GrammarNotesNewRoute = GrammarNotesNewRouteImport.update({
   id: '/grammar-notes/new',
   path: '/grammar-notes/new',
@@ -795,6 +801,7 @@ export interface FileRoutesByFullPath {
   '/grammar-notes/$id': typeof GrammarNotesIdRouteWithChildren
   '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
   '/grammar-notes/new': typeof GrammarNotesNewRoute
+  '/grammar-notes/rules': typeof GrammarNotesRulesRoute
   '/kanji/$char': typeof KanjiCharRoute
   '/lessons/$id': typeof LessonsIdRouteWithChildren
   '/lessons/new': typeof LessonsNewRoute
@@ -917,6 +924,7 @@ export interface FileRoutesByTo {
   '/drill-sessions/stats': typeof DrillSessionsStatsRoute
   '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
   '/grammar-notes/new': typeof GrammarNotesNewRoute
+  '/grammar-notes/rules': typeof GrammarNotesRulesRoute
   '/kanji/$char': typeof KanjiCharRoute
   '/lessons/new': typeof LessonsNewRoute
   '/listening-sessions/new': typeof ListeningSessionsNewRoute
@@ -1034,6 +1042,7 @@ export interface FileRoutesById {
   '/grammar-notes/$id': typeof GrammarNotesIdRouteWithChildren
   '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
   '/grammar-notes/new': typeof GrammarNotesNewRoute
+  '/grammar-notes/rules': typeof GrammarNotesRulesRoute
   '/kanji/$char': typeof KanjiCharRoute
   '/lessons/$id': typeof LessonsIdRouteWithChildren
   '/lessons/new': typeof LessonsNewRoute
@@ -1163,6 +1172,7 @@ export interface FileRouteTypes {
     | '/grammar-notes/$id'
     | '/grammar-notes/condense'
     | '/grammar-notes/new'
+    | '/grammar-notes/rules'
     | '/kanji/$char'
     | '/lessons/$id'
     | '/lessons/new'
@@ -1285,6 +1295,7 @@ export interface FileRouteTypes {
     | '/drill-sessions/stats'
     | '/grammar-notes/condense'
     | '/grammar-notes/new'
+    | '/grammar-notes/rules'
     | '/kanji/$char'
     | '/lessons/new'
     | '/listening-sessions/new'
@@ -1401,6 +1412,7 @@ export interface FileRouteTypes {
     | '/grammar-notes/$id'
     | '/grammar-notes/condense'
     | '/grammar-notes/new'
+    | '/grammar-notes/rules'
     | '/kanji/$char'
     | '/lessons/$id'
     | '/lessons/new'
@@ -1529,6 +1541,7 @@ export interface RootRouteChildren {
   GrammarNotesIdRoute: typeof GrammarNotesIdRouteWithChildren
   GrammarNotesCondenseRoute: typeof GrammarNotesCondenseRoute
   GrammarNotesNewRoute: typeof GrammarNotesNewRoute
+  GrammarNotesRulesRoute: typeof GrammarNotesRulesRoute
   KanjiCharRoute: typeof KanjiCharRoute
   LessonsIdRoute: typeof LessonsIdRouteWithChildren
   LessonsNewRoute: typeof LessonsNewRoute
@@ -2103,6 +2116,13 @@ declare module '@tanstack/react-router' {
       path: '/kanji/$char'
       fullPath: '/kanji/$char'
       preLoaderRoute: typeof KanjiCharRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grammar-notes/rules': {
+      id: '/grammar-notes/rules'
+      path: '/grammar-notes/rules'
+      fullPath: '/grammar-notes/rules'
+      preLoaderRoute: typeof GrammarNotesRulesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grammar-notes/new': {
@@ -2725,6 +2745,7 @@ const rootRouteChildren: RootRouteChildren = {
   GrammarNotesIdRoute: GrammarNotesIdRouteWithChildren,
   GrammarNotesCondenseRoute: GrammarNotesCondenseRoute,
   GrammarNotesNewRoute: GrammarNotesNewRoute,
+  GrammarNotesRulesRoute: GrammarNotesRulesRoute,
   KanjiCharRoute: KanjiCharRoute,
   LessonsIdRoute: LessonsIdRouteWithChildren,
   LessonsNewRoute: LessonsNewRoute,

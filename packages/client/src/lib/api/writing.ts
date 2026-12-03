@@ -15,6 +15,9 @@ import type {
   GrammarNote,
   GrammarPoint,
   GrammarPointStatus,
+  GrammarRuleSummary,
+  RuleLinkSuggestion,
+  UpdateGrammarPointInput,
   CreateGrammarNoteInput,
   UpdateGrammarNoteInput,
   WritingPrompt,
@@ -69,6 +72,15 @@ export const answerSheetsApi = {
 export const grammarPointsApi = {
   list: (status?: GrammarPointStatus) =>
     request<GrammarPoint[]>(`/grammar-points${status ? `?status=${status}` : ""}`),
+  update: (id: string, input: UpdateGrammarPointInput) =>
+    request<GrammarPoint>(`/grammar-points/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  /** Every analyzer rule, with the settled points linked to it. */
+  rules: () => request<GrammarRuleSummary[]>("/grammar/rules"),
+  /** A proposed analyzer rule for every settled point (read-only; apply with `update`). */
+  ruleLinkSuggestions: () => request<RuleLinkSuggestion[]>("/grammar/rule-links/suggestions"),
   condenseExport: () => request<GrammarCondenseExport>("/grammar-points/condense/export"),
   condenseApply: (decisions: CondenseDecision[]) =>
     request<ApplyCondenseResult>("/grammar-points/condense/apply", {

@@ -72,6 +72,12 @@ function GrammarNotesPage() {
               </Button>
             )
             : null}
+          <Button
+            asChild
+            variant="outline"
+          >
+            <Link to="/grammar-notes/rules">Link rules</Link>
+          </Button>
           <Button asChild>
             <Link to="/grammar-notes/new">
               <Plus className="size-4" />
