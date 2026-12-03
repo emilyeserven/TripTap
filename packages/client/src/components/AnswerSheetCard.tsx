@@ -36,7 +36,7 @@ export function AnswerSheetCard({
               hover:underline
             "
           >
-            {as.title ?? "Answer sheet"}
+            {as.title ?? "Attempt"}
           </Link>
         </div>
         <div

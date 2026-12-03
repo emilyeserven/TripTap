@@ -42,23 +42,23 @@ const CHANNELS: { category: SentenceTermCategory;
   hint: string; }[] = [
   {
     category: "vocabulary",
-    title: "Vocabulary source",
+    title: "Vocabulary channel",
     hint: "Words and phrases.",
   },
   {
     category: "grammar",
-    title: "Grammar source",
+    title: "Grammar channel",
     hint: "Grammar points and patterns.",
   },
   {
     category: "general",
-    title: "General source",
+    title: "General channel",
     hint: "Politeness level, situational context, etc.",
   },
   {
     category: "resource",
-    title: "Resources source",
-    hint: "Videos, textbook pages, worksheets, and other resources. Items with a runtime power the Resources page.",
+    title: "Library channel",
+    hint: "Videos, textbook pages, worksheets, and other resources. Items with a runtime power the Library page.",
   },
 ];
 
@@ -311,7 +311,7 @@ function TagMapFields<K extends string>({
       {resourceTags.isError
         ? (
           <p className="text-sm text-destructive">
-            Couldn’t load the Resources source’s tags. Configure the Resources source above first.
+            Couldn’t load the Library channel’s tags. Configure the Library channel above first.
           </p>
         )
         : keys.map(key => (
@@ -348,7 +348,7 @@ function LearningAreaTagFields({
       value={value}
       onChange={onChange}
       title="Learning-area tags"
-      hint="Map a learning area to one Resources-source tag. Resources carrying it can be filtered by that area on the Collections page, and it drives their session buttons."
+      hint="Map a learning area to one Library-channel tag. Resources carrying it can be filtered by that area on the Library page, and it drives their session buttons."
     />
   );
 }
@@ -367,7 +367,7 @@ function MaterialTypeTagFields({
       value={value}
       onChange={onChange}
       title="Material-type tags"
-      hint="Map a material type to one Resources-source tag. Graded material is written for learners; native material is authentic. Sequential Material is worked through in order (Start Something only suggests the next uncompleted section); Out-of-Order OK can be dipped into anywhere. Tagged resources are badged and filterable on the Collections page and grammar notes."
+      hint="Map a material type to one Library-channel tag. Graded material is written for learners; native material is authentic. Sequential Material is worked through in order (the Today page only suggests the next uncompleted section); Out-of-Order OK can be dipped into anywhere. Tagged resources are badged and filterable on the Library page and grammar notes."
     />
   );
 }
@@ -386,7 +386,7 @@ function DrillTagFields({
       value={value}
       onChange={onChange}
       title="Drill tags"
-      hint="Map the Drills classification to one Resources-source tag. Tagged resources are badged and filterable as drill material on the Collections page and grammar notes."
+      hint="Map the Drills classification to one Library-channel tag. Tagged resources are badged and filterable as drill material on the Library page and grammar notes."
     />
   );
 }
@@ -405,7 +405,7 @@ function TheoryTagFields({
       value={value}
       onChange={onChange}
       title="Theory tags"
-      hint="Map the Theory classification to one Resources-source tag. Tagged resources are badged and filterable as theory material on the Collections page and grammar notes."
+      hint="Map the Theory classification to one Library-channel tag. Tagged resources are badged and filterable as theory material on the Library page and grammar notes."
     />
   );
 }

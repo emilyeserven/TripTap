@@ -93,7 +93,7 @@ describe("DailyLineupCard", () => {
     }));
     expect((onChange.mock.calls[0][0] as DailyLineup).items.map(i => i.id)).toEqual(["b", "a"]);
     fireEvent.click(screen.getByRole("button", {
-      name: "Remove \"Shadow something\" from the lineup",
+      name: "Remove \"Shadow something\" from the plan",
     }));
     expect((onChange.mock.calls[1][0] as DailyLineup).items.map(i => i.id)).toEqual(["b"]);
   });

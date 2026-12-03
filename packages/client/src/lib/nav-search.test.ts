@@ -34,7 +34,7 @@ describe("filterNavSections", () => {
   });
 
   it("finds tiles nested under a parent entry", () => {
-    expect(tileTitles("Mistake Reasons")).toEqual(["Mistake Reasons"]);
+    expect(tileTitles("Drill mistake reasons")).toEqual(["Drill mistake reasons"]);
   });
 
   it("keeps every tile of a section whose heading matches", () => {

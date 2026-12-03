@@ -24,7 +24,7 @@ const VIEWS: { value: SentencesView;
   },
   {
     value: "practice",
-    label: "Study",
+    label: "Breakdowns",
   },
   {
     value: "all",
@@ -35,7 +35,7 @@ const VIEWS: { value: SentencesView;
 const PAGE_TITLES: Record<SentencesView, string> = {
   bank: "Sentences",
   mine: "My Sentences",
-  practice: "Study Sentences",
+  practice: "Breakdowns",
   all: "All Sentences",
 };
 

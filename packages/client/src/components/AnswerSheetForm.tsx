@@ -186,7 +186,7 @@ export function AnswerSheetForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Question sheet</Label>
+        <Label>Exercise</Label>
         <p className="text-sm text-muted-foreground">
           {selected ? questionSheetDisplayTitle(selected) : "Loading…"}
         </p>
@@ -206,7 +206,7 @@ export function AnswerSheetForm({
               value={title}
               onChange={e => setTitle(e.target.value)}
               onBlur={flush}
-              placeholder={selected ? generateAnswerSheetTitle(selected, hiddenPartIds) : "Answer sheet"}
+              placeholder={selected ? generateAnswerSheetTitle(selected, hiddenPartIds) : "Attempt"}
             />
             <Button
               type="button"
@@ -233,7 +233,7 @@ export function AnswerSheetForm({
       </div>
 
       {!selected
-        ? <p className="text-sm text-muted-foreground">Loading the question sheet…</p>
+        ? <p className="text-sm text-muted-foreground">Loading the exercise…</p>
         : slots.length === 0
           ? <p className="text-sm text-muted-foreground">This sheet has no questions yet.</p>
           : (

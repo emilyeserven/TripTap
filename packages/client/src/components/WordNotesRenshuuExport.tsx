@@ -79,7 +79,7 @@ export function WordNotesRenshuuExport({
           className="w-80 space-y-2"
         >
           <p className="text-xs text-muted-foreground">
-            Flashcard word notes, one term/reading per line. Paste into Renshuu&apos;s bulk vocab import.
+            Flashcard flagged words, one term/reading per line. Paste into Renshuu&apos;s bulk vocab import.
           </p>
           <Textarea
             ref={outputRef}

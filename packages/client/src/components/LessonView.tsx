@@ -71,7 +71,7 @@ export function LessonView({
 
   sections.push({
     id: "words",
-    title: "Word notes",
+    title: "Flagged words",
     action: wordNotes.some(w => w.flashcard && (w.word ?? "").trim() !== "")
       ? (
         <WordNotesRenshuuExport
@@ -81,7 +81,7 @@ export function LessonView({
       )
       : undefined,
     node: wordNotes.length === 0
-      ? <p className="text-sm text-muted-foreground">No word notes.</p>
+      ? <p className="text-sm text-muted-foreground">No flagged words.</p>
       : (
         <ul className={WORD_COLUMN_CLASS[wordColumns]}>
           {wordNotes.map(w => (
@@ -132,7 +132,7 @@ export function LessonView({
 
   sections.push({
     id: "answer-sheets",
-    title: "Answer sheets",
+    title: "Attempts",
     node: linked.length === 0
       ? <p className="text-sm text-muted-foreground">None linked.</p>
       : (
@@ -149,7 +149,7 @@ export function LessonView({
                   variant="outline"
                   className="hover:bg-accent"
                 >
-                  {a.title ?? "Answer sheet"}
+                  {a.title ?? "Attempt"}
                 </Badge>
               </Link>
             </li>

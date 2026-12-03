@@ -9,13 +9,13 @@ export function formatXp(xp: number): string {
 export const XP_FEATURE_LABELS: Record<XpFeature, string> = {
   reading: "Reading",
   writing: "Writing",
-  bookExercises: "Book exercise",
+  bookExercises: "Exercise",
   listening: "Listening",
   shadowing: "Shadowing",
   dialogues: "Dialogue",
   drills: "Drills",
-  lessons: "Lesson",
-  theoryStudy: "Theory study",
+  lessons: "Tutor lesson",
+  theoryStudy: "Theory session",
   practice: "Practice",
   corrections: "Corrections",
 };

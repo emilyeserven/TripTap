@@ -357,7 +357,7 @@ export function GrammarNoteView({
 
       {taggedQuestionSheets.length > 0
         ? (
-          <Section title={`Question sheets using this grammar (${taggedQuestionSheets.length})`}>
+          <Section title={`Exercises using this grammar (${taggedQuestionSheets.length})`}>
             <ul className="space-y-1.5">
               {taggedQuestionSheets.map(qs => (
                 <li

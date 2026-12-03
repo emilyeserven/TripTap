@@ -32,7 +32,7 @@ function TriagePage() {
       >
         <Link to="/corrections">
           <ArrowLeft className="size-4" />
-          Inbox
+          Mistake Review
         </Link>
       </Button>
 
@@ -59,7 +59,7 @@ function TriagePage() {
         ? (
           <div className="space-y-4">
             <p className="text-muted-foreground">
-              Inbox clear. Everything’s been triaged.
+              Nothing left to triage. Everything’s been triaged.
             </p>
             <Button
               onClick={() =>

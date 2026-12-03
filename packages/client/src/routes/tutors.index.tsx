@@ -36,7 +36,7 @@ function TutorsPage() {
         <div>
           <p className="text-sm text-muted-foreground">
             The tutors you take lessons with. Open one to review it, or filter lessons by tutor from
-            the Lessons page.
+            the Tutor Lessons page.
           </p>
         </div>
         <Button asChild>

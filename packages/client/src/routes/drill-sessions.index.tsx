@@ -14,7 +14,7 @@ export const Route = createFileRoute("/drill-sessions/")({
 });
 
 function DrillSessionsPage() {
-  usePageTitle("Drill Sessions");
+  usePageTitle("Drill Log");
   const {
     data: sessions, isLoading, error,
   } = useDrillSessions();
@@ -46,7 +46,7 @@ function DrillSessionsPage() {
           >
             <Link to="/drill-sessions/reasons">
               <FolderTree className="size-4" />
-              Mistake Reasons
+              Drill mistake reasons
             </Link>
           </Button>
           <Button

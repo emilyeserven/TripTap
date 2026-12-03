@@ -132,7 +132,7 @@ export function LessonWordNotes({
                     notes: e.target.value,
                   })}
                   placeholder="Notes (optional)"
-                  aria-label="Word notes"
+                  aria-label="Flagged words"
                   rows={2}
                 />
                 <WordNoteControls
@@ -182,7 +182,7 @@ export function LessonWordNotes({
 
   return (
     <CollapsibleSection
-      title="Word notes"
+      title="Flagged words"
       description="Every field is optional — fill in whatever you know. Reading is kana-only."
       action={addButton}
     >

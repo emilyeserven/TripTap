@@ -27,7 +27,7 @@ function SentenceImportPage() {
           }}
         >
           <ArrowLeft className="size-4" />
-          Study Sentences
+          Breakdowns
         </Link>
       </Button>
       <p className="text-sm text-muted-foreground">

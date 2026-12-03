@@ -190,11 +190,11 @@ function AnkiPage() {
           },
           {
             m: "groups",
-            label: "Rule groups",
+            label: "Contrast sets",
           },
           {
             m: "chunks",
-            label: "Chunk cards",
+            label: "Phrase cards",
           },
         ] as const).map(({
           m, label,

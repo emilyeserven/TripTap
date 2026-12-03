@@ -316,7 +316,7 @@ describe("ungradedSheets", () => {
 });
 
 describe("wordNotesToBank", () => {
-  it("counts word notes with no My Sentence, one item per session", () => {
+  it("counts flagged words with no My Sentence, one item per session", () => {
     const items = wordNotesToBank([readingSession({
       wordNotes: [
         wordNote({}),

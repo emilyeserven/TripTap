@@ -10,7 +10,7 @@ export const Route = createFileRoute("/drill-sessions/reasons")({
 });
 
 function DrillReasonsPage() {
-  usePageTitle("Mistake Reasons");
+  usePageTitle("Drill mistake reasons");
 
   return (
     <section className="max-w-3xl space-y-6">

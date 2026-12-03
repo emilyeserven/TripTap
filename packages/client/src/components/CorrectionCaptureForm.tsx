@@ -132,7 +132,7 @@ export function CorrectionCaptureForm() {
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="correction-source">Source</Label>
+            <Label htmlFor="correction-source">Corrected by</Label>
             <Select
               value={source}
               onValueChange={v => setSource(v as CorrectionSource)}

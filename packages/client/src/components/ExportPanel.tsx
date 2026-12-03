@@ -109,7 +109,7 @@ export function ExportPanel({
   const sourceOptions = useMemo(() => [
     {
       value: "all",
-      label: "All sources",
+      label: "All origins",
     },
     ...(sources ?? []).map(s => ({
       value: s.id,

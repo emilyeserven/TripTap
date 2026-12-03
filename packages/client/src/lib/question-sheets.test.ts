@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTocIndex, groupSheetsByResource } from "./question-sheets";
 
-/** A minimal question sheet carrying only the fields the grouping helpers read. */
+/** A minimal exercise carrying only the fields the grouping helpers read. */
 function sheet(
   id: string,
   bookmarkId: string | null,

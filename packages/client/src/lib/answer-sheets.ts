@@ -395,7 +395,7 @@ export function answerSheetTitleWithoutResource(
   title: string | null,
   resourceTitle: string | null,
 ): string {
-  const full = title ?? "Answer sheet";
+  const full = title ?? "Attempt";
   const prefix = resourceTitle?.trim();
   if (!prefix || !full.toLowerCase().startsWith(prefix.toLowerCase())) return full;
   const rest = full.slice(prefix.length).replace(/^\s*[—–-]\s*/, "").trim();
@@ -434,7 +434,7 @@ export function generateAnswerSheetTitle(
   hiddenPartIds: string[] = [],
   now: Date = new Date(),
 ): string {
-  const base = questionSheetDisplayTitle(qs).trim() || "Answer sheet";
+  const base = questionSheetDisplayTitle(qs).trim() || "Attempt";
   const date = now.toLocaleDateString();
   const parts = questionSheetParts(qs);
   const hidden = new Set(hiddenPartIds);

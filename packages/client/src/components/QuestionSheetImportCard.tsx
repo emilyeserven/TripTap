@@ -70,7 +70,7 @@ export function QuestionSheetImportCard({
         value={prompt}
         rows={4}
         className="font-mono text-xs"
-        aria-label="AI prompt for filling a question sheet from photos"
+        aria-label="AI prompt for filling an exercise from photos"
       />
       <Button
         type="button"

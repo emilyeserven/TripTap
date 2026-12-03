@@ -157,7 +157,7 @@ describe("answerSheetScore", () => {
     });
   });
 
-  it("counts total from the question sheet's slots, not the entries", () => {
+  it("counts total from the exercise's slots, not the entries", () => {
     // Only one slot graded; the other is unanswered, so graded < total.
     const score = answerSheetScore(listSheet(), answer({
       entries: [entry("q1", "答え1", true)],
@@ -362,7 +362,7 @@ describe("answerSheetTitleWithoutResource", () => {
 
   it("returns the full title when there's no resource, keeping the fallback for a null title", () => {
     expect(answerSheetTitleWithoutResource("Genki I — 8/1/2026", null)).toBe("Genki I — 8/1/2026");
-    expect(answerSheetTitleWithoutResource(null, null)).toBe("Answer sheet");
+    expect(answerSheetTitleWithoutResource(null, null)).toBe("Attempt");
   });
 
   it("keeps the full title when stripping would leave nothing", () => {
@@ -421,7 +421,7 @@ describe("answerSheetSectionDateLabel", () => {
     }), qs)).toBe("L3 vocab");
   });
 
-  it("uses the attempt title when the parent question sheet is missing", () => {
+  it("uses the attempt title when the parent exercise is missing", () => {
     expect(answerSheetSectionDateLabel(answer({
       title: "Some attempt",
       date: null,
@@ -607,7 +607,7 @@ describe("questionSheetProgress", () => {
     ])).toBe("finished");
   });
 
-  it("ignores attempts belonging to other question sheets", () => {
+  it("ignores attempts belonging to other exercises", () => {
     expect(questionSheetProgress(listSheet(), [answer({
       id: "elsewhere",
       questionSheetId: "other-qs",
@@ -674,7 +674,7 @@ describe("groupAnswerSheetsByResource", () => {
       ...overrides,
     });
 
-  it("buckets by the parent question sheet's bookmark, no-resource last", () => {
+  it("buckets by the parent exercise's bookmark, no-resource last", () => {
     const parents = new Map([
       ["qa", parentSheet("qa", "book-a")],
       ["qb", parentSheet("qb", "book-b")],

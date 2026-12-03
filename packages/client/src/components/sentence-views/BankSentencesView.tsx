@@ -313,7 +313,7 @@ export function BankSentencesView({
           },
           {
             key: "source",
-            label: "Source",
+            label: "Origin",
             value: sourceFilter,
             onChange: setSourceFilter,
             options: sourceOptions,
