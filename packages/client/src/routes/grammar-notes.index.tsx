@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAiLessonContent } from "@/hooks/useAiLessons";
 import { useGrammarNotes } from "@/hooks/useGrammarNotes";
+import { useGrammarPoints } from "@/hooks/useGrammarPoints";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usageLabel } from "@/lib/grammar-notes";
 
@@ -23,6 +24,10 @@ function GrammarNotesPage() {
     data: notes, isLoading, error,
   } = useGrammarNotes();
   const [search, setSearch] = useState("");
+  // Grammar from AI lessons that hasn't been through the condensing pass yet.
+  const {
+    data: newPoints,
+  } = useGrammarPoints("new");
 
   // The tagging inbox: AI-lesson grammar items with no Grammar-source tag yet. Tagging one (via the
   // editor inside GrammarItemRow — the only tagging surface for AI-lesson grammar) makes it reachable
@@ -54,12 +59,26 @@ function GrammarNotesPage() {
             resources, and every sentence that uses them.
           </p>
         </div>
-        <Button asChild>
-          <Link to="/grammar-notes/new">
-            <Plus className="size-4" />
-            New note
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {newPoints && newPoints.length > 0
+            ? (
+              <Button
+                asChild
+                variant="outline"
+              >
+                <Link to="/grammar-notes/condense">
+                  {`Condense ${newPoints.length} new`}
+                </Link>
+              </Button>
+            )
+            : null}
+          <Button asChild>
+            <Link to="/grammar-notes/new">
+              <Plus className="size-4" />
+              New note
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Input

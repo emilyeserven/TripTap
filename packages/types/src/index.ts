@@ -18,6 +18,7 @@ export * from "./rule-group.js";
 export * from "./drill-session.js";
 export * from "./furigana.js";
 export * from "./grammar-note.js";
+export * from "./grammar-point.js";
 export * from "./handwriting.js";
 export * from "./kanji.js";
 export * from "./kanji-chars.js";

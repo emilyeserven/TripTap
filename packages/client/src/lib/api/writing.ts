@@ -9,7 +9,12 @@ import type {
   AnswerSheet,
   CreateAnswerSheetInput,
   UpdateAnswerSheetInput,
+  ApplyCondenseResult,
+  CondenseDecision,
+  GrammarCondenseExport,
   GrammarNote,
+  GrammarPoint,
+  GrammarPointStatus,
   CreateGrammarNoteInput,
   UpdateGrammarNoteInput,
   WritingPrompt,
@@ -58,6 +63,20 @@ export const answerSheetsApi = {
     const qs = params.toString();
     return request<AnswerSheet[]>(`/answer-sheets${qs ? `?${qs}` : ""}`);
   },
+};
+
+/** The master grammar type, plus the two halves of its LLM condensing pass. */
+export const grammarPointsApi = {
+  list: (status?: GrammarPointStatus) =>
+    request<GrammarPoint[]>(`/grammar-points${status ? `?status=${status}` : ""}`),
+  condenseExport: () => request<GrammarCondenseExport>("/grammar-points/condense/export"),
+  condenseApply: (decisions: CondenseDecision[]) =>
+    request<ApplyCondenseResult>("/grammar-points/condense/apply", {
+      method: "POST",
+      body: JSON.stringify({
+        decisions,
+      }),
+    }),
 };
 
 export const grammarNotesApi = {
