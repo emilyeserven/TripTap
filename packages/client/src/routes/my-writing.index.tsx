@@ -86,6 +86,14 @@ function MyWritingPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             asChild
+            variant="ghost"
+          >
+            <Link to="/writing-prompts">
+              Manage prompts
+            </Link>
+          </Button>
+          <Button
+            asChild
             variant="outline"
           >
             <Link to="/my-writing/rewrite">
