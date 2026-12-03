@@ -48,7 +48,7 @@ export function RuleTagPicker({
     }));
     return [{
       value: NEW_TAG,
-      label: "＋ New rule tag…",
+      label: "＋ New mistake pattern…",
     }, ...existing];
   }, [ruleTags]);
 
@@ -95,7 +95,7 @@ export function RuleTagPicker({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <Label>Rule tag</Label>
+        <Label>Mistake pattern</Label>
         <Combobox
           value={mode}
           onChange={(v) => {
@@ -103,8 +103,8 @@ export function RuleTagPicker({
             emit(v, newLabel, grammarTagId);
           }}
           options={tagOptions}
-          placeholder="Select or create a rule tag"
-          ariaLabel="Rule tag"
+          placeholder="Select or create a mistake pattern"
+          ariaLabel="Mistake pattern"
         />
       </div>
 

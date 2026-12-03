@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 
 import { GrammarItemRow } from "@/components/ai-lesson/GrammarItemRow";
 import { GrammarNoteCard } from "@/components/GrammarNoteCard";
+import { GrammarPointCard } from "@/components/GrammarPointCard";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,14 +49,26 @@ function GrammarNotesPage() {
     });
   }, [notes, search]);
 
-  const nothing = !isLoading && shown.length === 0;
+  // Settled points with no note behind them: AI-lesson grammar the condensing pass kept. They list
+  // alongside the notes, so the page shows the whole curated set from the master grammar table.
+  const {
+    data: settledPoints,
+  } = useGrammarPoints("settled");
+  const keptPoints = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (settledPoints ?? []).filter(p =>
+      p.origin === "ai_lesson"
+      && (!q || usageLabel(p).toLowerCase().includes(q) || (p.summary ?? "").toLowerCase().includes(q)));
+  }, [settledPoints, search]);
+
+  const nothing = !isLoading && shown.length === 0 && keptPoints.length === 0;
 
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            Rich notes on grammar points from your Grammar source — constructions, related grammar,
+            Rich notes on grammar points from your Grammar channel — constructions, related grammar,
             resources, and every sentence that uses them.
           </p>
         </div>
@@ -109,6 +122,12 @@ function GrammarNotesPage() {
           <GrammarNoteCard
             key={note.id}
             note={note}
+          />
+        ))}
+        {keptPoints.map(point => (
+          <GrammarPointCard
+            key={point.id}
+            point={point}
           />
         ))}
       </div>

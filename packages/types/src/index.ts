@@ -20,8 +20,10 @@ export * from "./dictionary.js";
 export * from "./rule-group.js";
 export * from "./drill-session.js";
 export * from "./furigana.js";
+export * from "./grammar-analysis.js";
 export * from "./grammar-note.js";
 export * from "./grammar-point.js";
+export * from "./vocab-queue.js";
 export * from "./handwriting.js";
 export * from "./kanji.js";
 export * from "./kanji-chars.js";
@@ -36,7 +38,8 @@ export * from "./rule-tag.js";
 export * from "./sentence.js";
 export * from "./sentence-mark.js";
 export * from "./session.js";
-export * from "./shadowing-list.js";
+export * from "./sentence-list.js";
+export * from "./shadowable.js";
 export * from "./shadowing-session.js";
 export * from "./source-tree.js";
 export * from "./term-usage.js";
@@ -45,6 +48,7 @@ export * from "./text-segments.js";
 export * from "./theory-session.js";
 export * from "./renshuu.js";
 export * from "./tatoeba.js";
+export * from "./theme.js";
 export * from "./json-schema.js";
 export * from "./learner-profile.js";
 export * from "./start.js";
@@ -54,6 +58,7 @@ export * from "./writing-prompt.js";
 export * from "./xp.js";
 
 import type { LearningArea } from "./question-sheet.js";
+import type { RenshuuWordStatus, VocabQueueState } from "./vocab-queue.js";
 
 import { z } from "zod";
 
@@ -137,6 +142,14 @@ export interface Vocab {
   hasAudio: boolean;
   /** True when an image is stored for this vocab item (fetch from `/api/vocab/:id/image`). */
   hasImage: boolean;
+  /** Where the word stands in the Renshuu queue — see `vocab-queue.ts`. */
+  queueState: VocabQueueState;
+  /** What the last Renshuu lookup said about the word. */
+  renshuuStatus: RenshuuWordStatus;
+  /** Renshuu's id for the matching dictionary word, once a lookup found one. */
+  renshuuWordId: string | null;
+  /** ISO-8601 timestamp of the last Renshuu lookup, or null when never checked. */
+  renshuuCheckedAt: string | null;
   createdAt: string;
 }
 

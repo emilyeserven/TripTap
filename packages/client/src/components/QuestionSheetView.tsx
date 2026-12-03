@@ -103,9 +103,9 @@ export function QuestionSheetView({
                 dailyQuestionEnabled: checked,
               },
             })}
-            aria-label="OK for daily question"
+            aria-label="OK for Question of the day"
           />
-          OK for daily question
+          OK for Question of the day
         </label>
       </div>
 

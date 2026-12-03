@@ -162,9 +162,9 @@ function SuggestionRow({
         size="sm"
         variant="ghost"
         aria-label={inLineup
-          ? `"${suggestion.title}" is already in today's lineup`
-          : `Add "${suggestion.title}" to today's lineup`}
-        title="Add to today's lineup"
+          ? `"${suggestion.title}" is already in today's plan`
+          : `Add "${suggestion.title}" to today's plan`}
+        title="Add to today's plan"
         disabled={inLineup}
         onClick={() => onAddToLineup(suggestion)}
       >
@@ -175,7 +175,7 @@ function SuggestionRow({
 }
 
 function StartPage() {
-  usePageTitle("Start Something");
+  usePageTitle("Today");
 
   const summary = useXpSummary();
   const profile = useLearnerProfile();
@@ -489,7 +489,7 @@ function StartPage() {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  aria-label={`Add "${item.title}" to today's lineup`}
+                  aria-label={`Add "${item.title}" to today's plan`}
                   onClick={() => addDeferred(item)}
                 >
                   <ListPlusIcon className="size-4" />
@@ -567,7 +567,7 @@ function StartPage() {
                 <p className="text-sm text-muted-foreground">
                   {summary.isLoading
                     ? "Working out what to suggest…"
-                    : "Nothing to suggest right now — everything's in your lineup, or filtered out."}
+                    : "Nothing to suggest right now — everything's in your plan, or filtered out."}
                 </p>
               )}
           </CardContent>

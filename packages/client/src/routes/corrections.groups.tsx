@@ -18,7 +18,7 @@ export const Route = createFileRoute("/corrections/groups")({
 });
 
 function GroupsPage() {
-  usePageTitle("Rule groups");
+  usePageTitle("Contrast sets");
   const {
     data: groups,
   } = useRuleGroups();
@@ -74,11 +74,11 @@ function GroupsPage() {
       >
         <Link to="/corrections">
           <ArrowLeft className="size-4" />
-          Inbox
+          Mistake Review
         </Link>
       </Button>
       <p className="text-sm text-muted-foreground">
-        A rule tag that recurs past the gate earns a group: 4–6 minimal-contrast pairs teaching one
+        A mistake pattern that recurs past the gate earns a group: 4–6 minimal-contrast pairs teaching one
         boundary. Build it, then export the group to Anki — Anki handles the review and buries siblings.
       </p>
 
@@ -100,7 +100,7 @@ function GroupsPage() {
                           size="sm"
                           onClick={() => setBuildingKey(g.ruleTagKey)}
                         >
-                          Build a rule group
+                          Build a contrast set
                         </Button>
                       )}
                   </div>
@@ -132,7 +132,7 @@ function GroupsPage() {
         {sorted.length === 0
           ? (
             <p className="text-muted-foreground">
-              No groups yet. Once a rule tag recurs past the gate, build its group here.
+              No groups yet. Once a mistake pattern recurs past the gate, build its group here.
             </p>
           )
           : null}
@@ -149,7 +149,7 @@ function GroupsPage() {
       {(chunkCards ?? []).length > 0
         ? (
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold text-muted-foreground">Chunk cards</h2>
+            <h2 className="text-sm font-semibold text-muted-foreground">Phrase cards</h2>
             {(chunkCards ?? []).map(card => (
               <ChunkCardCard
                 key={card.id}

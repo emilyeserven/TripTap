@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VocabularyRouteImport } from './routes/vocabulary'
 import { Route as VocabRouteImport } from './routes/vocab'
+import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RenshuuRouteImport } from './routes/renshuu'
@@ -29,6 +30,7 @@ import { Route as SourcesIndexRouteImport } from './routes/sources.index'
 import { Route as ShadowingIndexRouteImport } from './routes/shadowing.index'
 import { Route as ShadowingListsIndexRouteImport } from './routes/shadowing-lists.index'
 import { Route as SentencesIndexRouteImport } from './routes/sentences.index'
+import { Route as SentenceListsIndexRouteImport } from './routes/sentence-lists.index'
 import { Route as ReadingWritingIndexRouteImport } from './routes/reading-writing.index'
 import { Route as ReadingSessionsIndexRouteImport } from './routes/reading-sessions.index'
 import { Route as QuestionSheetsIndexRouteImport } from './routes/question-sheets.index'
@@ -58,11 +60,12 @@ import { Route as TheorySessionsIdRouteImport } from './routes/theory-sessions.$
 import { Route as SourcesIdRouteImport } from './routes/sources.$id'
 import { Route as ShadowingNewRouteImport } from './routes/shadowing.new'
 import { Route as ShadowingIdRouteImport } from './routes/shadowing.$id'
-import { Route as ShadowingListsNewRouteImport } from './routes/shadowing-lists.new'
 import { Route as ShadowingListsIdRouteImport } from './routes/shadowing-lists.$id'
 import { Route as SentencesNewRouteImport } from './routes/sentences.new'
 import { Route as SentencesImportRouteImport } from './routes/sentences.import'
 import { Route as SentencesIdRouteImport } from './routes/sentences.$id'
+import { Route as SentenceListsNewRouteImport } from './routes/sentence-lists.new'
+import { Route as SentenceListsIdRouteImport } from './routes/sentence-lists.$id'
 import { Route as ReadingSessionsNewRouteImport } from './routes/reading-sessions.new'
 import { Route as ReadingSessionsIdRouteImport } from './routes/reading-sessions.$id'
 import { Route as QuestionSheetsNewRouteImport } from './routes/question-sheets.new'
@@ -103,8 +106,8 @@ import { Route as AiLessonsSlugRouteImport } from './routes/ai-lessons.$slug'
 import { Route as TutorsIdIndexRouteImport } from './routes/tutors.$id.index'
 import { Route as TheorySessionsIdIndexRouteImport } from './routes/theory-sessions.$id.index'
 import { Route as ShadowingIdIndexRouteImport } from './routes/shadowing.$id.index'
-import { Route as ShadowingListsIdIndexRouteImport } from './routes/shadowing-lists.$id.index'
 import { Route as SentencesIdIndexRouteImport } from './routes/sentences.$id.index'
+import { Route as SentenceListsIdIndexRouteImport } from './routes/sentence-lists.$id.index'
 import { Route as ReadingSessionsIdIndexRouteImport } from './routes/reading-sessions.$id.index'
 import { Route as QuestionSheetsIdIndexRouteImport } from './routes/question-sheets.$id.index'
 import { Route as PracticeIdIndexRouteImport } from './routes/practice.$id.index'
@@ -119,8 +122,8 @@ import { Route as AnswerSheetsIdIndexRouteImport } from './routes/answer-sheets.
 import { Route as TutorsIdEditRouteImport } from './routes/tutors.$id.edit'
 import { Route as TheorySessionsIdEditRouteImport } from './routes/theory-sessions.$id.edit'
 import { Route as ShadowingIdEditRouteImport } from './routes/shadowing.$id.edit'
-import { Route as ShadowingListsIdEditRouteImport } from './routes/shadowing-lists.$id.edit'
 import { Route as SentencesIdEditRouteImport } from './routes/sentences.$id.edit'
+import { Route as SentenceListsIdEditRouteImport } from './routes/sentence-lists.$id.edit'
 import { Route as ReadingSessionsIdEditRouteImport } from './routes/reading-sessions.$id.edit'
 import { Route as QuestionSheetsIdEditRouteImport } from './routes/question-sheets.$id.edit'
 import { Route as PracticeIdEditRouteImport } from './routes/practice.$id.edit'
@@ -141,6 +144,11 @@ const VocabularyRoute = VocabularyRouteImport.update({
 const VocabRoute = VocabRouteImport.update({
   id: '/vocab',
   path: '/vocab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThemesRoute = ThemesRouteImport.update({
+  id: '/themes',
+  path: '/themes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StartRoute = StartRouteImport.update({
@@ -231,6 +239,11 @@ const ShadowingListsIndexRoute = ShadowingListsIndexRouteImport.update({
 const SentencesIndexRoute = SentencesIndexRouteImport.update({
   id: '/sentences/',
   path: '/sentences/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SentenceListsIndexRoute = SentenceListsIndexRouteImport.update({
+  id: '/sentence-lists/',
+  path: '/sentence-lists/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReadingWritingIndexRoute = ReadingWritingIndexRouteImport.update({
@@ -378,11 +391,6 @@ const ShadowingIdRoute = ShadowingIdRouteImport.update({
   path: '/shadowing/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShadowingListsNewRoute = ShadowingListsNewRouteImport.update({
-  id: '/shadowing-lists/new',
-  path: '/shadowing-lists/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShadowingListsIdRoute = ShadowingListsIdRouteImport.update({
   id: '/shadowing-lists/$id',
   path: '/shadowing-lists/$id',
@@ -401,6 +409,16 @@ const SentencesImportRoute = SentencesImportRouteImport.update({
 const SentencesIdRoute = SentencesIdRouteImport.update({
   id: '/sentences/$id',
   path: '/sentences/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SentenceListsNewRoute = SentenceListsNewRouteImport.update({
+  id: '/sentence-lists/new',
+  path: '/sentence-lists/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SentenceListsIdRoute = SentenceListsIdRouteImport.update({
+  id: '/sentence-lists/$id',
+  path: '/sentence-lists/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReadingSessionsNewRoute = ReadingSessionsNewRouteImport.update({
@@ -603,15 +621,15 @@ const ShadowingIdIndexRoute = ShadowingIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ShadowingIdRoute,
 } as any)
-const ShadowingListsIdIndexRoute = ShadowingListsIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ShadowingListsIdRoute,
-} as any)
 const SentencesIdIndexRoute = SentencesIdIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => SentencesIdRoute,
+} as any)
+const SentenceListsIdIndexRoute = SentenceListsIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SentenceListsIdRoute,
 } as any)
 const ReadingSessionsIdIndexRoute = ReadingSessionsIdIndexRouteImport.update({
   id: '/',
@@ -684,15 +702,15 @@ const ShadowingIdEditRoute = ShadowingIdEditRouteImport.update({
   path: '/edit',
   getParentRoute: () => ShadowingIdRoute,
 } as any)
-const ShadowingListsIdEditRoute = ShadowingListsIdEditRouteImport.update({
-  id: '/edit',
-  path: '/edit',
-  getParentRoute: () => ShadowingListsIdRoute,
-} as any)
 const SentencesIdEditRoute = SentencesIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
   getParentRoute: () => SentencesIdRoute,
+} as any)
+const SentenceListsIdEditRoute = SentenceListsIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => SentenceListsIdRoute,
 } as any)
 const ReadingSessionsIdEditRoute = ReadingSessionsIdEditRouteImport.update({
   id: '/edit',
@@ -761,6 +779,7 @@ export interface FileRoutesByFullPath {
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
   '/start': typeof StartRoute
+  '/themes': typeof ThemesRoute
   '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
   '/ai-lessons/$slug': typeof AiLessonsSlugRoute
@@ -800,11 +819,12 @@ export interface FileRoutesByFullPath {
   '/question-sheets/new': typeof QuestionSheetsNewRoute
   '/reading-sessions/$id': typeof ReadingSessionsIdRouteWithChildren
   '/reading-sessions/new': typeof ReadingSessionsNewRoute
+  '/sentence-lists/$id': typeof SentenceListsIdRouteWithChildren
+  '/sentence-lists/new': typeof SentenceListsNewRoute
   '/sentences/$id': typeof SentencesIdRouteWithChildren
   '/sentences/import': typeof SentencesImportRoute
   '/sentences/new': typeof SentencesNewRoute
-  '/shadowing-lists/$id': typeof ShadowingListsIdRouteWithChildren
-  '/shadowing-lists/new': typeof ShadowingListsNewRoute
+  '/shadowing-lists/$id': typeof ShadowingListsIdRoute
   '/shadowing/$id': typeof ShadowingIdRouteWithChildren
   '/shadowing/new': typeof ShadowingNewRoute
   '/sources/$id': typeof SourcesIdRoute
@@ -834,6 +854,7 @@ export interface FileRoutesByFullPath {
   '/question-sheets/': typeof QuestionSheetsIndexRoute
   '/reading-sessions/': typeof ReadingSessionsIndexRoute
   '/reading-writing/': typeof ReadingWritingIndexRoute
+  '/sentence-lists/': typeof SentenceListsIndexRoute
   '/sentences/': typeof SentencesIndexRoute
   '/shadowing-lists/': typeof ShadowingListsIndexRoute
   '/shadowing/': typeof ShadowingIndexRoute
@@ -853,8 +874,8 @@ export interface FileRoutesByFullPath {
   '/practice/$id/edit': typeof PracticeIdEditRoute
   '/question-sheets/$id/edit': typeof QuestionSheetsIdEditRoute
   '/reading-sessions/$id/edit': typeof ReadingSessionsIdEditRoute
+  '/sentence-lists/$id/edit': typeof SentenceListsIdEditRoute
   '/sentences/$id/edit': typeof SentencesIdEditRoute
-  '/shadowing-lists/$id/edit': typeof ShadowingListsIdEditRoute
   '/shadowing/$id/edit': typeof ShadowingIdEditRoute
   '/theory-sessions/$id/edit': typeof TheorySessionsIdEditRoute
   '/tutors/$id/edit': typeof TutorsIdEditRoute
@@ -869,8 +890,8 @@ export interface FileRoutesByFullPath {
   '/practice/$id/': typeof PracticeIdIndexRoute
   '/question-sheets/$id/': typeof QuestionSheetsIdIndexRoute
   '/reading-sessions/$id/': typeof ReadingSessionsIdIndexRoute
+  '/sentence-lists/$id/': typeof SentenceListsIdIndexRoute
   '/sentences/$id/': typeof SentencesIdIndexRoute
-  '/shadowing-lists/$id/': typeof ShadowingListsIdIndexRoute
   '/shadowing/$id/': typeof ShadowingIdIndexRoute
   '/theory-sessions/$id/': typeof TheorySessionsIdIndexRoute
   '/tutors/$id/': typeof TutorsIdIndexRoute
@@ -886,6 +907,7 @@ export interface FileRoutesByTo {
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
   '/start': typeof StartRoute
+  '/themes': typeof ThemesRoute
   '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
   '/ai-lessons/$slug': typeof AiLessonsSlugRoute
@@ -914,9 +936,10 @@ export interface FileRoutesByTo {
   '/practice/new': typeof PracticeNewRoute
   '/question-sheets/new': typeof QuestionSheetsNewRoute
   '/reading-sessions/new': typeof ReadingSessionsNewRoute
+  '/sentence-lists/new': typeof SentenceListsNewRoute
   '/sentences/import': typeof SentencesImportRoute
   '/sentences/new': typeof SentencesNewRoute
-  '/shadowing-lists/new': typeof ShadowingListsNewRoute
+  '/shadowing-lists/$id': typeof ShadowingListsIdRoute
   '/shadowing/new': typeof ShadowingNewRoute
   '/sources/$id': typeof SourcesIdRoute
   '/theory-sessions/new': typeof TheorySessionsNewRoute
@@ -943,6 +966,7 @@ export interface FileRoutesByTo {
   '/question-sheets': typeof QuestionSheetsIndexRoute
   '/reading-sessions': typeof ReadingSessionsIndexRoute
   '/reading-writing': typeof ReadingWritingIndexRoute
+  '/sentence-lists': typeof SentenceListsIndexRoute
   '/sentences': typeof SentencesIndexRoute
   '/shadowing-lists': typeof ShadowingListsIndexRoute
   '/shadowing': typeof ShadowingIndexRoute
@@ -962,8 +986,8 @@ export interface FileRoutesByTo {
   '/practice/$id/edit': typeof PracticeIdEditRoute
   '/question-sheets/$id/edit': typeof QuestionSheetsIdEditRoute
   '/reading-sessions/$id/edit': typeof ReadingSessionsIdEditRoute
+  '/sentence-lists/$id/edit': typeof SentenceListsIdEditRoute
   '/sentences/$id/edit': typeof SentencesIdEditRoute
-  '/shadowing-lists/$id/edit': typeof ShadowingListsIdEditRoute
   '/shadowing/$id/edit': typeof ShadowingIdEditRoute
   '/theory-sessions/$id/edit': typeof TheorySessionsIdEditRoute
   '/tutors/$id/edit': typeof TutorsIdEditRoute
@@ -978,8 +1002,8 @@ export interface FileRoutesByTo {
   '/practice/$id': typeof PracticeIdIndexRoute
   '/question-sheets/$id': typeof QuestionSheetsIdIndexRoute
   '/reading-sessions/$id': typeof ReadingSessionsIdIndexRoute
+  '/sentence-lists/$id': typeof SentenceListsIdIndexRoute
   '/sentences/$id': typeof SentencesIdIndexRoute
-  '/shadowing-lists/$id': typeof ShadowingListsIdIndexRoute
   '/shadowing/$id': typeof ShadowingIdIndexRoute
   '/theory-sessions/$id': typeof TheorySessionsIdIndexRoute
   '/tutors/$id': typeof TutorsIdIndexRoute
@@ -996,6 +1020,7 @@ export interface FileRoutesById {
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
   '/start': typeof StartRoute
+  '/themes': typeof ThemesRoute
   '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
   '/ai-lessons/$slug': typeof AiLessonsSlugRoute
@@ -1035,11 +1060,12 @@ export interface FileRoutesById {
   '/question-sheets/new': typeof QuestionSheetsNewRoute
   '/reading-sessions/$id': typeof ReadingSessionsIdRouteWithChildren
   '/reading-sessions/new': typeof ReadingSessionsNewRoute
+  '/sentence-lists/$id': typeof SentenceListsIdRouteWithChildren
+  '/sentence-lists/new': typeof SentenceListsNewRoute
   '/sentences/$id': typeof SentencesIdRouteWithChildren
   '/sentences/import': typeof SentencesImportRoute
   '/sentences/new': typeof SentencesNewRoute
-  '/shadowing-lists/$id': typeof ShadowingListsIdRouteWithChildren
-  '/shadowing-lists/new': typeof ShadowingListsNewRoute
+  '/shadowing-lists/$id': typeof ShadowingListsIdRoute
   '/shadowing/$id': typeof ShadowingIdRouteWithChildren
   '/shadowing/new': typeof ShadowingNewRoute
   '/sources/$id': typeof SourcesIdRoute
@@ -1069,6 +1095,7 @@ export interface FileRoutesById {
   '/question-sheets/': typeof QuestionSheetsIndexRoute
   '/reading-sessions/': typeof ReadingSessionsIndexRoute
   '/reading-writing/': typeof ReadingWritingIndexRoute
+  '/sentence-lists/': typeof SentenceListsIndexRoute
   '/sentences/': typeof SentencesIndexRoute
   '/shadowing-lists/': typeof ShadowingListsIndexRoute
   '/shadowing/': typeof ShadowingIndexRoute
@@ -1088,8 +1115,8 @@ export interface FileRoutesById {
   '/practice/$id/edit': typeof PracticeIdEditRoute
   '/question-sheets/$id/edit': typeof QuestionSheetsIdEditRoute
   '/reading-sessions/$id/edit': typeof ReadingSessionsIdEditRoute
+  '/sentence-lists/$id/edit': typeof SentenceListsIdEditRoute
   '/sentences/$id/edit': typeof SentencesIdEditRoute
-  '/shadowing-lists/$id/edit': typeof ShadowingListsIdEditRoute
   '/shadowing/$id/edit': typeof ShadowingIdEditRoute
   '/theory-sessions/$id/edit': typeof TheorySessionsIdEditRoute
   '/tutors/$id/edit': typeof TutorsIdEditRoute
@@ -1104,8 +1131,8 @@ export interface FileRoutesById {
   '/practice/$id/': typeof PracticeIdIndexRoute
   '/question-sheets/$id/': typeof QuestionSheetsIdIndexRoute
   '/reading-sessions/$id/': typeof ReadingSessionsIdIndexRoute
+  '/sentence-lists/$id/': typeof SentenceListsIdIndexRoute
   '/sentences/$id/': typeof SentencesIdIndexRoute
-  '/shadowing-lists/$id/': typeof ShadowingListsIdIndexRoute
   '/shadowing/$id/': typeof ShadowingIdIndexRoute
   '/theory-sessions/$id/': typeof TheorySessionsIdIndexRoute
   '/tutors/$id/': typeof TutorsIdIndexRoute
@@ -1123,6 +1150,7 @@ export interface FileRouteTypes {
     | '/renshuu'
     | '/settings'
     | '/start'
+    | '/themes'
     | '/vocab'
     | '/vocabulary'
     | '/ai-lessons/$slug'
@@ -1162,11 +1190,12 @@ export interface FileRouteTypes {
     | '/question-sheets/new'
     | '/reading-sessions/$id'
     | '/reading-sessions/new'
+    | '/sentence-lists/$id'
+    | '/sentence-lists/new'
     | '/sentences/$id'
     | '/sentences/import'
     | '/sentences/new'
     | '/shadowing-lists/$id'
-    | '/shadowing-lists/new'
     | '/shadowing/$id'
     | '/shadowing/new'
     | '/sources/$id'
@@ -1196,6 +1225,7 @@ export interface FileRouteTypes {
     | '/question-sheets/'
     | '/reading-sessions/'
     | '/reading-writing/'
+    | '/sentence-lists/'
     | '/sentences/'
     | '/shadowing-lists/'
     | '/shadowing/'
@@ -1215,8 +1245,8 @@ export interface FileRouteTypes {
     | '/practice/$id/edit'
     | '/question-sheets/$id/edit'
     | '/reading-sessions/$id/edit'
+    | '/sentence-lists/$id/edit'
     | '/sentences/$id/edit'
-    | '/shadowing-lists/$id/edit'
     | '/shadowing/$id/edit'
     | '/theory-sessions/$id/edit'
     | '/tutors/$id/edit'
@@ -1231,8 +1261,8 @@ export interface FileRouteTypes {
     | '/practice/$id/'
     | '/question-sheets/$id/'
     | '/reading-sessions/$id/'
+    | '/sentence-lists/$id/'
     | '/sentences/$id/'
-    | '/shadowing-lists/$id/'
     | '/shadowing/$id/'
     | '/theory-sessions/$id/'
     | '/tutors/$id/'
@@ -1248,6 +1278,7 @@ export interface FileRouteTypes {
     | '/renshuu'
     | '/settings'
     | '/start'
+    | '/themes'
     | '/vocab'
     | '/vocabulary'
     | '/ai-lessons/$slug'
@@ -1276,9 +1307,10 @@ export interface FileRouteTypes {
     | '/practice/new'
     | '/question-sheets/new'
     | '/reading-sessions/new'
+    | '/sentence-lists/new'
     | '/sentences/import'
     | '/sentences/new'
-    | '/shadowing-lists/new'
+    | '/shadowing-lists/$id'
     | '/shadowing/new'
     | '/sources/$id'
     | '/theory-sessions/new'
@@ -1305,6 +1337,7 @@ export interface FileRouteTypes {
     | '/question-sheets'
     | '/reading-sessions'
     | '/reading-writing'
+    | '/sentence-lists'
     | '/sentences'
     | '/shadowing-lists'
     | '/shadowing'
@@ -1324,8 +1357,8 @@ export interface FileRouteTypes {
     | '/practice/$id/edit'
     | '/question-sheets/$id/edit'
     | '/reading-sessions/$id/edit'
+    | '/sentence-lists/$id/edit'
     | '/sentences/$id/edit'
-    | '/shadowing-lists/$id/edit'
     | '/shadowing/$id/edit'
     | '/theory-sessions/$id/edit'
     | '/tutors/$id/edit'
@@ -1340,8 +1373,8 @@ export interface FileRouteTypes {
     | '/practice/$id'
     | '/question-sheets/$id'
     | '/reading-sessions/$id'
+    | '/sentence-lists/$id'
     | '/sentences/$id'
-    | '/shadowing-lists/$id'
     | '/shadowing/$id'
     | '/theory-sessions/$id'
     | '/tutors/$id'
@@ -1357,6 +1390,7 @@ export interface FileRouteTypes {
     | '/renshuu'
     | '/settings'
     | '/start'
+    | '/themes'
     | '/vocab'
     | '/vocabulary'
     | '/ai-lessons/$slug'
@@ -1396,11 +1430,12 @@ export interface FileRouteTypes {
     | '/question-sheets/new'
     | '/reading-sessions/$id'
     | '/reading-sessions/new'
+    | '/sentence-lists/$id'
+    | '/sentence-lists/new'
     | '/sentences/$id'
     | '/sentences/import'
     | '/sentences/new'
     | '/shadowing-lists/$id'
-    | '/shadowing-lists/new'
     | '/shadowing/$id'
     | '/shadowing/new'
     | '/sources/$id'
@@ -1430,6 +1465,7 @@ export interface FileRouteTypes {
     | '/question-sheets/'
     | '/reading-sessions/'
     | '/reading-writing/'
+    | '/sentence-lists/'
     | '/sentences/'
     | '/shadowing-lists/'
     | '/shadowing/'
@@ -1449,8 +1485,8 @@ export interface FileRouteTypes {
     | '/practice/$id/edit'
     | '/question-sheets/$id/edit'
     | '/reading-sessions/$id/edit'
+    | '/sentence-lists/$id/edit'
     | '/sentences/$id/edit'
-    | '/shadowing-lists/$id/edit'
     | '/shadowing/$id/edit'
     | '/theory-sessions/$id/edit'
     | '/tutors/$id/edit'
@@ -1465,8 +1501,8 @@ export interface FileRouteTypes {
     | '/practice/$id/'
     | '/question-sheets/$id/'
     | '/reading-sessions/$id/'
+    | '/sentence-lists/$id/'
     | '/sentences/$id/'
-    | '/shadowing-lists/$id/'
     | '/shadowing/$id/'
     | '/theory-sessions/$id/'
     | '/tutors/$id/'
@@ -1483,6 +1519,7 @@ export interface RootRouteChildren {
   RenshuuRoute: typeof RenshuuRoute
   SettingsRoute: typeof SettingsRoute
   StartRoute: typeof StartRoute
+  ThemesRoute: typeof ThemesRoute
   VocabRoute: typeof VocabRoute
   VocabularyRoute: typeof VocabularyRoute
   AiLessonsSlugRoute: typeof AiLessonsSlugRoute
@@ -1522,11 +1559,12 @@ export interface RootRouteChildren {
   QuestionSheetsNewRoute: typeof QuestionSheetsNewRoute
   ReadingSessionsIdRoute: typeof ReadingSessionsIdRouteWithChildren
   ReadingSessionsNewRoute: typeof ReadingSessionsNewRoute
+  SentenceListsIdRoute: typeof SentenceListsIdRouteWithChildren
+  SentenceListsNewRoute: typeof SentenceListsNewRoute
   SentencesIdRoute: typeof SentencesIdRouteWithChildren
   SentencesImportRoute: typeof SentencesImportRoute
   SentencesNewRoute: typeof SentencesNewRoute
-  ShadowingListsIdRoute: typeof ShadowingListsIdRouteWithChildren
-  ShadowingListsNewRoute: typeof ShadowingListsNewRoute
+  ShadowingListsIdRoute: typeof ShadowingListsIdRoute
   ShadowingIdRoute: typeof ShadowingIdRouteWithChildren
   ShadowingNewRoute: typeof ShadowingNewRoute
   SourcesIdRoute: typeof SourcesIdRoute
@@ -1556,6 +1594,7 @@ export interface RootRouteChildren {
   QuestionSheetsIndexRoute: typeof QuestionSheetsIndexRoute
   ReadingSessionsIndexRoute: typeof ReadingSessionsIndexRoute
   ReadingWritingIndexRoute: typeof ReadingWritingIndexRoute
+  SentenceListsIndexRoute: typeof SentenceListsIndexRoute
   SentencesIndexRoute: typeof SentencesIndexRoute
   ShadowingListsIndexRoute: typeof ShadowingListsIndexRoute
   ShadowingIndexRoute: typeof ShadowingIndexRoute
@@ -1580,6 +1619,13 @@ declare module '@tanstack/react-router' {
       path: '/vocab'
       fullPath: '/vocab'
       preLoaderRoute: typeof VocabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/themes': {
+      id: '/themes'
+      path: '/themes'
+      fullPath: '/themes'
+      preLoaderRoute: typeof ThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/start': {
@@ -1706,6 +1752,13 @@ declare module '@tanstack/react-router' {
       path: '/sentences'
       fullPath: '/sentences/'
       preLoaderRoute: typeof SentencesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sentence-lists/': {
+      id: '/sentence-lists/'
+      path: '/sentence-lists'
+      fullPath: '/sentence-lists/'
+      preLoaderRoute: typeof SentenceListsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reading-writing/': {
@@ -1911,13 +1964,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShadowingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shadowing-lists/new': {
-      id: '/shadowing-lists/new'
-      path: '/shadowing-lists/new'
-      fullPath: '/shadowing-lists/new'
-      preLoaderRoute: typeof ShadowingListsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/shadowing-lists/$id': {
       id: '/shadowing-lists/$id'
       path: '/shadowing-lists/$id'
@@ -1944,6 +1990,20 @@ declare module '@tanstack/react-router' {
       path: '/sentences/$id'
       fullPath: '/sentences/$id'
       preLoaderRoute: typeof SentencesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sentence-lists/new': {
+      id: '/sentence-lists/new'
+      path: '/sentence-lists/new'
+      fullPath: '/sentence-lists/new'
+      preLoaderRoute: typeof SentenceListsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sentence-lists/$id': {
+      id: '/sentence-lists/$id'
+      path: '/sentence-lists/$id'
+      fullPath: '/sentence-lists/$id'
+      preLoaderRoute: typeof SentenceListsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reading-sessions/new': {
@@ -2226,19 +2286,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShadowingIdIndexRouteImport
       parentRoute: typeof ShadowingIdRoute
     }
-    '/shadowing-lists/$id/': {
-      id: '/shadowing-lists/$id/'
-      path: '/'
-      fullPath: '/shadowing-lists/$id/'
-      preLoaderRoute: typeof ShadowingListsIdIndexRouteImport
-      parentRoute: typeof ShadowingListsIdRoute
-    }
     '/sentences/$id/': {
       id: '/sentences/$id/'
       path: '/'
       fullPath: '/sentences/$id/'
       preLoaderRoute: typeof SentencesIdIndexRouteImport
       parentRoute: typeof SentencesIdRoute
+    }
+    '/sentence-lists/$id/': {
+      id: '/sentence-lists/$id/'
+      path: '/'
+      fullPath: '/sentence-lists/$id/'
+      preLoaderRoute: typeof SentenceListsIdIndexRouteImport
+      parentRoute: typeof SentenceListsIdRoute
     }
     '/reading-sessions/$id/': {
       id: '/reading-sessions/$id/'
@@ -2338,19 +2398,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShadowingIdEditRouteImport
       parentRoute: typeof ShadowingIdRoute
     }
-    '/shadowing-lists/$id/edit': {
-      id: '/shadowing-lists/$id/edit'
-      path: '/edit'
-      fullPath: '/shadowing-lists/$id/edit'
-      preLoaderRoute: typeof ShadowingListsIdEditRouteImport
-      parentRoute: typeof ShadowingListsIdRoute
-    }
     '/sentences/$id/edit': {
       id: '/sentences/$id/edit'
       path: '/edit'
       fullPath: '/sentences/$id/edit'
       preLoaderRoute: typeof SentencesIdEditRouteImport
       parentRoute: typeof SentencesIdRoute
+    }
+    '/sentence-lists/$id/edit': {
+      id: '/sentence-lists/$id/edit'
+      path: '/edit'
+      fullPath: '/sentence-lists/$id/edit'
+      preLoaderRoute: typeof SentenceListsIdEditRouteImport
+      parentRoute: typeof SentenceListsIdRoute
     }
     '/reading-sessions/$id/edit': {
       id: '/reading-sessions/$id/edit'
@@ -2583,6 +2643,20 @@ const ReadingSessionsIdRouteChildren: ReadingSessionsIdRouteChildren = {
 const ReadingSessionsIdRouteWithChildren =
   ReadingSessionsIdRoute._addFileChildren(ReadingSessionsIdRouteChildren)
 
+interface SentenceListsIdRouteChildren {
+  SentenceListsIdEditRoute: typeof SentenceListsIdEditRoute
+  SentenceListsIdIndexRoute: typeof SentenceListsIdIndexRoute
+}
+
+const SentenceListsIdRouteChildren: SentenceListsIdRouteChildren = {
+  SentenceListsIdEditRoute: SentenceListsIdEditRoute,
+  SentenceListsIdIndexRoute: SentenceListsIdIndexRoute,
+}
+
+const SentenceListsIdRouteWithChildren = SentenceListsIdRoute._addFileChildren(
+  SentenceListsIdRouteChildren,
+)
+
 interface SentencesIdRouteChildren {
   SentencesIdEditRoute: typeof SentencesIdEditRoute
   SentencesIdIndexRoute: typeof SentencesIdIndexRoute
@@ -2596,19 +2670,6 @@ const SentencesIdRouteChildren: SentencesIdRouteChildren = {
 const SentencesIdRouteWithChildren = SentencesIdRoute._addFileChildren(
   SentencesIdRouteChildren,
 )
-
-interface ShadowingListsIdRouteChildren {
-  ShadowingListsIdEditRoute: typeof ShadowingListsIdEditRoute
-  ShadowingListsIdIndexRoute: typeof ShadowingListsIdIndexRoute
-}
-
-const ShadowingListsIdRouteChildren: ShadowingListsIdRouteChildren = {
-  ShadowingListsIdEditRoute: ShadowingListsIdEditRoute,
-  ShadowingListsIdIndexRoute: ShadowingListsIdIndexRoute,
-}
-
-const ShadowingListsIdRouteWithChildren =
-  ShadowingListsIdRoute._addFileChildren(ShadowingListsIdRouteChildren)
 
 interface ShadowingIdRouteChildren {
   ShadowingIdEditRoute: typeof ShadowingIdEditRoute
@@ -2662,6 +2723,7 @@ const rootRouteChildren: RootRouteChildren = {
   RenshuuRoute: RenshuuRoute,
   SettingsRoute: SettingsRoute,
   StartRoute: StartRoute,
+  ThemesRoute: ThemesRoute,
   VocabRoute: VocabRoute,
   VocabularyRoute: VocabularyRoute,
   AiLessonsSlugRoute: AiLessonsSlugRoute,
@@ -2701,11 +2763,12 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionSheetsNewRoute: QuestionSheetsNewRoute,
   ReadingSessionsIdRoute: ReadingSessionsIdRouteWithChildren,
   ReadingSessionsNewRoute: ReadingSessionsNewRoute,
+  SentenceListsIdRoute: SentenceListsIdRouteWithChildren,
+  SentenceListsNewRoute: SentenceListsNewRoute,
   SentencesIdRoute: SentencesIdRouteWithChildren,
   SentencesImportRoute: SentencesImportRoute,
   SentencesNewRoute: SentencesNewRoute,
-  ShadowingListsIdRoute: ShadowingListsIdRouteWithChildren,
-  ShadowingListsNewRoute: ShadowingListsNewRoute,
+  ShadowingListsIdRoute: ShadowingListsIdRoute,
   ShadowingIdRoute: ShadowingIdRouteWithChildren,
   ShadowingNewRoute: ShadowingNewRoute,
   SourcesIdRoute: SourcesIdRoute,
@@ -2735,6 +2798,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuestionSheetsIndexRoute: QuestionSheetsIndexRoute,
   ReadingSessionsIndexRoute: ReadingSessionsIndexRoute,
   ReadingWritingIndexRoute: ReadingWritingIndexRoute,
+  SentenceListsIndexRoute: SentenceListsIndexRoute,
   SentencesIndexRoute: SentencesIndexRoute,
   ShadowingListsIndexRoute: ShadowingListsIndexRoute,
   ShadowingIndexRoute: ShadowingIndexRoute,

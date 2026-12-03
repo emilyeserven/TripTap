@@ -33,6 +33,7 @@ import type {
   QuestionSheetGrid,
   QuestionSheetQuestion,
   ReadingLine,
+  RenshuuWordStatus,
   RuleGroupStatus,
   SentenceMark,
   SentenceTermRef,
@@ -41,6 +42,7 @@ import type {
   SourceVocab,
   TheoryDensity,
   TheoryEntryMode,
+  VocabQueueState,
   Triage,
   WordNote,
   WritingCorrection,
@@ -121,6 +123,8 @@ export const sentences = pgTable("sentences", {
   // Structured taxonomy tags borrowed from the external bookmarks app (distinct from free-text
   // `tags`). Denormalized so display never needs a live bookmarks call. Null until any are attached.
   terms: jsonb("terms").$type<SentenceTermRef[]>(),
+  // Ids into `themes` (TripTap's own taxonomy). jsonb with no FK, like culture `topic_ids`.
+  themeIds: jsonb("theme_ids").$type<string[]>(),
   // The capture this was mined from, for traceability. Nulled (not deleted) if the capture is removed.
   captureId: uuid("capture_id").references((): AnyPgColumn => captures.id, {
     onDelete: "set null",
@@ -140,8 +144,10 @@ export const sentences = pgTable("sentences", {
   audioMime: text("audio_mime"),
   imageKey: text("image_key"),
   imageMime: text("image_mime"),
-  // Marked by the learner as a good sentence to shadow (practise aloud).
-  shadowingCandidate: boolean("shadowing_candidate").notNull().default(false),
+  // Whether the learner judged this a good sentence to shadow (practise aloud): true = shadowable,
+  // false = not (e.g. unnatural phrasing), null = not decided yet. See `effectiveShadowable` in
+  // `types/src/shadowable.ts` for how an unset mine-kind row is read.
+  shadowable: boolean("shadowable"),
   // Learner-produced text starts as "needs review". The DB default is false (safe for bank rows and
   // raw inserts); the service flips the default to true when creating mine/practice rows.
   needsCorrection: boolean("needs_correction").notNull().default(false),
@@ -223,6 +229,15 @@ export const vocab = pgTable("vocab", {
   audioMime: text("audio_mime"),
   imageKey: text("image_key"),
   imageMime: text("image_mime"),
+  // The Renshuu queue (see `types/src/vocab-queue.ts`). Renshuu is where vocabulary is studied; a row
+  // here is a word on its way there. `queue_state` is where it stands, `renshuu_status` is what the
+  // last Renshuu lookup said (`not_found` = must be added there by hand).
+  queueState: text("queue_state").$type<VocabQueueState>().notNull().default("queued"),
+  renshuuStatus: text("renshuu_status").$type<RenshuuWordStatus>().notNull().default("unchecked"),
+  renshuuWordId: text("renshuu_word_id"),
+  renshuuCheckedAt: timestamp("renshuu_checked_at", {
+    withTimezone: true,
+  }),
   createdAt: timestamp("created_at", {
     withTimezone: true,
   }).notNull().defaultNow(),
@@ -230,6 +245,27 @@ export const vocab = pgTable("vocab", {
 
 export type VocabRow = typeof vocab.$inferSelect;
 export type NewVocabRow = typeof vocab.$inferInsert;
+
+/**
+ * `vocab_blocklist` — words the learner ejected from the queue as not worth studying. Every intake
+ * (`offerWords`) checks it, so an ejected word can't be queued again from another source. `reading`
+ * is `''` (not null) when the entry blocks the term under any reading, so the unique index holds.
+ */
+export const vocabBlocklist = pgTable(
+  "vocab_blocklist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    term: text("term").notNull(),
+    reading: text("reading").notNull().default(""),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  t => [uniqueIndex("vocab_blocklist_term_reading_unique").on(t.term, t.reading)],
+);
+
+export type VocabBlocklistRow = typeof vocabBlocklist.$inferSelect;
 
 /** `sentence_vocab` — many-to-many link: a sentence teaches vocab; a word has example sentences. */
 export const sentenceVocab = pgTable(
@@ -499,9 +535,9 @@ export const shadowingSessions = pgTable("shadowing_sessions", {
   learningArea: text("learning_area").$type<LearningArea>(),
   // When false the session earns no XP — sourced rather than produced work.
   countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
-  // The shadowing list whose sentences serve as this session's practice script; null for ad-hoc
-  // sessions. (Lazy reference: shadowingLists is declared later in this file.)
-  shadowingListId: uuid("shadowing_list_id").references((): AnyPgColumn => shadowingLists.id, {
+  // The sentence list whose sentences serve as this session's practice script; null for ad-hoc
+  // sessions. (Lazy reference: sentenceLists is declared later in this file.)
+  sentenceListId: uuid("shadowing_list_id").references((): AnyPgColumn => sentenceLists.id, {
     onDelete: "set null",
   }),
   createdAt: timestamp("created_at", {
@@ -587,10 +623,11 @@ export type TutorRow = typeof tutors.$inferSelect;
 export type NewTutorRow = typeof tutors.$inferInsert;
 
 /**
- * `shadowing_lists` — named collections of shadowing-candidate sentences. Membership is stored inline
- * as one jsonb id array (many-to-many into the unified `sentences` table, any kind).
+ * `shadowing_lists` — "Sentence Lists": named collections of sentences (any kind). Membership is
+ * stored inline as one jsonb id array (many-to-many into the unified `sentences` table). The table
+ * keeps its original name; shadowability is a per-sentence property (`sentences.shadowable`).
  */
-export const shadowingLists = pgTable("shadowing_lists", {
+export const sentenceLists = pgTable("shadowing_lists", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   notes: text("notes"),
@@ -603,8 +640,8 @@ export const shadowingLists = pgTable("shadowing_lists", {
   }).notNull().defaultNow(),
 });
 
-export type ShadowingListRow = typeof shadowingLists.$inferSelect;
-export type NewShadowingListRow = typeof shadowingLists.$inferInsert;
+export type SentenceListRow = typeof sentenceLists.$inferSelect;
+export type NewSentenceListRow = typeof sentenceLists.$inferInsert;
 
 /**
  * `grammar_notes` — a rich, personal write-up of a single grammar *usage*, keyed to one tag from the
@@ -1070,6 +1107,24 @@ export const cultureTopics = pgTable("culture_topics", {
     withTimezone: true,
   }).notNull().defaultNow(),
 });
+
+/**
+ * `themes` — TripTap's own flat tag list for what an item is about (travel, work, food…): the second
+ * tag dimension beside the bookmarks-app channels. Referenced by id from jsonb `theme_ids` arrays with
+ * no FK, so deleting a theme degrades gracefully at render time.
+ */
+export const themes = pgTable("themes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+});
+
+export type ThemeRow = typeof themes.$inferSelect;
 
 export type CultureTopicRow = typeof cultureTopics.$inferSelect;
 export type NewCultureTopicRow = typeof cultureTopics.$inferInsert;

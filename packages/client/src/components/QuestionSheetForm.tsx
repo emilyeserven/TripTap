@@ -318,7 +318,7 @@ export function QuestionSheetForm({
                 onChange={setLearningAreas}
               />
               <p className="text-xs text-muted-foreground">
-                Tag the skills this sheet practises (optional). Answer sheets inherit these, and XP
+                Tag the skills this sheet practises (optional). Attempts inherit these, and XP
                 from answering is split evenly across the areas you pick.
               </p>
             </div>
@@ -397,9 +397,9 @@ export function QuestionSheetForm({
                 <Switch
                   checked={dailyQuestionEnabled}
                   onCheckedChange={setDailyQuestionEnabled}
-                  aria-label="OK for daily question"
+                  aria-label="OK for Question of the day"
                 />
-                OK for daily question
+                OK for Question of the day
               </label>
               <p className="text-xs text-muted-foreground">
                 Turn this on once you&apos;ve checked the questions above. Only sheets marked OK are
@@ -419,7 +419,7 @@ export function QuestionSheetForm({
             ? "Saving…"
             : editing
               ? "Save changes"
-              : "Create question sheet"}
+              : "Create exercise"}
         </Button>
       </div>
     </form>

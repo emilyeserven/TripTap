@@ -16,7 +16,7 @@ function task(target: ScheduledTaskTarget, label: string | null = null): Schedul
 }
 
 describe("scheduledTaskOpen", () => {
-  it("opens a question sheet at its view", () => {
+  it("opens an exercise at its view", () => {
     const open = scheduledTaskOpen(
       {
         kind: "question-sheet",
@@ -34,7 +34,7 @@ describe("scheduledTaskOpen", () => {
     });
   });
 
-  it("opens a legacy answer sheet at its edit form, focused on the part", () => {
+  it("opens a legacy attempt at its edit form, focused on the part", () => {
     const open = scheduledTaskOpen(
       {
         kind: "answer-sheet",
@@ -92,12 +92,12 @@ describe("scheduledTaskTitle", () => {
     }))).toBe("Exercise 3");
   });
 
-  it("uses a default when a question sheet has no snapshot title", () => {
+  it("uses a default when an exercise has no snapshot title", () => {
     expect(scheduledTaskTitle(task({
       kind: "question-sheet",
       questionSheetId: "qs-1",
       title: null,
       partId: null,
-    }))).toBe("Question sheet");
+    }))).toBe("Exercise");
   });
 });

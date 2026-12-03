@@ -70,7 +70,7 @@ export function GrammarResourcesEditor({
       {loadError
         ? (
           <p className="text-sm text-muted-foreground">
-            Couldn’t reach the Resources source. Configure it in Settings → Bookmarks.
+            Couldn’t reach the Library channel. Configure it in Settings → Bookmarks.
           </p>
         )
         : null}

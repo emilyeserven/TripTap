@@ -63,7 +63,7 @@ export const Route = createFileRoute("/collections/")({
 });
 
 function CollectionsPage() {
-  usePageTitle("Resources");
+  usePageTitle("Library");
   const {
     data, isLoading, isFetching, error,
   } = useBookmarkResources();
@@ -178,9 +178,9 @@ function CollectionsPage() {
     <section className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Resources</h1>
+          <h1 className="text-2xl font-semibold">Library</h1>
           <p className="text-sm text-muted-foreground">
-            Browse everything in your Resources source and start a session from any item — the buttons
+            Browse everything in your Library channel and start a session from any item — the buttons
             follow each item’s learning areas (or its media type when none are mapped).
           </p>
         </div>

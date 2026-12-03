@@ -57,7 +57,7 @@ describe("AttentionCard", () => {
       },
     ];
     render(<AttentionCard />);
-    expect(screen.getByText("Needs your attention")).toBeInTheDocument();
+    expect(screen.getByText("Inbox")).toBeInTheDocument();
     expect(screen.getByText("Sentences to correct")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.getByText("Flashcards to make")).toBeInTheDocument();

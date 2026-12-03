@@ -3,17 +3,18 @@ import type { Sentence } from "@sentence-bank/types";
 import { useMemo, useState } from "react";
 
 import { Link } from "@tanstack/react-router";
-import { Check, Headphones, ScrollText } from "lucide-react";
+import { Check, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 
 import { CorrectionDiff } from "../lib/sentenceDiff";
 
-import { AddToShadowingListButton } from "@/components/AddToShadowingListButton";
+import { AddToSentenceListButton } from "@/components/AddToSentenceListButton";
 import { ExplainedSentence } from "@/components/ExplainedSentence";
 import { ExplanationBody } from "@/components/ExplanationBody";
 import { MySentenceGrammarTags } from "@/components/MySentenceGrammarTags";
 import { MySentenceMetaBadges } from "@/components/MySentenceMetaBadges";
 import { SentenceCorrector } from "@/components/SentenceCorrector";
+import { ShadowableToggle } from "@/components/ShadowableToggle";
 import { ShowOriginalToggle } from "@/components/ShowOriginalToggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -77,15 +78,6 @@ export function MySentenceCard({
       id: ms.id,
       input: {
         needsCorrection: false,
-      },
-    });
-  }
-
-  function toggleShadowing() {
-    update.mutate({
-      id: ms.id,
-      input: {
-        shadowingCandidate: !ms.shadowingCandidate,
       },
     });
   }
@@ -163,35 +155,19 @@ export function MySentenceCard({
                 </Link>
               )}
           <div className="flex shrink-0 items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={ms.shadowingCandidate
-                ? "Remove from shadowing candidates"
-                : "Mark as a shadowing candidate"}
-              aria-pressed={ms.shadowingCandidate}
-              title="Shadowing candidate"
-              className={`
-                size-8 transition-opacity
-                ${ms.shadowingCandidate
-      ? "text-primary"
-      : `
-        text-muted-foreground opacity-0
-        group-hover:opacity-100
-      `}
-              `}
-              onClick={toggleShadowing}
-            >
-              <Headphones className="size-4" />
-            </Button>
-            {ms.shadowingCandidate
-              ? (
-                <AddToShadowingListButton
-                  id={ms.id}
-                />
-              )
-              : null}
+            <ShadowableToggle
+              sentence={ms}
+              className={ms.shadowable === null
+                ? `
+                  opacity-0
+                  group-hover:opacity-100
+                  focus-visible:opacity-100
+                `
+                : undefined}
+            />
+            <AddToSentenceListButton
+              id={ms.id}
+            />
             {!readOnly && corrected && !alreadyBanked
               ? (
                 <Button

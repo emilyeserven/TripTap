@@ -28,7 +28,7 @@ function listKey(filters: SentenceListFilters = {}) {
       writingId: filters.writingId ?? "",
       captureId: filters.captureId ?? "",
       needsCorrection: filters.needsCorrection ?? null,
-      shadowingCandidate: filters.shadowingCandidate ?? null,
+      shadowable: filters.shadowable ?? "",
     },
   ] as const;
 }

@@ -27,7 +27,7 @@ export function AttentionCard() {
             "
           >
             <InboxIcon className="size-4" />
-            Needs your attention
+            Inbox
           </Link>
         </CardTitle>
       </CardHeader>

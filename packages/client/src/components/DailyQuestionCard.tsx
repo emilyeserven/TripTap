@@ -98,7 +98,7 @@ export function DailyQuestionCard({
         <CardTitle className="flex items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">
             <NotebookPen className="size-4" />
-            Daily question
+            Question of the day
           </span>
           {queue.length > 0 && (
             <span
@@ -162,11 +162,11 @@ export function DailyQuestionCard({
                         hover:underline
                       "
                     >
-                      question sheet
+                      exercise
                     </Link>
                     ), then switch on
                     {" "}
-                    <span className="font-medium">OK for daily question</span>
+                    <span className="font-medium">OK for Question of the day</span>
                     {" "}
                     and they’ll show up here one at a time.
                   </>

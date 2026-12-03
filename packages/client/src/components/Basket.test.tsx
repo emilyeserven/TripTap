@@ -25,15 +25,15 @@ const updateListMutate = vi.fn(
   (_input: unknown, options?: { onSuccess?: () => void }) => options?.onSuccess?.(),
 );
 
-vi.mock("@/hooks/useShadowingLists", () => ({
-  useShadowingLists: () => ({
+vi.mock("@/hooks/useSentenceLists", () => ({
+  useSentenceLists: () => ({
     data: [{
       id: "l1",
       name: "Morning drill",
       sentenceIds: [],
     }],
   }),
-  useUpdateShadowingList: () => ({
+  useUpdateSentenceList: () => ({
     mutate: updateListMutate,
     isPending: false,
   }),
@@ -281,7 +281,7 @@ describe("Basket", () => {
     expect(useBasketStore.getState().items).toEqual([grammar]);
   });
 
-  it("sends every saved sentence kind to a shadowing list, but not AI-lesson source sentences", () => {
+  it("sends every saved sentence kind to a sentence list, but not AI-lesson source sentences", () => {
     updateListMutate.mockClear();
     const mine: BasketSentence = {
       ...sentence,

@@ -16,8 +16,10 @@ import { tatoebaRoutes } from "@/routes/tatoeba";
 import { dialoguesRoutes } from "@/routes/dialogues";
 import { cultureNoteRoutes } from "@/routes/culture-notes";
 import { cultureTopicRoutes } from "@/routes/culture-topics";
+import { themeRoutes } from "@/routes/themes";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
+import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
 import { grammarNoteRoutes } from "@/routes/grammar-notes";
 import { grammarPointRoutes } from "@/routes/grammar-points";
 import { handwritingRoutes } from "@/routes/handwriting";
@@ -35,12 +37,13 @@ import { ruleGroupsRoutes } from "@/routes/rule-groups";
 import { ruleTagsRoutes } from "@/routes/rule-tags";
 import { sentenceRoutes } from "@/routes/sentences";
 import { settingsRoutes } from "@/routes/settings";
-import { shadowingListRoutes } from "@/routes/shadowing-lists";
+import { sentenceListRoutes } from "@/routes/sentence-lists";
 import { shadowingSessionsRoutes } from "@/routes/shadowing-sessions";
 import { sourceRoutes } from "@/routes/sources";
 import { theorySessionRoutes } from "@/routes/theory-sessions";
 import { tutorRoutes } from "@/routes/tutors";
 import { vocabRoutes } from "@/routes/vocab";
+import { vocabQueueRoutes } from "@/routes/vocab-queue";
 import { writingRoutes } from "@/routes/writings";
 import { writingPromptRoutes } from "@/routes/writing-prompts";
 import { xpRoutes } from "@/routes/xp";
@@ -104,6 +107,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "Multi-speaker scripts rendered as chat transcripts",
         },
         {
+          name: "grammar-analysis",
+          description: "Deterministic grammar-pattern parser; returns only vetted grammar points",
+        },
+        {
           name: "kanji",
           description: "Per-character view of the learner's corpus, derived on read",
         },
@@ -144,7 +151,11 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "The flat app-internal topic taxonomy culture content is filed under",
         },
         {
-          name: "shadowing-lists",
+          name: "themes",
+          description: "TripTap's own theme tags (what an item is about), beside the bookmarks channels",
+        },
+        {
+          name: "sentence-lists",
           description: "Named collections of shadowing-candidate sentences",
         },
         {
@@ -208,6 +219,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "Standalone vocabulary bank",
         },
         {
+          name: "vocab-queue",
+          description: "The Renshuu vocabulary queue: offer, mark added, eject/restore, blocklist",
+        },
+        {
           name: "parse-templates",
           description: "Saved capture-parsing templates",
         },
@@ -263,14 +278,16 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(listeningSessionsRoutes);
   await app.register(dialoguesRoutes);
   await app.register(shadowingSessionsRoutes);
-  await app.register(shadowingListRoutes);
+  await app.register(sentenceListRoutes);
   await app.register(readingSessionsRoutes);
   await app.register(writingPromptRoutes);
   await app.register(tutorRoutes);
   await app.register(cultureNoteRoutes);
   await app.register(cultureTopicRoutes);
+  await app.register(themeRoutes);
   await app.register(grammarNoteRoutes);
   await app.register(grammarPointRoutes);
+  await app.register(grammarAnalysisRoutes);
   await app.register(kanjiRoutes);
   await app.register(lessonRoutes);
   await app.register(drillReasonCategoryRoutes);
@@ -282,6 +299,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(chunkCardsRoutes);
   await app.register(sourceRoutes);
   await app.register(vocabRoutes);
+  await app.register(vocabQueueRoutes);
   await app.register(captureRoutes);
   await app.register(parseTemplateRoutes);
   await app.register(aiLessonRoutes);

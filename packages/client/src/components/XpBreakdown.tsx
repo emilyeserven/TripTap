@@ -13,13 +13,13 @@ export type XpBreakdownView = "all-time" | "today" | "yesterday";
 const FEATURE_LABELS: Record<XpFeature, string> = {
   reading: "Reading sessions",
   writing: "Writing",
-  bookExercises: "Book exercises",
+  bookExercises: "Exercises",
   listening: "Listening",
   shadowing: "Shadowing",
   dialogues: "Dialogues",
   drills: "Drills",
-  lessons: "Lessons",
-  theoryStudy: "Theory study",
+  lessons: "Tutor lessons",
+  theoryStudy: "Theory sessions",
   practice: "Practice sentences",
   corrections: "Corrections",
 };

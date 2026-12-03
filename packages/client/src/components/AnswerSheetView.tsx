@@ -153,7 +153,7 @@ export function AnswerSheetView({
     <div className="space-y-4">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <p className="text-xl font-semibold">{as.title ?? "Answer sheet"}</p>
+          <p className="text-xl font-semibold">{as.title ?? "Attempt"}</p>
           {sheet
             ? (
               <AnswerSheetShareDialog
@@ -183,7 +183,7 @@ export function AnswerSheetView({
                 From: {questionSheetDisplayTitle(sheet)}
               </Link>
             )
-            : <span>From a question sheet</span>}
+            : <span>From an exercise</span>}
           {sheet ? <LearningAreaBadges areas={sheet.learningAreas} /> : null}
           {sheet ? <GrammarTermBadges terms={sheet.grammarTerms} /> : null}
           <Badge variant="secondary">

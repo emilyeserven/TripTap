@@ -26,6 +26,7 @@ import { furiTokenSchema } from "./furigana.js";
 import { fieldJsonSchema, objectJsonSchema } from "./json-schema.js";
 import { sentenceMarkSchema } from "./sentence-mark.js";
 import { termsListSchema } from "./terms.js";
+import { themeIdsSchema } from "./theme.js";
 
 /* ── Kind ─────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -190,9 +191,15 @@ export interface Sentence {
    * provenance) so display never needs a live bookmarks call. Null when none are attached.
    */
   terms: SentenceTermRef[] | null;
+  /** Ids into the app's own {@link Theme} list — the "what it's about" tag dimension. Null = none. */
+  themeIds: string[] | null;
 
-  /** Marked by the learner as a good sentence to shadow (practise aloud). */
-  shadowingCandidate: boolean;
+  /**
+   * Whether the learner judged this a good sentence to shadow (practise aloud): `true` shadowable,
+   * `false` not (e.g. unnatural), `null` undecided. Read it through `effectiveShadowable`, which
+   * treats an undecided, uncorrected mine-kind sentence as not shadowable.
+   */
+  shadowable: boolean | null;
 
   /* Correction pair — defaults on create: false for bank, true for mine/practice. */
   /** Whether it still needs correction (learner-produced text starts true). */
@@ -273,9 +280,11 @@ export const createSentenceSchema = z.object({
   tags: z.string().nullable().optional(),
   /** Structured taxonomy terms borrowed from the bookmarks app; see {@link SentenceTermRef}. */
   terms: termsListSchema.optional(),
+  /** Theme ids (TripTap's own taxonomy); see `theme.ts`. */
+  themeIds: themeIdsSchema.optional(),
   /** Vocab items to link to this sentence (many-to-many). */
   vocabIds: z.array(z.guid()).optional(),
-  shadowingCandidate: z.boolean().optional(),
+  shadowable: z.boolean().nullable().optional(),
   needsCorrection: z.boolean().optional(),
   correction: z.string().nullable().optional(),
   // Mine facet.

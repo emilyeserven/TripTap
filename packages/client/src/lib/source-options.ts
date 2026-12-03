@@ -26,7 +26,7 @@ export function sourceFilterOptions(sources: Source[] | undefined): ComboboxOpti
   return [
     {
       value: ALL_SOURCES,
-      label: "All sources",
+      label: "All origins",
     },
     ...flattenSourceTree(all).map(({
       source,

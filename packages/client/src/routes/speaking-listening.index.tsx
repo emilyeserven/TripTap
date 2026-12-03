@@ -11,8 +11,8 @@ import { useBookmarkResources } from "@/hooks/useBookmarks";
 import { useDialogues } from "@/hooks/useDialogues";
 import { useListeningSessions } from "@/hooks/useListeningSessions";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useSentenceLists } from "@/hooks/useSentenceLists";
 import { useBookmarksSettings } from "@/hooks/useSettings";
-import { useShadowingLists } from "@/hooks/useShadowingLists";
 import { useShadowingSessions } from "@/hooks/useShadowingSessions";
 import { matchesMediaKind, resourceLearningAreas } from "@/lib/collections";
 
@@ -44,7 +44,7 @@ function SpeakingListeningPage() {
   const settings = useBookmarksSettings();
   const listeningSessions = useListeningSessions();
   const shadowingSessions = useShadowingSessions();
-  const shadowingLists = useShadowingLists();
+  const sentenceLists = useSentenceLists();
   const dialogues = useDialogues();
 
   const [mediaKind, setMediaKind] = useState<ResourceMediaKind>("all");
@@ -117,9 +117,9 @@ function SpeakingListeningPage() {
       View all →
     </Link>
   );
-  const shadowingListsViewAll = (
+  const sentenceListsViewAll = (
     <Link
-      to="/shadowing-lists"
+      to="/sentence-lists"
       className={VIEW_ALL_CLASS}
     >
       View all →
@@ -140,12 +140,12 @@ function SpeakingListeningPage() {
         <h1 className="text-2xl font-semibold">Speaking &amp; Listening</h1>
         <p className="text-sm text-muted-foreground">
           Resources tagged Listening or Speaking, plus your listening and shadowing sessions,
-          shadowing lists, and dialogues.
+          sentence lists, and dialogues.
         </p>
       </div>
 
       <HubSection
-        title="Resources"
+        title="Library"
         action={resourcesAction}
       >
         <ResourceRow
@@ -190,7 +190,7 @@ function SpeakingListeningPage() {
       </HubSection>
 
       <HubSection
-        title="Shadowing Practice"
+        title="Shadowing Sessions"
         action={shadowingViewAll}
       >
         {(shadowingSessions.data ?? []).length === 0
@@ -218,17 +218,17 @@ function SpeakingListeningPage() {
       </HubSection>
 
       <HubSection
-        title="Shadowing Lists"
-        action={shadowingListsViewAll}
+        title="Sentence Lists"
+        action={sentenceListsViewAll}
       >
-        {(shadowingLists.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No shadowing lists yet.</p>
+        {(sentenceLists.data ?? []).length === 0
+          ? <p className="text-sm text-muted-foreground">No sentence lists yet.</p>
           : (
             <ul className="space-y-1.5">
-              {(shadowingLists.data ?? []).slice(0, PREVIEW_LIMIT).map(sl => (
+              {(sentenceLists.data ?? []).slice(0, PREVIEW_LIMIT).map(sl => (
                 <li key={sl.id}>
                   <Link
-                    to="/shadowing-lists/$id"
+                    to="/sentence-lists/$id"
                     params={{
                       id: sl.id,
                     }}

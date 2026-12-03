@@ -291,7 +291,7 @@ function AddCustomItem({
           disabled={!canSubmit}
           onClick={submit}
         >
-          Add to lineup
+          Add to plan
         </Button>
       </PopoverContent>
     </Popover>
@@ -348,7 +348,7 @@ export function DailyLineupCard({
         >
           <span className="flex items-center gap-2">
             <ListChecksIcon className="size-4" />
-            Today&apos;s lineup
+            Today&apos;s plan
           </span>
           {lineup.items.length > 0 && (
             <span
@@ -444,7 +444,7 @@ export function DailyLineupCard({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label={`Remove "${item.title}" from the lineup`}
+                    aria-label={`Remove "${item.title}" from the plan`}
                     onClick={() => onChange({
                       ...lineup,
                       items: removeItem(lineup.items, item.id),

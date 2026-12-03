@@ -165,7 +165,7 @@ test("POST /api/shadowing-sessions accepts a kana entry carrying English context
   await app.close();
 });
 
-test("POST /api/shadowing-sessions rejects a non-uuid shadowingListId", async () => {
+test("POST /api/shadowing-sessions rejects a non-uuid sentenceListId", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "POST",
@@ -174,14 +174,14 @@ test("POST /api/shadowing-sessions rejects a non-uuid shadowingListId", async ()
       title: "List practice",
       language: "Japanese",
       date: "2026-08-06",
-      shadowingListId: "not-a-uuid",
+      sentenceListId: "not-a-uuid",
     },
   });
   assert.equal(res.statusCode, 400);
   await app.close();
 });
 
-test("POST /api/shadowing-sessions accepts a shadowing-list link", async () => {
+test("POST /api/shadowing-sessions accepts a sentence-list link", async () => {
   const app = await buildApp();
   const res = await app.inject({
     method: "POST",
@@ -190,7 +190,7 @@ test("POST /api/shadowing-sessions accepts a shadowing-list link", async () => {
       title: "List practice",
       language: "Japanese",
       date: "2026-08-06",
-      shadowingListId: "00000000-0000-4000-8000-000000000001",
+      sentenceListId: "00000000-0000-4000-8000-000000000001",
     },
   });
   // Without a live DB the handler fails downstream; schema validation must still pass.

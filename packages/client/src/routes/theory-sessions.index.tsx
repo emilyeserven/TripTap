@@ -14,7 +14,7 @@ export const Route = createFileRoute("/theory-sessions/")({
 });
 
 function TheorySessionsPage() {
-  usePageTitle("Theory Study");
+  usePageTitle("Theory Sessions");
   const {
     data: sessions, isLoading, error,
   } = useTheorySessions();

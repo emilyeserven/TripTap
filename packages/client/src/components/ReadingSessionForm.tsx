@@ -241,7 +241,7 @@ export function ReadingSessionForm({
           <span className="space-y-0.5">
             <span className="block text-sm font-medium">Passive session</span>
             <span className="block text-xs text-muted-foreground">
-              Just reading, no translation or word notes. Earns XP by the minute (scaled by difficulty)
+              Just reading, no translation or flagged words. Earns XP by the minute (scaled by difficulty)
               instead of per translation.
             </span>
           </span>

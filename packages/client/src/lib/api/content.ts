@@ -1,23 +1,29 @@
-/** Bank-content APIs: sentences (all kinds), vocab, sources, and shadowing lists. */
+/** Bank-content APIs: sentences (all kinds), vocab, sources, and sentence lists. */
 import type {
   CreateSentenceInput,
-  CreateShadowingListInput,
+  CreateSentenceListInput,
   CreateSourceInput,
+  BlockWordInput,
   CreateVocabInput,
   KanjiDetail,
   KanjiListQuery,
   KanjiSummary,
+  OfferSkipReason,
+  OfferWordInput,
+  RenshuuWordStatus,
   Sentence,
   SentenceImportInput,
   SentenceKind,
-  ShadowingList,
+  ShadowableState,
+  SentenceList,
   Source,
   UpdateSentenceInput,
-  UpdateShadowingListInput,
+  UpdateSentenceListInput,
   UpdateKanjiStatusInput,
   UpdateSourceInput,
   UpdateVocabInput,
   Vocab,
+  VocabBlocklistEntry,
 } from "@sentence-bank/types";
 
 import { crudApi } from "./crud";
@@ -33,7 +39,8 @@ export interface SentenceListFilters {
   writingId?: string;
   captureId?: string;
   needsCorrection?: boolean;
-  shadowingCandidate?: boolean;
+  /** Stored shadowability (`unset` = undecided; does not apply the mine-kind default). */
+  shadowable?: ShadowableState;
 }
 
 /** The query string for a filtered sentence list ("" when unfiltered). */
@@ -46,7 +53,7 @@ function sentenceListQuery(filters: SentenceListFilters = {}): string {
   if (filters.writingId) params.set("writingId", filters.writingId);
   if (filters.captureId) params.set("captureId", filters.captureId);
   if (filters.needsCorrection !== undefined) params.set("needsCorrection", String(filters.needsCorrection));
-  if (filters.shadowingCandidate !== undefined) params.set("shadowingCandidate", String(filters.shadowingCandidate));
+  if (filters.shadowable) params.set("shadowable", filters.shadowable);
   const qs = params.toString();
   return qs ? `?${qs}` : "";
 }
@@ -137,6 +144,54 @@ export const vocabApi = {
   imageUrl: (id: string) => `${BASE}/vocab/${id}/image`,
 };
 
+/** What `POST /vocab/offer` did with each offered word. */
+export interface OfferWordsResult {
+  created: Vocab[];
+  skipped: { term: string;
+    reading: string | null;
+    reason: OfferSkipReason; }[];
+}
+
+/** What `POST /vocab/renshuu-check` established. */
+export interface RenshuuCheckResult {
+  checked: Vocab[];
+  unreadable: number;
+}
+
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+/** The Renshuu vocabulary queue and its blocklist (see `types/src/vocab-queue.ts`). */
+export const vocabQueueApi = {
+  offer: (words: OfferWordInput[]) => post<OfferWordsResult>("/vocab/offer", {
+    words,
+  }),
+  markAdded: (ids: string[]) => post<Vocab[]>("/vocab/mark-added", {
+    ids,
+  }),
+  checkRenshuu: (ids: string[]) => post<RenshuuCheckResult>("/vocab/renshuu-check", {
+    ids,
+  }),
+  eject: (id: string, reason?: string | null) => post<Vocab>(`/vocab/${id}/eject`, {
+    reason: reason ?? null,
+  }),
+  restore: (id: string) => request<Vocab>(`/vocab/${id}/restore`, {
+    method: "POST",
+  }),
+  setRenshuuStatus: (id: string, status: RenshuuWordStatus) =>
+    post<Vocab>(`/vocab/${id}/renshuu-status`, {
+      status,
+    }),
+  blocklist: () => request<VocabBlocklistEntry[]>("/vocab-blocklist"),
+  block: (input: BlockWordInput) => post<VocabBlocklistEntry[]>("/vocab-blocklist", input),
+  unblock: (id: string) => request<undefined>(`/vocab-blocklist/${id}`, {
+    method: "DELETE",
+  }),
+};
+
 export const sourcesApi = {
   list: () => request<Source[]>("/sources"),
   create: (input: CreateSourceInput) =>
@@ -154,7 +209,7 @@ export const sourcesApi = {
   }),
 };
 
-export const shadowingListsApi = crudApi<ShadowingList, CreateShadowingListInput, UpdateShadowingListInput>("/shadowing-lists");
+export const sentenceListsApi = crudApi<SentenceList, CreateSentenceListInput, UpdateSentenceListInput>("/sentence-lists");
 
 /**
  * The Kanji tracker. Not `crudApi()`: there is nothing to create or delete — the grid is derived

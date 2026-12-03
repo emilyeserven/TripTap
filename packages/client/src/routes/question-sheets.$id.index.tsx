@@ -20,7 +20,7 @@ function ViewQuestionSheetPage() {
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
-  if (!data) return <p className="text-muted-foreground">Question sheet not found.</p>;
+  if (!data) return <p className="text-muted-foreground">Exercise not found.</p>;
 
   return (
     <section className="max-w-3xl space-y-6">
@@ -37,7 +37,7 @@ function ViewQuestionSheetPage() {
             }}
           >
             <ArrowLeft className="size-4" />
-            All question sheets
+            All exercises
           </Link>
         </Button>
         <div className="flex items-center gap-2">

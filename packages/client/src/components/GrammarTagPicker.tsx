@@ -41,7 +41,7 @@ export function GrammarTagPicker({
       <div className="space-y-1.5">
         <Label>Grammar point</Label>
         <p className="text-sm text-muted-foreground">
-          {tagName} — from the Grammar source. The tag can’t be changed after creation.
+          {tagName} — from the Grammar channel. The tag can’t be changed after creation.
         </p>
       </div>
     );
@@ -52,7 +52,7 @@ export function GrammarTagPicker({
       {!tree.configured
         ? (
           <p className="text-sm text-muted-foreground">
-            No Grammar source configured. Set one in Settings → Bookmarks.
+            No Grammar channel configured. Set one in Settings → Bookmarks.
           </p>
         )
         : tree.isLoading
@@ -60,13 +60,13 @@ export function GrammarTagPicker({
           : tree.isError
             ? (
               <p className="text-sm text-destructive">
-                Couldn’t reach the Grammar source. Configure it in Settings → Bookmarks.
+                Couldn’t reach the Grammar channel. Configure it in Settings → Bookmarks.
               </p>
             )
             : options.length === 0
               ? (
                 <p className="text-sm text-muted-foreground">
-                  No grammar tags found. Add tags to the Grammar source in Settings → Bookmarks.
+                  No grammar tags found. Add tags to the Grammar channel in Settings → Bookmarks.
                 </p>
               )
               : (

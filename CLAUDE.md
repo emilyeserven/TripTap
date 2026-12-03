@@ -60,15 +60,16 @@ Multi-table or external-proxy features use a service **directory** instead of a 
 | Lessons | `lessons.*` | `lessons.ts` | Tutor-lesson records: sections, word notes, linked answer sheets. |
 | AI Lessons | `ai-lessons.*` | `ai-lessons.ts` | AI-generated bundles: vocab, grammar, source sentences, culture cards. |
 | Grammar | `grammar.tsx` | *(read AI-lesson content; no own route)* | Cross-lesson view over AI-lesson data (redirects to `/grammar-notes`). |
-| Grammar Points | `grammar-notes.condense.tsx` (the condensing review screen; the Grammar page itself still reads `grammar-notes`) | `grammar-points.ts` | The **master grammar type**. `grammar_points` holds every `grammar_notes` row (`origin: note`, arriving `settled`) and every `ai_lesson_grammar` row (`origin: ai_lesson`, arriving `new`) **under its original id**, so nothing needs remapping. The two old tables are still the write path; the service re-syncs from them on read (`syncGrammarPoints`) until readers move over, after which they get dropped. `status` (`settled`/`new`/`merged`/`dropped`) is the slop guard. The **condensing pass** is paste-JSON like AI lessons: `GET /condense/export` → an LLM runs `client/src/content/grammar-condense-prompt.md` → `POST /condense/apply`; the rules (only `new` points are decided, a merge only adds examples/tag/Renshuu id to its target) are the pure `planCondense` in `types/src/grammar-point.ts`. `renshuuGrammarId` caches the matching renshuu.org grammar entry; `ruleSlug` is the sentence analyzer's rule for the point. The review screen (`GrammarCondenseReview` + `lib/grammar-condense.ts`) runs the same `planCondense` client-side, so a row is flagged exactly when the API would refuse it, and nothing is written until Apply. |
+| Grammar Points | `grammar-notes.*` — the index lists notes plus settled AI-lesson points (`GrammarPointCard`); `$id` loads the **point** and renders `GrammarNoteView` for a note-backed one or `GrammarPointView` otherwise, with `GrammarPointPanel` (Renshuu id) on both; `grammar-notes.condense.tsx` is the condensing review screen | `grammar-points.ts` | The **master grammar type**. `grammar_points` holds every `grammar_notes` row (`origin: note`, arriving `settled`) and every `ai_lesson_grammar` row (`origin: ai_lesson`, arriving `new`) **under its original id**, so nothing needs remapping. The two old tables are still the write path; the service re-syncs from them on read (`syncGrammarPoints`) until readers move over, after which they get dropped. `status` (`settled`/`new`/`merged`/`dropped`) is the slop guard. The **condensing pass** is paste-JSON like AI lessons: `GET /condense/export` → an LLM runs `client/src/content/grammar-condense-prompt.md` → `POST /condense/apply`; the rules (only `new` points are decided, a merge only adds examples/tag/Renshuu id to its target) are the pure `planCondense` in `types/src/grammar-point.ts`. `renshuuGrammarId` caches the matching renshuu.org grammar entry; `ruleSlug` is the sentence analyzer's rule for the point. The review screen (`GrammarCondenseReview` + `lib/grammar-condense.ts`) runs the same `planCondense` client-side, so a row is flagged exactly when the API would refuse it, and nothing is written until Apply. |
 | Culture Notes | `culture.*` | `culture-notes.ts`, `culture-topics.ts` | Unified Culture page: user-authored bilingual notes (optional EN/JA bodies, at least one — service-enforced) alongside AI-lesson culture cards. Both are tagged by id (jsonb, no FK) into the flat `culture_topics` taxonomy (manager at `/culture/topics`); AI cards get tagged via `PATCH /api/ai-lesson-culture/:id`. |
-| Vocab | `vocabulary.tsx` (`vocab.tsx` redirects) | `vocab.ts` | Standalone vocab bank, unified with AI-lesson vocab. |
+| Vocab (the Renshuu queue) | `vocabulary.tsx` (`?tab=`; `vocab.tsx` redirects) | `vocab.ts`, `vocab-queue.ts` (+ `services/renshuu/words.ts`) | **Renshuu is where vocabulary is studied; the `vocab` table is the queue of words on their way there**, not a second word bank. `queue_state` (`queued`/`added`/`ejected`) is where a word stands and `renshuu_status` (`unchecked`/`available`/`studying`/`not_found`) is what Renshuu said, which splits the queue into "To add to Renshuu" (copy the list, paste into Renshuu's bulk import, mark added) and "Not in Renshuu" (add there by hand). Nothing is ever written to Renshuu. Ejecting a word also writes `vocab_blocklist`; `POST /api/vocab/offer` (`offerWords`) is the intake every word source should use, skipping blocked and already-known words, and plain `POST /api/vocab` (409) and `/bulk` (silently dropped) honour the blocklist too. `POST /api/vocab/renshuu-check` is a read-only lookup (`/v1/word/search`) whose response shape comes from third-party docs, so `readRenshuuWordSearch` parses defensively and returns null rather than a false "not found". The pure rules (`isBlockedWord`, `isSameWord`, `vocabQueueTab`) live in `types/src/vocab-queue.ts`. AI-lesson vocab stays in its own table and shows on the "AI lesson words" tab with a Queue action. |
 | Kanji | `kanji.index.tsx`, `kanji.$char.tsx` | `kanji.ts` → `services/kanji/` | Per-character view of the corpus. **Derived on read** like XP — scanning `sentences` (all kinds; for mine-kind rows the correction when there is one), `vocab`, `dialogues` (parsed `lines`, *not* `script`, or speaker names dominate) and `writings` yields per-kanji counts, first/last seen, and every item containing it; the only stored state is the learner's `new`/`learning`/`known` mark in `kanji_status`. The character predicates live in `types/src/kanji-chars.ts`: `HAS_KANJI_RE`/`hasKanji` is the furigana gate (includes 々, shared with `SentenceForm`/`FuriganaEditor`/`SentenceCardTools`), while `isKanji`/`extractKanji` index kanji proper — `Script=Han` minus the ideographic marks 々〆〇〻, which carry Han but aren't characters to learn. |
 | Answer Sheets | `answer-sheets.*` | `answer-sheets.ts` | Filled-in answers to a question sheet, with corrections. |
 | Question Sheets / Book Exercises | `question-sheets.*`, `book-exercises.index.tsx` | `question-sheets.ts` | Worksheet/exercise definitions; optional Textbooks bookmark + due date. Can be tagged with Grammar-source tags (`grammarTerms`, same `SentenceTermRef` as sentences) — tagged sheets surface on the matching grammar note (`GrammarNoteView`), and the tags show on the sheet + its answer sheets. |
 | Drill Sessions | `drill-sessions.*` (`reasons`, `stats`) | `drill-sessions.ts`, `drill-reason-categories.ts` | Timed drills logging mistakes against a shared reason taxonomy. |
 | Listening Sessions | `listening-sessions.*` | `listening-sessions.ts` | Listen-along on a bookmark video + timestamped notes. |
 | Shadowing Sessions | `shadowing.*` | `shadowing-sessions.ts` | Listen-and-shadow with segment loops + timestamped notes. |
+| Sentence Lists | `sentence-lists.*` (`shadowing-lists.*` are redirect stubs) | `sentence-lists.ts` | Named, general collections of sentences (any kind), stored as an inline id array in the `shadowing_lists` table (kept its old name). Formerly "Shadowing Lists": fitness to shadow is now a per-sentence, three-state `sentences.shadowable` (`true`/`false`/`null` undecided); `effectiveShadowable` in `types/src/shadowable.ts` reads an undecided, uncorrected mine-kind sentence as not shadowable. A shadowing session started from a list skips members that aren't shadowable. Picker: `ShadowableToggle`. |
 | Dialogues | `dialogues.*` | `dialogues.ts` | Multi-speaker scripts (`話者：セリフ`, `：` or `:`) rendered as chat bubbles (`ui/chat-bubble.tsx`). The parser + reconciler live in `types/src/dialogue.ts` so the API and the live form preview agree; `私`/`Me` (plus per-dialogue `selfSpeakers`) render on the right. Speakers can be hidden for practice (view-only); a line's `hint` is shown in place of the words while hidden, so the learner still knows what the turn is for. A self-written dialogue can be flagged `countsTowardXp` to earn XP in a chosen `learningArea`. |
 | Reading Sessions | `reading-sessions.*` | `reading-sessions.ts` | Reading logs: translation/summary + shaky-word notes. |
 | Tutors | `tutors.*` | `tutors.ts` | Lightweight person entity that lessons associate with. |
@@ -81,6 +82,7 @@ Multi-table or external-proxy features use a service **directory** instead of a 
 | Handwriting | *(pencil toggle inside `WordLookup`; `HandwritingPad.tsx` + `lib/handwriting.ts`)* | `handwriting.ts` → `services/handwriting/` | Draw-to-lookup for the dictionary: canvas strokes → proxy → ranked candidate characters, appended to the search box one at a time so a word can be built up. Wire types are provider-neutral (`HandwritingStroke`); the upstream ink encoding stays in the service. |
 | Start Something / Today's Plan | `start.tsx` | `settings.ts` (`/api/settings/start`, `/api/settings/profile`) | The daily lineup (`DailyLineup`, one JSON settings value) is hand-built from a ranked suggestion pool. The **ranker** (`buildStartSuggestions`), the daily-task resolver and the **daily question** queue are pure functions in `types/src/start-plan.ts` and `types/src/daily-question.ts` (with their slot/completion and resource-tag helpers in `answer-sheet-slots.ts` / `bookmark-resource-tags.ts`), shared so a future LLM-facing daily-options endpoint ranks exactly like the page. The `client/src/lib/` files of the same names are thin re-exports. |
 | Bookmarks | *(pickers/cards in forms + settings)* | `bookmarks.ts` → `services/bookmarks/` | Proxy to the external bookmarks app for tag/taxonomy terms (see below). |
+| Themes | `themes.tsx` (manager, linked from the Sentences page) | `themes.ts` | **TripTap's own tag list for what an item is about** (travel, work, food…) — the second tag dimension. Channels (`SentenceTermRef`) keep coming from the bookmarks app; themes live here in a flat `themes` table, referenced by id from a jsonb `theme_ids` array with no FK (the culture-topics precedent), so deleting a theme just stops it rendering. Currently on `sentences` (all kinds): `ThemePicker` in `SentenceForm`/`MySentenceForm` (inline create), `ThemeBadges` on the cards, and a Theme filter on the bank view. `resolveThemes` in `types/src/theme.ts` drops ids whose theme is gone. |
 
 Root layout is `routes/__root.tsx`; the homepage/dashboard is `routes/index.tsx`. The Swagger UI at
 `/docs` (built in `app.ts`) is the fastest way to see the full live API surface and its tags.
@@ -90,6 +92,41 @@ Root layout is `routes/__root.tsx`; the homepage/dashboard is `routes/index.tsx`
 **track-changes correction editor** (`CorrectMark`/`IncorrectMark`, `trackChanges.ts`), not general
 prose — consumed by `SentenceCorrector`. The middleware `services/furigana.ts` wraps kuroshiro and
 emits a compact `FuriToken[]` so the client renders `<ruby>` without trusting raw HTML.
+
+## Glossary — one word, one meaning
+
+The UI uses the names below. **The code, URLs, tables and API still use the older names** in the right
+column; that mismatch is deliberate for now (labels were renamed first, routes and types follow later),
+so don't "fix" one side in passing. When adding a feature, pick its UI word from this list rather than
+reusing a word that already means something else — "source", "practice", "lesson", "daily" and "notes"
+each used to cover several unrelated things.
+
+| UI name | What it is | Code / URL name |
+|---|---|---|
+| Today | The daily planner page (XP, suggestions, the plan) | `start`, `/start`, "Start Something" |
+| Today's plan | The ordered, locked-in list of what to do today | `DailyLineup`, `lineup` |
+| Question of the day | One exercise question served at a time | `daily-question` |
+| Daily tasks | Recurring things to do every day (e.g. flashcards) | `DailyTask` |
+| Inbox | Everything flagged for later | `attention`, `/attention` |
+| Tutor Lessons | Records of tutoring sessions | `lessons` |
+| AI Lessons | AI-generated study units; kept separate from curated material on purpose | `ai-lessons` |
+| Theory Sessions | Logged theory/grammar study time | `theory-sessions`, XP feature `theoryStudy` |
+| Shadowing Sessions | Logged shadowing sessions | `shadowing`, `shadowing-sessions` |
+| Drill Log | Mistakes logged from drills run elsewhere | `drill-sessions` |
+| Drill mistake reasons | The taxonomy drill mistakes are tagged with | `drill-reason-categories` |
+| Exercise | A reusable textbook/worksheet exercise definition | `question-sheets`, `QuestionSheet` |
+| Attempt | One dated, filled-in go at an exercise | `answer-sheets`, `AnswerSheet` |
+| Breakdowns | Sentence study cards with the worksheet | `sentences` with `kind: "practice"` |
+| Mistake Review | The correction-triage pipeline | `corrections`, `/corrections` |
+| To triage | The queue of corrections waiting in Mistake Review (not the Inbox) | corrections inbox |
+| Mistake pattern | A named, recurring error category | `rule-tags`, `RuleTag` |
+| Contrast set | The minimal-pair card set a recurring mistake pattern earns | `rule-groups`, `RuleGroup` |
+| Phrase card | The card a collocation correction produces | `chunk-cards`, `ChunkCard` |
+| Flagged words | Words noted mid-session, waiting to be banked | `wordNotes`, `WordNote` |
+| Library | Books, shows and articles from the bookmarks app | `collections`, `/collections`, bookmark "resources" |
+| Origin | Where a sentence, vocab item or capture came from (local table) | `sources`, `/sources`, `sourceId` |
+| Tag channel | One of the four bookmarks-backed tag pickers | `bookmarks.*Source` settings, `SentenceTermCategory` |
+| Corrected by | Who made a correction (tutor, native speaker, app, self) | `CorrectionSource`, `corrections.source` |
 
 ## Key commands
 

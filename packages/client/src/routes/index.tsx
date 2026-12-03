@@ -57,7 +57,7 @@ function HomePage() {
   return (
     <div className="space-y-8">
       {/* The exhaustive index of the app — every destination, including the ones the sidebar folds
-          into their hub page. For what to actually do today, that's the Start Something page. */}
+          into their hub page. For what to actually do today, that's the Today page. */}
       <p className="text-muted-foreground">
         Every part of the app, grouped by what you&rsquo;d be doing. For today&rsquo;s plan, head to
         {" "}
@@ -68,7 +68,7 @@ function HomePage() {
             hover:underline
           "
         >
-          Start Something
+          Today
         </Link>
         .
       </p>

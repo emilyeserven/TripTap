@@ -1,19 +1,19 @@
 import type { Sentence } from "@sentence-bank/types";
 
-import { Headphones, Volume2 } from "lucide-react";
+import { Volume2 } from "lucide-react";
 
 import { AddToBasketButton } from "./AddToBasketButton";
-import { AddToShadowingListButton } from "./AddToShadowingListButton";
+import { AddToSentenceListButton } from "./AddToSentenceListButton";
 import { speak } from "./ai-lesson/speak";
 import { SentenceCardMedia } from "./SentenceCardMedia";
 import { SentenceCardMeta } from "./SentenceCardMeta";
 import { SentenceCardTools } from "./SentenceCardTools";
 import { SentenceText } from "./SentenceText";
 import { SentenceTranslationReveal } from "./SentenceTranslationReveal";
+import { ShadowableToggle } from "./ShadowableToggle";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useUpdateSentence } from "@/hooks/useSentences";
 
 interface SentenceCardProps {
   sentence: Sentence;
@@ -35,7 +35,6 @@ export function SentenceCard({
   allowFuriganaEdit = true,
 }: SentenceCardProps) {
   const hasMedia = sentence.hasAudio || sentence.hasImage;
-  const update = useUpdateSentence();
   return (
     <Card>
       <CardContent className="p-4">
@@ -61,37 +60,10 @@ export function SentenceCard({
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={sentence.shadowingCandidate
-                    ? "Remove from shadowing candidates"
-                    : "Mark as a shadowing candidate"}
-                  aria-pressed={sentence.shadowingCandidate}
-                  title="Shadowing candidate"
-                  className={`
-                    size-7
-                    ${sentence.shadowingCandidate
-      ? "text-primary"
-      : "text-muted-foreground"}
-                  `}
-                  onClick={() =>
-                    update.mutate({
-                      id: sentence.id,
-                      input: {
-                        shadowingCandidate: !sentence.shadowingCandidate,
-                      },
-                    })}
-                >
-                  <Headphones className="size-4" />
-                </Button>
-                {sentence.shadowingCandidate
-                  ? (
-                    <AddToShadowingListButton
-                      id={sentence.id}
-                    />
-                  )
-                  : null}
+                <ShadowableToggle sentence={sentence} />
+                <AddToSentenceListButton
+                  id={sentence.id}
+                />
                 <AddToBasketButton
                   item={{
                     kind: "sentence",

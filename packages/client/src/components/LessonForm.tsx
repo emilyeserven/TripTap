@@ -97,7 +97,7 @@ export function LessonForm({
     },
     {
       id: "words",
-      title: "Word notes",
+      title: "Flagged words",
       description: "Every field is optional — fill in whatever you know. Reading is kana-only.",
       node: (
         <LessonWordNotes
@@ -109,18 +109,18 @@ export function LessonForm({
     },
     {
       id: "answer-sheets",
-      title: "Answer sheets",
-      description: "Link any answer sheets you worked through in this lesson.",
+      title: "Attempts",
+      description: "Link any attempts you worked through in this lesson.",
       node: (
         <MultiSelect
           value={answerSheetIds}
           onChange={setAnswerSheetIds}
           options={(answerSheets.data ?? []).map(a => ({
             value: a.id,
-            label: a.title ?? "Answer sheet",
+            label: a.title ?? "Attempt",
           }))}
-          ariaLabel="Answer sheets"
-          placeholder={answerSheets.isLoading ? "Loading…" : "Select answer sheets…"}
+          ariaLabel="Attempts"
+          placeholder={answerSheets.isLoading ? "Loading…" : "Select attempts…"}
           className="w-full max-w-md"
         />
       ),

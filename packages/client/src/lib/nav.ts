@@ -92,7 +92,7 @@ export interface NavSection {
 
 /** The primary call to action. The sidebar renders it as its own button with an XP progress bar. */
 export const startSomething: NavDestination = {
-  title: "Start Something",
+  title: "Today",
   to: "/start",
   icon: SparklesIcon,
   description:
@@ -106,13 +106,13 @@ const todaySection: NavSection = {
   items: [
     startSomething,
     {
-      title: "Attention",
+      title: "Inbox",
       to: "/attention",
       icon: InboxIcon,
       description: "Everything you flagged for later — corrections, grading, words, flashcards.",
     },
     {
-      title: "Corrections",
+      title: "Mistake Review",
       to: "/corrections",
       icon: ListChecksIcon,
       description: "Work through the corrections you've been given.",
@@ -130,10 +130,10 @@ const todaySection: NavSection = {
           description: "Every correction you've logged, in one place.",
         },
         {
-          title: "Rule Groups",
+          title: "Contrast sets",
           to: "/corrections/groups",
           icon: LayersIcon,
-          description: "Group related mistakes into rules to study.",
+          description: "Contrast sets and phrase cards built from mistakes that keep coming back.",
         },
       ],
     },
@@ -190,16 +190,16 @@ const practiceSection: NavSection = {
           description: "Log and review focused listening practice.",
         },
         {
-          title: "Shadowing Practice",
+          title: "Shadowing Sessions",
           to: "/shadowing",
           icon: Repeat2Icon,
           description: "Repeat audio to sharpen pronunciation and rhythm.",
         },
         {
-          title: "Shadowing Lists",
-          to: "/shadowing-lists",
+          title: "Sentence Lists",
+          to: "/sentence-lists",
           icon: ListMusicIcon,
-          description: "Line up the clips you want to shadow in one sitting.",
+          description: "Named collections of sentences, ready to practise as a shadowing session.",
         },
         {
           title: "Dialogues",
@@ -216,7 +216,7 @@ const practiceSection: NavSection = {
       description: "Work through textbook and worksheet exercises, questions and answers in one place.",
     },
     {
-      title: "Drills",
+      title: "Drill Log",
       to: "/drill-sessions",
       icon: TargetIcon,
       description: "Review your timed drills and what they turned up.",
@@ -228,10 +228,10 @@ const practiceSection: NavSection = {
           description: "Run a timed drill and log the mistakes you make.",
         },
         {
-          title: "Mistake Reasons",
+          title: "Drill mistake reasons",
           to: "/drill-sessions/reasons",
           icon: FolderTreeIcon,
-          description: "The shared taxonomy you tag drill mistakes with.",
+          description: "The reasons you tag drill mistakes with.",
         },
         {
           title: "Statistics",
@@ -242,7 +242,7 @@ const practiceSection: NavSection = {
       ],
     },
     {
-      title: "Theory Study",
+      title: "Theory Sessions",
       to: "/theory-sessions",
       icon: BrainIcon,
       description: "Sit down with a grammar or theory topic and take notes.",
@@ -262,6 +262,14 @@ const knowledgeSection: NavSection = {
       to: "/sentences",
       icon: ScrollTextIcon,
       description: "Every sentence you've banked, written, or set aside to study.",
+      children: [
+        {
+          title: "Themes",
+          to: "/themes",
+          icon: TagsIcon,
+          description: "Manage the themes your sentences are tagged with.",
+        },
+      ],
     },
     {
       title: "Vocabulary",
@@ -304,7 +312,7 @@ const materialSection: NavSection = {
   description: "Where your study material comes from.",
   items: [
     {
-      title: "Resources",
+      title: "Library",
       to: "/collections",
       icon: TelescopeIcon,
       description: "The books, shows, and articles you're working through.",
@@ -313,13 +321,13 @@ const materialSection: NavSection = {
       // The local free-text provenance table for sentences, kept a sibling of Resources rather than
       // nested under it: /collections is the bookmarks-backed browser and never links here, and a
       // hub may only own children it actually surfaces. The rename off "Sources" separates the two.
-      title: "Sentence Origins",
+      title: "Origins",
       to: "/sources",
       icon: DatabaseIcon,
       description: "Where your sentences come from — books, shows, articles.",
     },
     {
-      title: "Lessons",
+      title: "Tutor Lessons",
       to: "/lessons",
       icon: BookAIcon,
       description: "Records of your tutoring lessons.",
@@ -401,7 +409,7 @@ export const navFooterItems: readonly NavDestination[] = [
   },
 ];
 
-/** The sections the sidebar lists below its Start Something button, in order. */
+/** The sections the sidebar lists below its Today button, in order. */
 export const navSections: readonly NavSection[] = [
   todaySection,
   practiceSection,

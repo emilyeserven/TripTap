@@ -19,12 +19,12 @@ export function QuestionSheetAnswerSheets({
   const nothing = !isLoading && shown.length === 0;
 
   return (
-    <CollapsibleSection title="Answer Sheets">
+    <CollapsibleSection title="Attempts">
       {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
       {nothing
         ? (
           <p className="text-sm text-muted-foreground">
-            No answer sheets yet. Start one with “Answer this sheet”.
+            No attempts yet. Start one with “Answer this sheet”.
           </p>
         )
         : null}

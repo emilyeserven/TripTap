@@ -44,7 +44,7 @@ export function useCreateRuleGroup() {
         queryKey: ["corrections", "log"],
       });
     },
-    onError: err => toast.error("Couldn't create the rule group", {
+    onError: err => toast.error("Couldn't create the contrast set", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -60,7 +60,7 @@ export function useUpdateRuleGroup() {
     }: { id: string;
       input: UpdateRuleGroupInput; }) => ruleGroupsApi.update(id, input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't save the rule group", {
+    onError: err => toast.error("Couldn't save the contrast set", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -73,7 +73,7 @@ export function useDeleteRuleGroup() {
   return useMutation({
     mutationFn: (id: string) => ruleGroupsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the rule group", {
+    onError: err => toast.error("Couldn't delete the contrast set", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -95,7 +95,7 @@ export function useCreateChunkCard() {
   return useMutation({
     mutationFn: (input: CreateChunkCardInput) => chunkCardsApi.create(input),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't create the chunk card", {
+    onError: err => toast.error("Couldn't create the phrase card", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -111,7 +111,7 @@ export function useUpdateChunkCard() {
     }: { id: string;
       input: UpdateChunkCardInput; }) => chunkCardsApi.update(id, input),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't save the chunk card", {
+    onError: err => toast.error("Couldn't save the phrase card", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });
@@ -124,7 +124,7 @@ export function useDeleteChunkCard() {
   return useMutation({
     mutationFn: (id: string) => chunkCardsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the chunk card", {
+    onError: err => toast.error("Couldn't delete the phrase card", {
       description: err instanceof Error ? err.message : undefined,
     }),
   });

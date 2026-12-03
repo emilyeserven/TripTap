@@ -74,7 +74,7 @@ export function scheduledTaskOpen(
 export function scheduledTaskTitle(task: ScheduledTask): string {
   if (task.label?.trim()) return task.label;
   const t = task.target;
-  if (t.kind === "question-sheet") return t.title?.trim() || "Question sheet";
-  if (t.kind === "answer-sheet") return t.title?.trim() || "Answer sheet";
+  if (t.kind === "question-sheet") return t.title?.trim() || "Exercise";
+  if (t.kind === "answer-sheet") return t.title?.trim() || "Attempt";
   return t.resourceTitle.trim() || "Resource";
 }

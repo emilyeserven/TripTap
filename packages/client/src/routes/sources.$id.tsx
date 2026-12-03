@@ -72,7 +72,7 @@ function SourceDetailPage() {
           "
         >
           <ArrowLeft className="size-3.5" />
-          Sentence Origins
+          Origins
         </Link>
       </div>
 
@@ -325,7 +325,7 @@ function SourceDetailPage() {
               </div>
             </div>
             {sourceSentences.length === 0
-              ? <p className="text-sm text-muted-foreground">No sentences from this source yet.</p>
+              ? <p className="text-sm text-muted-foreground">No sentences from this origin yet.</p>
               : (
                 <FuriganaScope>
                   <div className="space-y-4">
@@ -353,7 +353,7 @@ function SourceDetailPage() {
               )
             </h2>
             {sourceVocab.length === 0
-              ? <p className="text-sm text-muted-foreground">No vocab from this source yet.</p>
+              ? <p className="text-sm text-muted-foreground">No vocab from this origin yet.</p>
               : (
                 <div
                   className="

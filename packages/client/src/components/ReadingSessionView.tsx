@@ -253,7 +253,7 @@ export function ReadingSessionView({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold">Word notes</p>
+              <p className="text-sm font-semibold">Flagged words</p>
               <WordNotesRenshuuExport
                 wordNotes={wordNotes}
                 onExported={markFlashcardsMade}

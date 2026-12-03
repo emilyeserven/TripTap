@@ -1,3 +1,4 @@
+import type { ShadowableFilter } from "@/lib/shadowable-filter";
 import type { Sentence } from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
@@ -32,7 +33,9 @@ import {
 import { useAiLessonContent } from "@/hooks/useAiLessons";
 import { useBackfillFurigana, useSentences } from "@/hooks/useSentences";
 import { useSources } from "@/hooks/useSources";
+import { useThemes } from "@/hooks/useThemes";
 import { dedupeGrammarTags, grammarTermsOf } from "@/lib/grammar-links";
+import { matchesShadowableFilter, SHADOWABLE_FILTER_OPTIONS } from "@/lib/shadowable-filter";
 import { matchesSourceFilter, sourceFilterOptions } from "@/lib/source-options";
 
 /** The bank view of the unified Sentences page: reference examples + AI-Lesson-mined sentences. */
@@ -51,6 +54,9 @@ export function BankSentencesView({
   const {
     data: sources,
   } = useSources();
+  const {
+    data: themes,
+  } = useThemes();
   const sourceName = (id: string | null) =>
     (id ? sources?.find(s => s.id === id)?.name ?? null : null);
 
@@ -69,7 +75,8 @@ export function BankSentencesView({
   const [sourceFilter, setSourceFilter] = useState(sourceParam ?? "all");
   const [grammarTag, setGrammarTag] = useState("all"); // "all" | grammar-tag id
   const [deckFilter, setDeckFilter] = useState("all"); // "all" | migaku deck name
-  const [shadowingOnly, setShadowingOnly] = useState(false);
+  const [themeFilter, setThemeFilter] = useState("all"); // "all" | theme id
+  const [shadowableFilter, setShadowableFilter] = useState<ShadowableFilter>("all");
 
   const manual = sentences ?? [];
 
@@ -112,6 +119,16 @@ export function BankSentencesView({
   }, [manual.length, aiLessons]);
 
   const sourceOptions = useMemo(() => sourceFilterOptions(sources), [sources]);
+  const themeOptions = useMemo(() => [
+    {
+      value: "all",
+      label: "All themes",
+    },
+    ...(themes ?? []).map(t => ({
+      value: t.id,
+      label: t.name,
+    })),
+  ], [themes]);
 
   // Migaku deck options: every `deck:*` tag in use across the manual (bank) sentences.
   const deckOptions = useMemo(() => {
@@ -140,12 +157,13 @@ export function BankSentencesView({
     ? manual.filter(s =>
       bySource(s.sourceId)
       && byDeck(s.tags)
+      && (themeFilter === "all" || (s.themeIds ?? []).includes(themeFilter))
       && byGrammarTag(grammarTermsOf(s))
-      && (!shadowingOnly || s.shadowingCandidate)
+      && matchesShadowableFilter(s, shadowableFilter)
       && matches(search, s.text, s.translation, s.source, s.tags, s.notes))
     : [];
-  // AI-Lesson-mined sentences carry no source/deck tag or shadowing flag, so those filters hide them.
-  const aiLessonShown = (shadowingOnly || sourceFilter !== "all" || deckFilter !== "all"
+  // AI-Lesson-mined sentences carry no source/deck/theme tag or shadowable flag, so those filters hide them.
+  const aiLessonShown = (themeFilter !== "all" || shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all"
     ? []
     : filter === "mine"
       ? []
@@ -295,7 +313,7 @@ export function BankSentencesView({
           },
           {
             key: "source",
-            label: "Source",
+            label: "Origin",
             value: sourceFilter,
             onChange: setSourceFilter,
             options: sourceOptions,
@@ -308,23 +326,28 @@ export function BankSentencesView({
             options: grammarTagOptions,
           },
           {
+            key: "theme",
+            label: "Theme",
+            value: themeFilter,
+            onChange: setThemeFilter,
+            options: themeOptions,
+          },
+          {
             key: "deck",
             label: "Migaku deck",
             value: deckFilter,
             onChange: setDeckFilter,
             options: deckOptions,
           },
+          {
+            key: "shadowable",
+            label: "Shadowing",
+            value: shadowableFilter,
+            onChange: v => setShadowableFilter(v as ShadowableFilter),
+            options: SHADOWABLE_FILTER_OPTIONS,
+          },
         ]}
       />
-
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={shadowingOnly}
-          onChange={e => setShadowingOnly(e.target.checked)}
-        />
-        Shadowing candidates only
-      </label>
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
