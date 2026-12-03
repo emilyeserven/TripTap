@@ -3,6 +3,7 @@ import type { AnalyzeSentenceInput } from "@sentence-bank/types";
 import { ANALYZE_SENTENCE_MAX_LENGTH } from "@sentence-bank/types";
 
 import { analyzeSentence, TokenizerUnavailable } from "@/services/grammar-analysis";
+import { listRules, suggestRuleLinks } from "@/services/grammar-analysis/rule-links";
 
 const inputSchema = {
   type: "object",
@@ -62,4 +63,17 @@ export async function grammarAnalysisRoutes(app: FastifyInstance): Promise<void>
       body: inputSchema,
     },
   }, async (req, reply) => run(req.body as AnalyzeSentenceInput, reply));
+
+  app.get("/api/grammar/rules", {
+    schema: {
+      tags: ["grammar-analysis"],
+    },
+  }, async () => listRules());
+
+  // Proposals only; accepted links are written with PATCH /api/grammar-points/:id { ruleSlug }.
+  app.get("/api/grammar/rule-links/suggestions", {
+    schema: {
+      tags: ["grammar-analysis"],
+    },
+  }, async () => suggestRuleLinks());
 }

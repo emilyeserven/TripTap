@@ -137,3 +137,39 @@ export interface AnalyzeSentenceResult {
 
 /** Upper bound on `sentence` length, shared by the route schema and the client. */
 export const ANALYZE_SENTENCE_MAX_LENGTH = 500;
+
+/* ── Linking grammar points to rules ──────────────────────────────────────────────────────────── */
+
+/** One analyzer rule, and the settled points currently linked to it (`GET /api/grammar/rules`). */
+export interface GrammarRuleSummary {
+  slug: string;
+  title: string;
+  linkedPointIds: string[];
+}
+
+/** A candidate rule for a grammar point, with the reasons it was proposed. */
+export interface RuleLinkCandidate {
+  slug: string;
+  title: string;
+  /** Higher is stronger. Title evidence counts up to 3, example-sentence evidence up to 2. */
+  score: number;
+  /** Plain-language reasons, e.g. `title matches "てしまう"`, `fires in 4 of 5 examples`. */
+  reasons: string[];
+  /** Settled points other than this one already linked to the rule. */
+  alsoLinkedTo: string[];
+}
+
+/** One settled grammar point and its proposed rule (`GET /api/grammar/rule-links/suggestions`). */
+export interface RuleLinkSuggestion {
+  pointId: string;
+  title: string;
+  nuance: string | null;
+  /** The rule the point is linked to now, or null. */
+  currentSlug: string | null;
+  /** The best candidate, or null when nothing cleared the bar. */
+  suggestion: RuleLinkCandidate | null;
+  /** Runner-up candidates, best first. */
+  alternatives: RuleLinkCandidate[];
+  /** How many example sentences were checked against the rules. */
+  examplesChecked: number;
+}

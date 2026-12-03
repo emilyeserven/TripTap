@@ -4,9 +4,10 @@ import { describe, it, test } from "node:test";
 import type { AnalyzedToken } from "@sentence-bank/types";
 
 import { buildApp } from "@/app";
-import { analyzeSentence, TokenizerUnavailable } from "@/services/grammar-analysis";
+import { analyzeSentence, ruleSlugsIn, TokenizerUnavailable } from "@/services/grammar-analysis";
 import { findHits, resolveOverlaps, type GrammarRule } from "@/services/grammar-analysis/dsl";
 import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
+import { normalizePattern, ruleCores, scoreRules } from "@/services/grammar-analysis/rule-links";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { mapConjForm, normalizeText, tokenize } from "@/services/nlp/tokenize";
 
@@ -313,5 +314,60 @@ describe("routes", () => {
     });
     assert.notEqual(res.statusCode, 400);
     await app.close();
+  });
+});
+
+describe("rule-link suggestions", () => {
+  const point = (title: string, extra: Partial<{ tagName: string | null;
+    constructionPatterns: string[]; }> = {}) => ({
+    title,
+    tagName: null,
+    constructionPatterns: [],
+    ...extra,
+  });
+
+  it("normalizes learner notation", () => {
+    assert.equal(normalizePattern("〜て しまう（完了）"), "てしまう");
+    assert.equal(normalizePattern("Vたい"), "たい");
+  });
+
+  it("derives the Japanese cores from rule titles", () => {
+    const core = (slug: string) => ruleCores(RULES.find(r => r.slug === slug)!);
+    assert.deepEqual(core("deshou"), ["でしょう", "だろう"]);
+    assert.deepEqual(core("tari-tari"), ["たりたりする", "たり"]);
+    assert.deepEqual(core("ba-hodo"), ["ばほど"]);
+  });
+
+  it("matches a title exactly", () => {
+    assert.equal(scoreRules(point("〜てしまう"), []).at(0)?.slug, "te-shimau");
+    assert.equal(scoreRules(point("Vたい"), []).at(0)?.slug, "tai");
+  });
+
+  it("uses construction patterns and the tag name", () => {
+    assert.equal(scoreRules(point("Regret", {
+      constructionPatterns: ["V-て + しまう"],
+    }), []).at(0)?.slug, "te-shimau");
+    assert.equal(scoreRules(point("Probably", {
+      tagName: "〜だろう",
+    }), []).at(0)?.slug, "deshou");
+  });
+
+  it("short cores never match by containment", () => {
+    assert.deepEqual(scoreRules(point("〜ように"), []), []);
+  });
+
+  it("strong example evidence alone can propose a rule, but not a generic one", () => {
+    const hits = [new Set(["nagara", "masu"]), new Set(["nagara", "masu"]), new Set(["nagara", "masu"])];
+    const slugs = scoreRules(point("while"), hits).map(c => c.slug);
+    assert.deepEqual(slugs, ["nagara"]);
+  });
+
+  it("weak example evidence alone proposes nothing", () => {
+    const hits = [new Set(["nagara"]), new Set<string>(), new Set<string>()];
+    assert.deepEqual(scoreRules(point("while"), hits), []);
+  });
+
+  it("ruleSlugsIn ignores the vetting gate", async () => {
+    assert.ok((await ruleSlugsIn("ケーキを食べてしまった")).has("te-shimau"));
   });
 });
