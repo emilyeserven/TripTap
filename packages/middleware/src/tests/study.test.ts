@@ -12,11 +12,20 @@ import type {
   XpSummary,
 } from "@sentence-bank/types";
 
-import { buildDailyStudyOptions, calendarDateAt, LEARNING_AREAS, normalizeBaseUrl, studyUrl } from "@sentence-bank/types";
+import {
+  buildDailyStudyOptions,
+  calendarDateAt,
+  compactDailyStudyOptions,
+  COMPACT_LINK_MAX,
+  LEARNING_AREAS,
+  normalizeBaseUrl,
+  studyItemFollowUp,
+  studyUrl,
+} from "@sentence-bank/types";
 
 import { buildApp } from "@/app";
 import { withFeedback } from "@/services/study-plan/answer";
-import { isLoggedStudyPath, parsePayload } from "@/services/study-plan/log";
+import { isLoggedStudyPath, isPreviewQuery, parsePayload } from "@/services/study-plan/log";
 
 const NOW = new Date("2026-12-03T21:00:00Z");
 
@@ -324,6 +333,99 @@ test("buildDailyStudyOptions gives options addToPlan and plan items markDone/not
   });
 });
 
+const plannedWriting: StartSettings = {
+  ...emptySettings,
+  lineup: {
+    date: "2026-12-03",
+    items: [{
+      id: "planned-read",
+      kind: "area",
+      area: "Reading",
+      title: "Read Chapter 15",
+      description: null,
+      to: "/reading-sessions/new",
+      search: {
+        bookmarkId: "bk1",
+        bookmarkTitle: "Genki II",
+        bookmarkUrl: `https://example.com/genki?ref=${"x".repeat(120)}`,
+      },
+      resourceId: "bk1",
+      sectionId: "ch15",
+      done: false,
+    }],
+    exclusions: {
+      mediaTypes: [],
+      sessionTypes: [],
+      learningAreas: [],
+    },
+  },
+};
+
+test("compactDailyStudyOptions lists calls once, drops per-item actions and shortens long links", () => {
+  const full = buildDailyStudyOptions(input({
+    startSettings: plannedWriting,
+  }), NOW);
+  const go = (id: string) => `https://triptap.example/api/study/go/${id}?tzOffsetMinutes=300`;
+  const day = compactDailyStudyOptions(full, go);
+  assert.equal(full.detail, "full");
+  assert.equal(day.detail, "compact");
+  assert.equal(day.options.length, full.options.length, "every option is kept");
+  assert.deepEqual(day.actions.map(a => a.name), [
+    "addToPlan", "markDone", "notToday", "followUp", "setGoals", "advanceGoal", "searchGrammarPoints",
+  ]);
+  for (const o of day.options) {
+    assert.ok(!("actions" in o));
+    assert.ok(o.url.length <= COMPACT_LINK_MAX || o.url === go(o.id));
+  }
+  const planned = day.lineup.items[0];
+  assert.ok(!("actions" in planned));
+  assert.equal(planned.url, go("planned-read"), "the long reading link becomes a go link");
+  assert.ok(JSON.stringify(day).length < JSON.stringify(full).length);
+});
+
+test("studyItemFollowUp resolves plan items, options and goal resources with their pre-filled calls", () => {
+  const planned = studyItemFollowUp(input({
+    startSettings: plannedWriting,
+  }), "planned-read");
+  assert.equal(planned?.source, "lineup");
+  assert.equal(planned?.done, false);
+  assert.equal(planned?.section?.startValue, "100");
+  assert.equal(planned?.resource?.contentStatus, "reading");
+  assert.ok(planned?.url?.startsWith("https://triptap.example/reading-sessions/new?"));
+  assert.deepEqual(planned?.actions.map(a => a.name), [
+    "markDone", "notToday", "logSession", "readingState", "markSectionDone", "markSectionsDoneUpTo", "setContentStatus",
+  ]);
+
+  const option = studyItemFollowUp(input(), "section-ch15");
+  assert.equal(option?.source, "option");
+  assert.equal(option?.done, null);
+  assert.equal(option?.actions[0].name, "addToPlan");
+
+  const goalResource = studyItemFollowUp(input({
+    profile: {
+      goals: [{
+        id: "g1",
+        title: "Finish chapter 15",
+        notes: null,
+        learningAreas: ["Reading"],
+        grammarPointIds: [],
+        resources: [{
+          resourceId: "bk1",
+          sectionIds: ["ch15"],
+        }],
+      }],
+      completedGoals: [],
+      dailyXpGoal: 50,
+      dayStartHour: 0,
+    },
+  }), "goal-resource-bk1");
+  assert.equal(goalResource?.source, "goal-resource");
+  assert.equal(goalResource?.url, "https://example.com/genki");
+  assert.ok(goalResource?.actions.some(a => a.name === "markSectionDone"));
+
+  assert.equal(studyItemFollowUp(input(), "nope"), null);
+});
+
 test("buildDailyStudyOptions builds paths from the ranked options", () => {
   const day = buildDailyStudyOptions(input(), NOW);
   assert.equal(day.paths[0].id, "light-day");
@@ -347,6 +449,12 @@ test("calendarDateAt and normalizeBaseUrl", () => {
   assert.equal(calendarDateAt(new Date("2026-12-04T02:00:00Z"), 300), "2026-12-03");
   assert.equal(normalizeBaseUrl(" https://x.ts.net/ "), "https://x.ts.net");
   assert.equal(normalizeBaseUrl(null), "");
+});
+
+test("isPreviewQuery spots the LLM log page's dry runs", () => {
+  assert.equal(isPreviewQuery("tzOffsetMinutes=300&preview=true"), true);
+  assert.equal(isPreviewQuery("preview=false"), false);
+  assert.equal(isPreviewQuery(undefined), false);
 });
 
 test("isLoggedStudyPath logs study and bookmark write-back calls, not the log itself or other routes", () => {
@@ -402,6 +510,10 @@ async function statusOf(method: "GET" | "POST" | "PATCH" | "PUT", url: string, p
 test("study and bookmark write-back routes validate their input", async () => {
   assert.equal(await statusOf("GET", "/api/study/daily-options?date=tomorrow"), 400);
   assert.equal(await statusOf("GET", "/api/study/daily-options?renshuu=maybe"), 400);
+  assert.equal(await statusOf("GET", "/api/study/daily-options?verbose=maybe"), 400);
+  assert.equal(await statusOf("GET", "/api/study/daily-options?preview=maybe"), 400);
+  assert.equal(await statusOf("GET", "/api/study/items/x?date=tomorrow"), 400);
+  assert.equal(await statusOf("GET", "/api/study/go/x?tzOffsetMinutes=nope"), 400);
   assert.equal(await statusOf("POST", "/api/study/daily-question/answer", {
     questionSheetId: "not-a-uuid",
     slotId: "s1",

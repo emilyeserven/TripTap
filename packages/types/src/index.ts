@@ -57,6 +57,7 @@ export * from "./study-plan-writes.js";
 export * from "./start.js";
 export * from "./start-plan.js";
 export * from "./study-options.js";
+export * from "./study-options-compact.js";
 export * from "./bookmark-reading.js";
 export * from "./writing.js";
 export * from "./writing-prompt.js";

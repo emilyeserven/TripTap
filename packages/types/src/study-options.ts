@@ -135,6 +135,8 @@ export interface StudyGoalSection {
 
 /** A bookmark resource attached to a goal, with completion progress over its attached sections. */
 export interface StudyGoalResource {
+  /** Pass to `GET /api/study/items/{id}` for this resource's calls (`goal-resource-<resourceId>`). */
+  itemId: string;
   resourceId: string;
   /** Null when the bookmarks app is unreachable or the bookmark is gone. */
   title: string | null;
@@ -195,6 +197,8 @@ export interface StudyQuestionOfTheDay {
 
 /** The `GET /api/study/daily-options` response. */
 export interface DailyStudyOptions {
+  /** `full` here; the default response is the compact shape (`study-options-compact.ts`). */
+  detail: "full";
   /** Calendar date (YYYY-MM-DD) in the caller's time zone; the lineup is keyed by it. */
   date: string;
   generatedAt: string;
@@ -684,18 +688,11 @@ function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
   }
 }
 
-function toOption(ctx: Context, s: StartSuggestion, rank: number): StudyOption {
+/** The resource and section an item points at, in full. */
+function itemTarget(ctx: Context, s: Pick<StartSuggestion, "resourceId" | "sectionId">): Pick<StudyOption, "resource" | "section"> {
   const resource = s.resourceId ? ctx.input.resourcesById?.[s.resourceId] : undefined;
   const section = s.sectionId ? ctx.sectionsById.get(s.sectionId)?.section : undefined;
   return {
-    id: s.id,
-    kind: s.kind,
-    area: s.area,
-    title: s.title,
-    url: studyUrl(ctx.input.baseUrl, s.to, s.params, s.search),
-    estMinutes: EST_MINUTES[s.to] ?? DEFAULT_MINUTES,
-    rank,
-    reasons: reasonsFor(ctx, s, resource),
     resource: resource ? resourceView(ctx, resource) : null,
     section: section
       ? {
@@ -705,6 +702,21 @@ function toOption(ctx: Context, s: StartSuggestion, rank: number): StudyOption {
         endValue: section.endValue,
       }
       : null,
+  };
+}
+
+function toOption(ctx: Context, s: StartSuggestion, rank: number): StudyOption {
+  const resource = s.resourceId ? ctx.input.resourcesById?.[s.resourceId] : undefined;
+  return {
+    id: s.id,
+    kind: s.kind,
+    area: s.area,
+    title: s.title,
+    url: studyUrl(ctx.input.baseUrl, s.to, s.params, s.search),
+    estMinutes: EST_MINUTES[s.to] ?? DEFAULT_MINUTES,
+    rank,
+    reasons: reasonsFor(ctx, s, resource),
+    ...itemTarget(ctx, s),
     grammar: grammarFor(ctx, s),
     sessionType: sessionTypeFor(s.to),
     actions: [addToPlanAction(s.id), ...actionsFor(ctx, s)],
@@ -920,6 +932,7 @@ function goalResource(ctx: Context, ref: LearnerGoal["resources"][number]): Stud
   }));
   const next = sections.find(sec => !sec.completed);
   return {
+    itemId: `goal-resource-${ref.resourceId}`,
     resourceId: ref.resourceId,
     title: resource?.title ?? all[0]?.bookmarkTitle ?? null,
     url: resource?.url ?? all[0]?.bookmarkUrl ?? null,
@@ -1111,6 +1124,7 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
   }
 
   return {
+    detail: "full",
     date: input.date,
     generatedAt: now.toISOString(),
     apiBaseUrl: input.baseUrl,
@@ -1140,6 +1154,116 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
     renshuu: input.renshuu ?? null,
     signals,
   };
+}
+
+/** Where {@link studyItemFollowUp} found an id. */
+export type StudyItemSource = "lineup" | "carried-over" | "option" | "daily-task" | "scheduled" | "goal-resource";
+
+/** `GET /api/study/items/{id}`: one item with everything needed to act on it. */
+export interface StudyItemFollowUp {
+  id: string;
+  source: StudyItemSource;
+  title: string;
+  /** The full TripTap link (or the resource's own link, for a goal resource). */
+  url: string | null;
+  /** Null for options and goal resources, which have no done state. */
+  done: boolean | null;
+  resource: StudyOptionResource | null;
+  section: StudyOption["section"];
+  /** Every pre-filled call for this item: plan ticks, session logs, bookmark write-backs. */
+  actions: StudyAction[];
+}
+
+/**
+ * Resolve any id the daily options mention (an option, a plan item, a carried-over item, a daily or
+ * scheduled task, or a goal resource's `itemId`) to its full detail and pre-filled calls. The compact
+ * daily options leave these out; the LLM fetches them once the learner says they did something.
+ * Returns null for an unknown id.
+ */
+export function studyItemFollowUp(input: StudyOptionsInput, id: string): StudyItemFollowUp | null {
+  const ctx = contextFor(input);
+  const lineup = currentLineup(input);
+  const settings = input.startSettings;
+  const fromSuggestion = (
+    s: StartSuggestion,
+    source: StudyItemSource,
+    done: boolean | null,
+    actions: StudyAction[],
+  ): StudyItemFollowUp => ({
+    id: s.id,
+    source,
+    title: s.title,
+    url: studyUrl(input.baseUrl, s.to, s.params, s.search),
+    done,
+    ...itemTarget(ctx, s),
+    actions,
+  });
+
+  const planned = lineup.items.find(i => i.id === id);
+  if (planned) {
+    return fromSuggestion(planned, "lineup", planned.done, [...planItemActions(ctx, id, true), ...actionsFor(ctx, planned)]);
+  }
+  const carried = settings.deferred.find(d => d.id === id && d.deferredTo <= input.date);
+  if (carried) {
+    return fromSuggestion(carried, "carried-over", carried.done, [
+      addToPlanAction(id),
+      ...planItemActions(ctx, id, true),
+      ...actionsFor(ctx, carried),
+    ]);
+  }
+  const pool = planPool(input, lineup.exclusions);
+  const rank = pool.findIndex(s => s.id === id);
+  if (rank >= 0) {
+    const option = toOption(ctx, pool[rank], rank + 1);
+    return {
+      ...fromSuggestion(pool[rank], "option", null, option.actions),
+      url: option.url,
+    };
+  }
+  const doneIds = new Set(settings.dailyTaskDone?.date === input.date ? settings.dailyTaskDone.doneIds : []);
+  const task = settings.dailyTasks.find(t => t.id === id);
+  if (task) {
+    const item = dailyTaskItem(ctx, task, doneIds);
+    return {
+      ...item,
+      source: "daily-task",
+      ...itemTarget(ctx, {
+        resourceId: task.resourceId,
+      }),
+    };
+  }
+  const scheduled = settings.scheduledTasks.find(t => t.id === id && t.date === input.date);
+  if (scheduled) {
+    const item = scheduledItem(ctx, scheduled);
+    const target = scheduled.target;
+    return {
+      ...item,
+      source: "scheduled",
+      ...itemTarget(ctx, target.kind === "resource"
+        ? {
+          resourceId: target.resourceId,
+          sectionId: target.section?.id,
+        }
+        : {}),
+    };
+  }
+  const goalRef = (input.profile?.goals ?? []).flatMap(g => g.resources).find(r => `goal-resource-${r.resourceId}` === id);
+  if (goalRef) {
+    const resource = goalResource(ctx, goalRef);
+    return {
+      id,
+      source: "goal-resource",
+      title: resource.title ?? goalRef.resourceId,
+      url: resource.url,
+      done: null,
+      ...itemTarget(ctx, {
+        resourceId: goalRef.resourceId,
+        sectionId: resource.nextSectionId ?? undefined,
+      }),
+      actions: resource.actions,
+    };
+  }
+  return null;
 }
 
 /** `GET/PATCH /api/settings/study`. */

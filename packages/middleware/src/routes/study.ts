@@ -16,6 +16,7 @@ import {
   commitPlanDocs,
   dailyOptionsDocs,
   sheetSlotsDocs,
+  studyItemDocs,
   updatePlanItemDocs,
   setGoalsDocs,
   studyLogDocs,
@@ -23,10 +24,10 @@ import {
   updateStudySettingsDocs,
 } from "@/routes/schemas/study-docs";
 import { getStudySettings, updateStudySettings } from "@/services/settings";
-import { getDailyStudyOptions } from "@/services/study-plan";
+import { getDailyStudyOptions, getStudyItem } from "@/services/study-plan";
 import { StudyAnswerError, answerStudyQuestion, getStudySheetSlots } from "@/services/study-plan/answer";
 import { advanceStudyGoal, setStudyGoals, StudyGoalsError } from "@/services/study-plan/goals";
-import { isLoggedStudyPath, listStudyCalls, parsePayload, recordStudyCall } from "@/services/study-plan/log";
+import { isLoggedStudyPath, isPreviewQuery, listStudyCalls, parsePayload, recordStudyCall } from "@/services/study-plan/log";
 import { commitStudyPlan, updateStudyPlanItem } from "@/services/study-plan/plan";
 
 /**
@@ -58,6 +59,19 @@ const dailyOptionsQuery = {
       maximum: 100,
       default: 20,
       description: "How many ranked `options` to return. Fixed items (due sheets, question of the day, tasks) are not counted.",
+    },
+    verbose: {
+      type: "boolean",
+      default: false,
+      description: "Return the full shape: every item with its own pre-filled `actions`, full resource and section "
+        + "detail, and full links. The default compact shape lists the calls once at the top and leaves item detail "
+        + "to `GET /api/study/items/{id}`.",
+    },
+    preview: {
+      type: "boolean",
+      default: false,
+      description: "Dry run (the LLM log page's Preview): the response is the same, but no daily snapshot is saved "
+        + "and the call isn't logged.",
     },
     renshuu: {
       type: "boolean",
@@ -129,6 +143,7 @@ const goalsQuery = {
   properties: {
     tzOffsetMinutes,
     limit: dailyOptionsQuery.properties.limit,
+    verbose: dailyOptionsQuery.properties.verbose,
   },
 } as const;
 
@@ -193,6 +208,7 @@ const planQuery = {
     tzOffsetMinutes,
     date: dailyOptionsQuery.properties.date,
     limit: dailyOptionsQuery.properties.limit,
+    verbose: dailyOptionsQuery.properties.verbose,
   },
 } as const;
 
@@ -265,6 +281,28 @@ const itemParams = {
   },
 } as const;
 
+const followUpParams = {
+  type: "object",
+  required: ["id"],
+  properties: {
+    id: {
+      type: "string",
+      minLength: 1,
+      maxLength: 300,
+      description: "Any id in the daily options: an option, plan item, carried-over item, daily or scheduled task, or a goal resource's `itemId`.",
+    },
+  },
+} as const;
+
+const followUpQuery = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    tzOffsetMinutes,
+    date: dailyOptionsQuery.properties.date,
+  },
+} as const;
+
 const logQuery = {
   type: "object",
   additionalProperties: false,
@@ -315,12 +353,13 @@ function requestOrigin(req: FastifyRequest): string {
 export function registerStudyCallLog(app: FastifyInstance): void {
   const responses = new WeakMap<FastifyRequest, unknown>();
   app.addHook("onSend", async (req, _reply, payload) => {
-    if (isLoggedStudyPath(req.url.split("?")[0])) responses.set(req, payload);
+    const [path, query] = req.url.split("?");
+    if (isLoggedStudyPath(path) && !isPreviewQuery(query)) responses.set(req, payload);
     return payload;
   });
   app.addHook("onResponse", async (req, reply) => {
     const [path, query] = req.url.split("?");
-    if (!isLoggedStudyPath(path)) return;
+    if (!isLoggedStudyPath(path) || isPreviewQuery(query)) return;
     await recordStudyCall({
       method: req.method,
       path,
@@ -345,8 +384,8 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         "",
         "- `status`: today's XP, the daily XP goal, streak, XP per learning area, and `lowestArea` (the most neglected one).",
         "- `goals`: the learner's main goal and sub goals, each with its grammar points and attached resources and "
-        + "sections (with completion). They are deliberately **not** merged into `options`: match options to goals "
-        + "yourself. `goals.actions` sets, advances and searches. `goalStatus`: if `noGoal`, suggest setting one; "
+        + "section counts. They are deliberately **not** merged into `options`: match options to goals "
+        + "yourself. `goalStatus`: if `noGoal`, suggest setting one; "
         + "`streakDays` counts days in a row with progress on the main goal, and at `streakReached` (5) ask whether it's "
         + "done and offer to advance to `next`.",
         "- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, "
@@ -355,14 +394,14 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "carry a `done` flag.",
         "- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has "
         + "structured `reasons` (`code` + `detail`; quote the detail rather than inventing a reason), an `estMinutes` "
-        + "guess, an absolute `url` to do it in TripTap, and `actions`.",
+        + "guess, and a `url` to do it in TripTap (long links are a short `/api/study/go/{id}` redirect).",
         "- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.",
         "- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.",
         "",
-        "**Building the plan from the chat:** once the learner agrees, commit their picks with the `addToPlan` action "
+        "**Building the plan from the chat:** once the learner agrees, commit their picks with `addToPlan` "
         + "(POST /api/study/plan with several `optionIds` at once). Afterwards tick items with `markDone` and move them "
-        + "with `notToday` (both PATCH /api/study/plan/items/:id); daily and scheduled tasks and carried-over items carry "
-        + "the same actions.",
+        + "with `notToday` (both PATCH /api/study/plan/items/{id}); daily and scheduled tasks and carried-over items work "
+        + "the same way.",
         "- `renshuu`: today's Renshuu numbers: `todayVocab` against `dailyVocabTarget` (`vocabRemaining` to go), "
         + "`dueToday` summed, and the configured `schedules` (due and new today, a renshuu.org `url`). Null when no "
         + "key is set or Renshuu didn't answer. Renshuu is studied on renshuu.org; nothing here writes to it.",
@@ -372,10 +411,13 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "studied than at the last snapshot, so suggest reinforcing), `renshuu-unavailable`, `renshuu-not-configured`. "
         + "The trends come from a daily snapshot this call records (the first reading of the day keeps the due counts).",
         "",
-        "**`actions` are ready-made calls.** Each has `method`, `path` (prefix it with `apiBaseUrl`), an example `body` and "
-        + "a `note` on when to use it. Replace `<placeholders>` in the body and send it as is; do not search the API for "
-        + "another way. Writes (marking a section done, setting Content Status, logging a session, answering) happen only "
-        + "after the learner did the thing or asked you to.",
+        "**`actions` (top level) are ready-made calls, listed once.** Each has `method`, `path` (prefix it with "
+        + "`apiBaseUrl`; replace `{id}` with an item id), an example `body` and a `note` on when to use it. When the "
+        + "learner did something, call `followUp` (GET /api/study/items/{id}) for that item: it returns the item's full "
+        + "detail and its pre-filled calls (log the session, mark book sections done, set Content Status, answer an "
+        + "exercise). Replace `<placeholders>` and send them as is; do not search the API for another way. Writes "
+        + "happen only after the learner did the thing or asked you to. `verbose=true` returns the older full shape, with "
+        + "every item's calls inline.",
         "",
         "`url` and `apiBaseUrl` come from the `study.publicBaseUrl` setting; when it is unset they fall back to the "
         + "forwarded host, or are relative.",
@@ -387,11 +429,67 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
     const query = req.query as { tzOffsetMinutes: number;
       date?: string;
       limit: number;
-      renshuu: boolean; };
+      renshuu: boolean;
+      verbose: boolean;
+      preview: boolean; };
     return getDailyStudyOptions({
       ...query,
       fallbackBaseUrl: requestOrigin(req),
     });
+  });
+
+  app.get("/api/study/items/:id", {
+    schema: {
+      tags: ["study"],
+      summary: "One item's full detail and pre-filled calls (the `followUp` action)",
+      description: [
+        "Call this when the learner says they did (or are about to do) an item from daily-options. It returns the "
+        + "item's full resource and section detail and every pre-filled call for it: `logSession` (reading, listening, "
+        + "shadowing, drills), `markSectionDone` / `markSectionsDoneUpTo` / `setContentStatus` / `readingState` for a "
+        + "book or video, `getSlots` / `answerSlot` for an exercise, and the plan ticks. Replace `<placeholders>` and "
+        + "send them as is.",
+        "",
+        "The id can be an option, a plan item, a carried-over item, a daily or scheduled task, or a goal resource's "
+        + "`itemId`; `source` says which. **404** when nothing today has that id (fetch daily-options again).",
+      ].join("\n"),
+      params: followUpParams,
+      querystring: followUpQuery,
+    },
+    config: studyItemDocs,
+  }, async (req, reply) => {
+    const query = req.query as { tzOffsetMinutes: number;
+      date?: string; };
+    const item = await getStudyItem({
+      ...query,
+      limit: 20,
+      fallbackBaseUrl: requestOrigin(req),
+    }, (req.params as { id: string }).id);
+    if (!item) return reply.code(404).send({
+      message: "Nothing today has that id. Fetch daily-options again.",
+    });
+    return item;
+  });
+
+  app.get("/api/study/go/:id", {
+    schema: {
+      tags: ["study"],
+      summary: "Short link: redirect to an item's page in TripTap",
+      description: "The compact daily options use `/api/study/go/{id}` in place of long page links (a reading link "
+        + "carries the book's title, URL and section). Opening it redirects (302) to the item's full link; **404** "
+        + "when nothing today has that id.",
+      params: followUpParams,
+      querystring: followUpQuery,
+    },
+  }, async (req, reply) => {
+    const query = req.query as { tzOffsetMinutes: number;
+      date?: string; };
+    const item = await getStudyItem({
+      ...query,
+      limit: 20,
+      fallbackBaseUrl: requestOrigin(req),
+    }, (req.params as { id: string }).id);
+    if (!item?.url) return reply.code(404).type("text/plain").send("That study item isn't on today's list any more.");
+    return reply.redirect(item.url);
   });
 
   // `/api/study/answer` is the general name; the daily-question path predates it and stays for old prompts.
@@ -530,7 +628,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         "",
         "- **400**: an unknown option id (ids change when the data does: fetch daily-options again), or a malformed body.",
         "",
-        "Returns the refreshed daily options; the committed items are in `lineup.items`, each with `markDone` and `notToday`.",
+        "Returns the refreshed daily options; the committed items are in `lineup.items` (tick them with `markDone`, move them with `notToday`).",
       ].join("\n"),
       querystring: planQuery,
       body: commitPlanBody,

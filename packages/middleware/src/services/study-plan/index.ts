@@ -1,6 +1,12 @@
-import type { DailyStudyOptions, StudyOptionsInput } from "@sentence-bank/types";
+import type { CompactDailyStudyOptions, DailyStudyOptions, StudyItemFollowUp, StudyOptionsInput } from "@sentence-bank/types";
 
-import { buildDailyStudyOptions, calendarDateAt, normalizeBaseUrl } from "@sentence-bank/types";
+import {
+  buildDailyStudyOptions,
+  calendarDateAt,
+  compactDailyStudyOptions,
+  normalizeBaseUrl,
+  studyItemFollowUp,
+} from "@sentence-bank/types";
 
 import { listAnswerSheets } from "@/services/answer-sheets";
 import { listAllSections, listBookmarkResources } from "@/services/bookmarks";
@@ -33,6 +39,18 @@ export interface DailyOptionsQuery {
   fallbackBaseUrl: string;
   /** Read Renshuu and record the day's snapshot (default true). The Today page skips it. */
   renshuu?: boolean;
+  /** Dry run: don't record the day's snapshot (the call log skips it too). */
+  preview?: boolean;
+  /** Return the full shape (every item's pre-filled calls and full links) instead of the compact one. */
+  verbose?: boolean;
+}
+
+/** Either shape of `GET /api/study/daily-options`. */
+export type DailyStudyResponse = DailyStudyOptions | CompactDailyStudyOptions;
+
+/** A short link that redirects to an item's full page link (`GET /api/study/go/:id`). */
+function goUrl(baseUrl: string, tzOffsetMinutes: number) {
+  return (id: string) => `${baseUrl}/api/study/go/${encodeURIComponent(id)}?tzOffsetMinutes=${tzOffsetMinutes}`;
 }
 
 /** Run a bookmarks call, returning `fallback` (and noting the failure) if the host is unreachable. */
@@ -120,15 +138,33 @@ export async function gatherStudyInput(query: DailyOptionsQuery, now = new Date(
   };
 }
 
-export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new Date()): Promise<DailyStudyOptions> {
+/** The day in the shape the query asks for: compact by default, full with `verbose`. */
+export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new Date()): Promise<DailyStudyResponse> {
+  const full = await getFullDailyStudyOptions(query, now);
+  return query.verbose ? full : compactDailyStudyOptions(full, goUrl(full.appBaseUrl, query.tzOffsetMinutes));
+}
+
+/**
+ * One item by id, with its full detail and pre-filled calls (`GET /api/study/items/:id`), or null
+ * when nothing today has that id.
+ */
+export async function getStudyItem(query: DailyOptionsQuery, id: string, now = new Date()): Promise<StudyItemFollowUp | null> {
+  const {
+    input,
+  } = await gatherStudyInput(query, now);
+  return studyItemFollowUp(input, id);
+}
+
+async function getFullDailyStudyOptions(query: DailyOptionsQuery, now: Date): Promise<DailyStudyOptions> {
   const {
     input, failures, publicBaseUrlSet,
   } = await gatherStudyInput(query, now);
   const baseUrl = input.baseUrl;
   const renshuu = query.renshuu === false
     ? null
-    // Only today's reading is a snapshot: a `date` override plans another day with today's numbers.
-    : await loadRenshuuDay(input.learningDay ?? input.date, input.summary.today.totalXp, query.date === undefined);
+    // Only today's reading is a snapshot: a `date` override plans another day with today's numbers, and
+    // a preview is a dry run.
+    : await loadRenshuuDay(input.learningDay ?? input.date, input.summary.today.totalXp, query.date === undefined && !query.preview);
   const options = buildDailyStudyOptions({
     ...input,
     renshuu: renshuu?.stats ?? null,

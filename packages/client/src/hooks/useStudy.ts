@@ -34,6 +34,13 @@ export function useAdvanceGoal() {
 }
 
 /** The LLM call log, newest first; `path` narrows to calls whose path starts with it. */
+/** Run a dry-run daily-options call for the LLM log page (nothing saved, nothing logged). */
+export function usePreviewDailyOptions() {
+  return useMutation({
+    mutationFn: studyApi.previewDailyOptions,
+  });
+}
+
 export function useStudyLog(filters: { path?: string;
   since?: string; }) {
   return useQuery({
