@@ -1,0 +1,407 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { DiscoverySentence } from "@sentence-bank/types";
+
+import { parseQuota } from "@sentence-bank/types";
+import { buildApp } from "@/app";
+import { DiscoveryError, discoverIPlusOne, type DiscoverDeps } from "@/services/discovery";
+import { applyOverride, parseProfileOverride } from "@/services/discovery/profile";
+import {
+  assessCandidate,
+  fillQuotas,
+  lengthFit,
+  type Candidate,
+  type DiscoveryTarget,
+  type MasteryProfile,
+} from "@/services/discovery/select";
+import { likePattern, type PoolFetcher } from "@/services/discovery/sources";
+import { analyzeSentence } from "@/services/grammar-analysis";
+import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
+
+const TE_SHIMAU = "gp-te-shimau";
+const TAI = "gp-tai";
+
+const vetted: VettedGrammarLookup = async () => [
+  {
+    id: TE_SHIMAU,
+    slug: "te-shimau",
+    title: "〜てしまう",
+  },
+  {
+    id: TAI,
+    slug: "tai",
+    title: "〜たい",
+  },
+];
+
+const analyze = (sentence: string) => analyzeSentence({
+  sentence,
+}, {
+  lookup: vetted,
+});
+
+function profileOf(vocab: Record<string, number | "ignored" | "queued"> = {}, grammar: Record<string, number> = {}): MasteryProfile {
+  return {
+    vocab: new Map(Object.entries(vocab).map(([lemma, v]) => [lemma, v === "ignored"
+      ? {
+        mastery: 0,
+        ignored: true,
+      }
+      : v === "queued"
+        ? {
+          mastery: 0.2,
+          inQueue: true,
+          meaning: "apple",
+        }
+        : {
+          mastery: v,
+        }])),
+    grammar: new Map(Object.entries(grammar)),
+  };
+}
+
+const vocabTarget = (lemma: string): DiscoveryTarget => ({
+  kind: "vocab",
+  lemma,
+  label: lemma,
+});
+const grammarTarget: DiscoveryTarget = {
+  kind: "grammar",
+  grammarPointId: TE_SHIMAU,
+  label: "〜てしまう",
+};
+
+describe("i+1 discovery: quota and override parsing", () => {
+  it("parses source:count pairs and rejects anything else", () => {
+    assert.deepEqual(parseQuota("renshuu:3,tatoeba:2"), {
+      quota: {
+        renshuu: 3,
+        tatoeba: 2,
+      },
+    });
+    assert.deepEqual(parseQuota("bank:2, renshuu:0"), {
+      quota: {
+        bank: 2,
+      },
+    });
+    assert.ok("error" in parseQuota("ai-lesson:2"), "ai-lesson is a fallback, not a quota");
+    assert.ok("error" in parseQuota("renshuu:11"));
+    assert.ok("error" in parseQuota("renshuu"));
+    assert.ok("error" in parseQuota("renshuu:0"));
+  });
+
+  it("parses a mastery override and refuses bad values", () => {
+    assert.deepEqual(parseProfileOverride("{\"vocab\":{\"走る\":0.9}}"), {
+      override: {
+        vocab: {
+          走る: 0.9,
+        },
+      },
+    });
+    assert.ok("error" in parseProfileOverride("not json"));
+    assert.ok("error" in parseProfileOverride("{\"vocab\":{\"走る\":2}}"));
+    assert.ok("error" in parseProfileOverride("{\"kanji\":{}}"));
+    assert.ok("error" in parseProfileOverride("[1]"));
+  });
+
+  it("matches conjugated forms in the local pools", () => {
+    assert.equal(likePattern("食べる"), "%食べ%");
+    assert.equal(likePattern("てしまう"), "%てしま%");
+    assert.equal(likePattern("100%"), "%100\\%%");
+  });
+
+  it("prefers the comfortable 8–25 character band", () => {
+    assert.equal(lengthFit(12), 1);
+    assert.ok(lengthFit(4) < 1);
+    assert.ok(lengthFit(60) < lengthFit(30));
+  });
+});
+
+describe("i+1 discovery: what is new in a sentence", () => {
+  it("passes a sentence whose only unknown is the target word", async () => {
+    const result = assessCandidate(await analyze("りんごを食べる"), vocabTarget("りんご"), profileOf({
+      りんご: "queued",
+    }));
+    assert.ok(result);
+    assert.equal(result.plusN, 1);
+    const [target] = result.newParts;
+    assert.equal(target.role, "target");
+    assert.equal(target.span.text, "りんご");
+    assert.equal(target.inQueue, true);
+    assert.equal(target.status, "learning");
+    assert.match(target.label, /apple/);
+  });
+
+  it("reports an unknown extra word with its span, once per lemma", async () => {
+    const result = assessCandidate(await analyze("猫が魚を食べて、また魚を見た"), vocabTarget("猫"), profileOf());
+    assert.ok(result);
+    assert.equal(result.plusN, 2);
+    assert.deepEqual(result.newParts.map(p => p.role), ["target", "extra"]);
+    assert.deepEqual(result.newParts[1].unit, {
+      kind: "vocab",
+      lemma: "魚",
+    });
+    assert.equal(result.newParts[1].status, "unseen");
+    assert.equal(result.newParts[1].span.text, "魚");
+  });
+
+  it("ignores ejected or blocklisted words", async () => {
+    const result = assessCandidate(await analyze("猫が魚を食べた"), vocabTarget("猫"), profileOf({
+      魚: "ignored",
+    }));
+    assert.equal(result?.plusN, 1);
+  });
+
+  it("finds a grammar target and still counts the words inside it", async () => {
+    const unknownVerb = assessCandidate(await analyze("宿題を忘れてしまった"), grammarTarget, profileOf({
+      宿題: 0.8,
+    }));
+    assert.ok(unknownVerb);
+    assert.equal(unknownVerb.newParts[0].span.text, "忘れてしまっ");
+    assert.deepEqual(unknownVerb.newParts.slice(1).map(p => p.unit), [{
+      kind: "vocab",
+      lemma: "忘れる",
+    }]);
+
+    const allKnown = assessCandidate(await analyze("宿題を忘れてしまった"), grammarTarget, profileOf({
+      宿題: 0.8,
+      忘れる: 0.9,
+    }));
+    assert.equal(allKnown?.plusN, 1);
+    assert.equal(allKnown?.coverage, 1, "grammar isn't a word, so every word is known");
+  });
+
+  it("counts a goal grammar point being learned as an extra part", async () => {
+    const result = assessCandidate(await analyze("りんごを食べてしまいたい"), vocabTarget("りんご"), profileOf({}, {
+      [TAI]: 0.5,
+    }));
+    assert.ok(result);
+    assert.deepEqual(result.newParts.map(p => p.unit.kind), ["vocab", "grammar"]);
+    assert.equal(result.newParts[1].label, "〜たい");
+  });
+
+  it("returns null when the target isn't in the sentence", async () => {
+    assert.equal(assessCandidate(await analyze("本を読む"), grammarTarget, profileOf()), null);
+    assert.equal(assessCandidate(await analyze("本を読む"), vocabTarget("猫"), profileOf()), null);
+  });
+
+  it("lets an override lower even a core word", async () => {
+    const base = profileOf();
+    const result = assessCandidate(await analyze("猫を見る"), vocabTarget("猫"), applyOverride(base, {
+      vocab: {
+        見る: 0.1,
+      },
+    }));
+    assert.equal(result?.plusN, 2);
+    assert.equal(base.vocab.has("見る"), false, "the override is a copy");
+  });
+});
+
+function found(text: string, score: number, plusN = 1): DiscoverySentence {
+  return {
+    ref: {
+      source: "bank",
+      id: text,
+    },
+    text,
+    reading: null,
+    translation: null,
+    newParts: [],
+    plusN,
+    coverage: 1,
+    score,
+    grammar: [],
+    unvettedRules: [],
+    license: null,
+    fallback: false,
+  };
+}
+
+describe("i+1 discovery: filling quotas", () => {
+  it("takes the best per source, reports gaps and fills them from AI lessons last", () => {
+    const {
+      sentences, shortfall,
+    } = fillQuotas(new Map([
+      ["renshuu", [found("a", 0.5), found("b", 0.9), found("c", 0.7)]],
+      ["tatoeba", [found("d", 0.8)]],
+      ["ai-lesson", [found("e", 0.99), found("f", 0.1)]],
+    ]), {
+      renshuu: 2,
+      tatoeba: 2,
+      bank: 1,
+    }, new Map([["bank", "unavailable"]]));
+    assert.deepEqual(sentences.map(s => s.text), ["b", "d", "c", "e", "f"]);
+    assert.deepEqual(sentences.map(s => s.fallback), [false, false, false, true, true]);
+    assert.deepEqual(shortfall, [
+      {
+        source: "tatoeba",
+        wanted: 2,
+        got: 1,
+        reason: "not-enough-matches",
+      },
+      {
+        source: "bank",
+        wanted: 1,
+        got: 0,
+        reason: "unavailable",
+      },
+    ]);
+  });
+});
+
+function pool(...texts: string[]): PoolFetcher {
+  return async () => ({
+    ok: true,
+    candidates: texts.map((text, i): Candidate => ({
+      source: "renshuu",
+      ref: {
+        source: "renshuu",
+        externalId: String(i),
+      },
+      text,
+      reading: null,
+      translation: null,
+      license: null,
+    })),
+  });
+}
+
+const points = async () => [
+  {
+    id: TE_SHIMAU,
+    title: "〜てしまう",
+    status: "settled" as const,
+    ruleSlug: "te-shimau",
+    tagId: null,
+  },
+  {
+    id: "gp-unlinked",
+    title: "〜のに",
+    status: "settled" as const,
+    ruleSlug: null,
+    tagId: null,
+  },
+  {
+    id: "gp-new",
+    title: "〜ながら",
+    status: "new" as const,
+    ruleSlug: "nagara",
+    tagId: null,
+  },
+];
+
+function deps(overrides: Partial<DiscoverDeps> = {}): DiscoverDeps {
+  return {
+    pools: {
+      "renshuu": pool("宿題を忘れてしまった", "本を読む", "宿題を忘れてしまった"),
+      "tatoeba": async () => ({
+        ok: false,
+        reason: "unavailable",
+      }),
+      "bank": pool(),
+      "ai-lesson": pool(),
+    },
+    loadProfile: async () => profileOf({
+      宿題: 0.8,
+    }),
+    grammarPoints: points,
+    analyze,
+    ...overrides,
+  };
+}
+
+describe("i+1 discovery: the whole call", () => {
+  it("resolves a grammar target by slug and reports what it could not fill", async () => {
+    const result = await discoverIPlusOne({
+      target: "te-shimau",
+    }, deps());
+    assert.deepEqual(result.target, {
+      kind: "grammar",
+      id: TE_SHIMAU,
+      label: "〜てしまう",
+      search: "てしまう",
+    });
+    assert.equal(result.sentences.length, 1, "duplicates collapse, sentences without the target drop out");
+    assert.equal(result.sentences[0].plusN, 2);
+    assert.equal(result.sentences[0].grammar[0].readings[0].slug, "te-shimau");
+    assert.deepEqual(result.shortfall.map(s => [s.source, s.got, s.reason]), [
+      ["renshuu", 1, "not-enough-matches"],
+      ["tatoeba", 0, "unavailable"],
+    ]);
+    assert.deepEqual(result.examined, {
+      "renshuu": 3,
+      "ai-lesson": 0,
+    });
+  });
+
+  it("is strict i+1 with maxUnknown=1, and an override can make it pass", async () => {
+    const strict = await discoverIPlusOne({
+      target: "〜てしまう",
+      maxUnknown: 1,
+    }, deps());
+    assert.equal(strict.sentences.length, 0);
+
+    const known = await discoverIPlusOne({
+      target: "〜てしまう",
+      maxUnknown: 1,
+      profileOverride: "{\"vocab\":{\"忘れる\":0.9}}",
+    }, deps());
+    assert.equal(known.sentences.length, 1);
+    assert.equal(known.profile.overridden, true);
+  });
+
+  it("treats anything that isn't a grammar point as a word, by dictionary form", async () => {
+    const result = await discoverIPlusOne({
+      target: "忘れた",
+    }, deps());
+    assert.equal(result.target.kind, "vocab");
+    assert.equal(result.target.label, "忘れる");
+    assert.equal(result.target.search, "忘れる");
+
+    const compound = await discoverIPlusOne({
+      target: "日本語",
+      targetKind: "vocab",
+    }, deps());
+    assert.equal(compound.target.label, "日本語", "a compound is not cut down to its first part");
+  });
+
+  it("refuses grammar targets it can't verify", async () => {
+    await assert.rejects(discoverIPlusOne({
+      target: "〜のに",
+    }, deps()), (err: unknown) => err instanceof DiscoveryError && err.statusCode === 422);
+    await assert.rejects(discoverIPlusOne({
+      target: "gp-new",
+      targetKind: "grammar",
+    }, deps()), (err: unknown) => err instanceof DiscoveryError && err.statusCode === 422);
+    await assert.rejects(discoverIPlusOne({
+      target: "そもそも",
+      targetKind: "grammar",
+    }, deps()), (err: unknown) => err instanceof DiscoveryError && err.statusCode === 404);
+    await assert.rejects(discoverIPlusOne({
+      target: "te-shimau",
+      quota: "anki:2",
+    }, deps()), (err: unknown) => err instanceof DiscoveryError && err.statusCode === 400);
+  });
+});
+
+describe("i+1 discovery: route", () => {
+  it("validates the query before doing any work", async () => {
+    const app = await buildApp();
+    for (const url of [
+      "/api/discovery/i-plus-one",
+      "/api/discovery/i-plus-one?target=%20",
+      "/api/discovery/i-plus-one?target=x&maxUnknown=5",
+      "/api/discovery/i-plus-one?target=x&quota=renshuu:20",
+      "/api/discovery/i-plus-one?target=x&profileOverride=nope",
+    ]) {
+      const res = await app.inject({
+        method: "GET",
+        url,
+      });
+      assert.equal(res.statusCode, 400, url);
+      assert.ok(res.json().message, url);
+    }
+    await app.close();
+  });
+});

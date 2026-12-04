@@ -17,6 +17,7 @@ export * from "./culture-note.js";
 export * from "./daily-question.js";
 export * from "./dialogue.js";
 export * from "./dictionary.js";
+export * from "./discovery.js";
 export * from "./rule-group.js";
 export * from "./drill-session.js";
 export * from "./furigana.js";
