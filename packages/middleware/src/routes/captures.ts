@@ -11,6 +11,7 @@ import {
   updateCapture,
   type UpdateCaptureInput,
 } from "@/services/captures";
+import { captureDocs as docs } from "@/routes/schemas/content-docs";
 import { idParams } from "@/routes/schemas/params";
 import { listSentencesByCapture, reorderCaptureSentences } from "@/services/sentences";
 import { listVocabByCapture } from "@/services/vocab";
@@ -51,14 +52,20 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/captures", {
     schema: {
       tags: ["captures"],
+      summary: "List captures",
+      description: "Newest first, as summaries.",
     },
+    config: docs.list,
   }, async () => listCaptures());
 
   app.get("/api/captures/:id", {
     schema: {
       tags: ["captures"],
+      summary: "One capture",
+      description: "Includes the OCR blocks and the workbench cleanup.",
       params: idParams,
     },
+    config: docs.get,
   }, async (req, reply) => {
     const capture = await getCapture(idOf(req));
     if (!capture) return notFound(reply, "Capture");
@@ -68,8 +75,11 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/captures/:id/sentences", {
     schema: {
       tags: ["captures"],
+      summary: "Sentences mined from a capture",
+      description: "In manual order (sortOrder, then creation). Empty for an unknown id.",
       params: idParams,
     },
+    config: docs.sentences,
   }, async (req) => {
     return listSentencesByCapture(idOf(req));
   });
@@ -77,6 +87,7 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.put("/api/captures/:id/sentences/order", {
     schema: {
       tags: ["captures"],
+      summary: "Reorder a capture's sentences",
       params: idParams,
       body: {
         type: "object",
@@ -85,6 +96,8 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
         properties: {
           sentenceIds: {
             type: "array",
+            description: "The capture's sentence ids in the new order; each gets its index as sortOrder. Ids "
+              + "from another capture are ignored, and ids left out keep their old position.",
             items: {
               type: "string",
               format: "uuid",
@@ -93,6 +106,7 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
         },
       },
     },
+    config: docs.reorder,
   }, async (req, reply) => {
     if (!(await getCapture(idOf(req)))) return notFound(reply, "Capture");
     const {
@@ -104,8 +118,10 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/captures/:id/vocab", {
     schema: {
       tags: ["captures"],
+      summary: "Vocab mined from a capture",
       params: idParams,
     },
+    config: docs.vocab,
   }, async (req) => {
     return listVocabByCapture(idOf(req));
   });
@@ -113,8 +129,11 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/captures/:id/image", {
     schema: {
       tags: ["captures"],
+      summary: "A capture's image (binary)",
+      description: "Check `hasImage` first.",
       params: idParams,
     },
+    config: docs.image,
   }, async (req, reply) => {
     const img = await getCaptureImage(idOf(req));
     if (!img) return notFound(reply, "Capture image");
@@ -126,8 +145,11 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/captures", {
     schema: {
       tags: ["captures"],
+      summary: "Save a capture",
+      description: "`multipart/form-data`: a `payload` field holding JSON `{ text, blocks, engines, title?, sourceId?, page?, notes? }` (usually POST /api/ocr's result) and an optional `file` field with the image. The payload is checked by hand, not by schema: only `text` (non-empty), `blocks` and `engines` are required.",
       consumes: ["multipart/form-data"],
     },
+    config: docs.create,
   }, async (req, reply) => {
     let payloadRaw: string | undefined;
     let imageBuffer: Buffer | undefined;
@@ -186,6 +208,8 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.patch("/api/captures/:id", {
     schema: {
       tags: ["captures"],
+      summary: "Update a capture (partial)",
+      description: "Send only the fields to change.",
       params: idParams,
       body: {
         type: "object",
@@ -193,12 +217,16 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
         properties: {
           title: {
             type: ["string", "null"],
+            description: "Optional label.",
           },
           cleanedText: {
             type: ["string", "null"],
+            description: "A tidied copy of the OCR text. The original `text` can't be changed.",
           },
           cleanedBlocks: {
             type: ["object", "null"],
+            description: "The workbench cleanup `{ lines, groups, ignoredLangs }`, replaced whole. See the response "
+              + "schema for each field.",
             additionalProperties: false,
             required: ["lines", "groups", "ignoredLangs"],
             properties: {
@@ -258,21 +286,26 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
           },
           notes: {
             type: ["string", "null"],
+            description: "Free notes.",
           },
           sourceId: {
             type: ["string", "null"],
             format: "uuid",
+            description: "The Origin it came from, or null.",
           },
           page: {
             type: ["string", "null"],
+            description: "Where in the origin.",
           },
           status: {
             type: "string",
             enum: ["new", "parsed"],
+            description: "`new` or `parsed` (mined into sentences/vocab).",
           },
         },
       },
     },
+    config: docs.update,
   }, async (req, reply) => {
     const capture = await updateCapture(idOf(req), req.body as UpdateCaptureInput);
     if (!capture) return notFound(reply, "Capture");
@@ -282,8 +315,10 @@ export async function captureRoutes(app: FastifyInstance): Promise<void> {
   app.delete("/api/captures/:id", {
     schema: {
       tags: ["captures"],
+      summary: "Delete a capture",
       params: idParams,
     },
+    config: docs.remove,
   }, async (req, reply) => {
     const deleted = await deleteCapture(idOf(req));
     if (!deleted) return notFound(reply, "Capture");
