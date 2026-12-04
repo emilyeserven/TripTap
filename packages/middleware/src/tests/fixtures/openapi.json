@@ -3,7 +3,7 @@
   "info": {
     "title": "sentence-bank API",
     "version": "0.1.0",
-    "description": "TripTap's API: a personal Japanese study workspace. The routes below are also used by external LLM agents.\n\n## For LLM agents\n\n- **Auth:** none. TripTap is only reachable on the learner's private network (Tailnet); send no token.\n- **Format:** JSON in and out (`Content-Type: application/json`). Errors are `{ \"message\": \"…\" }`.\n- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and `GET /api/grammar/analyze-sentence` for grammar in a sentence.\n- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not invent grammar points, readings, options or reasons that are not in a response.\n- **Read freely; write only when the learner did the thing or asked.** Every route's description says what it changes.\n- **Status codes:** 400 = the request is invalid (read the message and fix it; do not resend it unchanged). 404 = the id does not exist. 409 = the action no longer applies. 502 = an upstream service (e.g. the Bookmarks app) failed or is unreachable; 503 = it is not configured or not ready yet. On 502/503, stop and tell the learner rather than trying other routes.\n- **Unknown body fields are silently dropped**, not rejected: check the response to confirm a write did what you meant.\n- **Never write to the Bookmarks app directly**, and never use its `PATCH /api/bookmarks/{id}`: it replaces whole property types and wipes data. Use TripTap's `/api/bookmarks/{id}/…` reading-state routes."
+    "description": "TripTap's API: a personal Japanese study workspace. The routes below are also used by external LLM agents.\n\n## For LLM agents\n\n- **Auth:** none. TripTap is only reachable on the learner's private network (Tailnet); send no token.\n- **Format:** JSON in and out (`Content-Type: application/json`). Errors are `{ \"message\": \"…\" }`.\n- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and `GET /api/grammar/analyze-sentence` for grammar in a sentence, and `GET /api/discovery/i-plus-one` for example sentences at the learner's level.\n- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not invent grammar points, readings, options or reasons that are not in a response.\n- **Read freely; write only when the learner did the thing or asked.** Every route's description says what it changes.\n- **Status codes:** 400 = the request is invalid (read the message and fix it; do not resend it unchanged). 404 = the id does not exist. 409 = the action no longer applies. 502 = an upstream service (e.g. the Bookmarks app) failed or is unreachable; 503 = it is not configured or not ready yet. On 502/503, stop and tell the learner rather than trying other routes.\n- **Unknown body fields are silently dropped**, not rejected: check the response to confirm a write did what you meant.\n- **Never write to the Bookmarks app directly**, and never use its `PATCH /api/bookmarks/{id}`: it replaces whole property types and wipes data. Use TripTap's `/api/bookmarks/{id}/…` reading-state routes."
   },
   "components": {
     "schemas": {
@@ -40249,6 +40249,568 @@
         }
       }
     },
+    "/api/discovery/i-plus-one": {
+      "get": {
+        "summary": "Find i+1 example sentences for a word or grammar point, with what's new in each",
+        "tags": [
+          "discovery"
+        ],
+        "description": "Find example sentences the learner can almost fully read: everything in them is known except the target and at most `maxUnknown − 1` other parts. **TripTap is the engine and you are the presenter:** present the sentences it returns, in its order, and explain each one's `newParts`. Never add sentences of your own or relax the filter; when a quota falls short, say so from `shortfall`.\n\n- Candidates come from Renshuu and Tatoeba (live search), the learner's sentence bank, and AI-lesson sentences only as a last-resort fill (`fallback: true`). The learner's own written sentences are never candidates.\n- **`newParts`** answers \"what's new in this sentence?\": the target first (`role: \"target\"`), then any extra word or goal grammar point, each with a `span` to highlight, a `status` and a `label`. `plusN` is their count.\n- \"Known\" comes from TripTap's own records: the vocab queue (queued words are unknown), words in the learner's sentences, and their study goals' grammar points (being learned). Words studied only in Renshuu are not visible yet, so if the learner says they know a flagged word, retry with `profileOverride`.\n- `grammar` carries the analyzer's matches for each sentence, so you needn't call analyze-sentence again. `unvettedRules` are informational only.\n- A Tatoeba sentence's `license` must be shown with it.\n\nRead-only: nothing is written. **400**: bad `quota` or `profileOverride` (the message says which part). **404**/**422**: the grammar target doesn't exist, isn't settled, or isn't linked to an analyzer rule. **503**: the tokenizer is not ready; retry shortly. An unavailable Renshuu or Tatoeba is not an error: it shows up in `shortfall`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S"
+            },
+            "in": "query",
+            "name": "target",
+            "required": true,
+            "description": "A word (食べる; a conjugated form is reduced to its dictionary form), or a settled grammar point's id, rule slug (`te-shimau`) or title (〜てしまう)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vocab",
+                "grammar",
+                "auto"
+              ]
+            },
+            "in": "query",
+            "name": "targetKind",
+            "required": false,
+            "description": "Default `auto`: a settled grammar point if one matches `target`, else a word."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "description": "Text sent to the searches. Defaults to the word, or the grammar point's pattern (e.g. てしまう). Try another form (e.g. しまった) when a grammar target finds too little."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "quota",
+            "required": false,
+            "description": "Sentences per source as `source:count` pairs, sources `renshuu`, `tatoeba`, `bank` (the learner's sentence bank), at most 10 each. Default `renshuu:3,tatoeba:2`."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "in": "query",
+            "name": "maxUnknown",
+            "required": false,
+            "description": "New parts allowed per sentence, the target included. Default 2 (i+2); 1 is strict i+1."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "in": "query",
+            "name": "profileOverride",
+            "required": false,
+            "description": "JSON mastery overrides for this call only, e.g. `{\"vocab\":{\"走る\":0.9},\"grammar\":{\"<point id>\":0.2}}`. Values 0–1; 0.7 and up counts as known. Use it when the learner tells you they know (or don't know) something TripTap can't see. Nothing is saved."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The discovery set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The discovery set.",
+                  "properties": {
+                    "target": {
+                      "type": "object",
+                      "description": "What was searched for.",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "description": "`vocab` or `grammar`."
+                        },
+                        "id": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The grammar point id for a grammar target, else null."
+                        },
+                        "label": {
+                          "type": "string",
+                          "description": "The word (dictionary form) or the grammar point's title."
+                        },
+                        "search": {
+                          "type": "string",
+                          "description": "The text the searches ran with. Pass `search` to try another form."
+                        }
+                      }
+                    },
+                    "maxUnknown": {
+                      "type": "integer",
+                      "description": "New parts allowed per sentence, the target included."
+                    },
+                    "sentences": {
+                      "type": "array",
+                      "description": "Best first, then any AI-lesson fallback sentences.",
+                      "items": {
+                        "type": "object",
+                        "description": "One discovered sentence.",
+                        "properties": {
+                          "ref": {
+                            "type": "object",
+                            "description": "Where the sentence lives: `{ source: \"renshuu\" | \"tatoeba\", externalId }` or `{ source: \"bank\" | \"ai-lesson\", id }` (bank ids are TripTap sentence ids).",
+                            "properties": {
+                              "source": {
+                                "type": "string",
+                                "description": "`renshuu`, `tatoeba`, `bank` or `ai-lesson`."
+                              },
+                              "externalId": {
+                                "type": "string",
+                                "description": "Renshuu reibun id or Tatoeba sentence id."
+                              },
+                              "id": {
+                                "type": "string",
+                                "description": "TripTap id (bank sentence or AI-lesson sentence)."
+                              }
+                            }
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "The sentence (NFKC-normalized). Every span indexes into this."
+                          },
+                          "reading": {
+                            "type": "array",
+                            "description": "Furigana segments, or null.",
+                            "items": {
+                              "type": "object",
+                              "description": "One segment.",
+                              "properties": {
+                                "t": {
+                                  "type": "string",
+                                  "description": "Text."
+                                },
+                                "r": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "Its reading, or null when it needs none."
+                                }
+                              }
+                            }
+                          },
+                          "translation": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "English translation, or null."
+                          },
+                          "newParts": {
+                            "type": "array",
+                            "description": "Everything new to the learner, target first. **Present these as \"what's new here\".**",
+                            "items": {
+                              "type": "object",
+                              "description": "One part of the sentence the learner doesn't know yet.",
+                              "properties": {
+                                "span": {
+                                  "type": "object",
+                                  "description": "Where it sits in the sentence's `text`, for highlighting.",
+                                  "properties": {
+                                    "start": {
+                                      "type": "integer",
+                                      "description": "Start offset (inclusive) into `text`."
+                                    },
+                                    "end": {
+                                      "type": "integer",
+                                      "description": "End offset (exclusive)."
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "description": "The text of the span."
+                                    }
+                                  }
+                                },
+                                "unit": {
+                                  "type": "object",
+                                  "description": "What it is: `{ kind: \"vocab\", lemma }` (a word, by dictionary form) or `{ kind: \"grammar\", grammarPointId }`.",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "description": "`vocab` or `grammar`."
+                                    },
+                                    "lemma": {
+                                      "type": "string",
+                                      "description": "Dictionary form of the word (vocab only)."
+                                    },
+                                    "grammarPointId": {
+                                      "type": "string",
+                                      "description": "Grammar point id (grammar only): GET /api/grammar-points/{id} for details."
+                                    }
+                                  }
+                                },
+                                "role": {
+                                  "type": "string",
+                                  "description": "`target` (what was asked for) or `extra` (the additional new part of an i+2 sentence)."
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "description": "`unseen` (TripTap has no record of it), `learning` (seen, below the known threshold), or `known` (only ever on the target, when the learner already knows it)."
+                                },
+                                "mastery": {
+                                  "type": "number",
+                                  "description": "Current mastery, 0–1 (0 when unseen)."
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "description": "The word with its reading (and meaning when TripTap has one), or the grammar point's title. Explain from this; don't invent a gloss TripTap didn't give."
+                                },
+                                "inQueue": {
+                                  "type": "boolean",
+                                  "description": "The word is already in TripTap's vocab queue (always false for grammar)."
+                                }
+                              }
+                            }
+                          },
+                          "plusN": {
+                            "type": "integer",
+                            "description": "`newParts.length`: 1 = i+1, 2 = i+2."
+                          },
+                          "coverage": {
+                            "type": "number",
+                            "description": "Share of the sentence's content words already known, 0–1."
+                          },
+                          "score": {
+                            "type": "number",
+                            "description": "Ranking score, higher first; only meaningful within one response."
+                          },
+                          "grammar": {
+                            "type": "array",
+                            "description": "Vetted grammar found in the sentence (the analyzer's `matches`; spans index `text`, `tokenRange` indexes the analyzer's tokens, which are not included here: call GET /api/grammar/analyze-sentence for them).",
+                            "items": {
+                              "type": "object",
+                              "description": "One match.",
+                              "properties": {
+                                "span": {
+                                  "type": "object",
+                                  "description": "A slice of the normalized sentence.",
+                                  "properties": {
+                                    "start": {
+                                      "type": "integer",
+                                      "description": "Start offset (inclusive) into `sentence`."
+                                    },
+                                    "end": {
+                                      "type": "integer",
+                                      "description": "End offset (exclusive)."
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "description": "The text of the span."
+                                    }
+                                  }
+                                },
+                                "tokenRange": {
+                                  "type": "array",
+                                  "description": "[start, endExclusive] indexes into `tokens`.",
+                                  "items": {
+                                    "type": "integer"
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "readings": {
+                                  "type": "array",
+                                  "description": "Interpretations, best first. More than one means competing readings.",
+                                  "items": {
+                                    "type": "object",
+                                    "description": "One reading.",
+                                    "properties": {
+                                      "grammarPointId": {
+                                        "type": "string",
+                                        "description": "The grammar point id: GET /api/grammar-points/{id} for details."
+                                      },
+                                      "slug": {
+                                        "type": "string",
+                                        "description": "The analyzer rule, e.g. `te-shimau`."
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "description": "Grammar point title, e.g. 〜てしまう."
+                                      },
+                                      "confidence": {
+                                        "type": "number",
+                                        "description": "0–1. Readings of one span sum to at most 1."
+                                      },
+                                      "evidence": {
+                                        "type": "array",
+                                        "description": "Why it was chosen: explain from these.",
+                                        "items": {
+                                          "type": "object",
+                                          "description": "One clue.",
+                                          "properties": {
+                                            "feature": {
+                                              "type": "string",
+                                              "description": "Machine-readable clue, e.g. `te-form`."
+                                            },
+                                            "weight": {
+                                              "type": "number",
+                                              "description": "Its contribution to the score."
+                                            },
+                                            "tokens": {
+                                              "type": "array",
+                                              "description": "Indexes into `tokens` the clue was read from.",
+                                              "items": {
+                                                "type": "integer"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "jlpt": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "description": "JLPT level from the grammar point, if recorded. Lookup info only."
+                                      },
+                                      "renshuuGrammarId": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "description": "renshuu.org grammar id, if known. Lookup info only."
+                                      }
+                                    }
+                                  }
+                                },
+                                "ambiguous": {
+                                  "type": "boolean",
+                                  "description": "True when the top two readings are within 0.25: present every reading with its confidence."
+                                },
+                                "parentMatchIndex": {
+                                  "type": "integer",
+                                  "description": "Index into `matches` of the match containing this one (absent when top-level)."
+                                }
+                              }
+                            }
+                          },
+                          "unvettedRules": {
+                            "type": "array",
+                            "description": "Rules that fired on grammar the learner hasn't vetted. Informational only: never new parts, never present them as grammar points.",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "license": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Attribution that must be shown with the sentence (Tatoeba is CC BY), or null."
+                          },
+                          "fallback": {
+                            "type": "boolean",
+                            "description": "True for an AI-lesson sentence used only because a quota fell short. Say so when presenting it."
+                          }
+                        }
+                      }
+                    },
+                    "shortfall": {
+                      "type": "array",
+                      "description": "Sources that returned fewer sentences than asked. Report these; never pad with sentences of your own.",
+                      "items": {
+                        "type": "object",
+                        "description": "One gap.",
+                        "properties": {
+                          "source": {
+                            "type": "string",
+                            "description": "The source."
+                          },
+                          "wanted": {
+                            "type": "integer",
+                            "description": "How many were asked for."
+                          },
+                          "got": {
+                            "type": "integer",
+                            "description": "How many passed."
+                          },
+                          "reason": {
+                            "type": "string",
+                            "description": "`not-enough-matches`, `not-configured` (e.g. no Renshuu API key) or `unavailable` (the upstream failed)."
+                          }
+                        }
+                      }
+                    },
+                    "examined": {
+                      "type": "object",
+                      "description": "How many candidates each source returned before filtering.",
+                      "properties": {
+                        "renshuu": {
+                          "type": "integer",
+                          "description": "Renshuu candidates."
+                        },
+                        "tatoeba": {
+                          "type": "integer",
+                          "description": "Tatoeba candidates."
+                        },
+                        "bank": {
+                          "type": "integer",
+                          "description": "Bank candidates."
+                        },
+                        "ai-lesson": {
+                          "type": "integer",
+                          "description": "AI-lesson candidates."
+                        }
+                      }
+                    },
+                    "profile": {
+                      "type": "object",
+                      "description": "What the learner profile behind this call held.",
+                      "properties": {
+                        "knownThreshold": {
+                          "type": "number",
+                          "description": "A unit counts as known at or above this mastery (0.7)."
+                        },
+                        "vocabUnits": {
+                          "type": "integer",
+                          "description": "Words TripTap has a mastery record for."
+                        },
+                        "grammarUnits": {
+                          "type": "integer",
+                          "description": "Grammar points with an explicit mastery (goal points)."
+                        },
+                        "overridden": {
+                          "type": "boolean",
+                          "description": "True when `profileOverride` was applied."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No grammar point matches `target` (only with `targetKind=grammar`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "No grammar point matches `target` (only with `targetKind=grammar`).",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The grammar point can't be a target yet: it isn't settled, or isn't linked to an analyzer rule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The grammar point can't be a target yet: it isn't settled, or isn't linked to an analyzer rule.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The tokenizer is not ready (it loads on first use). Retry after a few seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The tokenizer is not ready (it loads on first use). Retry after a few seconds.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/kanji": {
       "get": {
         "summary": "List kanji in the corpus",
@@ -62855,6 +63417,10 @@
     {
       "name": "dialogues",
       "description": "Multi-speaker scripts rendered as chat transcripts"
+    },
+    {
+      "name": "discovery",
+      "description": "i+1 sentence discovery: example sentences the learner can almost fully read, with what is new in each. Read-only: present its sentences, never add your own."
     },
     {
       "name": "grammar-analysis",
