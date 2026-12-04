@@ -419,6 +419,8 @@ export const migakuDocs = {
       200: obj("What was deleted.", {
         sentencesDeleted: int("Sentences deleted."),
         vocabDeleted: int("Vocab items deleted."),
+        legacySentencesKept: int("Sentences tagged with this deck but not stamped with any import id (imported before ids were recorded, ambiguous). Left in place."),
+        legacyVocabKept: int("Vocab items tagged with this deck but not stamped with any import id. Left in place."),
       }),
       400: invalidId,
       404: importNotFound,
