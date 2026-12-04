@@ -23,7 +23,7 @@ import { deleteMedia, getMedia, MEDIA_PREFIX, putMedia, type StoredMedia } from 
 import { extractApkgMedia } from "@/services/migaku/apkg";
 import { parseApkg } from "@/services/migaku/apkg";
 import { commitCandidates } from "@/services/migaku/commit";
-import { deckNameFromFilename, deleteDeckCards } from "@/services/migaku/deck";
+import { deckNameFromFilename, deleteImportCards } from "@/services/migaku/deck";
 import { candidateExists, getExistingKeys } from "@/services/migaku/dedup";
 import { MigakuImportNotFoundError } from "@/services/migaku/errors";
 import { toPublicCandidate, type StoredMigakuCandidate } from "@/services/migaku/types";
@@ -164,7 +164,7 @@ export async function commitImport(
   const apkg = await getMedia(row.apkgKey);
   if (!apkg) throw new MigakuImportNotFoundError("Staged import package is no longer available");
 
-  const result = await commitCandidates(apkg.body, storedCandidates(row), input);
+  const result = await commitCandidates(apkg.body, storedCandidates(row), input, id);
 
   await deleteMedia(row.apkgKey);
   await db.update(migakuImports)
@@ -191,14 +191,15 @@ export async function discardImport(id: string): Promise<boolean> {
 }
 
 /**
- * Delete every bank row imported under this import's deck (matched by its `deck:<name>` tag), then
- * remove the import record. Returns null when the import doesn't exist.
+ * Delete the bank rows this import created (matched by `migaku_import_id`, so other imports sharing the
+ * deck name are untouched), then remove the import record. Deck-tagged legacy rows with no import id
+ * are kept and counted in the result. Returns null when the import doesn't exist.
  */
 export async function deleteImportedDeck(id: string): Promise<DeleteDeckCardsResult | null> {
   const [row] = await db.select().from(migakuImports).where(eq(migakuImports.id, id));
   if (!row) return null;
   const deckName = row.deckName ?? deckNameFromFilename(row.filename);
-  const result = await deleteDeckCards(deckName);
+  const result = await deleteImportCards(id, deckName);
   await deleteMedia(row.apkgKey);
   await db.delete(migakuImports).where(eq(migakuImports.id, id));
   return result;

@@ -48,7 +48,7 @@ const commitBody = {
     deckName: {
       type: "string",
       minLength: 1,
-      description: "Deck name, tagged onto every created row as `deck:<name>` (DELETE …/cards deletes by this tag).",
+      description: "Deck name, tagged onto every created row as `deck:<name>` for filtering. Rows are also stamped with the import id, which is what DELETE …/cards deletes by.",
     },
     items: {
       type: "array",
@@ -271,12 +271,12 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
     return reply.code(204).send();
   });
 
-  // Destructive: delete every bank row imported under this deck (by tag) and the import record.
+  // Destructive: delete the bank rows this import created (by import id) and the import record.
   app.delete("/api/migaku-imports/:id/cards", {
     schema: {
       tags: ["migaku-import"],
       summary: "Delete an import's deck from the bank",
-      description: "**Destructive:** deletes every sentence and vocab item tagged `deck:<deckName>` (including rows from other imports that used the same deck name), their media, and the import record.",
+      description: "**Destructive:** deletes the sentences and vocab items this import created (matched by import id, so another import with the same deck name is untouched), their media, and the import record. Legacy rows tagged `deck:<deckName>` that predate import ids and couldn't be attributed to one import are kept and counted in `legacySentencesKept`/`legacyVocabKept`; find them with the deck filter on the Sentences page.",
       params: idParams,
     },
     config: docs.deleteCards,

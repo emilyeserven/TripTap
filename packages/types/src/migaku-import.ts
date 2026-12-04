@@ -156,10 +156,17 @@ export interface CommitMigakuImportResult {
   skipped: number;
 }
 
-/** Result of deleting all bank rows imported under a deck. */
+/**
+ * Result of deleting an import's cards. Only rows stamped with that import's id are deleted. Rows that
+ * carry the deck's `deck:<name>` tag but no import id (imported before rows were stamped, and not
+ * attributable to one import by the backfill) are left in place and counted under `legacy*Kept`, so
+ * the caller can say so instead of the rows silently surviving (or silently vanishing).
+ */
 export interface DeleteDeckCardsResult {
   sentencesDeleted: number;
   vocabDeleted: number;
+  legacySentencesKept: number;
+  legacyVocabKept: number;
 }
 
 /**
