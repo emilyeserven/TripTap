@@ -224,6 +224,24 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
       },
     }),
   }),
+  renshuu: obj("Today's Renshuu numbers, or null when no key is set, Renshuu didn't answer, or `renshuu=false`.", {
+    todayVocab: int("Vocab questions answered on Renshuu today."),
+    dailyVocabTarget: int("The daily vocab target (Settings)."),
+    vocabRemaining: int("Vocab questions left to reach the target; 0 once it's met."),
+    totalVocab: {
+      ...int("Lifetime vocab terms studied, or null when Renshuu didn't send it."),
+      nullable: true,
+    },
+    dueToday: int("Due reviews summed over `schedules`."),
+    schedules: arr("The reported schedules (Settings; all unfrozen ones when none are configured).", obj("One schedule.", {
+      id: str("Renshuu schedule id."),
+      name: str("The configured label, or Renshuu's name."),
+      dueToday: int("Terms due for review today."),
+      newToday: int("New terms scheduled for today."),
+      isLoadSchedule: bool("True for the schedule the `renshuu-load` signal watches."),
+      url: str("Where to study it on renshuu.org."),
+    })),
+  }, true),
   signals: arr("Notes to mention to the learner.", obj("One signal.", {
     code: str("Machine-readable code."),
     severity: str("`info` or `warn`."),

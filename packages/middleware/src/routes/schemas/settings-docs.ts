@@ -92,8 +92,16 @@ export const settingsDocs = {
     drillTags: tagMap("`Drills`"),
     theoryTags: tagMap("`Theory`"),
   })),
-  renshuu: group(obj("The Renshuu API key (masked).", {
+  renshuu: group(obj("The Renshuu API key (masked) and the study API's Renshuu settings.", {
     apiKey: secret("Renshuu key"),
+    study: obj("What the study API reports from Renshuu.", {
+      dailyVocabTarget: int("Vocab questions a day to aim for."),
+      schedules: arr("Reported schedules, in order; empty means every schedule that isn't frozen.", obj("One schedule.", {
+        id: str("Renshuu schedule id."),
+        label: str("Display name; empty uses Renshuu's name."),
+      })),
+      loadScheduleId: nullableStr("The schedule watched for the load signal, or null."),
+    }),
   })),
   profile: group(obj("The learner profile.", {
     goals: arr("Up to 3 goals.", obj("A goal.", {

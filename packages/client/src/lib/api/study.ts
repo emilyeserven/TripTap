@@ -17,7 +17,7 @@ function tzQuery(): string {
 
 export const studyApi = {
   /** The same payload the LLM gets, computed for this browser's time zone. */
-  dailyOptions: () => request<DailyStudyOptions>(`/study/daily-options?${tzQuery()}`),
+  dailyOptions: () => request<DailyStudyOptions>(`/study/daily-options?${tzQuery()}&renshuu=false`),
   log: (filters: { path?: string;
     since?: string; } = {}) => {
     const params = new URLSearchParams();

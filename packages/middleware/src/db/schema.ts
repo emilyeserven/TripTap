@@ -47,7 +47,7 @@ import type {
   WordNote,
   WritingCorrection,
 } from "@sentence-bank/types";
-import { type AnyPgColumn, boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, boolean, customType, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Postgres `bytea` column mapped to a Node {@link Buffer}. */
 const bytea = customType<{ data: Buffer }>({
@@ -1339,3 +1339,25 @@ export const studyApiLog = pgTable("study_api_log", {
 ]);
 
 export type StudyApiLogRow = typeof studyApiLog.$inferSelect;
+
+/**
+ * One row per learning day for the study API's trend signals (the old daily script's Obsidian history).
+ * Written by `GET /api/study/daily-options`: the due counts keep the day's **first** reading (the
+ * morning load, before reviews bring it down); vocab counts and XP keep the latest.
+ */
+export const studyDailySnapshots = pgTable("study_daily_snapshots", {
+  day: date("day", {
+    mode: "string",
+  }).primaryKey(),
+  loadDue: integer("load_due"),
+  renshuuDue: integer("renshuu_due"),
+  todayVocab: integer("today_vocab"),
+  totalVocab: integer("total_vocab"),
+  /** XP is fractional (goal bonuses multiply it). */
+  xp: doublePrecision("xp").notNull().default(0),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+});
+
+export type StudyDailySnapshotRow = typeof studyDailySnapshots.$inferSelect;

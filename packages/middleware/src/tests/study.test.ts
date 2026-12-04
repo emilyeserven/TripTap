@@ -401,6 +401,7 @@ async function statusOf(method: "GET" | "POST" | "PATCH" | "PUT", url: string, p
 
 test("study and bookmark write-back routes validate their input", async () => {
   assert.equal(await statusOf("GET", "/api/study/daily-options?date=tomorrow"), 400);
+  assert.equal(await statusOf("GET", "/api/study/daily-options?renshuu=maybe"), 400);
   assert.equal(await statusOf("POST", "/api/study/daily-question/answer", {
     questionSheetId: "not-a-uuid",
     slotId: "s1",

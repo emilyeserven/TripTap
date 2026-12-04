@@ -15,6 +15,7 @@ import {
 import { listWritingPrompts } from "@/services/writing-prompts";
 import { getXpSummary, localDateString } from "@/services/xp";
 import { listGoalGrammarPoints, loadGoalActivity } from "@/services/study-plan/goals";
+import { loadRenshuuDay } from "@/services/study-plan/renshuu";
 
 /**
  * Gather everything the Start page's ranker reads — server-side, in one go — and shape it into the
@@ -30,6 +31,8 @@ export interface DailyOptionsQuery {
   limit: number;
   /** Used for links when no public base URL is configured (the request's own origin). */
   fallbackBaseUrl: string;
+  /** Read Renshuu and record the day's snapshot (default true). The Today page skips it. */
+  renshuu?: boolean;
 }
 
 /** Run a bookmarks call, returning `fallback` (and noting the failure) if the host is unreachable. */
@@ -122,7 +125,16 @@ export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new D
     input, failures, publicBaseUrlSet,
   } = await gatherStudyInput(query, now);
   const baseUrl = input.baseUrl;
-  const options = buildDailyStudyOptions(input, now);
+  const renshuu = query.renshuu === false
+    ? null
+    // Only today's reading is a snapshot: a `date` override plans another day with today's numbers.
+    : await loadRenshuuDay(input.learningDay ?? input.date, input.summary.today.totalXp, query.date === undefined);
+  const options = buildDailyStudyOptions({
+    ...input,
+    renshuu: renshuu?.stats ?? null,
+    snapshots: renshuu?.snapshots ?? [],
+  }, now);
+  options.signals.push(...renshuu?.signals ?? []);
 
   if (!publicBaseUrlSet) {
     options.signals = options.signals.filter(s => s.code !== "no-public-base-url");

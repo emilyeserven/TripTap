@@ -36,6 +36,36 @@ test("PATCH /api/settings/ocr rejects a non-string key value", async () => {
   await app.close();
 });
 
+test("PATCH /api/settings/renshuu validates the study fields", async () => {
+  const app = await buildApp();
+  for (const payload of [
+    {
+      dailyVocabTarget: -1,
+    },
+    {
+      dailyVocabTarget: 1.5,
+    },
+    {
+      schedules: [{
+        label: "no id",
+      }],
+    },
+    {
+      schedules: [{
+        id: "",
+      }],
+    },
+  ]) {
+    const res = await app.inject({
+      method: "PATCH",
+      url: "/api/settings/renshuu",
+      payload,
+    });
+    assert.equal(res.statusCode, 400, JSON.stringify(payload));
+  }
+  await app.close();
+});
+
 test("PATCH /api/settings/profile rejects more than three goals", async () => {
   const app = await buildApp();
   const goal = (id: string) => ({
