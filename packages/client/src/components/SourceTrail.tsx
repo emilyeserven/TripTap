@@ -14,7 +14,7 @@ function Tier({
   return (
     <span className="inline-flex items-center gap-1">
       <Link
-        to="/sources/$id"
+        to="/origins/$id"
         params={{
           id: source.id,
         }}

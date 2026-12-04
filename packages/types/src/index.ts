@@ -40,6 +40,7 @@ export * from "./sentence.js";
 export * from "./sentence-mark.js";
 export * from "./session.js";
 export * from "./sentence-list.js";
+export * from "./legacy-routes.js";
 export * from "./sentence-provenance.js";
 export * from "./shadowable.js";
 export * from "./shadowing-session.js";

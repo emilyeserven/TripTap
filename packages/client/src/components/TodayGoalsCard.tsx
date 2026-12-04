@@ -43,7 +43,7 @@ function GoalRow({
               {point.title
                 ? (
                   <Link
-                    to="/grammar-notes/$id"
+                    to="/grammar/$id"
                     params={{
                       id: point.id,
                     }}

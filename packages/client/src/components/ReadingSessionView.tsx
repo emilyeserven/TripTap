@@ -135,7 +135,7 @@ export function ReadingSessionView({
           {sourceName && session.sourceId
             ? (
               <Link
-                to="/sources/$id"
+                to="/origins/$id"
                 params={{
                   id: session.sourceId,
                 }}

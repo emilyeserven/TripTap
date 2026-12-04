@@ -74,7 +74,7 @@ export function PracticeSentenceCardMeta({
             className="h-6 gap-1 px-2"
           >
             <Link
-              to="/sources/$id"
+              to="/origins/$id"
               params={{
                 id: ps.sourceId,
               }}

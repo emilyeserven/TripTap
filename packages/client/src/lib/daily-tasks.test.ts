@@ -115,7 +115,7 @@ describe("resolveDailyTaskAction", () => {
       sequential: false,
     });
     expect(action.kind).toBe("drill");
-    expect(action.to).toBe("/drill-sessions/new");
+    expect(action.to).toBe("/drill-log/new");
     expect(action.search.bookmarkId).toBe("res1");
   });
 

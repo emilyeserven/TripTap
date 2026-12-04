@@ -278,16 +278,16 @@ export interface StudyOptionsInput extends Omit<StartRecommendationInput, "exclu
 
 /** Rough per-activity minutes, keyed by the suggestion's link target. A guess until durations are tracked. */
 const EST_MINUTES: Record<string, number> = {
-  "/question-sheets/$id": 20,
+  "/exercises/$id": 20,
   "/reading-sessions/new": 20,
   "/listening-sessions/new": 15,
-  "/shadowing/new": 10,
+  "/shadowing-sessions/new": 10,
   "/writing-prompts/$id": 15,
   "/my-writing": 15,
-  "/grammar-notes/$id": 10,
-  "/grammar-notes": 10,
+  "/grammar/$id": 10,
+  "/grammar": 10,
   "/practice": 10,
-  "/drill-sessions/new": 10,
+  "/drill-log/new": 10,
 };
 
 const DEFAULT_MINUTES = 10;
@@ -483,7 +483,7 @@ function grammarFor(ctx: Context, s: StartSuggestion): StudyOption["grammar"] {
       title: term.name,
     }));
   }
-  if (s.to === "/grammar-notes/$id" && s.params?.id) {
+  if (s.to === "/grammar/$id" && s.params?.id) {
     const note = (ctx.input.grammarNotes ?? []).find(n => n.id === s.params?.id);
     return note
       ? [{
@@ -597,7 +597,7 @@ function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
         }),
         note: "Log the listening from their description or a screenshot.",
       }, ...bookmarkActions(s)];
-    case "/shadowing/new":
+    case "/shadowing-sessions/new":
       return [{
         name: "logSession",
         method: "POST",
@@ -608,7 +608,7 @@ function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
         }),
         note: "Log the shadowing session.",
       }, ...bookmarkActions(s)];
-    case "/drill-sessions/new":
+    case "/drill-log/new":
       return [{
         name: "logSession",
         method: "POST",
@@ -656,7 +656,7 @@ function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
         },
         note: "Save free writing from the chat.",
       }];
-    case "/question-sheets/$id":
+    case "/exercises/$id":
       return [{
         name: "getSlots",
         method: "GET",
@@ -826,7 +826,7 @@ function questionOfTheDay(ctx: Context, queue: DailyQuestion[]): StudyQuestionOf
     text: q.text,
     choices: q.choices,
     remaining: queue.length - 1,
-    url: studyUrl(ctx.input.baseUrl, "/start"),
+    url: studyUrl(ctx.input.baseUrl, "/"),
     actions: [{
       name: "answer",
       method: "POST",
@@ -872,7 +872,7 @@ function dailyTaskItem(ctx: Context, task: DailyTask, doneIds: Set<string>): Stu
     id: task.id,
     title: task.label ?? resource?.title ?? task.resourceTitle,
     done: doneIds.has(task.id),
-    url: studyUrl(ctx.input.baseUrl, "/start"),
+    url: studyUrl(ctx.input.baseUrl, "/"),
     actions: [...planItemActions(ctx, task.id, false), ...bookmarkActions({
       id: task.id,
       kind: "area",
@@ -891,12 +891,12 @@ function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
     ?? (target.kind === "resource" ? target.resourceTitle : target.title)
     ?? "Scheduled task";
   const url = target.kind === "resource"
-    ? studyUrl(ctx.input.baseUrl, "/start")
+    ? studyUrl(ctx.input.baseUrl, "/")
     : target.kind === "question-sheet"
-      ? studyUrl(ctx.input.baseUrl, "/question-sheets/$id", {
+      ? studyUrl(ctx.input.baseUrl, "/exercises/$id", {
         id: target.questionSheetId,
       })
-      : studyUrl(ctx.input.baseUrl, "/answer-sheets/$id", {
+      : studyUrl(ctx.input.baseUrl, "/attempts/$id", {
         id: target.answerSheetId,
       });
   return {
@@ -976,7 +976,7 @@ function studyGoal(ctx: Context, goal: LearnerGoal, role: StudyGoal["role"]): St
         id,
         title: point?.title ?? null,
         status: point?.status ?? null,
-        url: studyUrl(ctx.input.baseUrl, "/grammar-notes/$id", {
+        url: studyUrl(ctx.input.baseUrl, "/grammar/$id", {
           id,
         }),
       };

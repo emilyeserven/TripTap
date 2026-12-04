@@ -20,7 +20,7 @@ export function AttentionCard() {
       <CardHeader>
         <CardTitle className="text-base">
           <Link
-            to="/attention"
+            to="/inbox"
             className="
               flex items-center gap-2
               hover:text-primary
@@ -35,7 +35,7 @@ export function AttentionCard() {
         {groups.map(group => (
           <Link
             key={group.kind}
-            to="/attention"
+            to="/inbox"
             className="
               flex items-center justify-between gap-2 rounded-md border p-2
               text-sm transition-colors

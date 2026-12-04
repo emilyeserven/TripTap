@@ -17,7 +17,7 @@ export function GrammarPointCard({
       <CardContent className="space-y-2 p-4">
         <div className="flex items-baseline justify-between gap-2">
           <Link
-            to="/grammar-notes/$id"
+            to="/grammar/$id"
             params={{
               id: point.id,
             }}

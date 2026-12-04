@@ -144,7 +144,7 @@ export function ungradedSheets(
       id: as.id,
       title: as.title ?? questionSheetDisplayTitle(qs),
       detail: `${score.graded} of ${score.total} graded`,
-      to: "/answer-sheets/$id/edit",
+      to: "/attempts/$id/edit",
       params: {
         id: as.id,
       },
@@ -208,7 +208,7 @@ export function flashcardsPending(
       id: lesson.id,
       title: lesson.title ?? `Lesson — ${lesson.date}`,
       detail: detailOf(pending),
-      to: "/lessons/$id",
+      to: "/tutor-lessons/$id",
       params: {
         id: lesson.id,
       },
@@ -225,7 +225,7 @@ export function recurringDrills(drillSessions: DrillSession[], now: Date): Atten
     id: r.key,
     title: r.question,
     detail: `missed in ${r.sessionCount} drills`,
-    to: "/drill-sessions/stats",
+    to: "/drill-log/stats",
     // flaggedRecurringQuestions already sorts most-frequent first; preserve its order.
     urgency: -index,
   }));
@@ -244,7 +244,7 @@ export function ruleGroupsReady(
       id: g.ruleTagKey,
       title: g.ruleTagLabel ?? g.ruleTagKey,
       detail: g.occurrenceCount === 1 ? "1 strike" : `${g.occurrenceCount} strikes`,
-      to: "/corrections/groups",
+      to: "/mistake-review/groups",
       urgency: g.occurrenceCount,
     }))
     .sort((a, b) => b.urgency - a.urgency);
@@ -294,7 +294,7 @@ export function dueSheets(
       title: questionSheetDisplayTitle(s),
       detail: `Due ${formatDueDate(s.dueDate)}`,
       destructive: isOverdue(s.dueDate, now),
-      to: "/question-sheets/$id",
+      to: "/exercises/$id",
       params: {
         id: s.id,
       },
@@ -366,7 +366,7 @@ export function buildAttention(inputs: AttentionInputs): AttentionGroup[] {
       "sheet-due",
       visible(dueSheets(inputs.questionSheets, inputs.answerSheets, inputs.now)),
       {
-        to: "/question-sheets",
+        to: "/exercises",
       },
     ),
     toGroup("sentence-correction", visible(sentencesToCorrect(inputs.mySentences, inputs.now)), {
@@ -377,17 +377,17 @@ export function buildAttention(inputs: AttentionInputs): AttentionGroup[] {
       },
     }),
     toGroup("ungraded-sheet", visible(ungradedSheets(inputs.questionSheets, inputs.answerSheets)), {
-      to: "/answer-sheets",
+      to: "/attempts",
     }),
     toGroup("word-note-sentence", visible(wordNotesToBank(inputs.readingSessions)), {
       to: "/reading-sessions",
     }),
     toGroup("flashcard-pending", visible(flashcardsPending(inputs.readingSessions, inputs.lessons))),
     toGroup("recurring-drill", visible(recurringDrills(inputs.drillSessions, inputs.now)), {
-      to: "/drill-sessions/stats",
+      to: "/drill-log/stats",
     }),
     toGroup("rule-group-ready", visible(ruleGroupsReady(inputs.correctionLog, inputs.ruleGroups)), {
-      to: "/corrections/groups",
+      to: "/mistake-review/groups",
     }),
     toGroup("rewrite-ready", visible(rewriteReady(inputs.writings, inputs.now)), {
       to: "/my-writing/rewrite",

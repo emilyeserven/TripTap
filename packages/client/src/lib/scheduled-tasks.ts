@@ -28,7 +28,7 @@ export function scheduledTaskOpen(
   if (target.kind === "question-sheet") {
     return {
       internal: {
-        to: "/question-sheets/$id",
+        to: "/exercises/$id",
         params: {
           id: target.questionSheetId,
         },
@@ -39,7 +39,7 @@ export function scheduledTaskOpen(
     // Open the edit form (where you answer), scrolled to the part when one is set.
     return {
       internal: {
-        to: "/answer-sheets/$id/edit",
+        to: "/attempts/$id/edit",
         params: {
           id: target.answerSheetId,
         },

@@ -91,7 +91,7 @@ export function GrammarItemRow({
         {noteLink?.noteId
           ? (
             <Link
-              to="/grammar-notes/$id"
+              to="/grammar/$id"
               params={{
                 id: noteLink.noteId,
               }}
@@ -107,7 +107,7 @@ export function GrammarItemRow({
           : noteLink?.createTag
             ? (
               <Link
-                to="/grammar-notes/new"
+                to="/grammar/new"
                 search={{
                   tag: noteLink.createTag.id,
                   name: noteLink.createTag.name,

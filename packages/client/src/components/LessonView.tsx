@@ -140,7 +140,7 @@ export function LessonView({
           {linked.map(a => (
             <li key={a.id}>
               <Link
-                to="/answer-sheets/$id"
+                to="/attempts/$id"
                 params={{
                   id: a.id,
                 }}

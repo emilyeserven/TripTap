@@ -48,9 +48,9 @@ export function isDueSoon(dueDate: string, now: Date, days: number): boolean {
 export const SESSION_TYPE_ROUTES: Record<LineupSessionType, string[]> = {
   reading: ["/reading-sessions/new"],
   listening: ["/listening-sessions/new"],
-  shadowing: ["/shadowing/new"],
+  shadowing: ["/shadowing-sessions/new"],
   writing: ["/my-writing", "/writing-prompts/$id"],
-  drills: ["/drill-sessions/new"],
+  drills: ["/drill-log/new"],
   practice: ["/practice"],
 };
 
@@ -250,7 +250,7 @@ function dueSheetSuggestions(input: StartRecommendationInput): StartSuggestion[]
       area: sheet.learningAreas?.[0] ?? null,
       title: `Answer "${sheet.title}"`,
       description: "It has a due date coming up.",
-      to: "/question-sheets/$id",
+      to: "/exercises/$id",
       params: {
         id: sheet.id,
       },
@@ -285,7 +285,7 @@ function speakingSuggestion(
       ...base,
       title: `Shadow "${section.section.label}" of ${section.bookmarkTitle}`,
       description: why,
-      to: "/shadowing/new",
+      to: "/shadowing-sessions/new",
       search: bookmarkSearch(section),
     };
   }
@@ -293,7 +293,7 @@ function speakingSuggestion(
     ...base,
     title: resource ? `Shadow a bit of ${resource.title}` : "Start a short shadowing session",
     description: why,
-    to: "/shadowing/new",
+    to: "/shadowing-sessions/new",
     ...(resource
       ? {
         search: resourceSessionSearch(resource),
@@ -413,7 +413,7 @@ function grammarSuggestion(base: AreaBase, input: StartRecommendationInput, why:
       ...base,
       title: `Review the grammar point "${note.title}"`,
       description: starred ? `${why} It's in your basket.` : why,
-      to: "/grammar-notes/$id",
+      to: "/grammar/$id",
       params: {
         id: note.id,
       },
@@ -423,7 +423,7 @@ function grammarSuggestion(base: AreaBase, input: StartRecommendationInput, why:
     ...base,
     title: "Review a grammar note",
     description: why,
-    to: "/grammar-notes",
+    to: "/grammar",
   };
 }
 
@@ -481,7 +481,7 @@ function starredGrammarSuggestion(
     area: "Grammar",
     title: `Revisit "${note.title}"`,
     description: "This grammar point is in your basket.",
-    to: "/grammar-notes/$id",
+    to: "/grammar/$id",
     params: {
       id: note.id,
     },
@@ -506,7 +506,7 @@ function goalSuggestions(
       area: "Grammar" as const,
       title: `Work on "${note.title}"`,
       description: `Part of your goal "${goal.title}".`,
-      to: "/grammar-notes/$id",
+      to: "/grammar/$id",
       params: {
         id: note.id,
       },
@@ -526,7 +526,7 @@ export function sessionLinkFor(area: LearningArea | null): { to: string;
   verb: string; } {
   switch (area) {
     case "Speaking": return {
-      to: "/shadowing/new",
+      to: "/shadowing-sessions/new",
       verb: "Shadow",
     };
     case "Listening": return {
@@ -542,7 +542,7 @@ export function sessionLinkFor(area: LearningArea | null): { to: string;
       verb: "Write from",
     };
     case "Grammar": return {
-      to: "/grammar-notes",
+      to: "/grammar",
       verb: "Study",
     };
     case "Vocabulary": return {
@@ -560,7 +560,7 @@ export function sessionLinkFor(area: LearningArea | null): { to: string;
  * Targets with no `validateSearch` for bookmark params — hub pages rather than session forms. Links
  * to them carry no search so the URL stays clean (TanStack would otherwise pass unknown params through).
  */
-const PARAMLESS_TARGETS = new Set(["/my-writing", "/grammar-notes", "/practice"]);
+const PARAMLESS_TARGETS = new Set(["/my-writing", "/grammar", "/practice"]);
 
 /** Link search params prefilling the session form for `to` from a bookmark (and optional section). */
 export function sessionSearch(
@@ -850,12 +850,12 @@ export function buildStartSuggestions(input: StartRecommendationInput): StartSug
     area: "Grammar",
     title: "Run a quick drill session",
     description: "Short, targeted reps on what you get wrong.",
-    to: "/drill-sessions/new",
+    to: "/drill-log/new",
   });
 
   // Track grammar-note ids already used so the starred/goal slots don't repeat an area pick.
   const usedNoteIds = new Set<string>(
-    suggestions.flatMap(s => (s.to === "/grammar-notes/$id" && s.params ? [s.params.id] : [])),
+    suggestions.flatMap(s => (s.to === "/grammar/$id" && s.params ? [s.params.id] : [])),
   );
   const starred = starredGrammarSuggestion(input, usedNoteIds);
   if (starred) {
@@ -1003,7 +1003,7 @@ export function resolveDailyTaskAction({
     return {
       kind: "drill",
       label: `Drill: ${resource.title}`,
-      to: "/drill-sessions/new",
+      to: "/drill-log/new",
       search: {
         bookmarkId: resource.id,
         bookmarkTitle: resource.title,

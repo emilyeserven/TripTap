@@ -29,7 +29,7 @@ function lineup(): DailyLineup {
         area: "Speaking",
         title: "Shadow something",
         description: null,
-        to: "/shadowing/new",
+        to: "/shadowing-sessions/new",
         done: false,
       },
       {
@@ -38,7 +38,7 @@ function lineup(): DailyLineup {
         area: "Grammar",
         title: "Review は",
         description: null,
-        to: "/grammar-notes/$id",
+        to: "/grammar/$id",
         params: {
           id: "n1",
         },

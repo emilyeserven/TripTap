@@ -22,7 +22,7 @@ export function LessonCard({
     <Card>
       <CardContent className="space-y-3 p-4">
         <Link
-          to="/lessons/$id"
+          to="/tutor-lessons/$id"
           params={{
             id: lesson.id,
           }}

@@ -90,7 +90,7 @@ function SpeakingListeningPage() {
     <div className="flex items-center gap-3">
       {areaResources.length > 0 ? mediaFilter : null}
       <Link
-        to="/collections"
+        to="/library"
         search={{
           areas: ["Listening", "Speaking"],
         }}
@@ -111,7 +111,7 @@ function SpeakingListeningPage() {
   );
   const shadowingViewAll = (
     <Link
-      to="/shadowing"
+      to="/shadowing-sessions"
       className={VIEW_ALL_CLASS}
     >
       View all →
@@ -200,7 +200,7 @@ function SpeakingListeningPage() {
               {(shadowingSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(ss => (
                 <li key={ss.id}>
                   <Link
-                    to="/shadowing/$id"
+                    to="/shadowing-sessions/$id"
                     params={{
                       id: ss.id,
                     }}

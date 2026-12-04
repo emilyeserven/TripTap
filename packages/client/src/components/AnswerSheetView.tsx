@@ -174,7 +174,7 @@ export function AnswerSheetView({
           {sheet
             ? (
               <Link
-                to="/question-sheets/$id"
+                to="/exercises/$id"
                 params={{
                   id: sheet.id,
                 }}

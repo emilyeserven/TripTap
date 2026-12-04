@@ -76,7 +76,7 @@ export function SentenceListView({
           ? (
             <Button asChild>
               <Link
-                to="/shadowing/new"
+                to="/shadowing-sessions/new"
                 search={{
                   listId: list.id,
                 }}

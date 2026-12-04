@@ -56,7 +56,7 @@ function SheetLink({
       <StatusMarker status={status} />
       <span className="min-w-0">
         <Link
-          to="/question-sheets/$id"
+          to="/exercises/$id"
           params={{
             id: sheet.id,
           }}
@@ -125,7 +125,7 @@ export function QuestionSheetResourceGroup({
             size="sm"
           >
             <Link
-              to="/question-sheets/new"
+              to="/exercises/new"
               search={{
                 bookmarkId,
                 ...(bookmarkTitle

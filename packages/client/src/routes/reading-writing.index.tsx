@@ -98,7 +98,7 @@ function ReadingWritingPage() {
     <div className="flex items-center gap-3">
       {areaResources.length > 0 ? areaFilterGroup : null}
       <Link
-        to="/collections"
+        to="/library"
         search={{
           areas: viewMoreAreas,
         }}
