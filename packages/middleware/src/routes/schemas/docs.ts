@@ -100,3 +100,108 @@ export function errorResponse(description: string): Schema {
 export const validationError = errorResponse(
   "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
 );
+
+/* ── Entity (CRUD) documentation ──────────────────────────────────────────────────────────────── */
+
+interface ObjectSchema {
+  properties: Record<string, unknown>;
+}
+
+/**
+ * A copy of a request body/query schema with a description on each named top-level property.
+ * Descriptions are annotations, so validation is unchanged. Unknown keys in `descriptions` throw, so a
+ * renamed field can't leave a stale description behind.
+ */
+export function describeProps<T extends ObjectSchema>(schema: T, descriptions: Record<string, string>): T {
+  const properties: Record<string, unknown> = {
+    ...schema.properties,
+  };
+  for (const [key, description] of Object.entries(descriptions)) {
+    if (!(key in properties)) throw new Error(`describeProps: no property "${key}" to describe`);
+    properties[key] = {
+      ...(properties[key] as Schema),
+      description,
+    };
+  }
+  return {
+    ...schema,
+    properties,
+  };
+}
+
+/**
+ * The documented shape of an entity a route returns: the server-set fields (`id`, timestamps, derived
+ * values) plus every property of its create body, with the body's descriptions carried over.
+ */
+export function entitySchema(description: string, server: Record<string, Schema>, body?: ObjectSchema): Schema {
+  return obj(description, {
+    ...server,
+    ...(body?.properties as Record<string, Schema> | undefined),
+  });
+}
+
+/** `id` / `createdAt` / `updatedAt`, as most entities carry them. */
+export function rowFields(noun: string): Record<string, Schema> {
+  return {
+    id: str(`${noun} id (UUID).`),
+    createdAt: str("Created (ISO timestamp)."),
+    updatedAt: str("Last changed (ISO timestamp)."),
+  };
+}
+
+const invalidId = errorResponse("The id is not a UUID.");
+
+/** Documented responses for the five standard entity routes (list, get, create, update, delete). */
+export function crudDocs(noun: string, entity: Schema) {
+  const notFoundError = errorResponse(`\`${noun} not found\`.`);
+  return {
+    list: {
+      docResponses: {
+        200: arr(`Every ${noun.toLowerCase()}.`, entity),
+      },
+    },
+    get: {
+      docResponses: {
+        200: entity,
+        400: invalidId,
+        404: notFoundError,
+      },
+    },
+    create: {
+      docResponses: {
+        201: {
+          ...entity,
+          description: `Created. The new ${noun.toLowerCase()}.`,
+        },
+        400: validationError,
+      },
+    },
+    update: {
+      docResponses: {
+        200: {
+          ...entity,
+          description: `Updated. The whole ${noun.toLowerCase()}, after the change.`,
+        },
+        400: validationError,
+        404: notFoundError,
+      },
+    },
+    remove: {
+      docResponses: {
+        204: {
+          description: "Deleted. No body.",
+          type: "null",
+        },
+        400: invalidId,
+        404: notFoundError,
+      },
+    },
+  } satisfies Record<string, DocResponsesConfig>;
+}
+
+/** Descriptions for the shared session XP fields (`SessionXpInput`). */
+export const sessionXpDescriptions = {
+  learningArea: "Learning area this session's XP feeds (Speaking, Listening, Reading, Writing, Grammar, Vocabulary); "
+    + "null falls back to the feature's default.",
+  countsTowardXp: "When false, the session earns no XP. Defaults to true.",
+};
