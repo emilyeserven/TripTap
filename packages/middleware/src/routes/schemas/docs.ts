@@ -15,7 +15,7 @@
 import type { SwaggerTransform } from "@fastify/swagger";
 import type { FastifySchema } from "fastify";
 
-type Schema = Record<string, unknown>;
+export type Schema = Record<string, unknown>;
 
 /** A route's documented responses, keyed by status code. */
 export type DocResponses = Record<number, Schema>;
