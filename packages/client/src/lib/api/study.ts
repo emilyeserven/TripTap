@@ -8,14 +8,16 @@ import type {
 
 import { request } from "./request";
 
+/** This browser's time zone, the way every study endpoint takes it. */
+function tzQuery(): string {
+  return new URLSearchParams({
+    tzOffsetMinutes: String(new Date().getTimezoneOffset()),
+  }).toString();
+}
+
 export const studyApi = {
   /** The same payload the LLM gets, computed for this browser's time zone. */
-  dailyOptions: () => {
-    const params = new URLSearchParams({
-      tzOffsetMinutes: String(new Date().getTimezoneOffset()),
-    });
-    return request<DailyStudyOptions>(`/study/daily-options?${params.toString()}`);
-  },
+  dailyOptions: () => request<DailyStudyOptions>(`/study/daily-options?${tzQuery()}`),
   log: (filters: { path?: string;
     since?: string; } = {}) => {
     const params = new URLSearchParams();
@@ -24,6 +26,10 @@ export const studyApi = {
     const query = params.toString();
     return request<StudyApiLogEntry[]>(`/study/log${query ? `?${query}` : ""}`);
   },
+  /** Archive the main goal and promote the next; returns the refreshed day. */
+  advanceGoal: () => request<DailyStudyOptions>(`/study/goals/advance?${tzQuery()}`, {
+    method: "POST",
+  }),
   getSettings: () => request<StudySettings>("/settings/study"),
   updateSettings: (input: UpdateStudySettingsInput) =>
     request<StudySettings>("/settings/study", {

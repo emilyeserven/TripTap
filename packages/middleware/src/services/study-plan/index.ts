@@ -13,7 +13,8 @@ import {
   getStudySettings,
 } from "@/services/settings";
 import { listWritingPrompts } from "@/services/writing-prompts";
-import { getXpSummary } from "@/services/xp";
+import { getXpSummary, localDateString } from "@/services/xp";
+import { listGoalGrammarPoints, loadGoalActivity } from "@/services/study-plan/goals";
 
 /**
  * Gather everything the Start page's ranker reads — server-side, in one go — and shape it into the
@@ -56,6 +57,7 @@ export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new D
     studySettings,
     resourceList,
     sections,
+    goalPoints,
   ] = await Promise.all([
     getXpSummary(7, query.tzOffsetMinutes),
     getLearnerProfile(),
@@ -71,7 +73,11 @@ export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new D
       complexityScale: null,
     }, failures, "resources"),
     bestEffort(() => listAllSections(), [], failures, "sections"),
+    listGoalGrammarPoints(),
   ]);
+  const goalActivity = profile.goals.length > 0
+    ? await loadGoalActivity(query.tzOffsetMinutes, profile.dayStartHour)
+    : [];
 
   const baseUrl = normalizeBaseUrl(studySettings.publicBaseUrl) || normalizeBaseUrl(query.fallbackBaseUrl);
   const options = buildDailyStudyOptions({
@@ -92,6 +98,9 @@ export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new D
     baseUrl,
     limit: query.limit,
     now,
+    grammarPoints: goalPoints,
+    goalActivity,
+    learningDay: query.date ?? localDateString(now, query.tzOffsetMinutes + profile.dayStartHour * 60),
   }, now);
 
   if (!studySettings.publicBaseUrl) {

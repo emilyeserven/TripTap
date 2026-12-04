@@ -101,6 +101,7 @@ function input(over: Partial<StudyOptionsInput> = {}): StudyOptionsInput {
     }),
     profile: {
       goals: [],
+      completedGoals: [],
       dailyXpGoal: 50,
       dayStartHour: 0,
     },
@@ -223,6 +224,70 @@ test("buildDailyStudyOptions leaves a due sheet out of the due list once it has 
   assert.deepEqual(day.fixed.dueSheets.map(o => o.id), ["due-qs-new"]);
 });
 
+test("buildDailyStudyOptions resolves goals with grammar points, resource sections and the 5-day streak", () => {
+  const main = {
+    id: "g1",
+    title: "Finish Genki II chapter 15",
+    notes: null,
+    learningAreas: ["Grammar" as const],
+    grammarPointIds: ["p-temo", "p-gone"],
+    resources: [{
+      resourceId: "bk1",
+      sectionIds: [],
+    }],
+  };
+  const sub = {
+    ...main,
+    id: "g2",
+    title: "Keigo basics",
+    grammarPointIds: [],
+    resources: [],
+  };
+  const days = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"];
+  const day = buildDailyStudyOptions(input({
+    profile: {
+      goals: [main, sub],
+      completedGoals: [],
+      dailyXpGoal: 50,
+      dayStartHour: 0,
+    },
+    grammarPoints: [{
+      id: "p-temo",
+      title: "〜ても",
+      status: "settled",
+      tagId: "tag-temo",
+    }],
+    goalActivity: days.map(d => ({
+      day: d,
+      kind: "reading-session",
+      bookmarkId: "bk1",
+    })),
+  }), NOW);
+
+  assert.equal(day.goals.main?.role, "main");
+  assert.deepEqual(day.goals.main?.grammarPoints.map(p => [p.id, p.title]), [["p-temo", "〜ても"], ["p-gone", null]]);
+  const resource = day.goals.main?.resources[0];
+  assert.equal(resource?.title, "Genki II");
+  assert.deepEqual(resource?.sections.map(s => s.id), ["ch15"]);
+  assert.equal(resource?.nextSectionId, "ch15");
+  assert.ok(resource?.actions.some(a => a.name === "markSectionDone"));
+  assert.deepEqual(day.goals.subs.map(g => g.role), ["sub"]);
+  assert.deepEqual(day.goals.actions.map(a => a.name), ["setGoals", "advanceGoal", "searchGrammarPoints"]);
+
+  assert.deepEqual(day.goalStatus, {
+    noGoal: false,
+    streakDays: 5,
+    streakReached: true,
+    progressToday: true,
+    next: {
+      id: "g2",
+      title: "Keigo basics",
+    },
+  });
+  assert.ok(day.signals.some(s => s.code === "goal-streak"));
+  assert.ok(!day.signals.some(s => s.code === "no-goal"));
+});
+
 test("buildDailyStudyOptions builds paths from the ranked options", () => {
   const day = buildDailyStudyOptions(input(), NOW);
   assert.equal(day.paths[0].id, "light-day");
@@ -322,4 +387,24 @@ test("study and bookmark write-back routes validate their input", async () => {
   assert.equal(await statusOf("PATCH", "/api/settings/study", {
     publicBaseUrl: ["x", "y"],
   }), 400);
+  const goal = (title: string) => ({
+    title,
+  });
+  assert.equal(await statusOf("PUT", "/api/study/goals", {
+    goals: [goal("a"), goal("b"), goal("c"), goal("d")],
+  }), 400);
+  assert.equal(await statusOf("PUT", "/api/study/goals", {
+    goals: [{
+      grammarPointIds: [],
+    }],
+  }), 400);
+  assert.equal(await statusOf("PUT", "/api/study/goals", {
+    goals: [{
+      title: "x",
+      resources: [{
+        sectionIds: ["s1"],
+      }],
+    }],
+  }), 400);
+  assert.equal(await statusOf("GET", "/api/grammar-points?q=" + "x".repeat(201)), 400);
 });

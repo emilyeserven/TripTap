@@ -62,15 +62,6 @@ const bookmarksSource = nullable(obj("A tag channel's source, or null when uncon
 
 const tagMap = (keys: string) => obj(`Maps each of ${keys} to a Resources-source tag \`{ id, name }\`; unmapped keys are absent.`, {});
 
-const termRef = obj("A bookmarks-app tag.", {
-  id: str("Term id."),
-  name: str("Term name."),
-  kind: str("`tag` or `taxonomy`."),
-  sourceId: str("The source tag/taxonomy."),
-  sourceLabel: str("That source's name."),
-  category: str("Tag channel: vocabulary, grammar, general or resource."),
-});
-
 const lineupItemFields: Record<string, Schema> = {
   id: str("Item id."),
   kind: str("`due-sheet`, `area`, `starred-grammar`, `goal` or `custom`."),
@@ -110,8 +101,16 @@ export const settingsDocs = {
       title: str("Title."),
       notes: nullableStr("Detail, or null."),
       learningAreas: strings("Learning areas it targets."),
-      grammarTerms: arr("Grammar-channel tags it targets.", termRef),
-      resourceTerms: arr("Resource-channel tags it targets.", termRef),
+      grammarPointIds: strings("Grammar point ids it covers."),
+      resources: arr("Attached bookmark resources.", obj("One resource.", {
+        resourceId: str("Bookmark id."),
+        sectionIds: strings("Section ids; empty means the whole resource."),
+      })),
+    })),
+    completedGoals: arr("Finished goals, newest first, each with `completedAt`.", obj("A finished goal.", {
+      id: str("Goal id."),
+      title: str("Title."),
+      completedAt: str("When it was archived (ISO timestamp)."),
     })),
     dailyXpGoal: {
       ...num("Daily XP target, or null when none."),

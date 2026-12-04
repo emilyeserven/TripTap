@@ -333,3 +333,25 @@ export function planCondense(points: CondensePlanPoint[], decisions: CondenseDec
   plan.patches.push(...targetPatches.values());
   return plan;
 }
+
+/** Lower-cased, with the 〜/~ pattern markers and whitespace dropped, so "〜ても" matches "ても". */
+function grammarSearchText(value: string): string {
+  return value.toLowerCase().replace(/[〜～~\s]/g, "");
+}
+
+/**
+ * True when every word of `q` appears in the point's title, summary, tag name or a construction's
+ * pattern/meaning. Backs `GET /api/grammar-points?q=`, so an LLM can turn "I want to work on 〜ても"
+ * into a point id without fetching the whole list.
+ */
+export function grammarPointMatches(point: GrammarPoint, q: string): boolean {
+  const words = q.split(/\s+/).map(grammarSearchText).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = grammarSearchText([
+    point.title,
+    point.summary ?? "",
+    point.tagName ?? "",
+    ...point.constructions.flatMap(c => [c.pattern, c.meaning ?? ""]),
+  ].join("\u0000"));
+  return words.every(word => haystack.includes(word));
+}

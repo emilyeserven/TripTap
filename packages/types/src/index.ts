@@ -51,6 +51,7 @@ export * from "./tatoeba.js";
 export * from "./theme.js";
 export * from "./json-schema.js";
 export * from "./learner-profile.js";
+export * from "./study-goals.js";
 export * from "./start.js";
 export * from "./start-plan.js";
 export * from "./study-options.js";

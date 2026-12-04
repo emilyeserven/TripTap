@@ -20,7 +20,7 @@ const DICTIONARY_SETTINGS_KEY = ["settings", "dictionary"] as const;
 const MEDIA_SETTINGS_KEY = ["settings", "media"] as const;
 const LEARNER_PROFILE_KEY = ["settings", "profile"] as const;
 
-/** The learner profile: up to three goals with their targeted areas/terms. */
+/** The learner profile: a main goal and up to two sub goals, plus the daily XP goal and day start. */
 export function useLearnerProfile() {
   return useQuery({
     queryKey: LEARNER_PROFILE_KEY,
@@ -90,7 +90,13 @@ export function useUpdateLearnerProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateLearnerProfileInput) => settingsApi.updateProfile(input),
-    onSuccess: data => queryClient.setQueryData(LEARNER_PROFILE_KEY, data),
+    onSuccess: (data) => {
+      queryClient.setQueryData(LEARNER_PROFILE_KEY, data);
+      // The LLM day resolves goals (grammar points, sections, streak), so it goes stale with them.
+      void queryClient.invalidateQueries({
+        queryKey: ["study", "daily-options"],
+      });
+    },
   });
 }
 

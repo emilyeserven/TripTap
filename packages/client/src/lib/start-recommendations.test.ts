@@ -444,29 +444,21 @@ describe("buildStartSuggestions", () => {
     expect(contentIds(upstream)[0]).toBe("resource-host-fav");
   });
 
-  it("nudges toward a goal's grammar term when a matching note exists", () => {
+  it("nudges toward a goal's grammar point when it is a grammar note", () => {
     const suggestions = buildStartSuggestions({
       summary: summary({}),
       profile: {
         dailyXpGoal: null,
         dayStartHour: 0,
+        completedGoals: [],
         goals: [
           {
             id: "g1",
             title: "Master particles",
             notes: null,
             learningAreas: [],
-            grammarTerms: [
-              {
-                id: "t-goal",
-                name: "に vs で",
-                kind: "tag",
-                sourceId: "src",
-                sourceLabel: "Grammar",
-                category: "grammar",
-              },
-            ],
-            resourceTerms: [],
+            grammarPointIds: ["n-goal"],
+            resources: [],
           },
         ],
       },

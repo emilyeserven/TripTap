@@ -23,8 +23,9 @@ function ProfilePage() {
   return (
     <section className="max-w-3xl space-y-6">
       <p className="text-sm text-muted-foreground">
-        What you&apos;re working toward, and what you&apos;ve been doing. Goals steer the Start
-        Something page; the activity log shows the XP you&apos;ve earned day by day.
+        What you&apos;re working toward, and what you&apos;ve been doing. Your main goal and the sub
+        goals queued behind it show on Today and in the LLM study plan; the activity log shows the XP
+        you&apos;ve earned day by day.
       </p>
       <Tabs
         value={tab}

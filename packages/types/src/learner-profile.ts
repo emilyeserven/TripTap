@@ -1,18 +1,29 @@
 /**
  * Shared Learner Profile domain types.
  *
- * The profile is a small, single-user document: up to three goals the learner is currently working
- * toward. Each goal can be pointed at any mix of Learning Areas (the fixed skill enum), Grammar-channel
- * bookmark terms, and Resource-channel bookmark terms ("Textbooks & Worksheets"); the Start Something
- * page uses those references to pick and boost suggestion candidates. Stored as one JSON settings value
- * (`profile.goals`), not its own table. Consumed by both the Fastify API and the React client.
+ * The profile is a small, single-user document: up to three goals in order. The first is the **main**
+ * goal; the others are **sub goals** queued behind it. Nothing advances on its own: when the main goal is
+ * done the learner (or the LLM, with the learner's say-so) advances, which archives it into
+ * `completedGoals` and promotes the first sub goal. Each goal points at grammar points (`grammar_points`
+ * ids), bookmark resources (optionally narrowed to sections) and learning areas. Stored as JSON settings
+ * values (`profile.goals`, `profile.completedGoals`), not tables.
  */
 
-import type { SentenceTermRef } from "./index.js";
 import type { LearningArea } from "./question-sheet.js";
 
-/** The most goals a profile can hold — small on purpose, to force focus. */
+/** The most goals a profile can hold — one main goal plus two sub goals, small on purpose. */
 export const MAX_LEARNER_GOALS = 3;
+
+/** How many completed goals the archive keeps (newest first). */
+export const MAX_COMPLETED_GOALS = 20;
+
+/** A bookmark resource attached to a goal, optionally narrowed to some of its sections. */
+export interface GoalResource {
+  /** The bookmark's id in the bookmarks app. */
+  resourceId: string;
+  /** Section ids within it; empty means the whole resource. */
+  sectionIds: string[];
+}
 
 /** One goal the learner set for themselves. */
 export interface LearnerGoal {
@@ -23,16 +34,24 @@ export interface LearnerGoal {
   notes: string | null;
   /** Learning areas this goal targets. */
   learningAreas: LearningArea[];
-  /** Grammar-channel bookmark terms this goal targets. */
-  grammarTerms: SentenceTermRef[];
-  /** Resource-channel ("Textbooks & Worksheets") bookmark terms this goal targets. */
-  resourceTerms: SentenceTermRef[];
+  /** Grammar points (`grammar_points` ids) this goal covers. Note-backed points share the note's id. */
+  grammarPointIds: string[];
+  /** Bookmark resources (and sections) this goal works through. */
+  resources: GoalResource[];
+}
+
+/** A goal that was finished and archived by advancing. */
+export interface CompletedLearnerGoal extends LearnerGoal {
+  /** ISO-8601 timestamp of the advance. */
+  completedAt: string;
 }
 
 /** The learner profile document. */
 export interface LearnerProfile {
-  /** Up to {@link MAX_LEARNER_GOALS} goals. */
+  /** Up to {@link MAX_LEARNER_GOALS} goals; the first is the main goal. */
   goals: LearnerGoal[];
+  /** Finished goals, newest first (up to {@link MAX_COMPLETED_GOALS}). */
+  completedGoals: CompletedLearnerGoal[];
   /** Minimum XP the learner wants to earn each day; null when no daily goal is set. */
   dailyXpGoal: number | null;
   /**

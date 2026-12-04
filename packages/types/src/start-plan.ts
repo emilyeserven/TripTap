@@ -404,10 +404,9 @@ function writingSuggestion(base: AreaBase, input: StartRecommendationInput, why:
 /** Grammar pick: a basketed note first, then a goal-aligned note, else the grammar-notes list. */
 function grammarSuggestion(base: AreaBase, input: StartRecommendationInput, why: string): StartSuggestion {
   const starred = (input.grammarNotes ?? []).find(note => note.starred);
-  const goalTerm = (input.profile?.goals ?? []).flatMap(goal => goal.grammarTerms)[0];
-  const goalNote = goalTerm
-    ? (input.grammarNotes ?? []).find(note => note.tagId === goalTerm.id)
-    : undefined;
+  // A note-backed grammar point shares its note's id, so a goal's point ids find notes directly.
+  const goalPointIds = new Set((input.profile?.goals ?? []).flatMap(goal => goal.grammarPointIds));
+  const goalNote = (input.grammarNotes ?? []).find(note => goalPointIds.has(note.id));
   const note = starred ?? goalNote;
   if (note) {
     return {
@@ -489,15 +488,15 @@ function starredGrammarSuggestion(
   };
 }
 
-/** One suggestion per goal, from its grammar terms (a matching note) — light-touch goal nudges. */
+/** One suggestion per goal, from its grammar points (a matching note) — light-touch goal nudges. */
 function goalSuggestions(
   input: StartRecommendationInput,
   alreadySuggested: Set<string>,
 ): StartSuggestion[] {
   const notes = input.grammarNotes ?? [];
   return (input.profile?.goals ?? []).flatMap((goal) => {
-    const note = goal.grammarTerms
-      .map(term => notes.find(n => n.tagId === term.id))
+    const note = goal.grammarPointIds
+      .map(id => notes.find(n => n.id === id))
       .find(n => n && !alreadySuggested.has(n.id));
     if (!note) return [];
     alreadySuggested.add(note.id);

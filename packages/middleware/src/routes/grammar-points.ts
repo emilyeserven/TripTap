@@ -35,6 +35,12 @@ const listQuery = {
       description: "`settled` = the learner's vetted list (use this by default); `new` = unreviewed AI-lesson points; "
         + "`merged` / `dropped` = retired by the condensing pass. Omit for all.",
     },
+    q: {
+      type: "string",
+      maxLength: 200,
+      description: "Search: every word must appear in the title, summary, tag name or a construction's pattern or "
+        + "meaning. Case-insensitive; 〜 and spaces are ignored, so `〜ても` finds `ても`.",
+    },
   },
 } as const;
 
@@ -49,7 +55,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/grammar-points", {
     schema: {
       tags: ["grammar-points"],
-      summary: "List grammar points, optionally by status",
+      summary: "List or search grammar points, optionally by status",
       description: "Read-only. Use `?status=settled` for the learner's real, vetted grammar list; `new` points are AI "
         + "suggestions that have not been reviewed and should not be presented as the learner's grammar.",
       querystring: listQuery,
@@ -58,8 +64,10 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   }, async (req) => {
     const {
       status,
-    } = req.query as { status?: GrammarPointStatus };
-    return listGrammarPoints(status);
+      q,
+    } = req.query as { status?: GrammarPointStatus;
+      q?: string; };
+    return listGrammarPoints(status, q);
   });
 
   // Registered before `/:id` reads clearly; find-my-way matches static segments first either way.
