@@ -24,6 +24,8 @@ export interface VocabMastery {
   ignored?: boolean;
   /** In TripTap's vocab queue. */
   inQueue?: boolean;
+  /** Studied in Renshuu (synced schedules, or the queue says it went across). */
+  inRenshuu?: boolean;
   /** Set by a `profileOverride`: the value is used as given, even for a core word. */
   overridden?: boolean;
   reading?: string | null;

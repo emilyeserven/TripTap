@@ -22,6 +22,7 @@ import { themeRoutes } from "@/routes/themes";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
 import { discoveryRoutes } from "@/routes/discovery";
+import { studyFeedbackRoutes } from "@/routes/study-feedback";
 import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
 import { grammarNoteRoutes } from "@/routes/grammar-notes";
 import { grammarPointRoutes } from "@/routes/grammar-points";
@@ -67,7 +68,7 @@ const API_DESCRIPTION = [
   "- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for "
   + "the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and "
   + "`GET /api/grammar/analyze-sentence` for grammar in a sentence, and `GET /api/discovery/i-plus-one` for example "
-  + "sentences at the learner's level.",
+  + "sentences at the learner's level (then `POST /api/study/feedback` once they say how one felt).",
   "- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not "
   + "invent grammar points, readings, options or reasons that are not in a response.",
   "- **Read freely; write only when the learner did the thing or asked.** Every route's description says what it changes.",
@@ -143,7 +144,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         {
           name: "discovery",
           description: "i+1 sentence discovery: example sentences the learner can almost fully read, with what is new "
-            + "in each. Read-only: present its sentences, never add your own.",
+            + "in each (read-only: present its sentences, never add your own), and the learner's easy / i+1 / hard "
+            + "ratings that tune it.",
         },
         {
           name: "grammar-analysis",
@@ -338,6 +340,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(grammarPointRoutes);
   await app.register(grammarAnalysisRoutes);
   await app.register(discoveryRoutes);
+  await app.register(studyFeedbackRoutes);
   await app.register(kanjiRoutes);
   await app.register(lessonRoutes);
   await app.register(drillReasonCategoryRoutes);

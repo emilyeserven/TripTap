@@ -46,6 +46,7 @@ import type {
   Triage,
   WordNote,
   WritingCorrection,
+  UnitRef,
 } from "@sentence-bank/types";
 import { type AnyPgColumn, boolean, customType, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
@@ -1395,3 +1396,54 @@ export const studyDailySnapshots = pgTable("study_daily_snapshots", {
 });
 
 export type StudyDailySnapshotRow = typeof studyDailySnapshots.$inferSelect;
+
+/**
+ * Study feedback (`POST /api/study/feedback`): one append-only row per "easy / i+1 / hard" rating of
+ * a sentence. It is the source of truth for feedback-driven mastery: the i+1 profile folds these
+ * events, in order, over the signals it derives on read (`services/study-feedback/`), so changing
+ * the formula never needs a data migration. `units` records what the analyzer found in the sentence
+ * at the time, so an event means the same thing even after the rules change.
+ */
+export const studyFeedback = pgTable("study_feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** `renshuu`, `tatoeba`, `bank`, `ai-lesson`, or `text` for a sentence with no stored home. */
+  sentenceSource: text("sentence_source").notNull(),
+  /** The external id or TripTap id, when there is one. */
+  sentenceRef: text("sentence_ref"),
+  sentenceText: text("sentence_text").notNull(),
+  difficulty: text("difficulty", {
+    enum: ["easy", "i+1", "hard"],
+  }).notNull(),
+  target: jsonb("target").$type<UnitRef | null>(),
+  grammarPointId: uuid("grammar_point_id").references(() => grammarPoints.id, {
+    onDelete: "set null",
+  }),
+  units: jsonb("units").$type<UnitRef[]>().notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+}, table => [
+  index("study_feedback_created_at_idx").on(table.createdAt),
+]);
+
+export type StudyFeedbackRow = typeof studyFeedback.$inferSelect;
+
+/**
+ * The learner's studied Renshuu vocabulary, mirrored read-only from their vocab schedules
+ * (`POST /api/renshuu/word-sync`, also refreshed daily in the background). Renshuu is where vocab is
+ * studied, so this is the i+1 profile's main word signal. Nothing is ever written back to Renshuu.
+ * A sync replaces the whole table.
+ */
+export const renshuuWords = pgTable("renshuu_words", {
+  wordId: text("word_id").primaryKey(),
+  kanji: text("kanji"),
+  kana: text("kana"),
+  /** Renshuu's `user_data.mastery_avg_perc` (0–100), or null when it didn't send one. */
+  masteryPerc: integer("mastery_perc"),
+  scheduleIds: jsonb("schedule_ids").$type<string[]>().notNull().default([]),
+  syncedAt: timestamp("synced_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+});
+
+export type RenshuuWordRow = typeof renshuuWords.$inferSelect;

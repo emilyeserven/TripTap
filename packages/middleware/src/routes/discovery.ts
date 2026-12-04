@@ -62,9 +62,10 @@ const DESCRIPTION = [
   + "sentences only as a last-resort fill (`fallback: true`). The learner's own written sentences are never candidates.",
   "- **`newParts`** answers \"what's new in this sentence?\": the target first (`role: \"target\"`), then any extra "
   + "word or goal grammar point, each with a `span` to highlight, a `status` and a `label`. `plusN` is their count.",
-  "- \"Known\" comes from TripTap's own records: the vocab queue (queued words are unknown), words in the learner's "
-  + "sentences, and their study goals' grammar points (being learned). Words studied only in Renshuu are not "
-  + "visible yet, so if the learner says they know a flagged word, retry with `profileOverride`.",
+  "- \"Known\" comes from the learner's studied Renshuu words (with Renshuu's own mastery; synced daily, or now with "
+  + "`POST /api/renshuu/word-sync`), TripTap's vocab queue (queued words are unknown), words in the learner's "
+  + "sentences, their study goals' grammar points (being learned), and their easy / i+1 / hard ratings "
+  + "(`POST /api/study/feedback`). If the learner says they know a flagged word, retry with `profileOverride`.",
   "- `grammar` carries the analyzer's matches for each sentence, so you needn't call analyze-sentence again. "
   + "`unvettedRules` are informational only.",
   "- A Tatoeba sentence's `license` must be shown with it.",

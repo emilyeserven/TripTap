@@ -10,22 +10,25 @@
  * - Grammar: points in a current goal are being learned (0.5); points of completed goals are known
  *   (0.9); any other settled point counts as known (see `DEFAULT_VETTED_GRAMMAR_MASTERY`).
  *
- * Renshuu is the learner's main vocabulary source, but its per-word data isn't synced yet, so words
- * studied only there are not visible here. `profileOverride` covers "what if" calls meanwhile.
+ * Ejected and blocklisted words stay ignored whatever else says. `profileOverride` covers "what if"
+ * calls on top of all of it.
  */
 
 import type { MasteryProfile, VocabMastery } from "@/services/discovery/select";
 
-import { inArray } from "drizzle-orm";
+import { asc, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { sentences, vocab, vocabBlocklist } from "@/db/schema";
+import { renshuuWords, sentences, studyFeedback, vocab, vocabBlocklist } from "@/db/schema";
 import { isContentToken, lemmaOf } from "@/services/discovery/select";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
+import { refreshRenshuuWordsIfStale } from "@/services/renshuu/word-sync";
 import { getLearnerProfile } from "@/services/settings";
+import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
 export const MASTERY = {
   queued: 0.2,
   inRenshuu: 0.6,
+  renshuuFloor: 0.3,
   practice: 0.8,
   mine: 0.75,
   bank: 0.7,
@@ -79,11 +82,21 @@ async function corpusLemmas(now: number): Promise<Map<string, number>> {
   return lemmas;
 }
 
+/** Drop the cached profile, e.g. after a feedback write, so the next read rebuilds it. */
+export function invalidateMasteryProfile(): void {
+  profileCache = null;
+}
+
+/** Renshuu's percent as mastery: at least the floor, since a studied word is being learned. */
+export function renshuuMastery(perc: number | null): number {
+  return perc === null ? MASTERY.inRenshuu : Math.max(MASTERY.renshuuFloor, perc / 100);
+}
+
 /** Build (or reuse, for up to a minute) the learner's profile. */
 export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfile> {
   if (profileCache && now - profileCache.at < PROFILE_TTL_MS) return profileCache.profile;
 
-  const [lemmas, words, blocked, learner] = await Promise.all([
+  const [lemmas, words, blocked, learner, studied, feedback] = await Promise.all([
     corpusLemmas(now),
     db.select({
       term: vocab.term,
@@ -96,6 +109,17 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       term: vocabBlocklist.term,
     }).from(vocabBlocklist),
     getLearnerProfile(),
+    db.select({
+      kanji: renshuuWords.kanji,
+      kana: renshuuWords.kana,
+      masteryPerc: renshuuWords.masteryPerc,
+      syncedAt: renshuuWords.syncedAt,
+    }).from(renshuuWords),
+    db.select({
+      difficulty: studyFeedback.difficulty,
+      target: studyFeedback.target,
+      units: studyFeedback.units,
+    }).from(studyFeedback).orderBy(asc(studyFeedback.createdAt)),
   ]);
 
   const vocabMap = new Map<string, VocabMastery>();
@@ -119,6 +143,7 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       vocabMap.set(term, {
         ...base,
         mastery: MASTERY.inRenshuu,
+        inRenshuu: true,
       });
     }
     else {
@@ -129,6 +154,27 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       });
     }
   }
+  // Renshuu is where vocab is studied, so its word list outranks the queue and the corpus.
+  let lastSynced: Date | null = null;
+  for (const word of studied) {
+    const mastery = renshuuMastery(word.masteryPerc);
+    const keys = [word.kanji, word.kana].filter((k): k is string => !!k).map(normalizeText);
+    for (const [i, key] of keys.entries()) {
+      const existing = vocabMap.get(key);
+      if (existing?.ignored) continue;
+      // A kana key is shared by homophones (はし: 橋, 箸): it never replaces another Renshuu word.
+      if (i > 0 && existing?.inRenshuu) continue;
+      vocabMap.set(key, {
+        ...existing,
+        mastery,
+        inQueue: false,
+        inRenshuu: true,
+      });
+    }
+    if (!lastSynced || word.syncedAt > lastSynced) lastSynced = word.syncedAt;
+  }
+  refreshRenshuuWordsIfStale(lastSynced, now);
+
   for (const entry of blocked) {
     vocabMap.set(normalizeText(entry.term), {
       mastery: 0,
@@ -148,6 +194,7 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
     vocab: vocabMap,
     grammar,
   };
+  for (const event of feedback) applyFeedbackEvent(profile, event);
   profileCache = {
     at: now,
     profile,
