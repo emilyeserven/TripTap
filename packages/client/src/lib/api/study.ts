@@ -17,7 +17,7 @@ function tzQuery(): string {
 
 export const studyApi = {
   /** The same payload the LLM gets, computed for this browser's time zone. */
-  dailyOptions: () => request<DailyStudyOptions>(`/study/daily-options?${tzQuery()}&renshuu=false`),
+  dailyOptions: () => request<DailyStudyOptions>(`/study/daily-options?${tzQuery()}&renshuu=false&verbose=true`),
   log: (filters: { path?: string;
     since?: string; } = {}) => {
     const params = new URLSearchParams();
@@ -27,7 +27,7 @@ export const studyApi = {
     return request<StudyApiLogEntry[]>(`/study/log${query ? `?${query}` : ""}`);
   },
   /** Archive the main goal and promote the next; returns the refreshed day. */
-  advanceGoal: () => request<DailyStudyOptions>(`/study/goals/advance?${tzQuery()}`, {
+  advanceGoal: () => request<DailyStudyOptions>(`/study/goals/advance?${tzQuery()}&verbose=true`, {
     method: "POST",
   }),
   getSettings: () => request<StudySettings>("/settings/study"),

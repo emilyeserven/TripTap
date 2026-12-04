@@ -31,47 +31,30 @@ const option = obj("One proposed thing to do today.", {
   kind: str("Suggestion kind: `due-sheet`, `area`, `starred-grammar`, `goal` or `custom`."),
   area: nullableStr("Learning area it trains (`Speaking`, `Listening`, `Reading`, `Writing`, `Grammar`, `Vocabulary`), or null."),
   title: str("What to tell the learner."),
-  url: str("Link to do it in TripTap (absolute when a public base URL is configured)."),
+  url: str("Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."),
   estMinutes: int("Rough time it takes; a per-kind guess."),
   rank: int("1-based position in the ranked pool; lower is the engine's stronger pick."),
   reasons: arr("Why it was proposed.", reason),
-  resource: obj("The bookmark resource behind it, or null.", {
-    id: str("Bookmark id: use it with the `/api/bookmarks/{id}/…` reading-state routes."),
+  resource: obj("The bookmark resource behind it, or null. `followUp` has its full detail.", {
+    id: str("Bookmark id."),
     title: str("Resource title."),
-    url: nullableStr("Resource URL."),
-    mediaType: nullableStr("Media type, e.g. `Book`."),
-    materialTypes: strings("Material types (e.g. textbook, graded reader)."),
-    learningAreas: strings("Learning areas the resource is tagged with."),
-    complexity: obj("Difficulty range, or null.", {
-      min: num("Lowest complexity."),
-      max: num("Highest complexity."),
-    }, true),
-    contentStatus: nullableStr("Content Status in the Bookmarks app, e.g. `reading`."),
-    progress: obj("Numeric progress, or null.", {
-      current: num("Current value."),
-      total: num("Total."),
-    }, true),
   }, true),
   section: obj("The section to do, for a section pick; else null.", {
     id: str("Section id in the Bookmarks app."),
     label: str("Section name."),
-    startValue: nullableStr("Where it starts."),
-    endValue: nullableStr("Where it ends."),
   }, true),
   grammar: arr("Grammar the item is tagged with.", obj("A grammar tag.", {
     id: str("Grammar term or note id."),
     title: str("Grammar title."),
   })),
   sessionType: nullableStr("Session kind it opens (reading, listening, shadowing, …), or null."),
-  actions,
 });
 
-const fixedItem = obj("A fixed item for today.", {
+const fixedItem = obj("A fixed item for today. Its calls: `markDone` / `notToday` from the top-level `actions`, the rest from `followUp`.", {
   id: str("Item id."),
   title: str("What it is."),
   done: bool("Whether it is already done today."),
   url: str("Link to it in TripTap."),
-  actions,
 });
 
 const questionOfTheDay = obj("The next exercise question to ask, or null when the queue is empty.", {
@@ -108,9 +91,9 @@ const goal = obj("A learner goal, resolved.", {
     url: str("Link to the point in TripTap."),
   })),
   resources: arr("Attached bookmark resources, with progress.", obj("One resource.", {
+    itemId: str("Pass to `followUp` (`GET /api/study/items/{id}`) for its sections and calls."),
     resourceId: str("Bookmark id."),
     title: nullableStr("Title, or null when the bookmarks app is unreachable."),
-    url: nullableStr("The resource's own URL."),
     contentStatus: nullableStr("Content Status in the bookmarks app."),
     progress: {
       ...obj("Progress, or null.", {
@@ -119,20 +102,17 @@ const goal = obj("A learner goal, resolved.", {
       }),
       nullable: true,
     },
-    sections: arr("The attached sections (every section when the whole resource is attached).", obj("A section.", {
-      id: str("Section id."),
-      label: str("Label, e.g. `Chapter 15`."),
-      completed: bool("Whether it is done."),
-    })),
-    sectionsDone: int("How many of `sections` are done."),
+    sectionsTotal: int("How many sections are attached (every section when the whole resource is)."),
+    sectionsDone: int("How many of them are done."),
     nextSectionId: nullableStr("The first attached section not yet done."),
-    actions,
   })),
   streakDays: int("Consecutive learning days with progress on this goal."),
   progressToday: bool("Whether this goal has progress today."),
 });
 
-const dailyOptions = obj("Everything needed to propose today's study.", {
+const dailyOptions = obj("Everything needed to propose today's study (the compact shape; `verbose=true` adds every item's calls and full detail).", {
+  detail: str("`compact` (the default) or `full` (`verbose=true`)."),
+  actions: arr("Every call, once. Replace `{id}` in `path` with an item id and `<placeholders>` in `body`.", action),
   date: str("The calendar day (YYYY-MM-DD) in the caller's time zone."),
   generatedAt: str("When this was built (ISO timestamp)."),
   apiBaseUrl: str("Prefix for every `actions[].path`; empty when unconfigured (then paths are relative)."),
@@ -160,10 +140,6 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
       description: "The main goal, or null.",
     },
     subs: arr("Sub goals, queued behind the main one in order.", goal),
-    actions: {
-      ...actions,
-      description: "`setGoals` (PUT the whole list), `advanceGoal` and `searchGrammarPoints`.",
-    },
   }),
   goalStatus: obj("Goal hints.", {
     noGoal: bool("True when no goal is set: suggest setting one."),
@@ -185,7 +161,7 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
     scheduledToday: arr("Tasks scheduled for today.", fixedItem),
     carriedOver: arr("Unfinished items carried over from an earlier day.", fixedItem),
   }),
-  options: arr("The ranked pool (top `limit`), best first, excluding due sheets.", option),
+  options: arr("The ranked pool (top `limit`, 20 by default), best first, excluding due sheets.", option),
   paths: arr("Pre-built bundles of option ids.", obj("One bundle.", {
     id: str("`light-day`, `neglected-area`, `keep-going` or `mixed`."),
     label: str("Display label."),
@@ -199,16 +175,8 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
       kind: str("Suggestion kind (same values as an option's `kind`)."),
       area: nullableStr("Learning area."),
       title: str("Title."),
-      description: nullableStr("Description."),
-      to: str("App route it links to."),
-      resourceId: str("Bookmark resource id, when any."),
-      sectionId: str("Section id, when any."),
       done: bool("Whether it is done."),
       url: str("Link to do it in TripTap."),
-      actions: {
-        ...actions,
-        description: "`markDone` and `notToday` (PATCH /api/study/plan/items/:id).",
-      },
     })),
     exclusions: obj("What the learner excluded from today's suggestions.", {
       mediaTypes: strings("Media types to avoid (e.g. `Book` when away from home)."),
@@ -248,6 +216,49 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
     message: str("What to say."),
   })),
 });
+
+const studyItem = obj("One item with its full detail and pre-filled calls.", {
+  id: str("The id asked for."),
+  source: str("Where it was found: `lineup`, `carried-over`, `option`, `daily-task`, `scheduled` or `goal-resource`."),
+  title: str("Title."),
+  url: nullableStr("The full TripTap link (a goal resource's own link)."),
+  done: {
+    ...bool("Done today, or null for options and goal resources."),
+    nullable: true,
+  },
+  resource: obj("The bookmark resource behind it, or null.", {
+    id: str("Bookmark id: use it with the `/api/bookmarks/{id}/…` reading-state routes."),
+    title: str("Resource title."),
+    url: nullableStr("Resource URL."),
+    mediaType: nullableStr("Media type, e.g. `Book`."),
+    materialTypes: strings("Material types (e.g. textbook, graded reader)."),
+    learningAreas: strings("Learning areas the resource is tagged with."),
+    complexity: obj("Difficulty range, or null.", {
+      min: num("Lowest complexity."),
+      max: num("Highest complexity."),
+    }, true),
+    contentStatus: nullableStr("Content Status in the Bookmarks app, e.g. `reading`."),
+    progress: obj("Numeric progress, or null.", {
+      current: num("Current value."),
+      total: num("Total."),
+    }, true),
+  }, true),
+  section: obj("The section to do, for a section pick; else null.", {
+    id: str("Section id in the Bookmarks app."),
+    label: str("Section name."),
+    startValue: nullableStr("Where it starts."),
+    endValue: nullableStr("Where it ends."),
+  }, true),
+  actions: arr("Every pre-filled call for it: plan ticks, `logSession`, `markSectionDone`, `markSectionsDoneUpTo`, `setContentStatus`, `readingState`, `getSlots`, `answerSlot`, …", action),
+});
+
+export const studyItemDocs: DocResponsesConfig = {
+  docResponses: {
+    200: studyItem,
+    400: validationError,
+    404: errorResponse("Nothing today has that id. Fetch daily-options again."),
+  },
+};
 
 export const dailyOptionsDocs: DocResponsesConfig = {
   docResponses: {
