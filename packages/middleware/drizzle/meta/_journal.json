@@ -645,6 +645,20 @@
       "when": 1796326481228,
       "tag": "0091_themes",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796332823259,
+      "tag": "0092_study_api_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796421717961,
+      "tag": "0093_study_daily_snapshots",
+      "breakpoints": true
     }
   ]
 }

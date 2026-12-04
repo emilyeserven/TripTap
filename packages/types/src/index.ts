@@ -7,11 +7,14 @@
 
 export * from "./activity.js";
 export * from "./answer-sheet.js";
+export * from "./answer-sheet-slots.js";
 export * from "./attention.js";
+export * from "./bookmark-resource-tags.js";
 export * from "./ai-lesson.js";
 export * from "./chunk-card.js";
 export * from "./correction.js";
 export * from "./culture-note.js";
+export * from "./daily-question.js";
 export * from "./dialogue.js";
 export * from "./dictionary.js";
 export * from "./rule-group.js";
@@ -44,16 +47,24 @@ export * from "./terms.js";
 export * from "./text-segments.js";
 export * from "./theory-session.js";
 export * from "./renshuu.js";
+export * from "./renshuu-stats.js";
 export * from "./tatoeba.js";
 export * from "./theme.js";
 export * from "./json-schema.js";
 export * from "./learner-profile.js";
+export * from "./study-goals.js";
+export * from "./study-plan-writes.js";
 export * from "./start.js";
+export * from "./start-plan.js";
+export * from "./study-options.js";
+export * from "./study-options-compact.js";
+export * from "./bookmark-reading.js";
 export * from "./writing.js";
 export * from "./writing-prompt.js";
 export * from "./xp.js";
 
 import type { LearningArea } from "./question-sheet.js";
+import type { RenshuuStudySettings, RenshuuTrackedSchedule } from "./renshuu-stats.js";
 import type { RenshuuWordStatus, VocabQueueState } from "./vocab-queue.js";
 
 import { z } from "zod";
@@ -362,6 +373,8 @@ export interface UpdateOcrSettingsInput {
  */
 export interface RenshuuSettings {
   apiKey: SecretState;
+  /** The daily vocab target and the schedules the study API reports (see `renshuu-stats.ts`). */
+  study: RenshuuStudySettings;
 }
 
 /**
@@ -370,6 +383,11 @@ export interface RenshuuSettings {
  */
 export interface UpdateRenshuuSettingsInput {
   apiKey?: string | null;
+  dailyVocabTarget?: number;
+  /** Replaces the whole list when present. */
+  schedules?: RenshuuTrackedSchedule[];
+  /** `null` or `""` clears it. */
+  loadScheduleId?: string | null;
 }
 
 /* ── Bookmarks tag/taxonomy integration ────────────────────────────────────────────────────────

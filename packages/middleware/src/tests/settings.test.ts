@@ -36,6 +36,36 @@ test("PATCH /api/settings/ocr rejects a non-string key value", async () => {
   await app.close();
 });
 
+test("PATCH /api/settings/renshuu validates the study fields", async () => {
+  const app = await buildApp();
+  for (const payload of [
+    {
+      dailyVocabTarget: -1,
+    },
+    {
+      dailyVocabTarget: 1.5,
+    },
+    {
+      schedules: [{
+        label: "no id",
+      }],
+    },
+    {
+      schedules: [{
+        id: "",
+      }],
+    },
+  ]) {
+    const res = await app.inject({
+      method: "PATCH",
+      url: "/api/settings/renshuu",
+      payload,
+    });
+    assert.equal(res.statusCode, 400, JSON.stringify(payload));
+  }
+  await app.close();
+});
+
 test("PATCH /api/settings/profile rejects more than three goals", async () => {
   const app = await buildApp();
   const goal = (id: string) => ({
@@ -43,8 +73,8 @@ test("PATCH /api/settings/profile rejects more than three goals", async () => {
     title: `Goal ${id}`,
     notes: null,
     learningAreas: [],
-    grammarTerms: [],
-    resourceTerms: [],
+    grammarPointIds: [],
+    resources: [],
   });
   const res = await app.inject({
     method: "PATCH",
@@ -67,8 +97,8 @@ test("PATCH /api/settings/profile rejects a goal missing its title", async () =>
         {
           id: "g1",
           learningAreas: ["Reading"],
-          grammarTerms: [],
-          resourceTerms: [],
+          grammarPointIds: [],
+          resources: [],
         },
       ],
     },
@@ -89,8 +119,8 @@ test("PATCH /api/settings/profile rejects an unknown learning area on a goal", a
           title: "Read more",
           notes: null,
           learningAreas: ["Juggling"],
-          grammarTerms: [],
-          resourceTerms: [],
+          grammarPointIds: [],
+          resources: [],
         },
       ],
     },
@@ -111,17 +141,13 @@ test("PATCH /api/settings/profile accepts a full valid goal", async () => {
           title: "Shore up particles",
           notes: "は vs が especially",
           learningAreas: ["Grammar", "Writing"],
-          grammarTerms: [
+          grammarPointIds: ["p1"],
+          resources: [
             {
-              id: "t1",
-              name: "は vs が",
-              kind: "tag",
-              sourceId: "s1",
-              sourceLabel: "Grammar",
-              category: "grammar",
+              resourceId: "bk1",
+              sectionIds: ["ch15"],
             },
           ],
-          resourceTerms: [],
         },
       ],
     },
@@ -900,3 +926,88 @@ test(
     }
   },
 );
+
+// `scheduledTasks` was missing from the body schema, so removeAdditional stripped it and scheduled
+// tasks never saved. A malformed task can only be rejected if the field is validated at all.
+test("PATCH /api/settings/start validates scheduledTasks instead of dropping them", async () => {
+  const app = await buildApp();
+  const badDate = await app.inject({
+    method: "PATCH",
+    url: "/api/settings/start",
+    payload: {
+      scheduledTasks: [{
+        id: "sched-1",
+        date: "tomorrow",
+        label: null,
+        target: {
+          kind: "resource",
+          resourceId: "r1",
+          resourceTitle: "Book",
+          section: null,
+        },
+        done: false,
+      }],
+    },
+  });
+  assert.equal(badDate.statusCode, 400);
+  const badKind = await app.inject({
+    method: "PATCH",
+    url: "/api/settings/start",
+    payload: {
+      scheduledTasks: [{
+        id: "sched-1",
+        date: "2026-07-21",
+        target: {
+          kind: "video",
+        },
+        done: false,
+      }],
+    },
+  });
+  assert.equal(badKind.statusCode, 400);
+  await app.close();
+});
+
+test("PATCH /api/settings/start accepts resource and question-sheet scheduled tasks", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/api/settings/start",
+    payload: {
+      scheduledTasks: [
+        {
+          id: "sched-1",
+          date: "2026-07-21",
+          label: "Chapter 3",
+          target: {
+            kind: "resource",
+            resourceId: "r1",
+            resourceTitle: "Book",
+            section: {
+              id: "s1",
+              label: "Ch. 3",
+              type: "page",
+              startValue: "40",
+              endValue: "52",
+            },
+          },
+          done: false,
+        },
+        {
+          id: "sched-2",
+          date: "2026-07-21",
+          label: null,
+          target: {
+            kind: "question-sheet",
+            questionSheetId: "qs1",
+            title: "Genki L5",
+            partId: null,
+          },
+          done: true,
+        },
+      ],
+    },
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});

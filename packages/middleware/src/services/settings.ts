@@ -1,10 +1,13 @@
 import { eq, inArray } from "drizzle-orm";
 import type {
+  StudySettings,
+  UpdateStudySettingsInput,
   AttentionKind,
   AttentionSettings,
   BookmarksSettings,
   BookmarksSource,
   BookmarkSectionRef,
+  CompletedLearnerGoal,
   DailyLineup,
   DailyTask,
   DailyTaskDone,
@@ -12,6 +15,7 @@ import type {
   DictionaryProvider,
   DictionarySettings,
   DrillTag,
+  GoalResource,
   HiddenAttentionItem,
   LearnerGoal,
   LearnerProfile,
@@ -21,9 +25,9 @@ import type {
   MaterialType,
   OcrSettings,
   RenshuuSettings,
+  RenshuuStudySettings,
   ScheduledTask,
   ScheduledTaskTarget,
-  SentenceTermRef,
   StartSettings,
   StartSuggestionKind,
   TheoryTag,
@@ -46,12 +50,15 @@ import {
   LEARNING_AREAS,
   LINEUP_SESSION_TYPES,
   MATERIAL_TYPES,
+  MAX_COMPLETED_GOALS,
   MAX_LEARNER_GOALS,
+  normalizeRenshuuStudySettings,
+  parseRenshuuStudySettings,
   THEORY_TAGS,
   XP_RATE_KEYS,
 } from "@sentence-bank/types";
 import { db } from "@/db";
-import { settings } from "@/db/schema";
+import { grammarPoints, settings } from "@/db/schema";
 
 /**
  * Settings keys for cloud OCR credentials. Kept in one place so the OCR config resolver and the
@@ -317,17 +324,93 @@ export async function updateDictionarySettings(
   return getDictionarySettings();
 }
 
+/** Settings key for the study API's public base URL (absolute links in the LLM daily options). */
+const STUDY_PUBLIC_BASE_URL_KEY = "study.publicBaseUrl";
+
+/** The study API settings. The base URL is not a secret. */
+export async function getStudySettings(): Promise<StudySettings> {
+  const stored = await getSettings([STUDY_PUBLIC_BASE_URL_KEY]);
+  return {
+    publicBaseUrl: stored[STUDY_PUBLIC_BASE_URL_KEY] ?? null,
+  };
+}
+
+/** Tri-state update: `undefined` leaves the value, `""`/`null` clears it. Returns the new view. */
+export async function updateStudySettings(input: UpdateStudySettingsInput): Promise<StudySettings> {
+  if (input.publicBaseUrl !== undefined) {
+    await setSetting(STUDY_PUBLIC_BASE_URL_KEY, input.publicBaseUrl?.trim() || null);
+  }
+  return getStudySettings();
+}
+
 /** Settings key holding the learner profile's goals as one JSON-encoded array. Not a secret. */
 const PROFILE_GOALS_KEY = "profile.goals";
 
-/** Keep only well-formed {@link SentenceTermRef}s from a stored goal's term array. */
-function parseGoalTerms(value: unknown): SentenceTermRef[] {
+/** Settings key holding the archive of finished goals, newest first. Not a secret. */
+const PROFILE_COMPLETED_GOALS_KEY = "profile.completedGoals";
+
+/** A stored goal, plus the grammar tag ids of a pre-grammar-point goal still to be mapped to points. */
+interface ParsedGoal {
+  goal: LearnerGoal;
+  legacyGrammarTagIds: string[];
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+/** Keep only well-formed `{ resourceId, sectionIds[] }` entries. */
+function parseGoalResources(value: unknown): GoalResource[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((term): term is SentenceTermRef => {
-    if (!term || typeof term !== "object") return false;
-    const t = term as Record<string, unknown>;
-    return typeof t.id === "string" && typeof t.name === "string";
-  });
+  return value
+    .filter((r): r is Record<string, unknown> => Boolean(r) && typeof r === "object")
+    .filter(r => typeof r.resourceId === "string")
+    .map(r => ({
+      resourceId: r.resourceId as string,
+      sectionIds: stringArray(r.sectionIds),
+    }));
+}
+
+/**
+ * One stored goal. Goals saved before grammar points pointed at grammar-channel bookmark tags
+ * (`grammarTerms`); those tag ids come back as `legacyGrammarTagIds` for {@link getLearnerProfile} to
+ * map through each point's `tagId`. The old `resourceTerms` were never read and are dropped.
+ */
+function parseStoredGoal(goal: Record<string, unknown>): ParsedGoal {
+  const hasPoints = Array.isArray(goal.grammarPointIds);
+  return {
+    goal: {
+      id: goal.id as string,
+      title: goal.title as string,
+      notes: typeof goal.notes === "string" ? goal.notes : null,
+      learningAreas: Array.isArray(goal.learningAreas)
+        ? goal.learningAreas.filter((area): area is LearningArea =>
+          (LEARNING_AREAS as readonly string[]).includes(area as string))
+        : [],
+      grammarPointIds: stringArray(goal.grammarPointIds),
+      resources: parseGoalResources(goal.resources),
+    },
+    legacyGrammarTagIds: hasPoints || !Array.isArray(goal.grammarTerms)
+      ? []
+      : goal.grammarTerms
+        .map(term => (term && typeof term === "object" ? (term as Record<string, unknown>).id : null))
+        .filter((id): id is string => typeof id === "string"),
+  };
+}
+
+/** The well-formed goal objects of a stored JSON array (corrupt → empty). */
+function parseGoalRecords(raw: string | null): Record<string, unknown>[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((goal): goal is Record<string, unknown> => Boolean(goal) && typeof goal === "object")
+      .filter(goal => typeof goal.id === "string" && typeof goal.title === "string");
+  }
+  catch {
+    return [];
+  }
 }
 
 /**
@@ -335,30 +418,46 @@ function parseGoalTerms(value: unknown): SentenceTermRef[] {
  * malformed goals are dropped, unknown learning areas are filtered out, and the list is clamped to
  * {@link MAX_LEARNER_GOALS}.
  */
-function parseLearnerGoals(raw: string | null): LearnerGoal[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((goal): goal is Record<string, unknown> => Boolean(goal) && typeof goal === "object")
-      .filter(goal => typeof goal.id === "string" && typeof goal.title === "string")
-      .map(goal => ({
-        id: goal.id as string,
-        title: goal.title as string,
-        notes: typeof goal.notes === "string" ? goal.notes : null,
-        learningAreas: Array.isArray(goal.learningAreas)
-          ? goal.learningAreas.filter((area): area is LearningArea =>
-            (LEARNING_AREAS as readonly string[]).includes(area as string))
-          : [],
-        grammarTerms: parseGoalTerms(goal.grammarTerms),
-        resourceTerms: parseGoalTerms(goal.resourceTerms),
-      }))
-      .slice(0, MAX_LEARNER_GOALS);
-  }
-  catch {
-    return [];
-  }
+function parseLearnerGoals(raw: string | null): ParsedGoal[] {
+  return parseGoalRecords(raw).map(parseStoredGoal).slice(0, MAX_LEARNER_GOALS);
+}
+
+/** Parse the archive of finished goals. */
+function parseCompletedGoals(raw: string | null): CompletedLearnerGoal[] {
+  return parseGoalRecords(raw)
+    .filter(goal => typeof goal.completedAt === "string")
+    .map(goal => ({
+      ...parseStoredGoal(goal).goal,
+      completedAt: goal.completedAt as string,
+    }))
+    .slice(0, MAX_COMPLETED_GOALS);
+}
+
+/**
+ * Map pre-grammar-point goals' grammar tags to grammar points through `grammar_points.tag_id`,
+ * skipping retired (merged/dropped) points. Read-only: the mapping is saved the next time the goals are.
+ */
+async function withLegacyGrammarPoints(parsed: ParsedGoal[]): Promise<LearnerGoal[]> {
+  const tagIds = [...new Set(parsed.flatMap(p => p.legacyGrammarTagIds))];
+  if (tagIds.length === 0) return parsed.map(p => p.goal);
+  const rows = await db
+    .select({
+      id: grammarPoints.id,
+      tagId: grammarPoints.tagId,
+      status: grammarPoints.status,
+    })
+    .from(grammarPoints)
+    .where(inArray(grammarPoints.tagId, tagIds));
+  const live = rows.filter(r => r.status === "settled" || r.status === "new");
+  return parsed.map(({
+    goal, legacyGrammarTagIds,
+  }) => ({
+    ...goal,
+    grammarPointIds: [...new Set([
+      ...goal.grammarPointIds,
+      ...live.filter(r => r.tagId && legacyGrammarTagIds.includes(r.tagId)).map(r => r.id),
+    ])],
+  }));
 }
 
 /** Settings key holding the minimum XP the learner wants to earn each day. Not a secret. */
@@ -386,11 +485,13 @@ function parseDayStartHour(raw: string | null): number {
 export async function getLearnerProfile(): Promise<LearnerProfile> {
   const stored = await getSettings([
     PROFILE_GOALS_KEY,
+    PROFILE_COMPLETED_GOALS_KEY,
     PROFILE_DAILY_XP_GOAL_KEY,
     PROFILE_DAY_START_HOUR_KEY,
   ]);
   return {
-    goals: parseLearnerGoals(stored[PROFILE_GOALS_KEY] ?? null),
+    goals: await withLegacyGrammarPoints(parseLearnerGoals(stored[PROFILE_GOALS_KEY] ?? null)),
+    completedGoals: parseCompletedGoals(stored[PROFILE_COMPLETED_GOALS_KEY] ?? null),
     dailyXpGoal: parseDailyXpGoal(stored[PROFILE_DAILY_XP_GOAL_KEY] ?? null),
     dayStartHour: parseDayStartHour(stored[PROFILE_DAY_START_HOUR_KEY] ?? null),
   };
@@ -419,6 +520,12 @@ export async function updateLearnerProfile(
     await setSetting(PROFILE_DAY_START_HOUR_KEY, hour > 0 ? String(hour) : null);
   }
   return getLearnerProfile();
+}
+
+/** Replace the archive of finished goals (newest first, clamped). */
+export async function setCompletedGoals(goals: CompletedLearnerGoal[]): Promise<void> {
+  const kept = goals.slice(0, MAX_COMPLETED_GOALS);
+  await setSetting(PROFILE_COMPLETED_GOALS_KEY, kept.length > 0 ? JSON.stringify(kept) : null);
 }
 
 /** Settings keys for the Start Something page: local resource favorites, the daily lineup, deferrals. */
@@ -846,17 +953,28 @@ export async function getRenshuuApiKey(): Promise<string | null> {
 
 /** Masked view of the stored Renshuu key for the Settings UI — never exposes the raw secret. */
 export async function getRenshuuSettings(): Promise<RenshuuSettings> {
-  const key = await getRenshuuApiKey();
+  const [key, study] = await Promise.all([getRenshuuApiKey(), getRenshuuStudySettings()]);
   return {
     apiKey: {
       configured: Boolean(key),
       hint: hint(key),
     },
+    study,
   };
 }
 
+/** Settings key for the Renshuu daily vocab target and reported schedules (one JSON value). */
+const RENSHUU_STUDY_KEY = "renshuu.study";
+
+/** The daily vocab target and tracked schedules, defaulting field by field. */
+export async function getRenshuuStudySettings(): Promise<RenshuuStudySettings> {
+  const stored = await getSettings([RENSHUU_STUDY_KEY]);
+  return parseRenshuuStudySettings(stored[RENSHUU_STUDY_KEY] ?? null);
+}
+
 /**
- * Apply a partial update to the stored Renshuu key. `apiKey` is tri-state: `undefined` leaves it
+ * Apply a partial update to the Renshuu settings. The study fields (target, schedules, load schedule)
+ * each change only when present. `apiKey` is tri-state: `undefined` leaves it
  * unchanged, `""`/`null` clears it (reverting to the env fallback), any other string replaces it.
  * Returns the new masked view.
  */
@@ -865,6 +983,14 @@ export async function updateRenshuuSettings(
 ): Promise<RenshuuSettings> {
   if (input.apiKey !== undefined) {
     await setSetting(RENSHUU_SECRET_KEY, input.apiKey?.trim() ?? null);
+  }
+  if (input.dailyVocabTarget !== undefined || input.schedules !== undefined || input.loadScheduleId !== undefined) {
+    const next = normalizeRenshuuStudySettings(await getRenshuuStudySettings(), {
+      dailyVocabTarget: input.dailyVocabTarget,
+      schedules: input.schedules,
+      loadScheduleId: input.loadScheduleId,
+    });
+    await setSetting(RENSHUU_STUDY_KEY, JSON.stringify(next));
   }
   return getRenshuuSettings();
 }

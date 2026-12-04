@@ -10,3 +10,4 @@ export * from "./api/lessons";
 export * from "./api/sessions";
 export * from "./api/system";
 export * from "./api/writing";
+export * from "./api/study";

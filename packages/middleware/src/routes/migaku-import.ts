@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { idOf, notFound } from "@/routes/handlers";
+import { migakuDocs as docs } from "@/routes/schemas/lookup-docs";
 import { idParams } from "@/routes/schemas/params";
 import type { CommitMigakuImportInput } from "@sentence-bank/types";
 import { handleUpstreamError } from "@/routes/upstream-errors";
@@ -29,6 +30,7 @@ const mediaParams = {
     },
     candidateId: {
       type: "string",
+      description: "A candidate id from the import's `candidates`.",
     },
   },
 } as const;
@@ -41,13 +43,16 @@ const commitBody = {
     language: {
       type: "string",
       minLength: 1,
+      description: "Target language stamped on every created row, e.g. `Japanese`.",
     },
     deckName: {
       type: "string",
       minLength: 1,
+      description: "Deck name, tagged onto every created row as `deck:<name>` (DELETE …/cards deletes by this tag).",
     },
     items: {
       type: "array",
+      description: "Every reviewed candidate: `include: false` skips it; `kind`, `text`, `meaning`, `notes`, `tags` carry edits. `dedupAction` for an `alreadyExists` candidate: `link` (default; reuse the existing row), `skip`, or `new` (create a duplicate).",
       items: {
         type: "object",
         additionalProperties: false,
@@ -84,6 +89,7 @@ const commitBody = {
     },
     groups: {
       type: "array",
+      description: "Migaku format only, per note group: `link` writes sentence ↔ vocab links; `imageTarget` puts the note's image on `none`, `sentence`, `vocab` or `both`.",
       items: {
         type: "object",
         additionalProperties: false,
@@ -121,14 +127,20 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/migaku-imports", {
     schema: {
       tags: ["migaku-import"],
+      summary: "List Migaku/Anki imports",
+      description: "Newest first.",
     },
+    config: docs.list,
   }, async () => listImports());
 
   app.post("/api/migaku-imports", {
     schema: {
       tags: ["migaku-import"],
+      summary: "Upload an .apkg deck",
+      description: "`multipart/form-data` with the deck in a field named `file` (max 250 MiB). Parses it into candidates and stages the package in object storage; nothing reaches the bank until POST /api/migaku-imports/{id}/commit.",
       consumes: ["multipart/form-data"],
     },
+    config: docs.upload,
   }, async (req, reply) => {
     const file = await req.file({
       limits: {
@@ -156,8 +168,10 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/migaku-imports/:id", {
     schema: {
       tags: ["migaku-import"],
+      summary: "One import with its candidates",
       params: idParams,
     },
+    config: docs.get,
   }, async (req, reply) => {
     const detail = await getImport(idOf(req));
     if (!detail) return notFound(reply, "Import");
@@ -168,8 +182,11 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
     app.get(`/api/migaku-imports/:id/candidates/:candidateId/${which}`, {
       schema: {
         tags: ["migaku-import"],
+        summary: `Preview a candidate's ${which} (binary)`,
+        description: "Read from the staged package, so only available before commit or discard.",
         params: mediaParams,
       },
+      config: docs.media(which),
     }, async (req, reply) => {
       const {
         id, candidateId,
@@ -193,9 +210,12 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/migaku-imports/:id/commit", {
     schema: {
       tags: ["migaku-import"],
+      summary: "Commit a reviewed import",
+      description: "Creates the kept sentences and vocab (with media), writes links, then deletes the staged package and marks the import committed. Can run once per import.",
       params: idParams,
       body: commitBody,
     },
+    config: docs.commit,
   }, async (req, reply) => {
     try {
       const result = await commitImport(idOf(req), req.body as CommitMigakuImportInput);
@@ -209,16 +229,20 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/migaku-imports/reconcile", {
     schema: {
       tags: ["migaku-import"],
+      summary: "Sweep orphaned media",
+      description: "Deletes objects in the media bucket that no sentence, vocab item or staged import references, skipping anything changed in the last hour. Try `dryRun=true` first.",
       querystring: {
         type: "object",
         properties: {
           dryRun: {
             type: "boolean",
             default: false,
+            description: "true: only count the orphans, delete nothing.",
           },
         },
       },
     },
+    config: docs.reconcile,
   }, async (req, reply) => {
     const {
       dryRun,
@@ -236,8 +260,11 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
   app.delete("/api/migaku-imports/:id", {
     schema: {
       tags: ["migaku-import"],
+      summary: "Discard an import",
+      description: "Deletes the import record and its staged package. Rows already committed stay.",
       params: idParams,
     },
+    config: docs.discard,
   }, async (req, reply) => {
     const deleted = await discardImport(idOf(req));
     if (!deleted) return notFound(reply, "Import");
@@ -248,8 +275,11 @@ export async function migakuImportRoutes(app: FastifyInstance): Promise<void> {
   app.delete("/api/migaku-imports/:id/cards", {
     schema: {
       tags: ["migaku-import"],
+      summary: "Delete an import's deck from the bank",
+      description: "**Destructive:** deletes every sentence and vocab item tagged `deck:<deckName>` (including rows from other imports that used the same deck name), their media, and the import record.",
       params: idParams,
     },
+    config: docs.deleteCards,
   }, async (req, reply) => {
     const result = await deleteImportedDeck(idOf(req));
     if (!result) return notFound(reply, "Import");

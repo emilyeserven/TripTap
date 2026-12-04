@@ -20,7 +20,6 @@ import {
   Repeat2Icon,
   SlidersHorizontalIcon,
   SparklesIcon,
-  TargetIcon,
   X,
 } from "lucide-react";
 
@@ -36,6 +35,7 @@ import { LearningAreaBadges } from "@/components/LearningAreaBadges";
 import { LineupExclusionsEditor } from "@/components/LineupExclusionsEditor";
 import { ScheduledTasksCard } from "@/components/ScheduledTasksCard";
 import { StreakBadge } from "@/components/StreakBadge";
+import { TodayGoalsCard } from "@/components/TodayGoalsCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -650,66 +650,7 @@ function StartPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TargetIcon className="size-4" />
-            Your goals
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {goals.length === 0
-            ? (
-              <p className="text-sm text-muted-foreground">
-                No goals set.
-                {" "}
-                <Link
-                  to="/profile"
-                  className="
-                    text-primary
-                    hover:underline
-                  "
-                >
-                  Set up to three
-                </Link>
-                {" "}
-                to steer these suggestions.
-              </p>
-            )
-            : (
-              <>
-                {goals.map(goal => (
-                  <div
-                    key={goal.id}
-                    className="
-                      flex items-center justify-between gap-2 rounded-md border
-                      p-2 text-sm
-                    "
-                  >
-                    <span className="space-y-0.5">
-                      <span className="block font-medium">{goal.title}</span>
-                      {goal.notes && (
-                        <span className="block text-xs text-muted-foreground">{goal.notes}</span>
-                      )}
-                    </span>
-                    {goal.learningAreas.length > 0 && (
-                      <LearningAreaBadges areas={goal.learningAreas} />
-                    )}
-                  </div>
-                ))}
-                <Link
-                  to="/profile"
-                  className="
-                    text-sm text-primary
-                    hover:underline
-                  "
-                >
-                  Edit goals
-                </Link>
-              </>
-            )}
-        </CardContent>
-      </Card>
+      <TodayGoalsCard goals={goals} />
 
       <AttentionCard />
     </section>

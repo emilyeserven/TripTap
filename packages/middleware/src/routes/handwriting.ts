@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import {
   recognizeHandwriting,
 } from "@/services/handwriting";
+import { handwritingDocs } from "@/routes/schemas/lookup-docs";
 
 const coordinates = {
   type: "array",
@@ -26,15 +27,18 @@ const recognizeBody = {
     width: {
       type: "number",
       exclusiveMinimum: 0,
+      description: "Canvas width in CSS pixels (the ink is normalized against it).",
     },
     height: {
       type: "number",
       exclusiveMinimum: 0,
+      description: "Canvas height in CSS pixels.",
     },
     strokes: {
       type: "array",
       minItems: 1,
       maxItems: 64,
+      description: "Strokes in draw order (1–64), each `{ x: number[], y: number[] }` with matching lengths (1–512 points).",
       items: {
         type: "object",
         required: ["x", "y"],
@@ -49,6 +53,7 @@ const recognizeBody = {
       type: "integer",
       minimum: 1,
       maximum: 20,
+      description: "Max candidates (default 8).",
     },
   },
 } as const;
@@ -63,8 +68,11 @@ export async function handwritingRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/handwriting/recognize", {
     schema: {
       tags: ["handwriting"],
+      summary: "Recognize a hand-drawn character",
+      description: "Sends canvas strokes to the recognizer and returns candidate characters. POST because strokes do not fit in a query string. The upstream is unofficial, so an unknown reply yields no candidates rather than an error.",
       body: recognizeBody,
     },
+    config: handwritingDocs,
   }, async (req, reply) => {
     try {
       return await recognizeHandwriting(req.body as RecognizeHandwritingInput);

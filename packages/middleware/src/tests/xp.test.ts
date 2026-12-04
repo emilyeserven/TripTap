@@ -1145,8 +1145,8 @@ test("applyGoalBonus scales grants whose area a goal targets and records the bon
     title: "Read more",
     notes: null,
     learningAreas: ["Reading" as const],
-    grammarTerms: [],
-    resourceTerms: [],
+    grammarPointIds: [],
+    resources: [],
   }];
   const [reading, writing] = applyGoalBonus(grants, goals);
   // Reading is targeted → ×1.25, with the 0.25× portion recorded.
