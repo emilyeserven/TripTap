@@ -3,14 +3,14 @@ import type { NavDestination, NavSection } from "@/lib/nav";
 import { matches } from "@/components/ai-lesson/search";
 import { sectionTiles } from "@/lib/nav";
 
-/** A homepage section paired with the tiles that survived the search. */
+/** A All pages section paired with the tiles that survived the search. */
 export interface FilteredNavSection {
   section: NavSection;
   tiles: NavDestination[];
 }
 
 /**
- * The homepage sections narrowed to the tiles matching `query`.
+ * the All pages index sections narrowed to the tiles matching `query`.
  *
  * A section whose own label or description matches keeps every one of its tiles, so searching a
  * heading ("Library", "Collections") shows the whole group rather than nothing. Otherwise tiles are
