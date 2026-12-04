@@ -154,8 +154,6 @@ export interface RenshuuWordLookup {
   status: Exclude<RenshuuWordStatus, "unchecked">;
   /** Renshuu's id for the matched dictionary word; null when not found. */
   wordId: string | null;
-  /** The learner's `user_data.mastery_avg_perc` (0–100), only when Renshuu sent one. */
-  masteryPerc?: number;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -202,15 +200,8 @@ export function readRenshuuWordSearch(body: unknown, word: WordRef): RenshuuWord
     };
   }
   const id = match.id;
-  const rawPerc = isRecord(match.user_data) ? match.user_data.mastery_avg_perc : null;
-  const perc = typeof rawPerc === "number" || (typeof rawPerc === "string" && rawPerc.trim()) ? Number(rawPerc) : Number.NaN;
   return {
     status: isStudied(match) ? "studying" : "available",
     wordId: typeof id === "string" || typeof id === "number" ? String(id) : null,
-    ...(Number.isFinite(perc)
-      ? {
-        masteryPerc: Math.min(100, Math.max(0, perc)),
-      }
-      : {}),
   };
 }

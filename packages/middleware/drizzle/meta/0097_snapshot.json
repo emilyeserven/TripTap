@@ -1,5 +1,5 @@
 {
-  "id": "0bfa85be-0141-4836-a2ff-15123f9ce432",
+  "id": "e4cd407b-7bdd-403f-b7ed-153ffcdb5c9c",
   "prevId": "f22a36bb-e7e6-407f-a61d-0d601ce9b2a2",
   "version": "7",
   "dialect": "postgresql",
@@ -2431,12 +2431,6 @@
         "word_id": {
           "name": "word_id",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mastery_perc": {
-          "name": "mastery_perc",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },

@@ -1443,8 +1443,6 @@ export const renshuuWordCache = pgTable("renshuu_word_cache", {
     enum: ["studying", "available", "not_found"],
   }).notNull(),
   wordId: text("word_id"),
-  /** Renshuu's `user_data.mastery_avg_perc` (0–100) when it sent one. */
-  masteryPerc: integer("mastery_perc"),
   checkedAt: timestamp("checked_at", {
     withTimezone: true,
   }).notNull().defaultNow(),

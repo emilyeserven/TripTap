@@ -18,9 +18,12 @@ import { lookupRenshuuWord } from "@/services/renshuu/words";
 import { getRenshuuApiKey } from "@/services/settings";
 
 const DAY_MS = 24 * 60 * 60_000;
-/** How long an answer is trusted before the word is looked up again when next met. */
+/**
+ * How long an answer is trusted before the word is looked up again when next met. A studied word is
+ * kept for good: words rarely stop being known, so it is never asked about again.
+ */
 export const RENSHUU_WORD_CACHE_TTL_MS = {
-  studying: 7 * DAY_MS,
+  studying: Number.POSITIVE_INFINITY,
   available: 7 * DAY_MS,
   not_found: 30 * DAY_MS,
 } as const;
@@ -32,7 +35,7 @@ export const RENSHUU_LOOKUP_PAUSE_MS = 15 * 60_000;
 
 let pausedUntil = 0;
 
-export type CachedRenshuuWord = Pick<RenshuuWordCacheRow, "term" | "status" | "wordId" | "masteryPerc" | "checkedAt">;
+export type CachedRenshuuWord = Pick<RenshuuWordCacheRow, "term" | "status" | "wordId" | "checkedAt">;
 
 export function isFreshRenshuuWord(entry: Pick<CachedRenshuuWord, "status" | "checkedAt">, now: number): boolean {
   return now - entry.checkedAt.getTime() < RENSHUU_WORD_CACHE_TTL_MS[entry.status];
@@ -55,7 +58,6 @@ async function defaultStore(entries: CachedRenshuuWord[]): Promise<void> {
     set: {
       status: sql`excluded.status`,
       wordId: sql`excluded.word_id`,
-      masteryPerc: sql`excluded.mastery_perc`,
       checkedAt: sql`excluded.checked_at`,
     },
   });
@@ -96,7 +98,6 @@ export async function lookUpUncachedRenshuuWords(terms: string[], deps: WordCach
           term,
           status: result.status,
           wordId: result.wordId,
-          masteryPerc: result.masteryPerc === undefined ? null : Math.round(result.masteryPerc),
           checkedAt: new Date(now),
         });
       }

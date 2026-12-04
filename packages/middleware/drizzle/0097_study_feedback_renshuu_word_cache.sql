@@ -2,7 +2,6 @@ CREATE TABLE "renshuu_word_cache" (
 	"term" text PRIMARY KEY NOT NULL,
 	"status" text NOT NULL,
 	"word_id" text,
-	"mastery_perc" integer,
 	"checked_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint

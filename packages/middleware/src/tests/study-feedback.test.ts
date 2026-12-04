@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { StudyFeedbackEntry } from "@sentence-bank/types";
 
 import { buildApp } from "@/app";
-import { lookUpUnknownRenshuuWords, renshuuMastery, unknownWordsForRenshuu } from "@/services/discovery/profile";
+import { lookUpUnknownRenshuuWords, unknownWordsForRenshuu } from "@/services/discovery/profile";
 import type { MasteryProfile } from "@/services/discovery/select";
 import { analyzeSentence } from "@/services/grammar-analysis";
 import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
@@ -36,7 +36,7 @@ function profileOf(vocab: Record<string, number | "ignored" | "renshuu" | "queue
       }
       : v === "renshuu"
         ? {
-          mastery: 0.6,
+          mastery: 1,
           inRenshuu: true,
         }
         : v === "queued"
@@ -146,12 +146,6 @@ describe("study feedback: the mastery reducer", () => {
       units: [units[0]],
     });
     assert.deepEqual(changes.map(c => [c.role, c.before, c.after]), [["target", 0.8, 0.65]]);
-  });
-
-  it("maps Renshuu's percent to mastery with a floor for studied words", () => {
-    assert.equal(renshuuMastery(null), 0.6);
-    assert.equal(renshuuMastery(85), 0.85);
-    assert.equal(renshuuMastery(0), 0.3);
   });
 });
 
@@ -271,11 +265,10 @@ describe("study feedback: recording a rating", () => {
 });
 
 describe("Renshuu words: looked up as they are met", () => {
-  const studying = (term: string, perc: number | null = null) => ({
+  const studying = (term: string) => ({
     term,
     status: "studying" as const,
     wordId: "1",
-    masteryPerc: perc,
     checkedAt: new Date(),
   });
 
@@ -296,13 +289,13 @@ describe("Renshuu words: looked up as they are met", () => {
     let asked: string[] = [];
     const next = await lookUpUnknownRenshuuWords(["机", "猫"], profile, async (terms) => {
       asked = terms;
-      return [studying("机", 85), {
+      return [studying("机"), {
         ...studying("猫"),
         status: "not_found" as const,
       }];
     });
     assert.deepEqual(asked, ["机", "猫"]);
-    assert.equal(next.vocab.get("机")?.mastery, 0.85);
+    assert.equal(next.vocab.get("机")?.mastery, 1, "a word studied in Renshuu counts as known");
     assert.equal(next.vocab.get("机")?.inRenshuu, true);
     assert.equal(next.vocab.get("猫"), undefined, "not found changes nothing");
     assert.equal(profile.vocab.get("机"), undefined, "the given profile is not changed");
@@ -326,7 +319,12 @@ describe("Renshuu words: looked up as they are met", () => {
           checkedAt: new Date(now - 60_000),
         },
         {
+          ...studying("机"),
+          checkedAt: new Date(now - 400 * 24 * 3_600_000),
+        },
+        {
           ...studying("猫"),
+          status: "available" as const,
           checkedAt: new Date(now - 8 * 24 * 3_600_000),
         },
       ],
@@ -338,17 +336,16 @@ describe("Renshuu words: looked up as they are met", () => {
           : {
             status: "studying",
             wordId: "9",
-            masteryPerc: 70,
           };
       },
       store: async (entries) => {
         stored.push(...entries.map(e => e.term));
       },
     });
-    const found = await run(["本", "猫", "謎", "犬"]);
-    assert.deepEqual(asked.sort(), ["猫", "謎"], "fresh 本 is skipped; only two per call");
+    const found = await run(["本", "机", "猫", "謎", "犬"]);
+    assert.deepEqual(asked.sort(), ["猫", "謎"], "fresh 本 and studied 机 (kept for good) are skipped; only two per call");
     assert.deepEqual(stored, ["猫"], "an unreadable answer is not stored");
-    assert.deepEqual(found.map(f => [f.term, f.masteryPerc]), [["猫", 70]]);
+    assert.deepEqual(found.map(f => [f.term, f.status]), [["猫", "studying"]]);
 
     asked.length = 0;
     assert.deepEqual(await run(["犬"], true), []);

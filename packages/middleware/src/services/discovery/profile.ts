@@ -2,11 +2,10 @@
  * The learner's mastery profile for i+1 discovery, derived on read from what TripTap already stores
  * (like XP and Kanji): nothing new is written. Signals, strongest first:
  *
- * - Renshuu (`renshuu_word_cache`): words the learner studies there, with Renshuu's own mastery
- *   (floor 0.3, 0.6 when it sent no percent). The cache fills as words are met: discovery and
+ * - Renshuu (`renshuu_word_cache`): a word the learner studies there counts as known (1). The cache fills as words are met: discovery and
  *   feedback look up the unknown words of the sentences they handle (`lookUpUnknownRenshuuWords`).
  * - Vocab queue (`vocab`): queued words are explicitly not known yet (0.2); words already handed to
- *   Renshuu (`added`, or Renshuu reports them `studying`) are being learned (0.6); ejected words and
+ *   Renshuu (`added`, or Renshuu reports them `studying`) count as known (1); ejected words and
  *   the blocklist are ignored, so an obscure word never blocks a sentence.
  * - Words in the learner's sentences: practice cards (0.8), their own corrected sentences (0.75) and
  *   bank sentences they collected (0.7). The learner's own sentences are evidence only, never candidates.
@@ -31,8 +30,8 @@ import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
 export const MASTERY = {
   queued: 0.2,
-  inRenshuu: 0.6,
-  renshuuFloor: 0.3,
+  /** A word studied in Renshuu counts as known, whatever Renshuu's own progress on it. */
+  inRenshuu: 1,
   practice: 0.8,
   mine: 0.75,
   bank: 0.7,
@@ -91,16 +90,11 @@ export function invalidateMasteryProfile(): void {
   profileCache = null;
 }
 
-/** Renshuu's percent as mastery: at least the floor, since a studied word is being learned. */
-export function renshuuMastery(perc: number | null): number {
-  return perc === null ? MASTERY.inRenshuu : Math.max(MASTERY.renshuuFloor, perc / 100);
-}
-
 /**
  * Apply Renshuu's answers: a word studied there outranks the queue and the corpus (Renshuu is where
  * vocab is studied). Ignored words stay ignored; other answers (`available`, `not_found`) change nothing.
  */
-export function applyRenshuuWords(vocabMap: Map<string, VocabMastery>, words: Pick<CachedRenshuuWord, "term" | "status" | "masteryPerc">[]): void {
+export function applyRenshuuWords(vocabMap: Map<string, VocabMastery>, words: Pick<CachedRenshuuWord, "term" | "status">[]): void {
   for (const word of words) {
     if (word.status !== "studying") continue;
     const key = normalizeText(word.term);
@@ -108,7 +102,7 @@ export function applyRenshuuWords(vocabMap: Map<string, VocabMastery>, words: Pi
     if (existing?.ignored || existing?.overridden) continue;
     vocabMap.set(key, {
       ...existing,
-      mastery: renshuuMastery(word.masteryPerc),
+      mastery: MASTERY.inRenshuu,
       inQueue: false,
       inRenshuu: true,
     });
@@ -138,7 +132,7 @@ export function unknownWordsForRenshuu(lemmas: string[], profile: MasteryProfile
 export async function lookUpUnknownRenshuuWords(
   lemmas: string[],
   profile: MasteryProfile,
-  lookUp: (terms: string[]) => Promise<Pick<CachedRenshuuWord, "term" | "status" | "masteryPerc">[]> = lookUpUncachedRenshuuWords,
+  lookUp: (terms: string[]) => Promise<Pick<CachedRenshuuWord, "term" | "status">[]> = lookUpUncachedRenshuuWords,
 ): Promise<MasteryProfile> {
   const terms = unknownWordsForRenshuu(lemmas, profile);
   if (terms.length === 0) return profile;

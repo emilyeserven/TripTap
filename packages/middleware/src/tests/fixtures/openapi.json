@@ -41098,11 +41098,11 @@
                                 },
                                 "status": {
                                   "type": "string",
-                                  "description": "`unseen` (TripTap has no record of it), `learning` (seen, below the known threshold), or `known` (only ever on the target, when the learner already knows it)."
+                                  "description": "`new` (not known yet) or `known` (only ever on the target, when the learner already knows it)."
                                 },
                                 "mastery": {
                                   "type": "number",
-                                  "description": "Current mastery, 0–1 (0 when unseen)."
+                                  "description": "Current mastery, 0–1 (0 when TripTap has no record of it)."
                                 },
                                 "label": {
                                   "type": "string",

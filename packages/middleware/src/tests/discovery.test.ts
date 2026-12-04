@@ -129,7 +129,7 @@ describe("i+1 discovery: what is new in a sentence", () => {
     assert.equal(target.role, "target");
     assert.equal(target.span.text, "りんご");
     assert.equal(target.inQueue, true);
-    assert.equal(target.status, "learning");
+    assert.equal(target.status, "new");
     assert.match(target.label, /apple/);
   });
 
@@ -142,7 +142,7 @@ describe("i+1 discovery: what is new in a sentence", () => {
       kind: "vocab",
       lemma: "魚",
     });
-    assert.equal(result.newParts[1].status, "unseen");
+    assert.equal(result.newParts[1].status, "new");
     assert.equal(result.newParts[1].span.text, "魚");
   });
 

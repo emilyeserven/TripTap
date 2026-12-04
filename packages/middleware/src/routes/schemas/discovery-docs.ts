@@ -23,9 +23,8 @@ const newPart = obj("One part of the sentence the learner doesn't know yet.", {
     grammarPointId: str("Grammar point id (grammar only): GET /api/grammar-points/{id} for details."),
   }),
   role: str("`target` (what was asked for) or `extra` (the additional new part of an i+2 sentence)."),
-  status: str("`unseen` (TripTap has no record of it), `learning` (seen, below the known threshold), or `known` "
-    + "(only ever on the target, when the learner already knows it)."),
-  mastery: num("Current mastery, 0–1 (0 when unseen)."),
+  status: str("`new` (not known yet) or `known` (only ever on the target, when the learner already knows it)."),
+  mastery: num("Current mastery, 0–1 (0 when TripTap has no record of it)."),
   label: str("The word with its reading (and meaning when TripTap has one), or the grammar point's title. "
     + "Explain from this; don't invent a gloss TripTap didn't give."),
   inQueue: bool("The word is already in TripTap's vocab queue (always false for grammar)."),

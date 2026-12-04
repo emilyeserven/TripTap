@@ -110,9 +110,8 @@ export function vocabMastery(lemma: string, profile: MasteryProfile): VocabMaste
   };
 }
 
-function statusOf(mastery: number, seen: boolean): NewPart["status"] {
-  if (mastery >= KNOWN_THRESHOLD) return "known";
-  return seen && mastery > 0 ? "learning" : "unseen";
+function statusOf(mastery: number): NewPart["status"] {
+  return mastery >= KNOWN_THRESHOLD ? "known" : "new";
 }
 
 function vocabLabel(lemma: string, token: AnalyzedToken | null, entry: VocabMastery | null): string {
@@ -196,13 +195,11 @@ export function assessCandidate(
   } = analysis;
 
   let targetMastery: number;
-  let targetSeen: boolean;
   let targetInQueue = false;
   let targetLabel = target.label;
   if (target.kind === "vocab") {
     const entry = vocabMastery(target.lemma, profile);
     targetMastery = entry?.mastery ?? 0;
-    targetSeen = profile.vocab.has(target.lemma);
     targetInQueue = entry?.inQueue ?? false;
     const token = located.covered.size === 1 ? tokens[[...located.covered][0]] : null;
     targetLabel = vocabLabel(target.lemma, token, entry);
@@ -210,7 +207,6 @@ export function assessCandidate(
   else {
     const recorded = profile.grammar.get(target.grammarPointId);
     targetMastery = recorded ?? DEFAULT_VETTED_GRAMMAR_MASTERY;
-    targetSeen = true;
   }
   const targetPart: NewPart = {
     span: located.span,
@@ -224,7 +220,7 @@ export function assessCandidate(
         grammarPointId: target.grammarPointId,
       },
     role: "target",
-    status: statusOf(targetMastery, targetSeen),
+    status: statusOf(targetMastery),
     mastery: targetMastery,
     label: targetLabel,
     inQueue: targetInQueue,
@@ -254,7 +250,7 @@ export function assessCandidate(
         lemma,
       },
       role: "extra",
-      status: statusOf(entry.mastery, profile.vocab.has(lemma)),
+      status: statusOf(entry.mastery),
       mastery: entry.mastery,
       label: vocabLabel(lemma, token, entry),
       inQueue: entry.inQueue ?? false,
@@ -276,7 +272,7 @@ export function assessCandidate(
         grammarPointId: top.grammarPointId,
       },
       role: "extra",
-      status: statusOf(mastery, true),
+      status: statusOf(mastery),
       mastery,
       label: top.title,
       inQueue: false,
