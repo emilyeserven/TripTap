@@ -392,6 +392,41 @@ const scheduledTaskSchema = {
   },
 } as const;
 
+/** What the learner excluded from today's suggestions (shared with `POST /api/study/plan`). */
+export const lineupExclusionsSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["mediaTypes", "sessionTypes", "learningAreas"],
+  properties: {
+    mediaTypes: {
+      type: "array",
+      items: {
+        type: "string",
+      },
+    },
+    sessionTypes: {
+      type: "array",
+      items: {
+        type: "string",
+        enum: ["reading", "listening", "shadowing", "writing", "drills", "practice"],
+      },
+    },
+    learningAreas: {
+      type: "array",
+      items: {
+        type: "string",
+        enum: learningAreaEnum,
+      },
+    },
+    complexityMin: {
+      type: ["number", "null"],
+    },
+    complexityMax: {
+      type: ["number", "null"],
+    },
+  },
+} as const;
+
 const updateStartSettingsBody = {
   type: "object",
   additionalProperties: false,
@@ -415,39 +450,7 @@ const updateStartSettingsBody = {
           type: "array",
           items: lineupItemSchema,
         },
-        exclusions: {
-          type: "object",
-          additionalProperties: false,
-          required: ["mediaTypes", "sessionTypes", "learningAreas"],
-          properties: {
-            mediaTypes: {
-              type: "array",
-              items: {
-                type: "string",
-              },
-            },
-            sessionTypes: {
-              type: "array",
-              items: {
-                type: "string",
-                enum: ["reading", "listening", "shadowing", "writing", "drills", "practice"],
-              },
-            },
-            learningAreas: {
-              type: "array",
-              items: {
-                type: "string",
-                enum: learningAreaEnum,
-              },
-            },
-            complexityMin: {
-              type: ["number", "null"],
-            },
-            complexityMax: {
-              type: ["number", "null"],
-            },
-          },
-        },
+        exclusions: lineupExclusionsSchema,
       },
     },
     deferred: {

@@ -1,13 +1,22 @@
-import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { AnswerStudyQuestionInput, SetStudyGoalsInput, UpdateStudySettingsInput } from "@sentence-bank/types";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type {
+  AnswerStudyQuestionInput,
+  CommitStudyPlanInput,
+  SetStudyGoalsInput,
+  UpdateStudyPlanItemInput,
+  UpdateStudySettingsInput,
+} from "@sentence-bank/types";
 
-import { calendarDateAt } from "@sentence-bank/types";
+import { calendarDateAt, StudyPlanError } from "@sentence-bank/types";
 
-import { goalResourceSchema } from "@/routes/settings";
+import { goalResourceSchema, lineupExclusionsSchema } from "@/routes/settings";
 import {
   advanceGoalDocs,
   answerDocs,
+  commitPlanDocs,
   dailyOptionsDocs,
+  sheetSlotsDocs,
+  updatePlanItemDocs,
   setGoalsDocs,
   studyLogDocs,
   studySettingsDocs,
@@ -15,9 +24,10 @@ import {
 } from "@/routes/schemas/study-docs";
 import { getStudySettings, updateStudySettings } from "@/services/settings";
 import { getDailyStudyOptions } from "@/services/study-plan";
-import { StudyAnswerError, answerStudyQuestion } from "@/services/study-plan/answer";
+import { StudyAnswerError, answerStudyQuestion, getStudySheetSlots } from "@/services/study-plan/answer";
 import { advanceStudyGoal, setStudyGoals, StudyGoalsError } from "@/services/study-plan/goals";
 import { isLoggedStudyPath, listStudyCalls, parsePayload, recordStudyCall } from "@/services/study-plan/log";
+import { commitStudyPlan, updateStudyPlanItem } from "@/services/study-plan/plan";
 
 /**
  * The LLM-facing study API: the day's options, answering the Question of the Day, the study settings
@@ -170,6 +180,85 @@ const setGoalsBody = {
   },
 } as const;
 
+const planQuery = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    tzOffsetMinutes,
+    date: dailyOptionsQuery.properties.date,
+    limit: dailyOptionsQuery.properties.limit,
+  },
+} as const;
+
+const commitPlanBody = {
+  type: "object",
+  required: ["optionIds"],
+  additionalProperties: false,
+  properties: {
+    optionIds: {
+      type: "array",
+      minItems: 1,
+      maxItems: 30,
+      items: {
+        type: "string",
+        minLength: 1,
+      },
+      description: "Ids from the latest daily-options: `options[].id`, `fixed.dueSheets[].id` or "
+        + "`fixed.carriedOver[].id`, in the order to do them.",
+    },
+    exclusions: {
+      ...lineupExclusionsSchema,
+      description: "Optional: replace today's exclusions (e.g. `mediaTypes: [\"Book\"]` when away from home) before "
+        + "the ids are resolved. The ids must then come from a daily-options call made with the same exclusions.",
+    },
+    replace: {
+      type: "boolean",
+      default: false,
+      description: "True replaces today's plan; the default appends, skipping ids already in it.",
+    },
+  },
+} as const;
+
+const updatePlanItemBody = {
+  type: "object",
+  additionalProperties: false,
+  minProperties: 1,
+  properties: {
+    done: {
+      type: "boolean",
+      description: "Tick (true) or untick (false).",
+    },
+    deferTo: {
+      type: "string",
+      pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+      description: "\"Not today\": the day (YYYY-MM-DD, after today) to move it to.",
+    },
+  },
+} as const;
+
+const sheetParams = {
+  type: "object",
+  required: ["id"],
+  properties: {
+    id: {
+      type: "string",
+      format: "uuid",
+    },
+  },
+} as const;
+
+const itemParams = {
+  type: "object",
+  required: ["id"],
+  properties: {
+    id: {
+      type: "string",
+      minLength: 1,
+      description: "A plan item, daily task, scheduled task or carried-over item id.",
+    },
+  },
+} as const;
+
 const logQuery = {
   type: "object",
   additionalProperties: false,
@@ -263,6 +352,11 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "guess, an absolute `url` to do it in TripTap, and `actions`.",
         "- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.",
         "- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.",
+        "",
+        "**Building the plan from the chat:** once the learner agrees, commit their picks with the `addToPlan` action "
+        + "(POST /api/study/plan with several `optionIds` at once). Afterwards tick items with `markDone` and move them "
+        + "with `notToday` (both PATCH /api/study/plan/items/:id); daily and scheduled tasks and carried-over items carry "
+        + "the same actions.",
         "- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak).",
         "",
         "**`actions` are ready-made calls.** Each has `method`, `path` (prefix it with `apiBaseUrl`), an example `body` and "
@@ -286,13 +380,17 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
     });
   });
 
-  app.post("/api/study/daily-question/answer", {
+  // `/api/study/answer` is the general name; the daily-question path predates it and stays for old prompts.
+  for (const path of ["/api/study/answer", "/api/study/daily-question/answer"]) app.post(path, {
     schema: {
       tags: ["study"],
-      summary: "Save an answer (and optional feedback as its correction) into the sheet's working attempt",
+      summary: path === "/api/study/answer"
+        ? "Save an answer to any exercise slot (and optional feedback as its correction)"
+        : "Same as POST /api/study/answer (the older Question-of-the-Day path)",
       description: [
-        "Saves the learner's answer to the Question of the Day. Use the `answer` / `answerWithCorrection` actions from "
-        + "`fixed.questionOfTheDay` in GET /api/study/daily-options; they are pre-filled with the ids.",
+        "Saves the learner's answer to one slot of an exercise: the Question of the Day (its `answer` / "
+        + "`answerWithCorrection` actions are pre-filled) or any slot of a due exercise (slot ids from "
+        + "GET /api/study/sheets/:id/slots, via a due sheet's `answerSlot` action).",
         "",
         "The answer goes into the sheet's working (incomplete) attempt, which is started on the first answer. Answering "
         + "the same slot again overwrites that slot's answer. Returns the saved attempt (answer sheet).",
@@ -392,6 +490,112 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
       throw err;
     }
     return refreshedOptions(req);
+  });
+
+  /** Map a plan rule's refusal (400/404) to its status; anything else is a real error. */
+  const planError = (err: unknown, reply: FastifyReply) => {
+    if (err instanceof StudyPlanError || err instanceof StudyAnswerError) {
+      return reply.code(err.statusCode).send({
+        message: err.message,
+      });
+    }
+    throw err;
+  };
+
+  app.post("/api/study/plan", {
+    schema: {
+      tags: ["study"],
+      summary: "Commit chosen options to today's plan (the Today page's \"+\")",
+      description: [
+        "Locks the learner's picks into Today's plan, exactly as adding them on the Today page would. Send option ids "
+        + "from the latest daily-options (`options`, `fixed.dueSheets`, `fixed.carriedOver`) in the order to do them; "
+        + "a carried-over item leaves the carried-over list as it joins. Only commit what the learner agreed to.",
+        "",
+        "The default appends and skips ids already in the plan; `replace: true` starts the day's plan over. An earlier "
+        + "day's unfinished items are carried over first, as on the Today page.",
+        "",
+        "- **400**: an unknown option id (ids change when the data does: fetch daily-options again), or a malformed body.",
+        "",
+        "Returns the refreshed daily options; the committed items are in `lineup.items`, each with `markDone` and `notToday`.",
+      ].join("\n"),
+      querystring: planQuery,
+      body: commitPlanBody,
+    },
+    config: commitPlanDocs,
+  }, async (req, reply) => {
+    const query = req.query as { tzOffsetMinutes: number;
+      date?: string;
+      limit: number; };
+    try {
+      return await commitStudyPlan({
+        ...query,
+        fallbackBaseUrl: requestOrigin(req),
+      }, req.body as CommitStudyPlanInput);
+    }
+    catch (err) {
+      return planError(err, reply);
+    }
+  });
+
+  app.patch("/api/study/plan/items/:id", {
+    schema: {
+      tags: ["study"],
+      summary: "Tick off or defer (\"Not today\") one item of today's plan or tasks",
+      description: [
+        "Finds the id in today's plan, then the daily tasks, today's scheduled tasks and the carried-over items. Use "
+        + "the `markDone` / `notToday` actions on those items in daily-options. Tick only what the learner did (their "
+        + "word or a screenshot).",
+        "",
+        "- `done`: ticks or unticks. For a carried-over item, `done: true` drops it as finished.",
+        "- `deferTo`: moves it to a later day, where it comes back as carried over (a scheduled task is rescheduled). "
+        + "Daily tasks recur, so they can't be deferred.",
+        "",
+        "- **404**: no item with that id today. **400**: neither field, `deferTo` not after today, or deferring a daily task.",
+        "",
+        "Returns the refreshed daily options.",
+      ].join("\n"),
+      params: itemParams,
+      querystring: planQuery,
+      body: updatePlanItemBody,
+    },
+    config: updatePlanItemDocs,
+  }, async (req, reply) => {
+    const query = req.query as { tzOffsetMinutes: number;
+      date?: string;
+      limit: number; };
+    const {
+      id,
+    } = req.params as { id: string };
+    try {
+      return await updateStudyPlanItem({
+        ...query,
+        date: query.date ?? calendarDateAt(new Date(), query.tzOffsetMinutes),
+        fallbackBaseUrl: requestOrigin(req),
+      }, id, req.body as UpdateStudyPlanItemInput);
+    }
+    catch (err) {
+      return planError(err, reply);
+    }
+  });
+
+  app.get("/api/study/sheets/:id/slots", {
+    schema: {
+      tags: ["study"],
+      summary: "An exercise's answerable slots, with the working attempt's answers",
+      description: "Every slot (id, label, printed text, multiple-choice options) of a question sheet in order, with the "
+        + "answer already in the working attempt (null when unanswered). Walk the learner through the unanswered ones "
+        + "and save each with POST /api/study/answer. `complete: true` means it's already finished (answering returns "
+        + "409). **404** when the sheet doesn't exist.",
+      params: sheetParams,
+    },
+    config: sheetSlotsDocs,
+  }, async (req, reply) => {
+    try {
+      return await getStudySheetSlots((req.params as { id: string }).id);
+    }
+    catch (err) {
+      return planError(err, reply);
+    }
   });
 
   app.get("/api/study/log", {

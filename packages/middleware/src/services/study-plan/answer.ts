@@ -73,3 +73,43 @@ export async function answerStudyQuestion(input: AnswerStudyQuestionInput, date:
     entries,
   });
 }
+
+/** `GET /api/study/sheets/:id/slots`: every answerable slot, with the working attempt's answer. */
+export interface StudySheetSlots {
+  questionSheetId: string;
+  title: string;
+  /** The attempt answers go into; null when the first answer will start one. */
+  answerSheetId: string | null;
+  /** True when the sheet already has a complete attempt (answering then returns 409). */
+  complete: boolean;
+  slots: {
+    id: string;
+    label: string;
+    text: string | null;
+    choices: string[] | null;
+    answer: string | null;
+  }[];
+}
+
+/** The slots of one sheet, for walking through it from the chat. 404 when the sheet doesn't exist. */
+export async function getStudySheetSlots(id: string): Promise<StudySheetSlots> {
+  const sheet = await getQuestionSheet(id);
+  if (!sheet) throw new StudyAnswerError("Question sheet not found", 404);
+  const attempt = workingAnswerSheet(sheet, await listAnswerSheets({
+    questionSheetId: sheet.id,
+  }));
+  const answers = new Map((attempt?.entries ?? []).map(entry => [entry.slotId, entry.value]));
+  return {
+    questionSheetId: sheet.id,
+    title: sheet.title,
+    answerSheetId: attempt?.id ?? null,
+    complete: attempt === undefined,
+    slots: questionSheetSlots(sheet).map(slot => ({
+      id: slot.id,
+      label: slot.label,
+      text: slot.text ?? null,
+      choices: slot.choices,
+      answer: answers.get(slot.id)?.trim() || null,
+    })),
+  };
+}

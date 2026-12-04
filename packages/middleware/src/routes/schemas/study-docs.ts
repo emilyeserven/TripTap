@@ -13,7 +13,7 @@ const strings = (description: string) => arr(description, {
 });
 
 const action = obj("A ready-made API call. Fill in `<placeholders>` in `body` and send it.", {
-  name: str("What it does, e.g. `markSectionDone`, `setContentStatus`, `logSession`, `answer`."),
+  name: str("What it does, e.g. `addToPlan`, `markDone`, `notToday`, `markSectionDone`, `logSession`, `answerSlot`."),
   method: str("HTTP method: GET, POST, PUT or PATCH."),
   path: str("Same-origin API path; prefix it with the response's `apiBaseUrl`."),
   body: obj("A filled-in example body (absent for GETs).", {}),
@@ -204,6 +204,11 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
       resourceId: str("Bookmark resource id, when any."),
       sectionId: str("Section id, when any."),
       done: bool("Whether it is done."),
+      url: str("Link to do it in TripTap."),
+      actions: {
+        ...actions,
+        description: "`markDone` and `notToday` (PATCH /api/study/plan/items/:id).",
+      },
     })),
     exclusions: obj("What the learner excluded from today's suggestions.", {
       mediaTypes: strings("Media types to avoid (e.g. `Book` when away from home)."),
@@ -332,5 +337,49 @@ export const advanceGoalDocs: DocResponsesConfig = {
     },
     400: validationError,
     409: errorResponse("`There is no main goal to advance.`"),
+  },
+};
+
+export const commitPlanDocs: DocResponsesConfig = {
+  docResponses: {
+    200: {
+      ...dailyOptions,
+      description: "Committed. The refreshed daily options, with the items in `lineup.items`.",
+    },
+    400: errorResponse("Malformed body, or `Unknown option ids: …` (fetch daily-options again)."),
+  },
+};
+
+export const updatePlanItemDocs: DocResponsesConfig = {
+  docResponses: {
+    200: {
+      ...dailyOptions,
+      description: "Updated. The refreshed daily options.",
+    },
+    400: errorResponse("Neither `done` nor `deferTo`, `deferTo` not after today, or deferring a daily task."),
+    404: errorResponse("`No item … in today's plan, daily tasks, scheduled tasks or carried-over items.`"),
+  },
+};
+
+export const sheetSlotsDocs: DocResponsesConfig = {
+  docResponses: {
+    200: obj("An exercise's slots.", {
+      questionSheetId: str("Question sheet id."),
+      title: str("Its title."),
+      answerSheetId: nullableStr("The attempt answers go into; null until the first answer starts one."),
+      complete: bool("True when it already has a complete attempt (answering returns 409)."),
+      slots: arr("Answerable slots, in order.", obj("One slot.", {
+        id: str("Slot id: send it as `slotId`."),
+        label: str("The slot's label, e.g. `3a`."),
+        text: nullableStr("The printed question text, when the slot has its own."),
+        choices: {
+          ...strings("Multiple-choice options, or null for free text."),
+          nullable: true,
+        },
+        answer: nullableStr("The answer already saved, or null."),
+      })),
+    }),
+    400: errorResponse("The id is not a UUID."),
+    404: errorResponse("`Question sheet not found`."),
   },
 };

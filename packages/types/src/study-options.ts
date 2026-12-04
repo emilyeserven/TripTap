@@ -19,6 +19,7 @@ import type { StartRecommendationInput, StartSuggestion } from "./start-plan.js"
 import type {
   DailyLineup,
   DailyTask,
+  LineupExclusions,
   LineupItem,
   LineupSessionType,
   ScheduledTask,
@@ -102,6 +103,17 @@ export interface StudyOptionResource {
   contentStatus: string | null;
   progress: { current: number;
     total: number; } | null;
+}
+
+/** One committed plan item, with a link and the calls to tick or defer it. */
+export interface StudyLineupItem extends LineupItem {
+  url: string;
+  actions: StudyAction[];
+}
+
+/** Today's committed plan as the LLM sees it. */
+export interface StudyLineup extends Omit<DailyLineup, "items"> {
+  items: StudyLineupItem[];
 }
 
 /** A grammar point on a goal. `title` is null when the id no longer names a point. */
@@ -226,8 +238,8 @@ export interface DailyStudyOptions {
   /** The ranked pool (top `limit`), excluding due sheets (those are in `fixed`). */
   options: StudyOption[];
   paths: StudyPath[];
-  /** What's already committed for today (empty when nothing is). */
-  lineup: DailyLineup;
+  /** What's already committed for today (empty when nothing is), each item with a link and its actions. */
+  lineup: StudyLineup;
   /** Machine-readable notes the LLM should mention (e.g. no goal set). */
   signals: { code: string;
     severity: "info" | "warn";
@@ -633,6 +645,21 @@ function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
       }];
     case "/question-sheets/$id":
       return [{
+        name: "getSlots",
+        method: "GET",
+        path: `/api/study/sheets/${encodeURIComponent(s.params?.id ?? "")}/slots`,
+        note: "Every answerable slot (id, label, text, choices) with the working attempt's current answer. Walk through them.",
+      }, {
+        name: "answerSlot",
+        method: "POST",
+        path: "/api/study/answer",
+        body: {
+          questionSheetId: s.params?.id ?? "",
+          slotId: "<slot id from getSlots>",
+          value: "<their answer>",
+        },
+        note: "One call per answered slot. Add feedback { correct, correction, … } only when they asked you to check it.",
+      }, {
         name: "getSheet",
         method: "GET",
         path: `/api/question-sheets/${encodeURIComponent(s.params?.id ?? "")}`,
@@ -671,8 +698,54 @@ function toOption(ctx: Context, s: StartSuggestion, rank: number): StudyOption {
       : null,
     grammar: grammarFor(ctx, s),
     sessionType: sessionTypeFor(s.to),
-    actions: actionsFor(ctx, s),
+    actions: [addToPlanAction(s.id), ...actionsFor(ctx, s)],
   };
+}
+
+/** Lock an option (or a carried-over item) into today's plan. */
+function addToPlanAction(id: string): StudyAction {
+  return {
+    name: "addToPlan",
+    method: "POST",
+    path: "/api/study/plan",
+    body: {
+      optionIds: [id],
+    },
+    note: "Once the learner picks it. Send several ids at once, in plan order, to commit the whole plan.",
+  };
+}
+
+/** The day after `date` (YYYY-MM-DD). */
+function nextDay(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Tick off, and (unless it recurs) defer, one plan item by id. */
+function planItemActions(ctx: Context, id: string, canDefer: boolean): StudyAction[] {
+  const path = `/api/study/plan/items/${encodeURIComponent(id)}`;
+  const actions: StudyAction[] = [{
+    name: "markDone",
+    method: "PATCH",
+    path,
+    body: {
+      done: true,
+    },
+    note: "When they did it (or their screenshot shows it). { done: false } unticks.",
+  }];
+  if (canDefer) {
+    actions.push({
+      name: "notToday",
+      method: "PATCH",
+      path,
+      body: {
+        deferTo: nextDay(ctx.input.date),
+      },
+      note: "\"Not today\": moves it to that day (any later YYYY-MM-DD). It comes back as carried over.",
+    });
+  }
+  return actions;
 }
 
 /** Pre-built bundles. Each is a suggestion the LLM may offer as-is, mix, or ignore. */
@@ -736,7 +809,7 @@ function questionOfTheDay(ctx: Context, queue: DailyQuestion[]): StudyQuestionOf
     actions: [{
       name: "answer",
       method: "POST",
-      path: "/api/study/daily-question/answer",
+      path: "/api/study/answer",
       body: {
         questionSheetId: q.sheet.id,
         slotId: q.slotId,
@@ -746,7 +819,7 @@ function questionOfTheDay(ctx: Context, queue: DailyQuestion[]): StudyQuestionOf
     }, {
       name: "answerWithCorrection",
       method: "POST",
-      path: "/api/study/daily-question/answer",
+      path: "/api/study/answer",
       body: {
         questionSheetId: q.sheet.id,
         slotId: q.slotId,
@@ -779,7 +852,7 @@ function dailyTaskItem(ctx: Context, task: DailyTask, doneIds: Set<string>): Stu
     title: task.label ?? resource?.title ?? task.resourceTitle,
     done: doneIds.has(task.id),
     url: studyUrl(ctx.input.baseUrl, "/start"),
-    actions: bookmarkActions({
+    actions: [...planItemActions(ctx, task.id, false), ...bookmarkActions({
       id: task.id,
       kind: "area",
       area: task.area,
@@ -787,7 +860,7 @@ function dailyTaskItem(ctx: Context, task: DailyTask, doneIds: Set<string>): Stu
       description: null,
       to: "/reading-sessions/new",
       resourceId: task.resourceId,
-    }),
+    })],
   };
 }
 
@@ -810,7 +883,7 @@ function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
     title,
     done: task.done,
     url,
-    actions: target.kind === "resource" && target.section
+    actions: [...planItemActions(ctx, task.id, true), ...(target.kind === "resource" && target.section
       ? bookmarkActions({
         id: task.id,
         kind: "area",
@@ -821,7 +894,7 @@ function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
         resourceId: target.resourceId,
         sectionId: target.section.id,
       })
-      : [],
+      : [])],
   };
 }
 
@@ -958,15 +1031,24 @@ function goalsBlock(ctx: Context, goals: LearnerGoal[]): Pick<DailyStudyOptions,
   };
 }
 
+/**
+ * The whole ranked pool (due sheets included) that option ids refer to, built with `exclusions`
+ * (default: today's). `POST /api/study/plan` resolves ids against this, so it must rank exactly like
+ * {@link buildDailyStudyOptions}.
+ */
+export function planPool(input: StudyOptionsInput, exclusions?: LineupExclusions): StartSuggestion[] {
+  return buildStartSuggestions({
+    ...input,
+    exclusions: exclusions ?? currentLineup(input).exclusions,
+    favoriteResourceIds: input.startSettings.favoriteResourceIds,
+  });
+}
+
 /** Build the whole LLM-facing day from already-gathered inputs. */
 export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): DailyStudyOptions {
   const ctx = contextFor(input);
   const lineup = currentLineup(input);
-  const suggestions = buildStartSuggestions({
-    ...input,
-    exclusions: lineup.exclusions,
-    favoriteResourceIds: input.startSettings.favoriteResourceIds,
-  });
+  const suggestions = planPool(input, lineup.exclusions);
   const all = suggestions.map((s, i) => toOption(ctx, s, i + 1));
   const dueSheets = all.filter(o => o.kind === "due-sheet");
   const options = all.filter(o => o.kind !== "due-sheet").slice(0, input.limit);
@@ -979,7 +1061,9 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
     questionOfTheDay: questionOfTheDay(ctx, queue),
     dailyTasks: settings.dailyTasks.map(task => dailyTaskItem(ctx, task, doneIds)),
     scheduledToday: settings.scheduledTasks.filter(t => t.date === input.date).map(t => scheduledItem(ctx, t)),
-    carriedOver: settings.deferred.filter(d => d.deferredTo <= input.date).map(d => fixedFromLineupItem(ctx, d)),
+    carriedOver: settings.deferred
+      .filter(d => d.deferredTo <= input.date)
+      .map(d => fixedFromLineupItem(ctx, d, [addToPlanAction(d.id), ...planItemActions(ctx, d.id, true)])),
   };
   const fixedMinutes = dueSheets.reduce((sum, o) => sum + o.estMinutes, 0)
     + (fixed.questionOfTheDay ? 3 : 0)
@@ -1033,7 +1117,14 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
     fixed,
     options,
     paths: buildStudyPaths(options, fixedMinutes),
-    lineup,
+    lineup: {
+      ...lineup,
+      items: lineup.items.map(item => ({
+        ...item,
+        url: studyUrl(input.baseUrl, item.to, item.params, item.search),
+        actions: planItemActions(ctx, item.id, true),
+      })),
+    },
     signals,
   };
 }
@@ -1052,7 +1143,7 @@ export interface UpdateStudySettingsInput {
   publicBaseUrl?: string | null;
 }
 
-/** Body of `POST /api/study/daily-question/answer`. */
+/** Body of `POST /api/study/answer`. */
 export interface AnswerStudyQuestionInput {
   questionSheetId: string;
   slotId: string;

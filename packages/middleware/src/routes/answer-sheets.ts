@@ -80,7 +80,7 @@ export async function answerSheetRoutes(app: FastifyInstance): Promise<void> {
     schema: {
       tags: ["answer-sheets"],
       summary: "Start an attempt at an exercise",
-      description: "To answer the Question of the day, prefer POST /api/study/daily-question/answer, which finds or starts the working attempt itself.",
+      description: "To answer an exercise slot (including the Question of the day), prefer POST /api/study/answer, which finds or starts the working attempt itself.",
       body: createAnswerSheetBody,
     },
     config: docs.create,

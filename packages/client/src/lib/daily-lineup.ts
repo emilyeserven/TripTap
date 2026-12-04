@@ -1,4 +1,3 @@
-import type { StartSuggestion } from "@/lib/start-recommendations";
 import type {
   DailyLineup,
   DeferredLineupItem,
@@ -56,42 +55,12 @@ export function availableDeferred(
   return deferred.filter(item => item.deferredTo <= today);
 }
 
-/** Set an item aside for `deferredTo` (resets its done state). */
-export function toDeferred(item: LineupItem, deferredTo: string): DeferredLineupItem {
-  return {
-    ...item,
-    done: false,
-    deferredTo,
-  };
-}
-
-/** Strip the deferral marker back to a plain, not-done lineup item (to re-add it to a day). */
-export function fromDeferred(item: DeferredLineupItem): LineupItem {
-  const {
-    deferredTo: _deferredTo, ...rest
-  } = item;
-  return {
-    ...rest,
-    done: false,
-  };
-}
-
-/** Snapshot a suggestion into a lineup entry (not yet done). */
-export function suggestionToLineupItem(suggestion: StartSuggestion): LineupItem {
-  return {
-    id: suggestion.id,
-    kind: suggestion.kind,
-    area: suggestion.area,
-    title: suggestion.title,
-    description: suggestion.description,
-    to: suggestion.to,
-    params: suggestion.params,
-    search: suggestion.search,
-    resourceId: suggestion.resourceId,
-    sectionId: suggestion.sectionId,
-    done: false,
-  };
-}
+// Shared with the LLM plan writes (types/src/study-plan-writes.ts), so both build items the same way.
+export {
+  fromDeferredItem as fromDeferred,
+  suggestionToPlanItem as suggestionToLineupItem,
+  toDeferredItem as toDeferred,
+} from "@sentence-bank/types";
 
 /** Fields a learner supplies when hand-building a lineup item (everything the ranker would otherwise fill). */
 export interface CustomLineupItemFields {
@@ -105,7 +74,7 @@ export interface CustomLineupItemFields {
 }
 
 /**
- * Build a learner-authored lineup entry. Unlike {@link suggestionToLineupItem}, there's no ranker
+ * Build a learner-authored lineup entry. Unlike `suggestionToLineupItem`, there's no ranker
  * suggestion to snapshot, so the id is minted fresh (`custom-<uuid>`) — never a `resource-`/`section-`
  * id that could collide with a reroll suggestion's dedupe.
  */

@@ -1,4 +1,4 @@
-import type { DailyStudyOptions } from "@sentence-bank/types";
+import type { DailyStudyOptions, StudyOptionsInput } from "@sentence-bank/types";
 
 import { buildDailyStudyOptions, calendarDateAt, normalizeBaseUrl } from "@sentence-bank/types";
 
@@ -43,7 +43,15 @@ async function bestEffort<T>(run: () => Promise<T>, fallback: T, failures: strin
   }
 }
 
-export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new Date()): Promise<DailyStudyOptions> {
+/**
+ * Everything the ranker and the goals block read, gathered in one go. Shared by the read
+ * (daily-options) and the plan commit, which must resolve option ids against the same pool.
+ */
+export async function gatherStudyInput(query: DailyOptionsQuery, now = new Date()): Promise<{
+  input: StudyOptionsInput;
+  failures: string[];
+  publicBaseUrlSet: boolean;
+}> {
   const failures: string[] = [];
   const [
     summary,
@@ -80,7 +88,7 @@ export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new D
     : [];
 
   const baseUrl = normalizeBaseUrl(studySettings.publicBaseUrl) || normalizeBaseUrl(query.fallbackBaseUrl);
-  const options = buildDailyStudyOptions({
+  const input: StudyOptionsInput = {
     date: query.date ?? calendarDateAt(now, query.tzOffsetMinutes),
     summary,
     profile,
@@ -101,9 +109,22 @@ export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new D
     grammarPoints: goalPoints,
     goalActivity,
     learningDay: query.date ?? localDateString(now, query.tzOffsetMinutes + profile.dayStartHour * 60),
-  }, now);
+  };
+  return {
+    input,
+    failures,
+    publicBaseUrlSet: Boolean(studySettings.publicBaseUrl),
+  };
+}
 
-  if (!studySettings.publicBaseUrl) {
+export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new Date()): Promise<DailyStudyOptions> {
+  const {
+    input, failures, publicBaseUrlSet,
+  } = await gatherStudyInput(query, now);
+  const baseUrl = input.baseUrl;
+  const options = buildDailyStudyOptions(input, now);
+
+  if (!publicBaseUrlSet) {
     options.signals = options.signals.filter(s => s.code !== "no-public-base-url");
     options.signals.push({
       code: "no-public-base-url",
