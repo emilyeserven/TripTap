@@ -50,6 +50,33 @@ import { writingRoutes } from "@/routes/writings";
 import { writingPromptRoutes } from "@/routes/writing-prompts";
 import { xpRoutes } from "@/routes/xp";
 
+/**
+ * The top of `/docs` and the OpenAPI `info.description`. External LLM agents read the served spec, so
+ * the ground rules they can't infer from the schemas live here; route-level rules sit in each route's
+ * `description`.
+ */
+const API_DESCRIPTION = [
+  "TripTap's API: a personal Japanese study workspace. The routes below are also used by external LLM agents.",
+  "",
+  "## For LLM agents",
+  "",
+  "- **Auth:** none. TripTap is only reachable on the learner's private network (Tailnet); send no token.",
+  "- **Format:** JSON in and out (`Content-Type: application/json`). Errors are `{ \"message\": \"…\" }`.",
+  "- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for "
+  + "the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and "
+  + "`GET /api/grammar/analyze-sentence` for grammar in a sentence.",
+  "- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not "
+  + "invent grammar points, readings, options or reasons that are not in a response.",
+  "- **Read freely; write only when the learner did the thing or asked.** Every route's description says what it changes.",
+  "- **Status codes:** 400 = the request is invalid (read the message and fix it; do not resend it unchanged). "
+  + "404 = the id does not exist. 409 = the action no longer applies. 502 = an upstream service (e.g. the Bookmarks "
+  + "app) failed or is unreachable; 503 = it is not configured or not ready yet. On 502/503, stop and tell the learner "
+  + "rather than trying other routes.",
+  "- **Unknown body fields are silently dropped**, not rejected: check the response to confirm a write did what you meant.",
+  "- **Never write to the Bookmarks app directly**, and never use its `PATCH /api/bookmarks/{id}`: it replaces whole "
+  + "property types and wipes data. Use TripTap's `/api/bookmarks/{id}/…` reading-state routes.",
+].join("\n");
+
 /** Build and configure the Fastify application (without starting it). */
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -74,6 +101,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       info: {
         title: "sentence-bank API",
         version: "0.1.0",
+        description: API_DESCRIPTION,
       },
       tags: [
         {
@@ -110,7 +138,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "grammar-analysis",
-          description: "Deterministic grammar-pattern parser; returns only vetted grammar points",
+          description: "Deterministic grammar-pattern parser; returns only vetted grammar points. Read-only: explain its "
+            + "output, never add to it.",
         },
         {
           name: "kanji",
@@ -230,7 +259,9 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "bookmarks",
-          description: "External bookmarks tag/taxonomy proxy",
+          description: "Proxy to the external Bookmarks app: tag/taxonomy lookups, and the reading-state routes "
+            + "(`/api/bookmarks/{id}/reading`, `…/sections`, `…/progress/{property}`, `…/choices/{property}`) that are "
+            + "the only safe way to record reading progress. Never write to the Bookmarks app directly.",
         },
         {
           name: "dictionary",
@@ -262,7 +293,7 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "study",
-          description: "LLM-facing daily study options, answers, and the call log",
+          description: "LLM-facing daily study options, answers, and the call log. Start with GET /api/study/daily-options.",
         },
       ],
     },

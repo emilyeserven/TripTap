@@ -25,6 +25,8 @@ const listQuery = {
     status: {
       type: "string",
       enum: GRAMMAR_POINT_STATUSES,
+      description: "`settled` = the learner's vetted list (use this by default); `new` = unreviewed AI-lesson points; "
+        + "`merged` / `dropped` = retired by the condensing pass. Omit for all.",
     },
   },
 } as const;
@@ -40,6 +42,9 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/grammar-points", {
     schema: {
       tags: ["grammar-points"],
+      summary: "List grammar points, optionally by status",
+      description: "Read-only. Use `?status=settled` for the learner's real, vetted grammar list; `new` points are AI "
+        + "suggestions that have not been reviewed and should not be presented as the learner's grammar.",
       querystring: listQuery,
     },
   }, async (req) => {
@@ -53,12 +58,19 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/grammar-points/condense/export", {
     schema: {
       tags: ["grammar-points"],
+      summary: "Export new points and their settled neighbours for the condensing pass",
+      description: "Input for the learner's condensing review (merge, keep or drop each `new` point). Read-only, but "
+        + "only part of that workflow: do not run it unless the learner asks.",
     },
   }, async () => exportForCondensing());
 
   app.post("/api/grammar-points/condense/apply", {
     schema: {
       tags: ["grammar-points"],
+      summary: "Apply condensing decisions (merge / keep / drop new points)",
+      description: "Writes. **Only when the learner explicitly asks**, normally from TripTap's own review screen. Only "
+        + "`new` points can be decided; a merge only adds examples, tag and Renshuu id to its target. Decisions that break "
+        + "these rules are skipped and reported, not applied.",
       body: applyCondenseJsonSchema,
     },
   }, async req => applyCondensing((req.body as ApplyCondenseInput).decisions));
@@ -66,6 +78,9 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/grammar-points/:id", {
     schema: {
       tags: ["grammar-points"],
+      summary: "One grammar point",
+      description: "Read-only. Use it for the details (summary, nuance, constructions, examples) behind a `grammarPointId` "
+        + "from analyze-sentence. 404 when it does not exist.",
       params: idParams,
     },
   }, async (req, reply) => {
@@ -77,6 +92,16 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   app.patch("/api/grammar-points/:id", {
     schema: {
       tags: ["grammar-points"],
+      summary: "Edit a grammar point (partial)",
+      description: "**Write only when the learner asks.** Send just the fields to change; the rest are kept. Arrays "
+        + "(`examples`, `constructions`, …) are replaced whole, so send the full list.\n\n"
+        + "- `status` may only be `settled`, `new` or `dropped`. `merged` is set only by the condensing pass (with "
+        + "`mergedIntoId`), so a PATCH to `merged` is a 400.\n"
+        + "- `{ \"ruleSlug\": \"te-shimau\" }` links the point to an analyzer rule (see GET /api/grammar/rules); "
+        + "`{ \"ruleSlug\": null }` unlinks it. A point shows up in analyze-sentence `matches` only when it is `settled` "
+        + "**and** linked.\n"
+        + "- `id`, `origin` and `aiLessonId` are fixed. Unknown fields are silently dropped, not rejected, so check the "
+        + "returned point to confirm the change. 404 when the point does not exist.",
       params: idParams,
       body: updateGrammarPointJsonSchema,
     },

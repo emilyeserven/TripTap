@@ -2,7 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "sentence-bank API",
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "description": "TripTap's API: a personal Japanese study workspace. The routes below are also used by external LLM agents.\n\n## For LLM agents\n\n- **Auth:** none. TripTap is only reachable on the learner's private network (Tailnet); send no token.\n- **Format:** JSON in and out (`Content-Type: application/json`). Errors are `{ \"message\": \"…\" }`.\n- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and `GET /api/grammar/analyze-sentence` for grammar in a sentence.\n- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not invent grammar points, readings, options or reasons that are not in a response.\n- **Read freely; write only when the learner did the thing or asked.** Every route's description says what it changes.\n- **Status codes:** 400 = the request is invalid (read the message and fix it; do not resend it unchanged). 404 = the id does not exist. 409 = the action no longer applies. 502 = an upstream service (e.g. the Bookmarks app) failed or is unreachable; 503 = it is not configured or not ready yet. On 502/503, stop and tell the learner rather than trying other routes.\n- **Unknown body fields are silently dropped**, not rejected: check the response to confirm a write did what you meant.\n- **Never write to the Bookmarks app directly**, and never use its `PATCH /api/bookmarks/{id}`: it replaces whole property types and wipes data. Use TripTap's `/api/bookmarks/{id}/…` reading-state routes."
   },
   "components": {
     "schemas": {
@@ -338,6 +339,7 @@
         "tags": [
           "bookmarks"
         ],
+        "description": "**Call this first**, before any write: it gives you the ids every write needs.\n\n- `sections`: a flat list in reading order. A child carries its tier-1 parent's id in `parentId` (null for a tier-1 entry); `propertyId` is the sections property it belongs to.\n- `nextUnread`: the first leaf that is not completed (and counts toward progress), or null when everything is done. Use it to answer \"where am I?\".\n- `progress[]`: numeric progress values. If `derived: true`, the value is computed from the sections: **do not PUT it**, mark sections instead.\n- `choices[]`: every choices value plus Content Status (`propertySlug: content-status`) even when unset, with its valid `options`.\n\nRead-only and safe to call any time. 404 when the bookmark does not exist; 502/503 when the Bookmarks app is down or not configured.",
         "parameters": [
           {
             "schema": {
@@ -346,7 +348,8 @@
             },
             "in": "path",
             "name": "id",
-            "required": true
+            "required": true,
+            "description": "The bookmark id (a bookmark resource id, e.g. `resource.id` from GET /api/study/daily-options)."
           }
         ],
         "responses": {
@@ -362,6 +365,7 @@
         "tags": [
           "bookmarks"
         ],
+        "description": "Marks one section, by its id from the GET.\n\n**Cascade:** completing a tier-1 section (a chapter) completes all of its children in the same step, so do not mark the children yourself.\n\n**`?propertyId`:** leave it out. Only if the Bookmarks app answers 400 because the section id is ambiguous (the bookmark has more than one sections property) retry with that section's `propertyId`.\n\nDerived progress (a `progress[]` entry with `derived: true`) updates itself from this; no separate progress call is needed.\n\n**Writes are safe to retry.** Every write sets a final value (it is not a toggle or an increment), so repeating the same call changes nothing, and each one answers with the refreshed reading state (the GET's shape): there is no need to GET again afterwards.\n\n**Errors** are JSON `{ \"message\": \"…\" }`. A 4xx from the Bookmarks app is passed through with its own status and message (e.g. 404 `Section not found: ch99`, 400 listing the valid options), so read the message and fix the request. **502** means the Bookmarks app is unreachable or failed and **503** means it is not configured: stop and tell the learner; do not retry in a loop or try another route.\n\n**Never call the Bookmarks app directly, and never use its whole-bookmark `PATCH /api/bookmarks/{id}`** (on the Bookmarks host, not TripTap): it replaces every sections/progress/choices value of a type and wipes data. These TripTap routes touch only what they name.",
         "requestBody": {
           "required": true,
           "content": {
@@ -372,10 +376,12 @@
                 "minProperties": 1,
                 "properties": {
                   "completed": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "true = done, false = not done. Completing a tier-1 section (a chapter) also completes all its children."
                   },
                   "isFavorite": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Star or unstar the section. Leave it out unless the learner asked."
                   }
                 }
               }
@@ -390,7 +396,8 @@
             },
             "in": "query",
             "name": "propertyId",
-            "required": false
+            "required": false,
+            "description": "Only needed when the bookmark has more than one sections property and the Bookmarks app answers 400 because the section id is ambiguous. Pass that section's `propertyId` from the GET. Omit it otherwise."
           },
           {
             "schema": {
@@ -408,7 +415,8 @@
             },
             "in": "path",
             "name": "sectionId",
-            "required": true
+            "required": true,
+            "description": "A `sections[].id` from GET /api/bookmarks/{id}/reading. Never guess it from a chapter name."
           }
         ],
         "responses": {
@@ -424,6 +432,7 @@
         "tags": [
           "bookmarks"
         ],
+        "description": "Bulk version of the single-section PATCH, for \"I read chapters 3 to 5\" or \"I'm up to section X\".\n\n- `{ \"upTo\": \"<section id>\" }`: everything from the start of the list through that section.\n- `{ \"ids\": [\"…\", \"…\"] }`: exactly those sections.\n\nSend exactly one of `ids` or `upTo`. `completed` defaults to true. All-or-nothing: if any id is unknown, nothing is written. The same cascade and `?propertyId` rules as the single-section PATCH apply.\n\n**Writes are safe to retry.** Every write sets a final value (it is not a toggle or an increment), so repeating the same call changes nothing, and each one answers with the refreshed reading state (the GET's shape): there is no need to GET again afterwards.\n\n**Errors** are JSON `{ \"message\": \"…\" }`. A 4xx from the Bookmarks app is passed through with its own status and message (e.g. 404 `Section not found: ch99`, 400 listing the valid options), so read the message and fix the request. **502** means the Bookmarks app is unreachable or failed and **503** means it is not configured: stop and tell the learner; do not retry in a loop or try another route.\n\n**Never call the Bookmarks app directly, and never use its whole-bookmark `PATCH /api/bookmarks/{id}`** (on the Bookmarks host, not TripTap): it replaces every sections/progress/choices value of a type and wipes data. These TripTap routes touch only what they name.",
         "requestBody": {
           "required": true,
           "content": {
@@ -436,6 +445,7 @@
                   "ids": {
                     "type": "array",
                     "minItems": 1,
+                    "description": "Exactly these section ids (from the GET). Send `ids` or `upTo`, never both.",
                     "items": {
                       "type": "string",
                       "minLength": 1
@@ -443,10 +453,12 @@
                   },
                   "upTo": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A section id: every section from the start of the list through this one (in GET order) is updated. Send `ids` or `upTo`, never both."
                   },
                   "completed": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Defaults to true. Send false to un-mark."
                   }
                 }
               }
@@ -461,7 +473,8 @@
             },
             "in": "query",
             "name": "propertyId",
-            "required": false
+            "required": false,
+            "description": "Only needed when the bookmark has more than one sections property and the Bookmarks app answers 400 because the section id is ambiguous. Pass that section's `propertyId` from the GET. Omit it otherwise."
           },
           {
             "schema": {
@@ -470,7 +483,8 @@
             },
             "in": "path",
             "name": "id",
-            "required": true
+            "required": true,
+            "description": "The bookmark id (a bookmark resource id, e.g. `resource.id` from GET /api/study/daily-options)."
           }
         ],
         "responses": {
@@ -486,6 +500,7 @@
         "tags": [
           "bookmarks"
         ],
+        "description": "Sets one numeric progress value, e.g. the page the learner reached. `{property}` is the entry's `propertySlug` (or `propertyId`) from the GET's `progress[]`.\n\n**Check `derived` first.** When that entry has `derived: true`, its value is computed from the sections and this call returns **400**: mark sections with the section PATCH routes instead.\n\n`current` is an absolute value, not an increment. `total` is optional and keeps the stored total when omitted.\n\n**Writes are safe to retry.** Every write sets a final value (it is not a toggle or an increment), so repeating the same call changes nothing, and each one answers with the refreshed reading state (the GET's shape): there is no need to GET again afterwards.\n\n**Errors** are JSON `{ \"message\": \"…\" }`. A 4xx from the Bookmarks app is passed through with its own status and message (e.g. 404 `Section not found: ch99`, 400 listing the valid options), so read the message and fix the request. **502** means the Bookmarks app is unreachable or failed and **503** means it is not configured: stop and tell the learner; do not retry in a loop or try another route.\n\n**Never call the Bookmarks app directly, and never use its whole-bookmark `PATCH /api/bookmarks/{id}`** (on the Bookmarks host, not TripTap): it replaces every sections/progress/choices value of a type and wipes data. These TripTap routes touch only what they name.",
         "requestBody": {
           "required": true,
           "content": {
@@ -499,11 +514,13 @@
                 "properties": {
                   "current": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "description": "The new absolute value (e.g. page 120), not an increment."
                   },
                   "total": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "description": "Optional; defaults to the stored total. Send it only when the total is unknown or changed."
                   }
                 }
               }
@@ -528,7 +545,7 @@
             "in": "path",
             "name": "property",
             "required": true,
-            "description": "Custom property id or slug, e.g. content-status"
+            "description": "The property's `propertySlug` (preferred) or `propertyId`, copied from GET /api/bookmarks/{id}/reading. Do not assume a slug such as `progress`: read it from the GET."
           }
         ],
         "responses": {
@@ -544,6 +561,7 @@
         "tags": [
           "bookmarks"
         ],
+        "description": "Replaces the values of one choices property, most often Content Status: `PUT /api/bookmarks/{id}/choices/content-status` with `{ \"values\": [\"reading\"] }`.\n\n**Use only options the GET lists** in that property's `choices[].options` (match by `value` or `label`). An unknown option gets a 400 whose message lists the valid ones; correct it from that list rather than guessing again. `[]` clears the property. Only change Content Status when the learner's progress clearly calls for it (e.g. they finished the book) or they ask.\n\n**Writes are safe to retry.** Every write sets a final value (it is not a toggle or an increment), so repeating the same call changes nothing, and each one answers with the refreshed reading state (the GET's shape): there is no need to GET again afterwards.\n\n**Errors** are JSON `{ \"message\": \"…\" }`. A 4xx from the Bookmarks app is passed through with its own status and message (e.g. 404 `Section not found: ch99`, 400 listing the valid options), so read the message and fix the request. **502** means the Bookmarks app is unreachable or failed and **503** means it is not configured: stop and tell the learner; do not retry in a loop or try another route.\n\n**Never call the Bookmarks app directly, and never use its whole-bookmark `PATCH /api/bookmarks/{id}`** (on the Bookmarks host, not TripTap): it replaces every sections/progress/choices value of a type and wipes data. These TripTap routes touch only what they name.",
         "requestBody": {
           "required": true,
           "content": {
@@ -557,6 +575,7 @@
                 "properties": {
                   "values": {
                     "type": "array",
+                    "description": "The complete new value list (it replaces the current values of this one property). Each entry must be a `value` or `label` from that property's `choices[].options` in the GET. `[]` clears it.",
                     "items": {
                       "type": "string",
                       "minLength": 1
@@ -585,7 +604,7 @@
             "in": "path",
             "name": "property",
             "required": true,
-            "description": "Custom property id or slug, e.g. content-status"
+            "description": "The property's `propertySlug` (preferred) or `propertyId`, copied from GET /api/bookmarks/{id}/reading. Do not assume a slug such as `progress`: read it from the GET."
           }
         ],
         "responses": {
@@ -601,6 +620,7 @@
         "tags": [
           "study"
         ],
+        "description": "**The starting point for planning a study day.** Read-only; call it once per conversation (or after a write) rather than browsing other endpoints. TripTap is the engine: it has already ranked, filtered and explained every item. Your job is to present and narrow the choice, not to re-rank or invent items.\n\n- `status`: today's XP, the daily XP goal, streak, XP per learning area, and `lowestArea` (the most neglected one).\n- `goals`: the learner's main goal and sub-goals. They are deliberately **not** merged into `options`: match options to goals yourself, and if `goalStatus.noGoal` is true, suggest setting one.\n- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, soonest first) that do not yet have a complete attempt dated on or before the due date; `questionOfTheDay` is the next exercise question to ask (null when the queue is empty); `dailyTasks`, `scheduledToday` and `carriedOver` carry a `done` flag.\n- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has structured `reasons` (`code` + `detail`; quote the detail rather than inventing a reason), an `estMinutes` guess, an absolute `url` to do it in TripTap, and `actions`.\n- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.\n- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.\n- `signals`: machine-readable notes to mention (e.g. no goal set).\n\n**`actions` are ready-made calls.** Each has `method`, `path` (prefix it with `apiBaseUrl`), an example `body` and a `note` on when to use it. Replace `<placeholders>` in the body and send it as is; do not search the API for another way. Writes (marking a section done, setting Content Status, logging a session, answering) happen only after the learner did the thing or asked you to.\n\n`url` and `apiBaseUrl` come from the `study.publicBaseUrl` setting; when it is unset they fall back to the forwarded host, or are relative.",
         "parameters": [
           {
             "schema": {
@@ -621,7 +641,8 @@
             },
             "in": "query",
             "name": "date",
-            "required": false
+            "required": false,
+            "description": "YYYY-MM-DD to plan for. Omit it for today in the caller's time zone (from `tzOffsetMinutes`)."
           },
           {
             "schema": {
@@ -632,7 +653,8 @@
             },
             "in": "query",
             "name": "limit",
-            "required": false
+            "required": false,
+            "description": "How many ranked `options` to return. Fixed items (due sheets, question of the day, tasks) are not counted."
           }
         ],
         "responses": {
@@ -648,6 +670,7 @@
         "tags": [
           "study"
         ],
+        "description": "Saves the learner's answer to the Question of the Day. Use the `answer` / `answerWithCorrection` actions from `fixed.questionOfTheDay` in GET /api/study/daily-options; they are pre-filled with the ids.\n\nThe answer goes into the sheet's working (incomplete) attempt, which is started on the first answer. Answering the same slot again overwrites that slot's answer. Returns the saved attempt (answer sheet).\n\n- **404**: the question sheet does not exist, or `slotId` is not on it.\n- **409**: the sheet already has a complete attempt; there is nothing left to answer. Fetch daily-options again for the next question.\n- **400**: malformed body (e.g. missing `value`, or a `questionSheetId` that is not a UUID).\n\nOnly include `feedback` when the learner asked for it. `correct` is required inside it; the other fields are optional.",
         "requestBody": {
           "required": true,
           "content": {
@@ -663,18 +686,22 @@
                 "properties": {
                   "questionSheetId": {
                     "type": "string",
-                    "format": "uuid"
+                    "format": "uuid",
+                    "description": "`fixed.questionOfTheDay.questionSheetId` from GET /api/study/daily-options."
                   },
                   "slotId": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "`fixed.questionOfTheDay.slotId`. Copy it; do not build one."
                   },
                   "value": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "The learner's own answer, verbatim. Never your answer, and never a corrected version."
                   },
                   "feedback": {
                     "type": "object",
+                    "description": "Only when the learner asked you to check the answer. Stored as the answer's correction, which the learner reviews in TripTap like any other correction. Omit it to save the bare answer.",
                     "required": [
                       "correct"
                     ],
@@ -741,6 +768,7 @@
         "tags": [
           "study"
         ],
+        "description": "Every `/api/study/*` call and bookmark reading-state write-back, with request and response bodies, kept 30 days. For debugging what an agent did; agents do not need to read it.",
         "parameters": [
           {
             "schema": {
@@ -8429,9 +8457,11 @@
     },
     "/api/grammar-points": {
       "get": {
+        "summary": "List grammar points, optionally by status",
         "tags": [
           "grammar-points"
         ],
+        "description": "Read-only. Use `?status=settled` for the learner's real, vetted grammar list; `new` points are AI suggestions that have not been reviewed and should not be presented as the learner's grammar.",
         "parameters": [
           {
             "schema": {
@@ -8445,7 +8475,8 @@
             },
             "in": "query",
             "name": "status",
-            "required": false
+            "required": false,
+            "description": "`settled` = the learner's vetted list (use this by default); `new` = unreviewed AI-lesson points; `merged` / `dropped` = retired by the condensing pass. Omit for all."
           }
         ],
         "responses": {
@@ -8457,9 +8488,11 @@
     },
     "/api/grammar-points/condense/export": {
       "get": {
+        "summary": "Export new points and their settled neighbours for the condensing pass",
         "tags": [
           "grammar-points"
         ],
+        "description": "Input for the learner's condensing review (merge, keep or drop each `new` point). Read-only, but only part of that workflow: do not run it unless the learner asks.",
         "responses": {
           "200": {
             "description": "Default Response"
@@ -8469,9 +8502,11 @@
     },
     "/api/grammar-points/condense/apply": {
       "post": {
+        "summary": "Apply condensing decisions (merge / keep / drop new points)",
         "tags": [
           "grammar-points"
         ],
+        "description": "Writes. **Only when the learner explicitly asks**, normally from TripTap's own review screen. Only `new` points can be decided; a merge only adds examples, tag and Renshuu id to its target. Decisions that break these rules are skipped and reported, not applied.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8548,9 +8583,11 @@
     },
     "/api/grammar-points/{id}": {
       "get": {
+        "summary": "One grammar point",
         "tags": [
           "grammar-points"
         ],
+        "description": "Read-only. Use it for the details (summary, nuance, constructions, examples) behind a `grammarPointId` from analyze-sentence. 404 when it does not exist.",
         "parameters": [
           {
             "schema": {
@@ -8569,9 +8606,11 @@
         }
       },
       "patch": {
+        "summary": "Edit a grammar point (partial)",
         "tags": [
           "grammar-points"
         ],
+        "description": "**Write only when the learner asks.** Send just the fields to change; the rest are kept. Arrays (`examples`, `constructions`, …) are replaced whole, so send the full list.\n\n- `status` may only be `settled`, `new` or `dropped`. `merged` is set only by the condensing pass (with `mergedIntoId`), so a PATCH to `merged` is a 400.\n- `{ \"ruleSlug\": \"te-shimau\" }` links the point to an analyzer rule (see GET /api/grammar/rules); `{ \"ruleSlug\": null }` unlinks it. A point shows up in analyze-sentence `matches` only when it is `settled` **and** linked.\n- `id`, `origin` and `aiLessonId` are fixed. Unknown fields are silently dropped, not rejected, so check the returned point to confirm the change. 404 when the point does not exist.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8933,9 +8972,11 @@
     },
     "/api/grammar/analyze-sentence": {
       "get": {
+        "summary": "Find the learner's vetted grammar points in a sentence (query-string form)",
         "tags": [
           "grammar-analysis"
         ],
+        "description": "Deterministic grammar analysis: tokenizes the sentence, matches code-reviewed rules, and reports which of the learner's grammar points it found, where, and why. **TripTap is the engine and you are the presenter:** explain what is in the response; never add grammar points, readings or JLPT levels that are not in it.\n\n- `matches[]`: **only grammar points that are `settled` and linked to an analyzer rule** (`ruleSlug`). Each has a `span`, a `tokenRange`, and `readings` best first, with `confidence` (0–1; readings of one span sum to at most 1), `evidence` (the features and token indexes behind it: base your explanation on these) and optional `jlpt` / `renshuuGrammarId` lookup info. `parentMatchIndex` is set when a match sits inside another one.\n- **`ambiguous: true`** means the top two readings are within 0.25 of each other: present every reading with its confidence rather than silently picking one.\n- `unrecognized[]`: spans a rule caught that are not in the learner's vetted list. `reason: \"point-not-vetted\"` means a rule fired but no settled point is linked to it (`ruleSlug` names the rule); `reason: \"no-rule\"` means it looks grammatical but no rule covers it. Mention these as \"not in your grammar list yet\", never as confirmed grammar points.\n- `tokens[]`: surface, lemma, katakana reading, coarse `pos`, conjugation; `engine.rulesVersion` changes whenever the rules or the vetted points change.\n\nRead-only. **400**: empty, blank or over-long `sentence`. **503**: the tokenizer is not ready (it loads on first use); retry after a few seconds.",
         "parameters": [
           {
             "schema": {
@@ -8946,7 +8987,8 @@
             },
             "in": "query",
             "name": "sentence",
-            "required": true
+            "required": true,
+            "description": "One Japanese sentence. It is NFKC-normalized, and every offset in the response indexes the normalized `sentence`."
           },
           {
             "schema": {
@@ -8955,7 +8997,8 @@
             },
             "in": "query",
             "name": "context",
-            "required": false
+            "required": false,
+            "description": "Optional preceding sentence(s). Accepted but not used by the current rules."
           },
           {
             "schema": {
@@ -8965,7 +9008,8 @@
             },
             "in": "query",
             "name": "minConfidence",
-            "required": false
+            "required": false,
+            "description": "Drop readings below this confidence (default 0.15)."
           }
         ],
         "responses": {
@@ -8975,9 +9019,11 @@
         }
       },
       "post": {
+        "summary": "Find the learner's vetted grammar points in a sentence (JSON-body form, for long sentences)",
         "tags": [
           "grammar-analysis"
         ],
+        "description": "Same as the GET, with the input as a JSON body. Prefer it for long sentences.\n\nDeterministic grammar analysis: tokenizes the sentence, matches code-reviewed rules, and reports which of the learner's grammar points it found, where, and why. **TripTap is the engine and you are the presenter:** explain what is in the response; never add grammar points, readings or JLPT levels that are not in it.\n\n- `matches[]`: **only grammar points that are `settled` and linked to an analyzer rule** (`ruleSlug`). Each has a `span`, a `tokenRange`, and `readings` best first, with `confidence` (0–1; readings of one span sum to at most 1), `evidence` (the features and token indexes behind it: base your explanation on these) and optional `jlpt` / `renshuuGrammarId` lookup info. `parentMatchIndex` is set when a match sits inside another one.\n- **`ambiguous: true`** means the top two readings are within 0.25 of each other: present every reading with its confidence rather than silently picking one.\n- `unrecognized[]`: spans a rule caught that are not in the learner's vetted list. `reason: \"point-not-vetted\"` means a rule fired but no settled point is linked to it (`ruleSlug` names the rule); `reason: \"no-rule\"` means it looks grammatical but no rule covers it. Mention these as \"not in your grammar list yet\", never as confirmed grammar points.\n- `tokens[]`: surface, lemma, katakana reading, coarse `pos`, conjugation; `engine.rulesVersion` changes whenever the rules or the vetted points change.\n\nRead-only. **400**: empty, blank or over-long `sentence`. **503**: the tokenizer is not ready (it loads on first use); retry after a few seconds.",
         "requestBody": {
           "required": true,
           "content": {
@@ -8992,16 +9038,19 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 500,
-                    "pattern": "\\S"
+                    "pattern": "\\S",
+                    "description": "One Japanese sentence. It is NFKC-normalized, and every offset in the response indexes the normalized `sentence`."
                   },
                   "context": {
                     "type": "string",
-                    "maxLength": 2000
+                    "maxLength": 2000,
+                    "description": "Optional preceding sentence(s). Accepted but not used by the current rules."
                   },
                   "minConfidence": {
                     "type": "number",
                     "minimum": 0,
-                    "maximum": 1
+                    "maximum": 1,
+                    "description": "Drop readings below this confidence (default 0.15)."
                   }
                 },
                 "additionalProperties": false
@@ -9018,9 +9067,11 @@
     },
     "/api/grammar/rules": {
       "get": {
+        "summary": "Every analyzer rule, with the settled grammar points linked to it",
         "tags": [
           "grammar-analysis"
         ],
+        "description": "Read-only: `[{ slug, title, linkedPointIds[] }]`. A rule with no linked point reports its hits as `unrecognized` (`point-not-vetted`). Rules are code, so there is nothing to write here: a point is linked to a rule with `PATCH /api/grammar-points/{id}` `{ \"ruleSlug\": \"…\" }`, and only when the learner asks.",
         "responses": {
           "200": {
             "description": "Default Response"
@@ -9030,9 +9081,11 @@
     },
     "/api/grammar/rule-links/suggestions": {
       "get": {
+        "summary": "Proposed analyzer rule for each settled grammar point (proposals only)",
         "tags": [
           "grammar-analysis"
         ],
+        "description": "Read-only proposals: for each settled point, `{ pointId, title, nuance, currentSlug, suggestion, alternatives[], examplesChecked }`, where `suggestion` (null when no rule fits) and each alternative are `{ slug, title, score, reasons[], alsoLinkedTo[] }`. **Do not apply these yourself:** the learner reviews them in TripTap (Grammar → Link rules). Only if they explicitly ask, apply one with `PATCH /api/grammar-points/{id}` `{ \"ruleSlug\": \"…\" }`.",
         "responses": {
           "200": {
             "description": "Default Response"
@@ -15810,7 +15863,7 @@
     },
     {
       "name": "grammar-analysis",
-      "description": "Deterministic grammar-pattern parser; returns only vetted grammar points"
+      "description": "Deterministic grammar-pattern parser; returns only vetted grammar points. Read-only: explain its output, never add to it."
     },
     {
       "name": "kanji",
@@ -15930,7 +15983,7 @@
     },
     {
       "name": "bookmarks",
-      "description": "External bookmarks tag/taxonomy proxy"
+      "description": "Proxy to the external Bookmarks app: tag/taxonomy lookups, and the reading-state routes (`/api/bookmarks/{id}/reading`, `…/sections`, `…/progress/{property}`, `…/choices/{property}`) that are the only safe way to record reading progress. Never write to the Bookmarks app directly."
     },
     {
       "name": "dictionary",
@@ -15962,7 +16015,7 @@
     },
     {
       "name": "study",
-      "description": "LLM-facing daily study options, answers, and the call log"
+      "description": "LLM-facing daily study options, answers, and the call log. Start with GET /api/study/daily-options."
     }
   ]
 }

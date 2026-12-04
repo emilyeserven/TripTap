@@ -29,6 +29,7 @@ const idParams = {
     id: {
       type: "string",
       minLength: 1,
+      description: "The bookmark id (a bookmark resource id, e.g. `resource.id` from GET /api/study/daily-options).",
     },
   },
 } as const;
@@ -44,6 +45,7 @@ const sectionParams = {
     sectionId: {
       type: "string",
       minLength: 1,
+      description: "A `sections[].id` from GET /api/bookmarks/{id}/reading. Never guess it from a chapter name.",
     },
   },
 } as const;
@@ -59,7 +61,8 @@ const propertyParams = {
     property: {
       type: "string",
       minLength: 1,
-      description: "Custom property id or slug, e.g. content-status",
+      description: "The property's `propertySlug` (preferred) or `propertyId`, copied from GET /api/bookmarks/{id}/reading. "
+        + "Do not assume a slug such as `progress`: read it from the GET.",
     },
   },
 } as const;
@@ -71,6 +74,8 @@ const sectionQuery = {
     propertyId: {
       type: "string",
       minLength: 1,
+      description: "Only needed when the bookmark has more than one sections property and the Bookmarks app answers 400 "
+        + "because the section id is ambiguous. Pass that section's `propertyId` from the GET. Omit it otherwise.",
     },
   },
 } as const;
@@ -82,9 +87,11 @@ export const updateSectionBody = {
   properties: {
     completed: {
       type: "boolean",
+      description: "true = done, false = not done. Completing a tier-1 section (a chapter) also completes all its children.",
     },
     isFavorite: {
       type: "boolean",
+      description: "Star or unstar the section. Leave it out unless the learner asked.",
     },
   },
 } as const;
@@ -97,6 +104,7 @@ export const updateSectionsBody = {
     ids: {
       type: "array",
       minItems: 1,
+      description: "Exactly these section ids (from the GET). Send `ids` or `upTo`, never both.",
       items: {
         type: "string",
         minLength: 1,
@@ -105,9 +113,12 @@ export const updateSectionsBody = {
     upTo: {
       type: "string",
       minLength: 1,
+      description: "A section id: every section from the start of the list through this one (in GET order) is updated. "
+        + "Send `ids` or `upTo`, never both.",
     },
     completed: {
       type: "boolean",
+      description: "Defaults to true. Send false to un-mark.",
     },
   },
 } as const;
@@ -120,10 +131,12 @@ export const setProgressBody = {
     current: {
       type: "number",
       minimum: 0,
+      description: "The new absolute value (e.g. page 120), not an increment.",
     },
     total: {
       type: "number",
       minimum: 0,
+      description: "Optional; defaults to the stored total. Send it only when the total is unknown or changed.",
     },
   },
 } as const;
@@ -135,6 +148,8 @@ export const setChoicesBody = {
   properties: {
     values: {
       type: "array",
+      description: "The complete new value list (it replaces the current values of this one property). Each entry must "
+        + "be a `value` or `label` from that property's `choices[].options` in the GET. `[]` clears it.",
       items: {
         type: "string",
         minLength: 1,
@@ -142,6 +157,28 @@ export const setChoicesBody = {
     },
   },
 } as const;
+
+/**
+ * Agent guidance shared by every write route's OpenAPI description. An external LLM reads `/docs`, so
+ * the behaviour it can't infer from the schema (idempotency, pass-through errors, the destructive
+ * upstream PATCH) is spelled out here once.
+ */
+const WRITE_NOTES = [
+  "",
+  "",
+  "**Writes are safe to retry.** Every write sets a final value (it is not a toggle or an increment), so repeating "
+  + "the same call changes nothing, and each one answers with the refreshed reading state (the GET's shape): there is "
+  + "no need to GET again afterwards.",
+  "",
+  "**Errors** are JSON `{ \"message\": \"…\" }`. A 4xx from the Bookmarks app is passed through with its own status "
+  + "and message (e.g. 404 `Section not found: ch99`, 400 listing the valid options), so read the message and fix the "
+  + "request. **502** means the Bookmarks app is unreachable or failed and **503** means it is not configured: stop "
+  + "and tell the learner; do not retry in a loop or try another route.",
+  "",
+  "**Never call the Bookmarks app directly, and never use its whole-bookmark `PATCH /api/bookmarks/{id}`** (on the "
+  + "Bookmarks host, not TripTap): it replaces every sections/progress/choices value of a type and wipes data. These "
+  + "TripTap routes touch only what they name.",
+].join("\n");
 
 /** Run a proxy call, mapping a bookmarks-app rejection to its own status and other failures to 502/503. */
 async function proxied<T>(reply: FastifyReply, run: () => Promise<T>): Promise<T | FastifyReply> {
@@ -163,6 +200,16 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
     schema: {
       tags: ["bookmarks"],
       summary: "A bookmark's sections, next unread section, progress and Content Status",
+      description: "**Call this first**, before any write: it gives you the ids every write needs.\n\n"
+        + "- `sections`: a flat list in reading order. A child carries its tier-1 parent's id in `parentId` (null for a tier-1 entry); "
+        + "`propertyId` is the sections property it belongs to.\n"
+        + "- `nextUnread`: the first leaf that is not completed (and counts toward progress), or null when everything is done. "
+        + "Use it to answer \"where am I?\".\n"
+        + "- `progress[]`: numeric progress values. If `derived: true`, the value is computed from the sections: "
+        + "**do not PUT it**, mark sections instead.\n"
+        + "- `choices[]`: every choices value plus Content Status (`propertySlug: content-status`) even when unset, "
+        + "with its valid `options`.\n\n"
+        + "Read-only and safe to call any time. 404 when the bookmark does not exist; 502/503 when the Bookmarks app is down or not configured.",
       params: idParams,
     },
   }, async (req, reply) => {
@@ -176,6 +223,12 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
     schema: {
       tags: ["bookmarks"],
       summary: "Mark one section done/undone (a chapter cascades to its parts)",
+      description: "Marks one section, by its id from the GET.\n\n"
+        + "**Cascade:** completing a tier-1 section (a chapter) completes all of its children in the same step, so do not mark the children yourself.\n\n"
+        + "**`?propertyId`:** leave it out. Only if the Bookmarks app answers 400 because the section id is ambiguous "
+        + "(the bookmark has more than one sections property) retry with that section's `propertyId`.\n\n"
+        + "Derived progress (a `progress[]` entry with `derived: true`) updates itself from this; no separate progress call is needed."
+        + WRITE_NOTES,
       params: sectionParams,
       querystring: sectionQuery,
       body: updateSectionBody,
@@ -195,6 +248,12 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
     schema: {
       tags: ["bookmarks"],
       summary: "Mark several sections done: { ids } or { upTo }",
+      description: "Bulk version of the single-section PATCH, for \"I read chapters 3 to 5\" or \"I'm up to section X\".\n\n"
+        + "- `{ \"upTo\": \"<section id>\" }`: everything from the start of the list through that section.\n"
+        + "- `{ \"ids\": [\"…\", \"…\"] }`: exactly those sections.\n\n"
+        + "Send exactly one of `ids` or `upTo`. `completed` defaults to true. All-or-nothing: if any id is unknown, nothing is written. "
+        + "The same cascade and `?propertyId` rules as the single-section PATCH apply."
+        + WRITE_NOTES,
       params: idParams,
       querystring: sectionQuery,
       body: updateSectionsBody,
@@ -213,6 +272,12 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
     schema: {
       tags: ["bookmarks"],
       summary: "Set one progress value",
+      description: "Sets one numeric progress value, e.g. the page the learner reached. `{property}` is the entry's "
+        + "`propertySlug` (or `propertyId`) from the GET's `progress[]`.\n\n"
+        + "**Check `derived` first.** When that entry has `derived: true`, its value is computed from the sections and this call "
+        + "returns **400**: mark sections with the section PATCH routes instead.\n\n"
+        + "`current` is an absolute value, not an increment. `total` is optional and keeps the stored total when omitted."
+        + WRITE_NOTES,
       params: propertyParams,
       body: setProgressBody,
     },
@@ -228,6 +293,12 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
     schema: {
       tags: ["bookmarks"],
       summary: "Set one choices value (e.g. content-status), by option label or slug",
+      description: "Replaces the values of one choices property, most often Content Status: "
+        + "`PUT /api/bookmarks/{id}/choices/content-status` with `{ \"values\": [\"reading\"] }`.\n\n"
+        + "**Use only options the GET lists** in that property's `choices[].options` (match by `value` or `label`). "
+        + "An unknown option gets a 400 whose message lists the valid ones; correct it from that list rather than guessing again. "
+        + "`[]` clears the property. Only change Content Status when the learner's progress clearly calls for it (e.g. they finished the book) or they ask."
+        + WRITE_NOTES,
       params: propertyParams,
       body: setChoicesBody,
     },

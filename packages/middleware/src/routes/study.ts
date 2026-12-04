@@ -29,12 +29,14 @@ const dailyOptionsQuery = {
     date: {
       type: "string",
       pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+      description: "YYYY-MM-DD to plan for. Omit it for today in the caller's time zone (from `tzOffsetMinutes`).",
     },
     limit: {
       type: "integer",
       minimum: 1,
       maximum: 100,
       default: 20,
+      description: "How many ranked `options` to return. Fixed items (due sheets, question of the day, tasks) are not counted.",
     },
   },
 } as const;
@@ -47,17 +49,22 @@ export const answerBody = {
     questionSheetId: {
       type: "string",
       format: "uuid",
+      description: "`fixed.questionOfTheDay.questionSheetId` from GET /api/study/daily-options.",
     },
     slotId: {
       type: "string",
       minLength: 1,
+      description: "`fixed.questionOfTheDay.slotId`. Copy it; do not build one.",
     },
     value: {
       type: "string",
       minLength: 1,
+      description: "The learner's own answer, verbatim. Never your answer, and never a corrected version.",
     },
     feedback: {
       type: "object",
+      description: "Only when the learner asked you to check the answer. Stored as the answer's correction, which the "
+        + "learner reviews in TripTap like any other correction. Omit it to save the bare answer.",
       required: ["correct"],
       additionalProperties: false,
       properties: {
@@ -161,6 +168,33 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
     schema: {
       tags: ["study"],
       summary: "Everything an LLM needs to propose today's study: status, goals, fixed items, ranked options, paths",
+      description: [
+        "**The starting point for planning a study day.** Read-only; call it once per conversation (or after a write) "
+        + "rather than browsing other endpoints. TripTap is the engine: it has already ranked, filtered and explained "
+        + "every item. Your job is to present and narrow the choice, not to re-rank or invent items.",
+        "",
+        "- `status`: today's XP, the daily XP goal, streak, XP per learning area, and `lowestArea` (the most neglected one).",
+        "- `goals`: the learner's main goal and sub-goals. They are deliberately **not** merged into `options`: match "
+        + "options to goals yourself, and if `goalStatus.noGoal` is true, suggest setting one.",
+        "- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, "
+        + "soonest first) that do not yet have a complete attempt dated on or before the due date; `questionOfTheDay` is the "
+        + "next exercise question to ask (null when the queue is empty); `dailyTasks`, `scheduledToday` and `carriedOver` "
+        + "carry a `done` flag.",
+        "- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has "
+        + "structured `reasons` (`code` + `detail`; quote the detail rather than inventing a reason), an `estMinutes` "
+        + "guess, an absolute `url` to do it in TripTap, and `actions`.",
+        "- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.",
+        "- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.",
+        "- `signals`: machine-readable notes to mention (e.g. no goal set).",
+        "",
+        "**`actions` are ready-made calls.** Each has `method`, `path` (prefix it with `apiBaseUrl`), an example `body` and "
+        + "a `note` on when to use it. Replace `<placeholders>` in the body and send it as is; do not search the API for "
+        + "another way. Writes (marking a section done, setting Content Status, logging a session, answering) happen only "
+        + "after the learner did the thing or asked you to.",
+        "",
+        "`url` and `apiBaseUrl` come from the `study.publicBaseUrl` setting; when it is unset they fall back to the "
+        + "forwarded host, or are relative.",
+      ].join("\n"),
       querystring: dailyOptionsQuery,
     },
   }, async (req) => {
@@ -177,6 +211,19 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
     schema: {
       tags: ["study"],
       summary: "Save an answer (and optional feedback as its correction) into the sheet's working attempt",
+      description: [
+        "Saves the learner's answer to the Question of the Day. Use the `answer` / `answerWithCorrection` actions from "
+        + "`fixed.questionOfTheDay` in GET /api/study/daily-options; they are pre-filled with the ids.",
+        "",
+        "The answer goes into the sheet's working (incomplete) attempt, which is started on the first answer. Answering "
+        + "the same slot again overwrites that slot's answer. Returns the saved attempt (answer sheet).",
+        "",
+        "- **404**: the question sheet does not exist, or `slotId` is not on it.",
+        "- **409**: the sheet already has a complete attempt; there is nothing left to answer. Fetch daily-options again for the next question.",
+        "- **400**: malformed body (e.g. missing `value`, or a `questionSheetId` that is not a UUID).",
+        "",
+        "Only include `feedback` when the learner asked for it. `correct` is required inside it; the other fields are optional.",
+      ].join("\n"),
       querystring: answerQuery,
       body: answerBody,
     },
@@ -201,6 +248,8 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
     schema: {
       tags: ["study"],
       summary: "The LLM call log, newest first",
+      description: "Every `/api/study/*` call and bookmark reading-state write-back, with request and response bodies, kept "
+        + "30 days. For debugging what an agent did; agents do not need to read it.",
       querystring: logQuery,
     },
   }, async (req) => {
