@@ -1,11 +1,14 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { AnswerStudyQuestionInput, UpdateStudySettingsInput } from "@sentence-bank/types";
+import type { AnswerStudyQuestionInput, SetStudyGoalsInput, UpdateStudySettingsInput } from "@sentence-bank/types";
 
 import { calendarDateAt } from "@sentence-bank/types";
 
+import { goalResourceSchema } from "@/routes/settings";
 import {
+  advanceGoalDocs,
   answerDocs,
   dailyOptionsDocs,
+  setGoalsDocs,
   studyLogDocs,
   studySettingsDocs,
   updateStudySettingsDocs,
@@ -13,6 +16,7 @@ import {
 import { getStudySettings, updateStudySettings } from "@/services/settings";
 import { getDailyStudyOptions } from "@/services/study-plan";
 import { StudyAnswerError, answerStudyQuestion } from "@/services/study-plan/answer";
+import { advanceStudyGoal, setStudyGoals, StudyGoalsError } from "@/services/study-plan/goals";
 import { isLoggedStudyPath, listStudyCalls, parsePayload, recordStudyCall } from "@/services/study-plan/log";
 
 /**
@@ -103,6 +107,69 @@ const answerQuery = {
   },
 } as const;
 
+const goalsQuery = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    tzOffsetMinutes,
+    limit: dailyOptionsQuery.properties.limit,
+  },
+} as const;
+
+const studyGoalSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title"],
+  properties: {
+    id: {
+      type: "string",
+      description: "Keep an existing goal's id (from daily-options `goals`); omit it for a new goal.",
+    },
+    title: {
+      type: "string",
+      minLength: 1,
+      description: "Long-term and concrete, e.g. `Finish Genki II chapter 15`.",
+    },
+    notes: {
+      type: ["string", "null"],
+    },
+    learningAreas: {
+      type: "array",
+      items: {
+        type: "string",
+        enum: ["Speaking", "Listening", "Reading", "Writing", "Grammar", "Vocabulary"],
+      },
+    },
+    grammarPointIds: {
+      type: "array",
+      items: {
+        type: "string",
+      },
+      description: "Grammar point ids from `GET /api/grammar-points?status=settled&q=`. Unknown ids are refused.",
+    },
+    resources: {
+      type: "array",
+      items: goalResourceSchema,
+      description: "Bookmark resources the goal works through, optionally narrowed to sections "
+        + "(ids from `GET /api/bookmarks/:id/reading`).",
+    },
+  },
+} as const;
+
+const setGoalsBody = {
+  type: "object",
+  required: ["goals"],
+  additionalProperties: false,
+  properties: {
+    goals: {
+      type: "array",
+      maxItems: 3,
+      items: studyGoalSchema,
+      description: "The whole ordered list: the first is the main goal, the rest are sub goals. An empty list clears them.",
+    },
+  },
+} as const;
+
 const logQuery = {
   type: "object",
   additionalProperties: false,
@@ -182,8 +249,11 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "every item. Your job is to present and narrow the choice, not to re-rank or invent items.",
         "",
         "- `status`: today's XP, the daily XP goal, streak, XP per learning area, and `lowestArea` (the most neglected one).",
-        "- `goals`: the learner's main goal and sub-goals. They are deliberately **not** merged into `options`: match "
-        + "options to goals yourself, and if `goalStatus.noGoal` is true, suggest setting one.",
+        "- `goals`: the learner's main goal and sub goals, each with its grammar points and attached resources and "
+        + "sections (with completion). They are deliberately **not** merged into `options`: match options to goals "
+        + "yourself. `goals.actions` sets, advances and searches. `goalStatus`: if `noGoal`, suggest setting one; "
+        + "`streakDays` counts days in a row with progress on the main goal, and at `streakReached` (5) ask whether it's "
+        + "done and offer to advance to `next`.",
         "- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, "
         + "soonest first) that have no attempt at all: any attempt, finished or not, dated or not, drops a sheet out; `questionOfTheDay` is the "
         + "next exercise question to ask (null when the queue is empty); `dailyTasks`, `scheduledToday` and `carriedOver` "
@@ -193,7 +263,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "guess, an absolute `url` to do it in TripTap, and `actions`.",
         "- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.",
         "- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.",
-        "- `signals`: machine-readable notes to mention (e.g. no goal set).",
+        "- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak).",
         "",
         "**`actions` are ready-made calls.** Each has `method`, `path` (prefix it with `apiBaseUrl`), an example `body` and "
         + "a `note` on when to use it. Replace `<placeholders>` in the body and send it as is; do not search the API for "
@@ -252,6 +322,76 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
       }
       throw err;
     }
+  });
+
+  /** Re-read the day after a goals write, so the caller gets the refreshed `goals` and `goalStatus`. */
+  const refreshedOptions = (req: FastifyRequest) => {
+    const query = req.query as { tzOffsetMinutes: number;
+      limit: number; };
+    return getDailyStudyOptions({
+      ...query,
+      fallbackBaseUrl: requestOrigin(req),
+    });
+  };
+
+  app.put("/api/study/goals", {
+    schema: {
+      tags: ["study"],
+      summary: "Set the learner's goals: the whole ordered list, first is main (at most 3)",
+      description: [
+        "Replaces every goal. The first goal is the **main** goal; up to two more are **sub goals** queued behind it.",
+        "Interpret the learner's request, look up grammar points (`GET /api/grammar-points?status=settled&q=`) and "
+        + "resources (`GET /api/bookmarks/:id/reading` for section ids), and confirm with the learner when anything is "
+        + "ambiguous. Then send the whole list; to keep an existing goal, send it back with its `id`. The "
+        + "`goals.actions.setGoals` action in daily-options is pre-filled with the current list.",
+        "",
+        "- **400**: more than 3 goals (tell the learner to drop or finish one), a missing title, or `Unknown grammar "
+        + "point ids`.",
+        "",
+        "Returns the refreshed daily options.",
+      ].join("\n"),
+      querystring: goalsQuery,
+      body: setGoalsBody,
+    },
+    config: setGoalsDocs,
+  }, async (req, reply) => {
+    try {
+      await setStudyGoals(req.body as SetStudyGoalsInput);
+    }
+    catch (err) {
+      if (err instanceof StudyGoalsError) {
+        return reply.code(err.statusCode).send({
+          message: err.message,
+        });
+      }
+      throw err;
+    }
+    return refreshedOptions(req);
+  });
+
+  app.post("/api/study/goals/advance", {
+    schema: {
+      tags: ["study"],
+      summary: "Finish the main goal: archive it and promote the first sub goal",
+      description: "Only call this when the learner says the main goal is done (`goalStatus.streakReached` is a cue to "
+        + "ask, never a reason to advance on your own). The finished goal moves to the profile's `completedGoals`. "
+        + "**409** when there is no goal. Returns the refreshed daily options.",
+      querystring: goalsQuery,
+    },
+    config: advanceGoalDocs,
+  }, async (req, reply) => {
+    try {
+      await advanceStudyGoal();
+    }
+    catch (err) {
+      if (err instanceof StudyGoalsError) {
+        return reply.code(err.statusCode).send({
+          message: err.message,
+        });
+      }
+      throw err;
+    }
+    return refreshedOptions(req);
   });
 
   app.get("/api/study/log", {

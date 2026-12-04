@@ -156,31 +156,24 @@ const updateRenshuuSettingsBody = {
   },
 } as const;
 
-/** A borrowed bookmark term reference on a goal (same shape the sentence forms store). */
-const goalTermSchema = {
+/** A bookmark resource attached to a goal, optionally narrowed to some sections. */
+export const goalResourceSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "name", "kind", "sourceId", "sourceLabel"],
+  required: ["resourceId"],
   properties: {
-    id: {
+    resourceId: {
       type: "string",
+      minLength: 1,
+      description: "Bookmark id in the bookmarks app.",
     },
-    name: {
-      type: "string",
-    },
-    kind: {
-      type: "string",
-      enum: ["tag", "taxonomy"],
-    },
-    sourceId: {
-      type: "string",
-    },
-    sourceLabel: {
-      type: "string",
-    },
-    category: {
-      type: "string",
-      enum: ["vocabulary", "grammar", "general", "resource"],
+    sectionIds: {
+      type: "array",
+      default: [],
+      items: {
+        type: "string",
+      },
+      description: "Section ids within it; empty means the whole resource.",
     },
   },
 } as const;
@@ -188,7 +181,7 @@ const goalTermSchema = {
 const learnerGoalSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "title", "learningAreas", "grammarTerms", "resourceTerms"],
+  required: ["id", "title", "learningAreas", "grammarPointIds", "resources"],
   properties: {
     id: {
       type: "string",
@@ -207,13 +200,15 @@ const learnerGoalSchema = {
         enum: ["Speaking", "Listening", "Reading", "Writing", "Grammar", "Vocabulary"],
       },
     },
-    grammarTerms: {
+    grammarPointIds: {
       type: "array",
-      items: goalTermSchema,
+      items: {
+        type: "string",
+      },
     },
-    resourceTerms: {
+    resources: {
       type: "array",
-      items: goalTermSchema,
+      items: goalResourceSchema,
     },
   },
 } as const;
@@ -589,7 +584,7 @@ const renshuuBody = describeProps(updateRenshuuSettingsBody, {
 });
 
 const profileBody = describeProps(updateLearnerProfileBody, {
-  goals: "Up to 3 goals `{ id, title, notes?, learningAreas[], grammarTerms[], resourceTerms[] }`, replaced whole. "
+  goals: "Up to 3 goals `{ id, title, notes?, learningAreas[], grammarPointIds[], resources[{ resourceId, sectionIds[] }] }`, first = main, replaced whole. "
     + "Goals boost matching suggestions and earn a goal-alignment XP bonus.",
   dailyXpGoal: "Daily XP target. 0 or null removes it (and the streak).",
   dayStartHour: "Local hour (0–23) a new day starts for XP and activity. 0 or null means midnight.",

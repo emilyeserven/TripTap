@@ -25,10 +25,12 @@ import type {
   StartSettings,
   StartSuggestionKind,
 } from "./start.js";
+import type { GoalActivity, GoalGrammarPointRef } from "./study-goals.js";
 
 import { resourceLearningAreas, resourceMaterialTypes } from "./bookmark-resource-tags.js";
 import { dailyQuestionQueue } from "./daily-question.js";
 import { buildStartSuggestions, lowestXpArea, SESSION_TYPE_ROUTES } from "./start-plan.js";
+import { GOAL_STREAK_DAYS, goalProgressDays, goalStreakDays } from "./study-goals.js";
 
 /** A ready-to-send API call the LLM can make to act on an item. `body` is a filled-in example. */
 export interface StudyAction {
@@ -102,6 +104,48 @@ export interface StudyOptionResource {
     total: number; } | null;
 }
 
+/** A grammar point on a goal. `title` is null when the id no longer names a point. */
+export interface StudyGoalGrammarPoint {
+  id: string;
+  title: string | null;
+  status: string | null;
+  url: string;
+}
+
+/** A section of a goal's resource. */
+export interface StudyGoalSection {
+  id: string;
+  label: string;
+  completed: boolean;
+}
+
+/** A bookmark resource attached to a goal, with completion progress over its attached sections. */
+export interface StudyGoalResource {
+  resourceId: string;
+  /** Null when the bookmarks app is unreachable or the bookmark is gone. */
+  title: string | null;
+  url: string | null;
+  contentStatus: string | null;
+  progress: { current: number;
+    total: number; } | null;
+  /** The attached sections (every section when the goal attaches the whole resource). */
+  sections: StudyGoalSection[];
+  sectionsDone: number;
+  /** The first attached section not yet completed, or null when all are done (or none are known). */
+  nextSectionId: string | null;
+  actions: StudyAction[];
+}
+
+/** One goal, resolved for the LLM. */
+export interface StudyGoal extends Omit<LearnerGoal, "resources"> {
+  role: "main" | "sub";
+  grammarPoints: StudyGoalGrammarPoint[];
+  resources: StudyGoalResource[];
+  /** Consecutive learning days with progress on this goal. */
+  streakDays: number;
+  progressToday: boolean;
+}
+
 /** A pre-built bundle of options; the LLM can offer one or mix its own. */
 export interface StudyPath {
   id: "light-day" | "neglected-area" | "keep-going" | "mixed";
@@ -153,12 +197,23 @@ export interface DailyStudyOptions {
   };
   /** The learner's goals, first = main. Separate from `options` on purpose: the LLM does the matching. */
   goals: {
-    main: LearnerGoal | null;
-    subs: LearnerGoal[];
+    main: StudyGoal | null;
+    subs: StudyGoal[];
+    /** Calls for changing goals: set the whole list, advance, look up grammar points. */
+    actions: StudyAction[];
   };
   goalStatus: {
     /** True when no goal is set: the LLM should suggest setting one. */
     noGoal: boolean;
+    /** Consecutive learning days with progress on the main goal (today counts once it has some). */
+    streakDays: number;
+    /** True at {@link GOAL_STREAK_DAYS} or more: suggest finishing the main goal and moving on. */
+    streakReached: boolean;
+    /** Whether the main goal has progress today. */
+    progressToday: boolean;
+    /** The sub goal that would become main on advancing, or null when none is queued. */
+    next: { id: string;
+      title: string; } | null;
   };
   /** Shown regardless of what the LLM picks. */
   fixed: {
@@ -188,6 +243,12 @@ export interface StudyOptionsInput extends Omit<StartRecommendationInput, "exclu
   baseUrl: string;
   /** How many ranked options to return. */
   limit: number;
+  /** Grammar points, for resolving goals' `grammarPointIds` (and their tags, for progress). */
+  grammarPoints?: GoalGrammarPointRef[];
+  /** Logged actions, for goal progress and the streak. */
+  goalActivity?: GoalActivity[];
+  /** Today's learning day (honouring the day-start hour) for goal progress; defaults to `date`. */
+  learningDay?: string;
 }
 
 /** Rough per-activity minutes, keyed by the suggestion's link target. A guess until durations are tracked. */
@@ -764,6 +825,139 @@ function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
   };
 }
 
+function goalResource(ctx: Context, ref: LearnerGoal["resources"][number]): StudyGoalResource {
+  const resource = ctx.input.resourcesById?.[ref.resourceId];
+  const all = ctx.sectionsByBookmark.get(ref.resourceId) ?? [];
+  const attached = ref.sectionIds.length > 0
+    ? ref.sectionIds.map(id => all.find(m => m.section.id === id)).filter(m => m !== undefined)
+    : all;
+  const sections = attached.map(m => ({
+    id: m.section.id,
+    label: m.section.label,
+    completed: m.section.completed === true,
+  }));
+  const next = sections.find(sec => !sec.completed);
+  return {
+    resourceId: ref.resourceId,
+    title: resource?.title ?? all[0]?.bookmarkTitle ?? null,
+    url: resource?.url ?? all[0]?.bookmarkUrl ?? null,
+    contentStatus: resource?.contentStatus ?? null,
+    progress: resource?.progress
+      ? {
+        current: resource.progress.current,
+        total: resource.progress.total,
+      }
+      : null,
+    sections,
+    sectionsDone: sections.filter(sec => sec.completed).length,
+    nextSectionId: next?.id ?? null,
+    actions: bookmarkActions({
+      id: `goal-resource-${ref.resourceId}`,
+      kind: "area",
+      area: null,
+      title: resource?.title ?? "",
+      description: null,
+      to: "/reading-sessions/new",
+      resourceId: ref.resourceId,
+      ...(next
+        ? {
+          sectionId: next.id,
+        }
+        : {}),
+    }),
+  };
+}
+
+function studyGoal(ctx: Context, goal: LearnerGoal, role: StudyGoal["role"]): StudyGoal {
+  const points = ctx.input.grammarPoints ?? [];
+  const pointsById = new Map(points.map(p => [p.id, p]));
+  const days = goalProgressDays(goal, points, ctx.input.goalActivity ?? []);
+  return {
+    ...goal,
+    role,
+    grammarPoints: goal.grammarPointIds.map((id) => {
+      const point = pointsById.get(id);
+      return {
+        id,
+        title: point?.title ?? null,
+        status: point?.status ?? null,
+        url: studyUrl(ctx.input.baseUrl, "/grammar-notes/$id", {
+          id,
+        }),
+      };
+    }),
+    resources: goal.resources.map(ref => goalResource(ctx, ref)),
+    streakDays: goalStreakDays(days, ctx.input.learningDay ?? ctx.input.date),
+    progressToday: days.has(ctx.input.learningDay ?? ctx.input.date),
+  };
+}
+
+function goalActions(goals: LearnerGoal[]): StudyAction[] {
+  return [{
+    name: "setGoals",
+    method: "PUT",
+    path: "/api/study/goals",
+    body: {
+      goals: goals.length > 0
+        ? goals.map(g => ({
+          id: g.id,
+          title: g.title,
+          notes: g.notes,
+          learningAreas: g.learningAreas,
+          grammarPointIds: g.grammarPointIds,
+          resources: g.resources,
+        }))
+        : [{
+          title: "Finish Genki II chapter 15",
+          learningAreas: ["Grammar"],
+          grammarPointIds: ["<id from searchGrammarPoints>"],
+          resources: [{
+            resourceId: "<bookmark id>",
+            sectionIds: ["<section id from readingState>"],
+          }],
+        }],
+    },
+    note: "Replaces the whole ordered list (first = main, at most 3). Keep ids to keep a goal; omit id for a new one. "
+      + "Confirm with the learner first. Returns the refreshed daily options.",
+  }, {
+    name: "advanceGoal",
+    method: "POST",
+    path: "/api/study/goals/advance",
+    note: "Only when the learner agrees the main goal is done: archives it and promotes the next. Returns the refreshed daily options.",
+  }, {
+    name: "searchGrammarPoints",
+    method: "GET",
+    path: "/api/grammar-points?status=settled&q=<words or pattern>",
+    note: "Find grammar point ids for a goal. q matches title, summary and constructions.",
+  }];
+}
+
+function goalsBlock(ctx: Context, goals: LearnerGoal[]): Pick<DailyStudyOptions, "goals" | "goalStatus"> {
+  const resolved = goals.map((goal, i) => studyGoal(ctx, goal, i === 0 ? "main" : "sub"));
+  const main = resolved[0] ?? null;
+  const streakDays = main?.streakDays ?? 0;
+  const next = goals[1];
+  return {
+    goals: {
+      main,
+      subs: resolved.slice(1),
+      actions: goalActions(goals),
+    },
+    goalStatus: {
+      noGoal: goals.length === 0,
+      streakDays,
+      streakReached: streakDays >= GOAL_STREAK_DAYS,
+      progressToday: main?.progressToday ?? false,
+      next: next
+        ? {
+          id: next.id,
+          title: next.title,
+        }
+        : null,
+    },
+  };
+}
+
 /** Build the whole LLM-facing day from already-gathered inputs. */
 export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): DailyStudyOptions {
   const ctx = contextFor(input);
@@ -801,6 +995,17 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
       message: "No goal is set. Suggest setting one.",
     });
   }
+  const goalBlock = goalsBlock(ctx, goals);
+  if (goalBlock.goalStatus.streakReached) {
+    signals.push({
+      code: "goal-streak",
+      severity: "info",
+      message: `${goalBlock.goalStatus.streakDays} days in a row on "${goals[0].title}". Ask whether it's done; `
+        + (goalBlock.goalStatus.next
+          ? `advancing would make "${goalBlock.goalStatus.next.title}" the main goal.`
+          : "no sub goal is queued, so suggest setting the next one."),
+    });
+  }
   if (input.baseUrl === "") {
     signals.push({
       code: "no-public-base-url",
@@ -824,13 +1029,7 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
       })),
       lowestArea: ctx.lowest,
     },
-    goals: {
-      main: goals[0] ?? null,
-      subs: goals.slice(1),
-    },
-    goalStatus: {
-      noGoal: goals.length === 0,
-    },
+    ...goalBlock,
     fixed,
     options,
     paths: buildStudyPaths(options, fixedMinutes),

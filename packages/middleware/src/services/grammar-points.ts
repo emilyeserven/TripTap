@@ -5,6 +5,7 @@ import {
   type GrammarCondenseExport,
   type GrammarPoint,
   type GrammarPointStatus,
+  grammarPointMatches,
   planCondense,
   type UpdateGrammarPointInput,
 } from "@sentence-bank/types";
@@ -105,13 +106,14 @@ export async function syncGrammarPoints(): Promise<void> {
   `);
 }
 
-/** Every grammar point (optionally one status), alphabetically by title. */
-export async function listGrammarPoints(status?: GrammarPointStatus): Promise<GrammarPoint[]> {
+/** Every grammar point (optionally one status, optionally matching `q`), alphabetically by title. */
+export async function listGrammarPoints(status?: GrammarPointStatus, q?: string): Promise<GrammarPoint[]> {
   await syncGrammarPoints();
   const query = db.select().from(grammarPoints);
   const rows = await (status ? query.where(eq(grammarPoints.status, status)) : query)
     .orderBy(asc(grammarPoints.title), asc(grammarPoints.createdAt));
-  return rows.map(toGrammarPoint);
+  const points = rows.map(toGrammarPoint);
+  return q?.trim() ? points.filter(point => grammarPointMatches(point, q)) : points;
 }
 
 /** One grammar point by id, or null. */

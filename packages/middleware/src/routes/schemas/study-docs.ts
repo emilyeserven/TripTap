@@ -12,15 +12,6 @@ const strings = (description: string) => arr(description, {
   type: "string",
 });
 
-const termRef = (description: string) => arr(description, obj("A bookmarks-app tag.", {
-  id: str("Term id."),
-  name: str("Term name."),
-  kind: str("Whether the source is a `tag` or a `taxonomy`."),
-  sourceId: str("The source tag/taxonomy it was drawn from."),
-  sourceLabel: str("That source's display name."),
-  category: str("Tag channel: vocabulary, grammar, general or resource."),
-}));
-
 const action = obj("A ready-made API call. Fill in `<placeholders>` in `body` and send it.", {
   name: str("What it does, e.g. `markSectionDone`, `setContentStatus`, `logSession`, `answer`."),
   method: str("HTTP method: GET, POST, PUT or PATCH."),
@@ -103,13 +94,42 @@ const questionOfTheDay = obj("The next exercise question to ask, or null when th
   actions,
 }, true);
 
-const goal = obj("A learner goal.", {
-  id: str("Goal id."),
+const goal = obj("A learner goal, resolved.", {
+  id: str("Goal id. Keep it when sending the goal back to `PUT /api/study/goals`."),
   title: str("Goal title."),
   notes: nullableStr("Free-text detail."),
   learningAreas: strings("Learning areas it targets."),
-  grammarTerms: termRef("Grammar tags it targets."),
-  resourceTerms: termRef("Textbook/worksheet tags it targets."),
+  grammarPointIds: strings("Grammar point ids it covers (`GET /api/grammar-points?q=` finds them)."),
+  role: str("`main` or `sub`."),
+  grammarPoints: arr("Its grammar points.", obj("One grammar point.", {
+    id: str("Grammar point id."),
+    title: nullableStr("Title, or null when the id no longer names a point."),
+    status: nullableStr("`settled`, `new`, `merged` or `dropped`; null when missing."),
+    url: str("Link to the point in TripTap."),
+  })),
+  resources: arr("Attached bookmark resources, with progress.", obj("One resource.", {
+    resourceId: str("Bookmark id."),
+    title: nullableStr("Title, or null when the bookmarks app is unreachable."),
+    url: nullableStr("The resource's own URL."),
+    contentStatus: nullableStr("Content Status in the bookmarks app."),
+    progress: {
+      ...obj("Progress, or null.", {
+        current: num("Current."),
+        total: num("Total."),
+      }),
+      nullable: true,
+    },
+    sections: arr("The attached sections (every section when the whole resource is attached).", obj("A section.", {
+      id: str("Section id."),
+      label: str("Label, e.g. `Chapter 15`."),
+      completed: bool("Whether it is done."),
+    })),
+    sectionsDone: int("How many of `sections` are done."),
+    nextSectionId: nullableStr("The first attached section not yet done."),
+    actions,
+  })),
+  streakDays: int("Consecutive learning days with progress on this goal."),
+  progressToday: bool("Whether this goal has progress today."),
 });
 
 const dailyOptions = obj("Everything needed to propose today's study.", {
@@ -139,10 +159,24 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
       nullable: true,
       description: "The main goal, or null.",
     },
-    subs: arr("Sub-goals.", goal),
+    subs: arr("Sub goals, queued behind the main one in order.", goal),
+    actions: {
+      ...actions,
+      description: "`setGoals` (PUT the whole list), `advanceGoal` and `searchGrammarPoints`.",
+    },
   }),
   goalStatus: obj("Goal hints.", {
     noGoal: bool("True when no goal is set: suggest setting one."),
+    streakDays: int("Consecutive learning days with progress on the main goal. Today counts once it has some."),
+    streakReached: bool("True at 5 or more: ask whether the main goal is done, and offer to advance."),
+    progressToday: bool("Whether the main goal has progress today."),
+    next: {
+      ...obj("The sub goal that would become main on advancing.", {
+        id: str("Goal id."),
+        title: str("Goal title."),
+      }),
+      nullable: true,
+    },
   }),
   fixed: obj("Shown regardless of what you pick.", {
     dueSheets: arr("Exercises due soon with no attempt yet, finished or not (at most 2, soonest first).", option),
@@ -277,5 +311,26 @@ export const updateStudySettingsDocs: DocResponsesConfig = {
       description: "The saved settings.",
     },
     400: validationError,
+  },
+};
+
+export const setGoalsDocs: DocResponsesConfig = {
+  docResponses: {
+    200: {
+      ...dailyOptions,
+      description: "Saved. The refreshed daily options, with the new `goals` and `goalStatus`.",
+    },
+    400: errorResponse("Malformed body, more than 3 goals, or `Unknown grammar point ids: …` (look them up with `q`)."),
+  },
+};
+
+export const advanceGoalDocs: DocResponsesConfig = {
+  docResponses: {
+    200: {
+      ...dailyOptions,
+      description: "Advanced. The refreshed daily options: the old main goal is archived and the next is main.",
+    },
+    400: validationError,
+    409: errorResponse("`There is no main goal to advance.`"),
   },
 };
