@@ -2,7 +2,8 @@
  * Study feedback (`POST /api/study/feedback`): record an easy / i+1 / hard rating of a sentence and
  * report how it moved the learner's mastery. The sentence is re-analyzed (Renshuu and Tatoeba
  * sentences aren't stored), its units are stored with the event, and the i+1 profile folds the event
- * in from then on. Nothing is written to Renshuu.
+ * in from then on. The sentence's words the profile doesn't know yet are looked up in Renshuu first
+ * (a few, cached), so a word studied there isn't blamed as unknown. Nothing is written to Renshuu.
  */
 
 import type {
@@ -18,7 +19,7 @@ import type { MasteryProfile } from "@/services/discovery/select";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { grammarPoints, studyFeedback } from "@/db/schema";
-import { invalidateMasteryProfile, loadMasteryProfile } from "@/services/discovery/profile";
+import { invalidateMasteryProfile, loadMasteryProfile, lookUpUnknownRenshuuWords } from "@/services/discovery/profile";
 import { isContentToken, lemmaOf } from "@/services/discovery/select";
 import { analyzeSentence } from "@/services/grammar-analysis";
 import { normalizeText } from "@/services/nlp/tokenize";
@@ -35,6 +36,8 @@ interface PointRef { id: string;
 export interface FeedbackDeps {
   analyze?: (sentence: string) => Promise<AnalyzeSentenceResult>;
   loadProfile?: () => Promise<MasteryProfile>;
+  /** Ask Renshuu about the sentence's unknown words (a few, cached) and return the updated profile. */
+  lookUpWords?: (lemmas: string[], profile: MasteryProfile) => Promise<MasteryProfile>;
   grammarPoints?: () => Promise<PointRef[]>;
   save?: (row: Omit<StudyFeedbackEntry, "id" | "createdAt">) => Promise<{ id: string;
     createdAt: string; }>;
@@ -128,7 +131,10 @@ export async function recordStudyFeedback(input: StudyFeedbackInput, deps: Feedb
   }
 
   // Work on a copy: the cached profile only changes by being rebuilt with the stored event.
-  const base = await loadProfile();
+  const base = await (deps.lookUpWords ?? lookUpUnknownRenshuuWords)(
+    units.flatMap(u => (u.kind === "vocab" ? [u.lemma] : [])),
+    await loadProfile(),
+  );
   const profile: MasteryProfile = {
     vocab: new Map(base.vocab),
     grammar: new Map(base.grammar),

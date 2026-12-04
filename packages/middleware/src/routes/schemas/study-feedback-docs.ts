@@ -1,11 +1,11 @@
 /**
- * Documentation-only response schemas for study feedback and the Renshuu word sync. They mirror
+ * Documentation-only response schemas for study feedback. They mirror
  * `types/src/study-feedback.ts`; see `./docs.ts` for why they are not real response schemas.
  */
 
 import type { DocResponsesConfig } from "@/routes/schemas/docs";
 
-import { arr, bool, errorResponse, int, nullableStr, num, obj, str, validationError } from "@/routes/schemas/docs";
+import { arr, errorResponse, nullableStr, num, obj, str, validationError } from "@/routes/schemas/docs";
 
 export const unitSchema = obj("A unit: `{ kind: \"vocab\", lemma }` (a word, by dictionary form) or "
   + "`{ kind: \"grammar\", grammarPointId }`.", {
@@ -60,37 +60,5 @@ export const feedbackListDocs: DocResponsesConfig = {
       createdAt: str("When (ISO 8601)."),
     })),
     400: validationError,
-  },
-};
-
-const syncStatus = obj("The Renshuu word mirror.", {
-  lastSyncedAt: nullableStr("When the studied words were last synced (ISO 8601), or null if never."),
-  words: int("Studied words stored."),
-  running: bool("A sync is in progress."),
-  lastError: nullableStr("Why the last sync failed, if it did; null after a success."),
-});
-
-export const wordSyncStatusDocs: DocResponsesConfig = {
-  docResponses: {
-    200: syncStatus,
-  },
-};
-
-export const wordSyncDocs: DocResponsesConfig = {
-  docResponses: {
-    200: obj("The sync finished.", {
-      syncedAt: str("When (ISO 8601)."),
-      words: int("Distinct studied words stored."),
-      schedules: arr("Vocab schedules read.", obj("One schedule.", {
-        id: str("Renshuu schedule id."),
-        name: str("Its name."),
-        words: int("New words it contributed."),
-        pages: int("Pages read."),
-      })),
-      skippedTerms: int("Entries Renshuu sent that couldn't be read."),
-    }),
-    502: errorResponse("Renshuu failed, rejected the key, or sent a word list that couldn't be read. The stored "
-      + "words are left as they were."),
-    503: errorResponse("No Renshuu API key is configured (Settings)."),
   },
 };

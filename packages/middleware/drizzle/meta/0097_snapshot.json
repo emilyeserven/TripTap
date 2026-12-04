@@ -1,5 +1,5 @@
 {
-  "id": "e135f8b9-537f-45aa-a8c5-73897c5eec05",
+  "id": "0bfa85be-0141-4836-a2ff-15123f9ce432",
   "prevId": "f22a36bb-e7e6-407f-a61d-0d601ce9b2a2",
   "version": "7",
   "dialect": "postgresql",
@@ -2412,24 +2412,24 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.renshuu_words": {
-      "name": "renshuu_words",
+    "public.renshuu_word_cache": {
+      "name": "renshuu_word_cache",
       "schema": "",
       "columns": {
-        "word_id": {
-          "name": "word_id",
+        "term": {
+          "name": "term",
           "type": "text",
           "primaryKey": true,
           "notNull": true
         },
-        "kanji": {
-          "name": "kanji",
+        "status": {
+          "name": "status",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "kana": {
-          "name": "kana",
+        "word_id": {
+          "name": "word_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -2440,15 +2440,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "schedule_ids": {
-          "name": "schedule_ids",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "synced_at": {
-          "name": "synced_at",
+        "checked_at": {
+          "name": "checked_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,

@@ -1,10 +1,9 @@
-CREATE TABLE "renshuu_words" (
-	"word_id" text PRIMARY KEY NOT NULL,
-	"kanji" text,
-	"kana" text,
+CREATE TABLE "renshuu_word_cache" (
+	"term" text PRIMARY KEY NOT NULL,
+	"status" text NOT NULL,
+	"word_id" text,
 	"mastery_perc" integer,
-	"schedule_ids" jsonb DEFAULT '[]'::jsonb NOT NULL,
-	"synced_at" timestamp with time zone DEFAULT now() NOT NULL
+	"checked_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "study_feedback" (

@@ -62,8 +62,8 @@ const DESCRIPTION = [
   + "sentences only as a last-resort fill (`fallback: true`). The learner's own written sentences are never candidates.",
   "- **`newParts`** answers \"what's new in this sentence?\": the target first (`role: \"target\"`), then any extra "
   + "word or goal grammar point, each with a `span` to highlight, a `status` and a `label`. `plusN` is their count.",
-  "- \"Known\" comes from the learner's studied Renshuu words (with Renshuu's own mastery; synced daily, or now with "
-  + "`POST /api/renshuu/word-sync`), TripTap's vocab queue (queued words are unknown), words in the learner's "
+  "- \"Known\" comes from the learner's studied Renshuu words (with Renshuu's own mastery; the candidates' unknown "
+  + "words are looked up there a few per call and cached, so results can improve on a repeat call), TripTap's vocab queue (queued words are unknown), words in the learner's "
   + "sentences, their study goals' grammar points (being learned), and their easy / i+1 / hard ratings "
   + "(`POST /api/study/feedback`). If the learner says they know a flagged word, retry with `profileOverride`.",
   "- `grammar` carries the analyzer's matches for each sentence, so you needn't call analyze-sentence again. "

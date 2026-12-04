@@ -24,7 +24,7 @@ import {
   KNOWN_THRESHOLD,
   parseQuota,
 } from "@sentence-bank/types";
-import { applyOverride, loadMasteryProfile, parseProfileOverride } from "@/services/discovery/profile";
+import { applyOverride, loadMasteryProfile, lookUpUnknownRenshuuWords, parseProfileOverride } from "@/services/discovery/profile";
 import { assessCandidate, fillQuotas, isContentToken, lemmaOf, scoreCandidate } from "@/services/discovery/select";
 import { DEFAULT_POOLS } from "@/services/discovery/sources";
 import { analyzeSentence } from "@/services/grammar-analysis";
@@ -50,6 +50,8 @@ export interface DiscoverDeps {
   /** Analyze one sentence. Defaults to the grammar analyzer with the vetted points read once per call. */
   analyze?: (sentence: string) => Promise<AnalyzeSentenceResult>;
   tokenizeFn?: typeof tokenize;
+  /** Ask Renshuu about the candidates' unknown words (a few, cached) and return the updated profile. */
+  lookUpWords?: (lemmas: string[], profile: MasteryProfile) => Promise<MasteryProfile>;
 }
 
 /** Pool order: earlier pools win when two return the same sentence. */
@@ -145,6 +147,7 @@ function resolveDeps(deps: DiscoverDeps): Required<DiscoverDeps> {
       });
     }),
     tokenizeFn: deps.tokenizeFn ?? tokenize,
+    lookUpWords: deps.lookUpWords ?? lookUpUnknownRenshuuWords,
   };
 }
 
@@ -164,8 +167,6 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   }
 
   const resolved = await resolveTarget(query, deps);
-  const baseProfile = await deps.loadProfile();
-  const profile = override ? applyOverride(baseProfile, override) : baseProfile;
 
   const wanted = POOL_ORDER.filter(s => s === "ai-lesson" || s in quota);
   const results = await Promise.all(wanted.map(async source => [source, await deps.pools[source]!({
@@ -191,9 +192,23 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
     }
   }
 
+  const analyzed: { candidate: Candidate;
+    analysis: AnalyzeSentenceResult; }[] = [];
+  for (const candidate of unique) analyzed.push({
+    candidate,
+    analysis: await deps.analyze(candidate.text),
+  });
+  // Words met here that the profile doesn't know yet are looked up in Renshuu (a few per call, cached).
+  const lemmas = analyzed.flatMap(({
+    analysis,
+  }) => analysis.tokens.filter(isContentToken).map(lemmaOf));
+  const baseProfile = await deps.lookUpWords(lemmas, await deps.loadProfile());
+  const profile = override ? applyOverride(baseProfile, override) : baseProfile;
+
   const passing = new Map<DiscoverySource, DiscoverySentence[]>();
-  for (const candidate of unique) {
-    const analysis = await deps.analyze(candidate.text);
+  for (const {
+    candidate, analysis,
+  } of analyzed) {
     const assessment = assessCandidate(analysis, resolved.target, profile);
     if (!assessment || assessment.plusN > maxUnknown) continue;
     const sentence: DiscoverySentence = {

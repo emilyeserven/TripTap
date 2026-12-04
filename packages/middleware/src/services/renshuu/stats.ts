@@ -15,8 +15,7 @@ const DEFAULT_BASE_URL = "https://api.renshuu.org";
 /** Shorter than the lookups': the daily options wait on this. */
 const REQUEST_TIMEOUT_MS = 6_000;
 
-/** GET a Renshuu API path with the learner's key. Throws {@link RenshuuUnavailableError} on any failure. */
-export async function renshuuGet(path: string, apiKey: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<unknown> {
+async function renshuuGet(path: string, apiKey: string): Promise<unknown> {
   const base = process.env.RENSHUU_API_URL?.trim() || DEFAULT_BASE_URL;
   return fetchJsonWithTimeout<unknown>(
     `${base.replace(/\/+$/, "")}${path}`,
@@ -27,7 +26,7 @@ export async function renshuuGet(path: string, apiKey: string, timeoutMs = REQUE
     },
     "Renshuu",
     message => new RenshuuUnavailableError(message),
-    timeoutMs,
+    REQUEST_TIMEOUT_MS,
   );
 }
 

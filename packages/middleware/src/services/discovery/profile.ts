@@ -2,6 +2,9 @@
  * The learner's mastery profile for i+1 discovery, derived on read from what TripTap already stores
  * (like XP and Kanji): nothing new is written. Signals, strongest first:
  *
+ * - Renshuu (`renshuu_word_cache`): words the learner studies there, with Renshuu's own mastery
+ *   (floor 0.3, 0.6 when it sent no percent). The cache fills as words are met: discovery and
+ *   feedback look up the unknown words of the sentences they handle (`lookUpUnknownRenshuuWords`).
  * - Vocab queue (`vocab`): queued words are explicitly not known yet (0.2); words already handed to
  *   Renshuu (`added`, or Renshuu reports them `studying`) are being learned (0.6); ejected words and
  *   the blocklist are ignored, so an obscure word never blocks a sentence.
@@ -18,10 +21,11 @@ import type { MasteryProfile, VocabMastery } from "@/services/discovery/select";
 
 import { asc, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { renshuuWords, sentences, studyFeedback, vocab, vocabBlocklist } from "@/db/schema";
-import { isContentToken, lemmaOf } from "@/services/discovery/select";
+import { KNOWN_THRESHOLD } from "@sentence-bank/types";
+import { sentences, studyFeedback, vocab, vocabBlocklist } from "@/db/schema";
+import { isContentToken, lemmaOf, vocabMastery } from "@/services/discovery/select";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
-import { refreshRenshuuWordsIfStale } from "@/services/renshuu/word-sync";
+import { type CachedRenshuuWord, loadRenshuuWordCache, lookUpUncachedRenshuuWords } from "@/services/renshuu/word-cache";
 import { getLearnerProfile } from "@/services/settings";
 import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
@@ -92,6 +96,63 @@ export function renshuuMastery(perc: number | null): number {
   return perc === null ? MASTERY.inRenshuu : Math.max(MASTERY.renshuuFloor, perc / 100);
 }
 
+/**
+ * Apply Renshuu's answers: a word studied there outranks the queue and the corpus (Renshuu is where
+ * vocab is studied). Ignored words stay ignored; other answers (`available`, `not_found`) change nothing.
+ */
+export function applyRenshuuWords(vocabMap: Map<string, VocabMastery>, words: Pick<CachedRenshuuWord, "term" | "status" | "masteryPerc">[]): void {
+  for (const word of words) {
+    if (word.status !== "studying") continue;
+    const key = normalizeText(word.term);
+    const existing = vocabMap.get(key);
+    if (existing?.ignored || existing?.overridden) continue;
+    vocabMap.set(key, {
+      ...existing,
+      mastery: renshuuMastery(word.masteryPerc),
+      inQueue: false,
+      inRenshuu: true,
+    });
+  }
+}
+
+/**
+ * The words of `lemmas` worth asking Renshuu about: not known yet, not ignored, and not something the
+ * vocab queue or Renshuu has already answered for. Most frequent first, since a word shared by many
+ * candidate sentences decides the most.
+ */
+export function unknownWordsForRenshuu(lemmas: string[], profile: MasteryProfile): string[] {
+  const counts = new Map<string, number>();
+  for (const lemma of lemmas) {
+    const entry = vocabMastery(lemma, profile);
+    if (!entry || entry.overridden || entry.inQueue || entry.inRenshuu || entry.mastery >= KNOWN_THRESHOLD) continue;
+    counts.set(lemma, (counts.get(lemma) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([lemma]) => lemma);
+}
+
+/**
+ * Look up the unknown words among `lemmas` in Renshuu (a few per call, cached) and return a copy of
+ * `profile` with any newly found studied words applied. Never throws; the next profile build picks
+ * the answers up from the cache.
+ */
+export async function lookUpUnknownRenshuuWords(
+  lemmas: string[],
+  profile: MasteryProfile,
+  lookUp: (terms: string[]) => Promise<Pick<CachedRenshuuWord, "term" | "status" | "masteryPerc">[]> = lookUpUncachedRenshuuWords,
+): Promise<MasteryProfile> {
+  const terms = unknownWordsForRenshuu(lemmas, profile);
+  if (terms.length === 0) return profile;
+  const found = await lookUp(terms).catch(() => []);
+  if (found.length === 0) return profile;
+  invalidateMasteryProfile();
+  const vocabMap = new Map(profile.vocab);
+  applyRenshuuWords(vocabMap, found);
+  return {
+    vocab: vocabMap,
+    grammar: profile.grammar,
+  };
+}
+
 /** Build (or reuse, for up to a minute) the learner's profile. */
 export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfile> {
   if (profileCache && now - profileCache.at < PROFILE_TTL_MS) return profileCache.profile;
@@ -109,12 +170,7 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       term: vocabBlocklist.term,
     }).from(vocabBlocklist),
     getLearnerProfile(),
-    db.select({
-      kanji: renshuuWords.kanji,
-      kana: renshuuWords.kana,
-      masteryPerc: renshuuWords.masteryPerc,
-      syncedAt: renshuuWords.syncedAt,
-    }).from(renshuuWords),
+    loadRenshuuWordCache(),
     db.select({
       difficulty: studyFeedback.difficulty,
       target: studyFeedback.target,
@@ -154,26 +210,7 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       });
     }
   }
-  // Renshuu is where vocab is studied, so its word list outranks the queue and the corpus.
-  let lastSynced: Date | null = null;
-  for (const word of studied) {
-    const mastery = renshuuMastery(word.masteryPerc);
-    const keys = [word.kanji, word.kana].filter((k): k is string => !!k).map(normalizeText);
-    for (const [i, key] of keys.entries()) {
-      const existing = vocabMap.get(key);
-      if (existing?.ignored) continue;
-      // A kana key is shared by homophones (はし: 橋, 箸): it never replaces another Renshuu word.
-      if (i > 0 && existing?.inRenshuu) continue;
-      vocabMap.set(key, {
-        ...existing,
-        mastery,
-        inQueue: false,
-        inRenshuu: true,
-      });
-    }
-    if (!lastSynced || word.syncedAt > lastSynced) lastSynced = word.syncedAt;
-  }
-  refreshRenshuuWordsIfStale(lastSynced, now);
+  applyRenshuuWords(vocabMap, studied);
 
   for (const entry of blocked) {
     vocabMap.set(normalizeText(entry.term), {

@@ -1429,21 +1429,25 @@ export const studyFeedback = pgTable("study_feedback", {
 export type StudyFeedbackRow = typeof studyFeedback.$inferSelect;
 
 /**
- * The learner's studied Renshuu vocabulary, mirrored read-only from their vocab schedules
- * (`POST /api/renshuu/word-sync`, also refreshed daily in the background). Renshuu is where vocab is
- * studied, so this is the i+1 profile's main word signal. Nothing is ever written back to Renshuu.
- * A sync replaces the whole table.
+ * What Renshuu said about each word TripTap has looked up, cached as words are encountered: i+1
+ * discovery and study feedback look up only the words they meet that the profile doesn't already
+ * know, through `GET /v1/word/search` (`services/renshuu/word-cache.ts`), and store the answer here.
+ * Renshuu is where vocab is studied, so a `studying` word is the i+1 profile's main word signal.
+ * Read-only to Renshuu; an entry past its age is looked up again the next time it is met.
  */
-export const renshuuWords = pgTable("renshuu_words", {
-  wordId: text("word_id").primaryKey(),
-  kanji: text("kanji"),
-  kana: text("kana"),
-  /** Renshuu's `user_data.mastery_avg_perc` (0–100), or null when it didn't send one. */
+export const renshuuWordCache = pgTable("renshuu_word_cache", {
+  /** The looked-up word: a dictionary form, normalized. */
+  term: text("term").primaryKey(),
+  /** `studying` (in one of the learner's lists or schedules), `available`, or `not_found`. */
+  status: text("status", {
+    enum: ["studying", "available", "not_found"],
+  }).notNull(),
+  wordId: text("word_id"),
+  /** Renshuu's `user_data.mastery_avg_perc` (0–100) when it sent one. */
   masteryPerc: integer("mastery_perc"),
-  scheduleIds: jsonb("schedule_ids").$type<string[]>().notNull().default([]),
-  syncedAt: timestamp("synced_at", {
+  checkedAt: timestamp("checked_at", {
     withTimezone: true,
   }).notNull().defaultNow(),
 });
 
-export type RenshuuWordRow = typeof renshuuWords.$inferSelect;
+export type RenshuuWordCacheRow = typeof renshuuWordCache.$inferSelect;

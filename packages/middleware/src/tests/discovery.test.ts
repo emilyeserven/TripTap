@@ -305,6 +305,7 @@ function deps(overrides: Partial<DiscoverDeps> = {}): DiscoverDeps {
     loadProfile: async () => profileOf({
       宿題: 0.8,
     }),
+    lookUpWords: async (_lemmas, profile) => profile,
     grammarPoints: points,
     analyze,
     ...overrides,

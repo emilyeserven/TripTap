@@ -3,13 +3,13 @@ import { describe, it } from "node:test";
 
 import type { StudyFeedbackEntry } from "@sentence-bank/types";
 
-import { readRenshuuScheduleTerms } from "@sentence-bank/types";
 import { buildApp } from "@/app";
-import { renshuuMastery } from "@/services/discovery/profile";
+import { lookUpUnknownRenshuuWords, renshuuMastery, unknownWordsForRenshuu } from "@/services/discovery/profile";
 import type { MasteryProfile } from "@/services/discovery/select";
 import { analyzeSentence } from "@/services/grammar-analysis";
 import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
-import { fetchStudiedWords } from "@/services/renshuu/word-sync";
+import { RenshuuUnavailableError } from "@/services/renshuu/errors";
+import { lookUpUncachedRenshuuWords, resetRenshuuLookupPause } from "@/services/renshuu/word-cache";
 import { recordStudyFeedback, StudyFeedbackError, unitsOf, type FeedbackDeps } from "@/services/study-feedback";
 import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
@@ -162,6 +162,7 @@ function deps(saved: Omit<StudyFeedbackEntry, "id" | "createdAt">[], overrides: 
       宿題: 0.8,
       電車: "renshuu",
     }),
+    lookUpWords: async (_lemmas, profile) => profile,
     grammarPoints: async () => [
       {
         id: TE_SHIMAU,
@@ -269,140 +270,94 @@ describe("study feedback: recording a rating", () => {
   });
 });
 
-describe("Renshuu word sync: reading schedules", () => {
-  it("reads a schedule page defensively", () => {
-    assert.deepEqual(readRenshuuScheduleTerms({
-      contents: {
-        terms: [
-          {
-            id: 370,
-            kanji_full: "食べる",
-            hiragana_full: "たべる",
-            user_data: {
-              mastery_avg_perc: 140,
-            },
-          },
-          {
-            id: "9",
-            hiragana_full: "これ",
-          },
-          {
-            kanji_full: "no id",
-          },
-          "junk",
-        ],
-        total_pg: "3",
-      },
-    }), {
-      terms: [
+describe("Renshuu words: looked up as they are met", () => {
+  const studying = (term: string, perc: number | null = null) => ({
+    term,
+    status: "studying" as const,
+    wordId: "1",
+    masteryPerc: perc,
+    checkedAt: new Date(),
+  });
+
+  it("asks only about unknown words, most frequent first, and applies what Renshuu studies", async () => {
+    const profile = profileOf({
+      宿題: 0.8,
+      電車: "renshuu",
+    });
+    profile.vocab.set("傘", {
+      mastery: 0.2,
+      inQueue: true,
+    });
+    assert.deepEqual(
+      unknownWordsForRenshuu(["机", "宿題", "電車", "傘", "猫", "机", "する"], profile),
+      ["机", "猫"],
+      "known, queued, Renshuu and core words are not asked about",
+    );
+    let asked: string[] = [];
+    const next = await lookUpUnknownRenshuuWords(["机", "猫"], profile, async (terms) => {
+      asked = terms;
+      return [studying("机", 85), {
+        ...studying("猫"),
+        status: "not_found" as const,
+      }];
+    });
+    assert.deepEqual(asked, ["机", "猫"]);
+    assert.equal(next.vocab.get("机")?.mastery, 0.85);
+    assert.equal(next.vocab.get("机")?.inRenshuu, true);
+    assert.equal(next.vocab.get("猫"), undefined, "not found changes nothing");
+    assert.equal(profile.vocab.get("机"), undefined, "the given profile is not changed");
+    assert.equal(await lookUpUnknownRenshuuWords(["机"], profile, async () => {
+      throw new Error("down");
+    }), profile, "a failed lookup leaves the profile as it was");
+  });
+
+  it("looks up only words without a fresh cache entry, a few per call, and pauses after a 429", async () => {
+    resetRenshuuLookupPause();
+    const now = Date.parse("2026-12-04T00:00:00Z");
+    const asked: string[] = [];
+    const stored: string[] = [];
+    const run = (terms: string[], fail = false) => lookUpUncachedRenshuuWords(terms, {
+      now,
+      max: 2,
+      apiKey: async () => "key",
+      load: async () => [
         {
-          id: "370",
-          kanji: "食べる",
-          kana: "たべる",
-          masteryPerc: 100,
+          ...studying("本"),
+          checkedAt: new Date(now - 60_000),
         },
         {
-          id: "9",
-          kanji: null,
-          kana: "これ",
-          masteryPerc: null,
+          ...studying("猫"),
+          checkedAt: new Date(now - 8 * 24 * 3_600_000),
         },
       ],
-      skipped: 2,
-      totalPages: 3,
+      lookup: async (word) => {
+        asked.push(word.term);
+        if (fail) throw new RenshuuUnavailableError("Renshuu returned 429");
+        return word.term === "謎"
+          ? null
+          : {
+            status: "studying",
+            wordId: "9",
+            masteryPerc: 70,
+          };
+      },
+      store: async (entries) => {
+        stored.push(...entries.map(e => e.term));
+      },
     });
-    assert.equal(readRenshuuScheduleTerms({
-      schedules: [],
-    }), null, "no term list at all is unreadable, not empty");
-    assert.deepEqual(readRenshuuScheduleTerms({
-      terms: [],
-    })?.terms, []);
-  });
+    const found = await run(["本", "猫", "謎", "犬"]);
+    assert.deepEqual(asked.sort(), ["猫", "謎"], "fresh 本 is skipped; only two per call");
+    assert.deepEqual(stored, ["猫"], "an unreadable answer is not stored");
+    assert.deepEqual(found.map(f => [f.term, f.masteryPerc]), [["猫", 70]]);
 
-  it("pages through every vocab schedule and merges words studied in several", async () => {
-    const calls: string[] = [];
-    const pages: Record<string, unknown> = {
-      "/v1/schedule": {
-        schedules: [
-          {
-            id: 1,
-            name: "Core",
-            booktype: "vocab",
-          },
-          {
-            id: 2,
-            name: "Kanji",
-            booktype: "kanji",
-          },
-          {
-            id: 3,
-            name: "Reading",
-            booktype: "vocab",
-          },
-        ],
-      },
-      "/v1/schedule/1/list?group=studied&pg=1": {
-        contents: {
-          terms: [{
-            id: 1,
-            kanji_full: "猫",
-            hiragana_full: "ねこ",
-            user_data: {
-              mastery_avg_perc: 90,
-            },
-          }],
-          total_pg: 2,
-        },
-      },
-      "/v1/schedule/1/list?group=studied&pg=2": {
-        contents: {
-          terms: [{
-            id: 2,
-            kanji_full: "犬",
-            hiragana_full: "いぬ",
-          }],
-          total_pg: 2,
-        },
-      },
-      "/v1/schedule/3/list?group=studied&pg=1": {
-        contents: {
-          terms: [{
-            id: 1,
-            kanji_full: "猫",
-            hiragana_full: "ねこ",
-          }],
-        },
-      },
-      "/v1/schedule/3/list?group=studied&pg=2": {
-        contents: {
-          terms: [],
-        },
-      },
-    };
-    const result = await fetchStudiedWords("key", async (path) => {
-      calls.push(path);
-      return pages[path];
-    });
-    assert.ok(!calls.some(c => c.startsWith("/v1/schedule/2/")), "kanji schedules are not read");
-    assert.deepEqual([...result.words.values()].map(w => [w.kanji, w.masteryPerc, w.scheduleIds]), [
-      ["猫", 90, ["1", "3"]],
-      ["犬", null, ["1"]],
-    ]);
-    assert.deepEqual(result.schedules.map(s => [s.name, s.words, s.pages]), [["Core", 2, 2], ["Reading", 0, 2]]);
-  });
-
-  it("fails rather than wiping the mirror when a page is unreadable", async () => {
-    await assert.rejects(fetchStudiedWords("key", async path => (path === "/v1/schedule"
-      ? {
-        schedules: [{
-          id: 1,
-          name: "Core",
-          booktype: "vocab",
-        }],
-      }
-      : {
-        error: "nope",
-      })), /unreadable/);
+    asked.length = 0;
+    assert.deepEqual(await run(["犬"], true), []);
+    assert.deepEqual(await run(["犬"]), [], "paused after a 429");
+    assert.deepEqual(asked, ["犬"]);
+    resetRenshuuLookupPause();
+    assert.deepEqual(await lookUpUncachedRenshuuWords(["犬"], {
+      apiKey: async () => null,
+    }), [], "no key, no lookups");
   });
 });
 

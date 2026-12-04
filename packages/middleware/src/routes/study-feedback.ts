@@ -2,10 +2,8 @@ import type { FastifyInstance } from "fastify";
 import type { StudyFeedbackInput } from "@sentence-bank/types";
 
 import { FEEDBACK_DIFFICULTIES } from "@sentence-bank/types";
-import { feedbackListDocs, feedbackResultDocs, wordSyncDocs, wordSyncStatusDocs } from "@/routes/schemas/study-feedback-docs";
-import { handleUpstreamError } from "@/routes/upstream-errors";
+import { feedbackListDocs, feedbackResultDocs } from "@/routes/schemas/study-feedback-docs";
 import { TokenizerUnavailable } from "@/services/grammar-analysis";
-import { getRenshuuWordSyncStatus, syncRenshuuWords } from "@/services/renshuu/word-sync";
 import { listStudyFeedback, recordStudyFeedback, StudyFeedbackError } from "@/services/study-feedback";
 
 const unitSchema = {
@@ -105,7 +103,7 @@ const FEEDBACK_DESCRIPTION = [
   + "grammar point that is missing or not settled.",
 ].join("\n");
 
-/** Study feedback and the Renshuu word mirror behind the i+1 profile. */
+/** Study feedback behind the i+1 profile. */
 export async function studyFeedbackRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/study/feedback", {
     schema: {
@@ -151,32 +149,4 @@ export async function studyFeedbackRoutes(app: FastifyInstance): Promise<void> {
     },
     config: feedbackListDocs,
   }, async req => listStudyFeedback((req.query as { limit?: number }).limit));
-
-  app.get("/api/renshuu/word-sync", {
-    schema: {
-      tags: ["renshuu"],
-      summary: "When the learner's studied Renshuu words were last synced",
-      description: "Read-only. The i+1 profile uses the studied words of every Renshuu vocab schedule as its main "
-        + "word signal; they are refreshed in the background when over a day old.",
-    },
-    config: wordSyncStatusDocs,
-  }, async () => getRenshuuWordSyncStatus());
-
-  app.post("/api/renshuu/word-sync", {
-    schema: {
-      tags: ["renshuu"],
-      summary: "Sync the learner's studied Renshuu words now",
-      description: "Reads every vocab schedule's studied words from Renshuu and replaces TripTap's mirror of them "
-        + "(read-only to Renshuu). Use it when the learner says they just studied new words there. Can take a few "
-        + "seconds. **502**: Renshuu failed or sent something unreadable (the stored words are kept). **503**: no key.",
-    },
-    config: wordSyncDocs,
-  }, async (_req, reply) => {
-    try {
-      return await syncRenshuuWords();
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
 }
