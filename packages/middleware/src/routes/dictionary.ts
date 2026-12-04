@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import {
   searchDictionary,
 } from "@/services/dictionary";
+import { dictionaryDocs } from "@/routes/schemas/lookup-docs";
 
 const searchQuery = {
   type: "object",
@@ -11,6 +12,7 @@ const searchQuery = {
     keyword: {
       type: "string",
       minLength: 1,
+      description: "A word in Japanese (kanji or kana) or English.",
     },
   },
 } as const;
@@ -24,8 +26,11 @@ export async function dictionaryRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/dictionary/search", {
     schema: {
       tags: ["dictionary"],
+      summary: "Look a word up in the dictionary",
+      description: "Proxies to the configured dictionary (Jisho or a self-hosted Jotoba). Read-only.",
       querystring: searchQuery,
     },
+    config: dictionaryDocs,
   }, async (req, reply) => {
     const {
       keyword,
