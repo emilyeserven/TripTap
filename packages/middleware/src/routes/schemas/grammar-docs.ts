@@ -26,6 +26,27 @@ const tokenRange = {
   maxItems: 2,
 };
 
+/** One `GrammarMatch`: also embedded in i+1 discovery results. */
+export const grammarMatch = obj("One match.", {
+  span,
+  tokenRange,
+  readings: arr("Interpretations, best first. More than one means competing readings.", obj("One reading.", {
+    grammarPointId: str("The grammar point id: GET /api/grammar-points/{id} for details."),
+    slug: str("The analyzer rule, e.g. `te-shimau`."),
+    title: str("Grammar point title, e.g. 〜てしまう."),
+    confidence: num("0–1. Readings of one span sum to at most 1."),
+    evidence: arr("Why it was chosen: explain from these.", obj("One clue.", {
+      feature: str("Machine-readable clue, e.g. `te-form`."),
+      weight: num("Its contribution to the score."),
+      tokens: ints("Indexes into `tokens` the clue was read from."),
+    })),
+    jlpt: nullableStr("JLPT level from the grammar point, if recorded. Lookup info only."),
+    renshuuGrammarId: nullableStr("renshuu.org grammar id, if known. Lookup info only."),
+  })),
+  ambiguous: bool("True when the top two readings are within 0.25: present every reading with its confidence."),
+  parentMatchIndex: int("Index into `matches` of the match containing this one (absent when top-level)."),
+});
+
 const analyzeResult = obj("The analysis. Explain only what is in it.", {
   sentence: str("The sentence after NFKC normalization. Every offset indexes into this."),
   tokens: arr("Morphemes, in order.", obj("One morpheme.", {
@@ -40,25 +61,7 @@ const analyzeResult = obj("The analysis. Explain only what is in it.", {
     start: int("Start offset into `sentence`."),
     end: int("End offset (exclusive)."),
   })),
-  matches: arr("Vetted grammar found (settled points linked to a rule), outermost first.", obj("One match.", {
-    span,
-    tokenRange,
-    readings: arr("Interpretations, best first. More than one means competing readings.", obj("One reading.", {
-      grammarPointId: str("The grammar point id: GET /api/grammar-points/{id} for details."),
-      slug: str("The analyzer rule, e.g. `te-shimau`."),
-      title: str("Grammar point title, e.g. 〜てしまう."),
-      confidence: num("0–1. Readings of one span sum to at most 1."),
-      evidence: arr("Why it was chosen: explain from these.", obj("One clue.", {
-        feature: str("Machine-readable clue, e.g. `te-form`."),
-        weight: num("Its contribution to the score."),
-        tokens: ints("Indexes into `tokens` the clue was read from."),
-      })),
-      jlpt: nullableStr("JLPT level from the grammar point, if recorded. Lookup info only."),
-      renshuuGrammarId: nullableStr("renshuu.org grammar id, if known. Lookup info only."),
-    })),
-    ambiguous: bool("True when the top two readings are within 0.25: present every reading with its confidence."),
-    parentMatchIndex: int("Index into `matches` of the match containing this one (absent when top-level)."),
-  })),
+  matches: arr("Vetted grammar found (settled points linked to a rule), outermost first.", grammarMatch),
   unrecognized: arr("Grammatical-looking spans that are not in the learner's vetted list.", obj("One span.", {
     span,
     tokenRange,
