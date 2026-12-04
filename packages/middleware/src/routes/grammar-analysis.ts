@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { AnalyzeSentenceInput } from "@sentence-bank/types";
 import { ANALYZE_SENTENCE_MAX_LENGTH } from "@sentence-bank/types";
 
+import { analyzeDocs, ruleLinkSuggestionsDocs, rulesDocs } from "@/routes/schemas/grammar-docs";
 import { analyzeSentence, TokenizerUnavailable } from "@/services/grammar-analysis";
 import { listRules, suggestRuleLinks } from "@/services/grammar-analysis/rule-links";
 
@@ -81,6 +82,7 @@ export async function grammarAnalysisRoutes(app: FastifyInstance): Promise<void>
       description: ANALYZE_DESCRIPTION,
       querystring: inputSchema,
     },
+    config: analyzeDocs,
   }, async (req, reply) => run(req.query as AnalyzeSentenceInput, reply));
 
   app.post("/api/grammar/analyze-sentence", {
@@ -90,6 +92,7 @@ export async function grammarAnalysisRoutes(app: FastifyInstance): Promise<void>
       description: `Same as the GET, with the input as a JSON body. Prefer it for long sentences.\n\n${ANALYZE_DESCRIPTION}`,
       body: inputSchema,
     },
+    config: analyzeDocs,
   }, async (req, reply) => run(req.body as AnalyzeSentenceInput, reply));
 
   app.get("/api/grammar/rules", {
@@ -100,6 +103,7 @@ export async function grammarAnalysisRoutes(app: FastifyInstance): Promise<void>
         + "`unrecognized` (`point-not-vetted`). Rules are code, so there is nothing to write here: a point is linked to a "
         + "rule with `PATCH /api/grammar-points/{id}` `{ \"ruleSlug\": \"…\" }`, and only when the learner asks.",
     },
+    config: rulesDocs,
   }, async () => listRules());
 
   // Proposals only; accepted links are written with PATCH /api/grammar-points/:id { ruleSlug }.
@@ -113,5 +117,6 @@ export async function grammarAnalysisRoutes(app: FastifyInstance): Promise<void>
         + "TripTap (Grammar → Link rules). Only if they explicitly ask, apply one with `PATCH /api/grammar-points/{id}` "
         + "`{ \"ruleSlug\": \"…\" }`.",
     },
+    config: ruleLinkSuggestionsDocs,
   }, async () => suggestRuleLinks());
 }

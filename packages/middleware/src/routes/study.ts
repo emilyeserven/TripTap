@@ -3,6 +3,13 @@ import type { AnswerStudyQuestionInput, UpdateStudySettingsInput } from "@senten
 
 import { calendarDateAt } from "@sentence-bank/types";
 
+import {
+  answerDocs,
+  dailyOptionsDocs,
+  studyLogDocs,
+  studySettingsDocs,
+  updateStudySettingsDocs,
+} from "@/routes/schemas/study-docs";
 import { getStudySettings, updateStudySettings } from "@/services/settings";
 import { getDailyStudyOptions } from "@/services/study-plan";
 import { StudyAnswerError, answerStudyQuestion } from "@/services/study-plan/answer";
@@ -122,6 +129,7 @@ const updateStudySettingsBody = {
   properties: {
     publicBaseUrl: {
       type: ["string", "null"],
+      description: "TripTap's public origin, e.g. `http://host.tailnet.ts.net:3002` (no trailing slash needed). Null or \"\" clears it.",
     },
   },
 } as const;
@@ -197,6 +205,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
       ].join("\n"),
       querystring: dailyOptionsQuery,
     },
+    config: dailyOptionsDocs,
   }, async (req) => {
     const query = req.query as { tzOffsetMinutes: number;
       date?: string;
@@ -227,6 +236,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
       querystring: answerQuery,
       body: answerBody,
     },
+    config: answerDocs,
   }, async (req, reply) => {
     const {
       tzOffsetMinutes: offset,
@@ -252,6 +262,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "30 days. For debugging what an agent did; agents do not need to read it.",
       querystring: logQuery,
     },
+    config: studyLogDocs,
   }, async (req) => {
     const {
       path, since, limit,
@@ -268,13 +279,19 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/settings/study", {
     schema: {
       tags: ["settings"],
+      summary: "The study API settings (public base URL)",
     },
+    config: studySettingsDocs,
   }, async () => getStudySettings());
 
   app.patch("/api/settings/study", {
     schema: {
       tags: ["settings"],
+      summary: "Update the study API settings",
+      description: "Sets the public base URL that `url`s and `apiBaseUrl` in daily-options are built from. `null` or "
+        + "an empty string clears it; an omitted field is left as is.",
       body: updateStudySettingsBody,
     },
+    config: updateStudySettingsDocs,
   }, async req => updateStudySettings(req.body as UpdateStudySettingsInput));
 }

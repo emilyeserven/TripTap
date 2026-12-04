@@ -6,6 +6,9 @@ import type {
   UpdateBookmarkSectionsInput,
 } from "@sentence-bank/types";
 
+import type { DocResponsesConfig } from "@/routes/schemas/docs";
+
+import { arr, bool, errorResponse, nullableStr, num, obj, str } from "@/routes/schemas/docs";
 import { handleUpstreamError } from "@/routes/upstream-errors";
 import {
   BookmarksRejectedError,
@@ -183,6 +186,69 @@ const WRITE_NOTES = [
   + "touch only what they name.",
 ].join("\n");
 
+const readingSection = obj("One section entry, flattened in reading order.", {
+  id: str("Section id: pass it as `{sectionId}`, in `ids`, or as `upTo`."),
+  name: str("Display name, e.g. `Chapter 15` or `Dialogue`."),
+  propertyId: str("The sections property this entry belongs to (the value for `?propertyId` when an id is ambiguous)."),
+  parentId: nullableStr("The tier-1 entry's id for a child; null for a tier-1 entry (a chapter)."),
+  completed: bool("Whether the learner has finished it."),
+  startValue: str("Where it starts, e.g. a page or timestamp."),
+  endValue: str("Where it ends, when known."),
+  url: str("A direct link to the section, when it has one."),
+});
+
+/** `BookmarkReadingState`, documented for `/docs` (see `types/src/bookmark-reading.ts`). */
+const readingState = obj("A bookmark's compact reading state. Every write answers with this, refreshed.", {
+  id: str("The bookmark id."),
+  title: str("The bookmark's title."),
+  url: nullableStr("The bookmark's URL."),
+  sections: arr("Every section entry, flat, in reading order. Children follow their parent.", readingSection),
+  nextUnread: {
+    ...readingSection,
+    nullable: true,
+    description: "The first leaf not completed (and counted toward progress); null when everything is done.",
+  },
+  progress: arr("Numeric progress values.", obj("One progress value.", {
+    propertyId: str("Progress property id."),
+    propertySlug: nullableStr("Progress property slug; use it (or `propertyId`) as `{property}` in the PUT."),
+    propertyName: str("Display name, e.g. `Progress`."),
+    current: num("Current value, e.g. pages read."),
+    total: num("Total, e.g. page count."),
+    derived: bool("True when recomputed from an exhaustive sections list: mark sections instead of PUTting it (a PUT is a 400)."),
+  })),
+  choices: arr("Every choices value on the bookmark, plus Content Status even when unset.", obj("One choices property.", {
+    propertyId: str("Choices property id."),
+    propertySlug: nullableStr("Slug, e.g. `content-status`; use it (or `propertyId`) as `{property}` in the PUT."),
+    propertyName: str("Display name, e.g. `Content Status`."),
+    values: arr("The current values (option `value`s).", {
+      type: "string",
+    }),
+    options: arr("The only values a PUT accepts (by `value` or `label`).", obj("One option.", {
+      value: str("Option value (slug)."),
+      label: str("Option label."),
+    })),
+  })),
+});
+
+const upstreamErrors = {
+  502: errorResponse("The Bookmarks app is unreachable or failed. Stop and tell the learner; don't retry in a loop."),
+  503: errorResponse("The Bookmarks app is not configured on this TripTap instance."),
+};
+
+function readingResponses(ok: string, rejected: string): DocResponsesConfig {
+  return {
+    docResponses: {
+      200: {
+        ...readingState,
+        description: ok,
+      },
+      400: errorResponse(rejected),
+      404: errorResponse("The bookmark, section or property does not exist (message from the Bookmarks app, e.g. `Section not found: ch99`)."),
+      ...upstreamErrors,
+    },
+  };
+}
+
 /** Run a proxy call, mapping a bookmarks-app rejection to its own status and other failures to 502/503. */
 async function proxied<T>(reply: FastifyReply, run: () => Promise<T>): Promise<T | FastifyReply> {
   try {
@@ -215,6 +281,7 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
         + "Read-only and safe to call any time. 404 when the bookmark does not exist; 502/503 when the Bookmarks app is down or not configured.",
       params: idParams,
     },
+    config: readingResponses("The reading state.", "Malformed id (the Bookmarks app's message is passed through)."),
   }, async (req, reply) => {
     const {
       id,
@@ -236,6 +303,10 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
       querystring: sectionQuery,
       body: updateSectionBody,
     },
+    config: readingResponses(
+      "Written. The refreshed reading state (children of a completed chapter are completed too).",
+      "Invalid body, or `Section id is ambiguous across sections properties; pass propertyId`.",
+    ),
   }, async (req, reply) => {
     const {
       id, sectionId,
@@ -261,6 +332,10 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
       querystring: sectionQuery,
       body: updateSectionsBody,
     },
+    config: readingResponses(
+      "Written. The refreshed reading state.",
+      "Invalid body (`Give exactly one of ids or upTo`), or an ambiguous section id (pass `?propertyId`).",
+    ),
   }, async (req, reply) => {
     const {
       id,
@@ -285,6 +360,11 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
       params: propertyParams,
       body: setProgressBody,
     },
+    config: readingResponses(
+      "Written. The refreshed reading state.",
+      "Derived progress (`… is derived from this bookmark's sections; mark sections complete instead`), "
+      + "a missing `total` on the first write, a property that isn't a progress property, or an invalid body.",
+    ),
   }, async (req, reply) => {
     const {
       id, property,
@@ -306,6 +386,11 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
       params: propertyParams,
       body: setChoicesBody,
     },
+    config: readingResponses(
+      "Written. The refreshed reading state.",
+      "Unknown option (`Unknown option(s) for \"Content Status\": done. Valid: …`), a property that isn't a "
+      + "choices property, or an invalid body.",
+    ),
   }, async (req, reply) => {
     const {
       id, property,

@@ -1,5 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { idOf, notFound } from "@/routes/handlers";
+import {
+  condenseApplyDocs,
+  condenseExportDocs,
+  getGrammarPointDocs,
+  listGrammarPointsDocs,
+  updateGrammarPointDocs,
+} from "@/routes/schemas/grammar-docs";
 import { idParams } from "@/routes/schemas/params";
 import type {
   ApplyCondenseInput,
@@ -47,6 +54,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
         + "suggestions that have not been reviewed and should not be presented as the learner's grammar.",
       querystring: listQuery,
     },
+    config: listGrammarPointsDocs,
   }, async (req) => {
     const {
       status,
@@ -62,6 +70,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
       description: "Input for the learner's condensing review (merge, keep or drop each `new` point). Read-only, but "
         + "only part of that workflow: do not run it unless the learner asks.",
     },
+    config: condenseExportDocs,
   }, async () => exportForCondensing());
 
   app.post("/api/grammar-points/condense/apply", {
@@ -73,6 +82,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
         + "these rules are skipped and reported, not applied.",
       body: applyCondenseJsonSchema,
     },
+    config: condenseApplyDocs,
   }, async req => applyCondensing((req.body as ApplyCondenseInput).decisions));
 
   app.get("/api/grammar-points/:id", {
@@ -83,6 +93,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
         + "from analyze-sentence. 404 when it does not exist.",
       params: idParams,
     },
+    config: getGrammarPointDocs,
   }, async (req, reply) => {
     const point = await getGrammarPoint(idOf(req));
     if (!point) return notFound(reply, "Grammar point");
@@ -105,6 +116,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
       params: idParams,
       body: updateGrammarPointJsonSchema,
     },
+    config: updateGrammarPointDocs,
   }, async (req, reply) => {
     const updated = await updateGrammarPoint(idOf(req), req.body as UpdateGrammarPointInput);
     if (!updated) return notFound(reply, "Grammar point");

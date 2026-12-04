@@ -1,0 +1,281 @@
+/**
+ * Documentation-only response schemas for the LLM study API (`routes/study.ts`). They mirror the
+ * wire types in `types/src/study-options.ts` and `types/src/answer-sheet.ts`; see `./docs.ts` for
+ * why they are not real response schemas.
+ */
+
+import type { DocResponsesConfig } from "@/routes/schemas/docs";
+
+import { arr, bool, errorResponse, int, nullableStr, num, obj, str, validationError } from "@/routes/schemas/docs";
+
+const strings = (description: string) => arr(description, {
+  type: "string",
+});
+
+const termRef = (description: string) => arr(description, obj("A bookmarks-app tag.", {
+  id: str("Term id."),
+  name: str("Term name."),
+  kind: str("Whether the source is a `tag` or a `taxonomy`."),
+  sourceId: str("The source tag/taxonomy it was drawn from."),
+  sourceLabel: str("That source's display name."),
+  category: str("Tag channel: vocabulary, grammar, general or resource."),
+}));
+
+const action = obj("A ready-made API call. Fill in `<placeholders>` in `body` and send it.", {
+  name: str("What it does, e.g. `markSectionDone`, `setContentStatus`, `logSession`, `answer`."),
+  method: str("HTTP method: GET, POST, PUT or PATCH."),
+  path: str("Same-origin API path; prefix it with the response's `apiBaseUrl`."),
+  body: obj("A filled-in example body (absent for GETs).", {}),
+  note: str("When to use it and what to change in `body`."),
+});
+const actions = arr("Ready-made calls to act on this item from the chat.", action);
+
+const reason = obj("Why the engine proposed an option.", {
+  code: str("One of `due`, `lowest-area`, `area`, `basket`, `favorite`, `started`, `content-status`, `goal`, `drill`."),
+  detail: str("A human-readable explanation; quote it rather than inventing a reason."),
+});
+
+const option = obj("One proposed thing to do today.", {
+  id: str("Stable id, the same as on the Today page (`section-…`, `resource-…`, `due-…`, `area-…`, `drill-nudge`, …)."),
+  kind: str("Suggestion kind: `due-sheet`, `area`, `starred-grammar`, `goal` or `custom`."),
+  area: nullableStr("Learning area it trains (`Speaking`, `Listening`, `Reading`, `Writing`, `Grammar`, `Vocabulary`), or null."),
+  title: str("What to tell the learner."),
+  url: str("Link to do it in TripTap (absolute when a public base URL is configured)."),
+  estMinutes: int("Rough time it takes; a per-kind guess."),
+  rank: int("1-based position in the ranked pool; lower is the engine's stronger pick."),
+  reasons: arr("Why it was proposed.", reason),
+  resource: obj("The bookmark resource behind it, or null.", {
+    id: str("Bookmark id: use it with the `/api/bookmarks/{id}/…` reading-state routes."),
+    title: str("Resource title."),
+    url: nullableStr("Resource URL."),
+    mediaType: nullableStr("Media type, e.g. `Book`."),
+    materialTypes: strings("Material types (e.g. textbook, graded reader)."),
+    learningAreas: strings("Learning areas the resource is tagged with."),
+    complexity: obj("Difficulty range, or null.", {
+      min: num("Lowest complexity."),
+      max: num("Highest complexity."),
+    }, true),
+    contentStatus: nullableStr("Content Status in the Bookmarks app, e.g. `reading`."),
+    progress: obj("Numeric progress, or null.", {
+      current: num("Current value."),
+      total: num("Total."),
+    }, true),
+  }, true),
+  section: obj("The section to do, for a section pick; else null.", {
+    id: str("Section id in the Bookmarks app."),
+    label: str("Section name."),
+    startValue: nullableStr("Where it starts."),
+    endValue: nullableStr("Where it ends."),
+  }, true),
+  grammar: arr("Grammar the item is tagged with.", obj("A grammar tag.", {
+    id: str("Grammar term or note id."),
+    title: str("Grammar title."),
+  })),
+  sessionType: nullableStr("Session kind it opens (reading, listening, shadowing, …), or null."),
+  actions,
+});
+
+const fixedItem = obj("A fixed item for today.", {
+  id: str("Item id."),
+  title: str("What it is."),
+  done: bool("Whether it is already done today."),
+  url: str("Link to it in TripTap."),
+  actions,
+});
+
+const questionOfTheDay = obj("The next exercise question to ask, or null when the queue is empty.", {
+  questionSheetId: str("The exercise (question sheet) id. Pass it to the answer endpoint."),
+  questionSheetTitle: str("Exercise title."),
+  answerSheetId: nullableStr("The working attempt the answer goes into; null when the first answer will start one."),
+  slotId: str("The answer slot. Pass it to the answer endpoint unchanged."),
+  context: arr("Ancestor instructions, outermost first. Show these before the question.", obj("One step.", {
+    label: str("Label, e.g. `Part 2` or `(a)`."),
+    text: nullableStr("Instruction text."),
+  })),
+  label: str("The question's label, e.g. `3`."),
+  text: nullableStr("The question text."),
+  choices: {
+    ...strings("Multiple-choice options, or null for free text."),
+    nullable: true,
+  },
+  remaining: int("Questions left in the queue after this one."),
+  url: str("Link to the Today page."),
+  actions,
+}, true);
+
+const goal = obj("A learner goal.", {
+  id: str("Goal id."),
+  title: str("Goal title."),
+  notes: nullableStr("Free-text detail."),
+  learningAreas: strings("Learning areas it targets."),
+  grammarTerms: termRef("Grammar tags it targets."),
+  resourceTerms: termRef("Textbook/worksheet tags it targets."),
+});
+
+const dailyOptions = obj("Everything needed to propose today's study.", {
+  date: str("The calendar day (YYYY-MM-DD) in the caller's time zone."),
+  generatedAt: str("When this was built (ISO timestamp)."),
+  apiBaseUrl: str("Prefix for every `actions[].path`; empty when unconfigured (then paths are relative)."),
+  appBaseUrl: str("Base of every `url`."),
+  status: obj("Where the learner stands today.", {
+    todayXp: num("XP earned today."),
+    dailyXpGoal: {
+      ...num("Daily XP goal, or null when unset."),
+      nullable: true,
+    },
+    streak: {
+      ...int("Current streak in days, or null."),
+      nullable: true,
+    },
+    areaXp: arr("XP per learning area.", obj("One area.", {
+      area: str("Learning area."),
+      xp: num("XP in that area."),
+    })),
+    lowestArea: nullableStr("The most neglected learning area."),
+  }),
+  goals: obj("The learner's goals, kept apart from `options` on purpose: match them yourself.", {
+    main: {
+      ...goal,
+      nullable: true,
+      description: "The main goal, or null.",
+    },
+    subs: arr("Sub-goals.", goal),
+  }),
+  goalStatus: obj("Goal hints.", {
+    noGoal: bool("True when no goal is set: suggest setting one."),
+  }),
+  fixed: obj("Shown regardless of what you pick.", {
+    dueSheets: arr("Exercises due soon that still need doing (at most 2, soonest first).", option),
+    questionOfTheDay,
+    dailyTasks: arr("Recurring daily tasks (e.g. flashcards).", fixedItem),
+    scheduledToday: arr("Tasks scheduled for today.", fixedItem),
+    carriedOver: arr("Unfinished items carried over from an earlier day.", fixedItem),
+  }),
+  options: arr("The ranked pool (top `limit`), best first, excluding due sheets.", option),
+  paths: arr("Pre-built bundles of option ids.", obj("One bundle.", {
+    id: str("`light-day`, `neglected-area`, `keep-going` or `mixed`."),
+    label: str("Display label."),
+    optionIds: strings("Option ids in the bundle."),
+    estMinutes: int("Total estimated minutes."),
+  })),
+  lineup: obj("What is already locked into Today's plan (empty `items` when nothing is).", {
+    date: str("The day it was built for."),
+    items: arr("Planned items.", obj("One planned item.", {
+      id: str("Item id (matches an option id when it came from one)."),
+      kind: str("Suggestion kind (same values as an option's `kind`)."),
+      area: nullableStr("Learning area."),
+      title: str("Title."),
+      description: nullableStr("Description."),
+      to: str("App route it links to."),
+      resourceId: str("Bookmark resource id, when any."),
+      sectionId: str("Section id, when any."),
+      done: bool("Whether it is done."),
+    })),
+    exclusions: obj("What the learner excluded from today's suggestions.", {
+      mediaTypes: strings("Media types to avoid (e.g. `Book` when away from home)."),
+      sessionTypes: strings("Session types to avoid."),
+      learningAreas: strings("Learning areas to avoid."),
+      complexityMin: {
+        ...num("Lowest complexity to allow, or null."),
+        nullable: true,
+      },
+      complexityMax: {
+        ...num("Highest complexity to allow, or null."),
+        nullable: true,
+      },
+    }),
+  }),
+  signals: arr("Notes to mention to the learner.", obj("One signal.", {
+    code: str("Machine-readable code."),
+    severity: str("`info` or `warn`."),
+    message: str("What to say."),
+  })),
+});
+
+export const dailyOptionsDocs: DocResponsesConfig = {
+  docResponses: {
+    200: dailyOptions,
+    400: validationError,
+  },
+};
+
+const answerEntry = obj("One answered slot.", {
+  slotId: str("The slot."),
+  value: str("The learner's answer."),
+  correct: {
+    ...bool("Marked correct/incorrect, or null when unchecked."),
+    nullable: true,
+  },
+  correction: nullableStr("The corrected answer."),
+  reasoning: nullableStr("Why it was wrong."),
+  intendedMeaning: nullableStr("What the learner meant."),
+  actualMeaning: nullableStr("What the answer actually says."),
+  marks: {
+    ...arr("Learner-marked spans of `value`, or null.", obj("A span.", {})),
+    nullable: true,
+  },
+});
+
+/** `AnswerSheet` (an attempt), documented for `/docs`. */
+export const answerSheetSchema = obj("An attempt at an exercise.", {
+  id: str("Attempt (answer sheet) id."),
+  questionSheetId: str("The exercise it answers."),
+  title: nullableStr("Title, usually the exercise's."),
+  date: nullableStr("The day it is assigned to (ISO), or null when undated."),
+  entries: arr("Every answered slot.", answerEntry),
+  hiddenPartIds: {
+    ...strings("Question parts hidden for this attempt, or null."),
+    nullable: true,
+  },
+  createdAt: str("Created (ISO)."),
+  updatedAt: str("Last changed (ISO)."),
+});
+
+export const answerDocs: DocResponsesConfig = {
+  docResponses: {
+    200: {
+      ...answerSheetSchema,
+      description: "Saved. The working attempt, with this answer (and any feedback) in its slot.",
+    },
+    400: validationError,
+    404: errorResponse("`Question sheet not found`, or `Slot … is not on this sheet`."),
+    409: errorResponse("`This sheet already has a complete attempt`: nothing left to answer. Fetch daily-options again."),
+  },
+};
+
+export const studyLogDocs: DocResponsesConfig = {
+  docResponses: {
+    200: arr("Logged calls, newest first.", obj("One logged call.", {
+      id: str("Log entry id."),
+      createdAt: str("When the call was made (ISO)."),
+      method: str("HTTP method."),
+      path: str("Request path."),
+      query: nullableStr("Query string, without `?`."),
+      requestBody: obj("The request body as sent (any JSON), or null.", {}, true),
+      responseBody: obj("The response body (any JSON), or null.", {}, true),
+      statusCode: int("Response status."),
+      durationMs: num("How long it took."),
+    })),
+    400: validationError,
+  },
+};
+
+const studySettings = obj("The study API settings.", {
+  publicBaseUrl: nullableStr("The public base URL used for `url`s and `apiBaseUrl`, or null when unset."),
+});
+
+export const studySettingsDocs: DocResponsesConfig = {
+  docResponses: {
+    200: studySettings,
+  },
+};
+
+export const updateStudySettingsDocs: DocResponsesConfig = {
+  docResponses: {
+    200: {
+      ...studySettings,
+      description: "The saved settings.",
+    },
+    400: validationError,
+  },
+};

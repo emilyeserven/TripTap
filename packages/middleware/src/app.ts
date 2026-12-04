@@ -48,6 +48,7 @@ import { vocabRoutes } from "@/routes/vocab";
 import { vocabQueueRoutes } from "@/routes/vocab-queue";
 import { writingRoutes } from "@/routes/writings";
 import { writingPromptRoutes } from "@/routes/writing-prompts";
+import { docResponsesTransform } from "@/routes/schemas/docs";
 import { xpRoutes } from "@/routes/xp";
 
 /**
@@ -97,6 +98,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   await app.register(swagger, {
+    transform: docResponsesTransform,
     openapi: {
       info: {
         title: "sentence-bank API",
