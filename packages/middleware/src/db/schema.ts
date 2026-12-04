@@ -78,6 +78,11 @@ export const sources = pgTable("sources", {
   parentId: uuid("parent_id").references((): AnyPgColumn => sources.id, {
     onDelete: "set null",
   }),
+  // Graded for learners or native. Null inherits from the nearest ancestor that sets one, and a
+  // source's sentences inherit it in turn (`sourceTextLevel` in `types/src/sentence-provenance.ts`).
+  textLevel: text("text_level", {
+    enum: ["graded", "native"],
+  }),
   createdAt: timestamp("created_at", {
     withTimezone: true,
   }).notNull().defaultNow(),
@@ -116,6 +121,25 @@ export const sentences = pgTable("sentences", {
   sourceId: uuid("source_id").references(() => sources.id, {
     onDelete: "set null",
   }),
+  /* Trust — who produced the Japanese and whether the learner has sorted it. Separate from `kind`
+     (the role); rules in `types/src/sentence-provenance.ts`. */
+  // Who produced the Japanese. Null = nobody has said (never guessed).
+  authorship: text("authorship", {
+    enum: ["me", "published", "sentence_bank", "ai"],
+  }),
+  // Graded/native override for this sentence; null inherits the source's.
+  textLevel: text("text_level", {
+    enum: ["graded", "native"],
+  }),
+  // Whether the learner has looked at it: unsorted until kept or set aside.
+  sortState: text("sort_state", {
+    enum: ["unsorted", "kept", "set_aside"],
+  }).notNull().default("unsorted"),
+  // The community sentence bank this was imported from, and the entry's id there.
+  externalProvider: text("external_provider", {
+    enum: ["tatoeba", "renshuu"],
+  }),
+  externalId: text("external_id"),
   // Per-sentence location within the source, e.g. "42", "p. 12–13", "ch. 3". Free-text on purpose.
   page: text("page"),
   notes: text("notes"),

@@ -101,6 +101,9 @@ describe("TatoebaImportDialog", () => {
         language: "Japanese",
         tags: "tatoeba",
         notes: "From Tatoeba #42 (by hanako) · CC BY 2.0 FR",
+        authorship: "sentence_bank",
+        externalProvider: "tatoeba",
+        externalId: "42",
       },
     ]);
   });
@@ -127,6 +130,9 @@ describe("TatoebaImportDialog", () => {
         language: "Japanese",
         tags: "tatoeba",
         notes: "From Tatoeba #43 (unknown author) · CC BY 2.0 FR",
+        authorship: "sentence_bank",
+        externalProvider: "tatoeba",
+        externalId: "43",
       },
     ]);
   });

@@ -88,6 +88,8 @@ export function RenshuuExamplePicker({
       language: "Japanese",
       tags: "renshuu",
       notes: `From Renshuu #${sentence.id}`,
+      externalProvider: "renshuu",
+      externalId: String(sentence.id),
     });
     setAdded((prev) => {
       const next = new Set(prev);

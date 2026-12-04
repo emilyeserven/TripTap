@@ -18,6 +18,7 @@ function source(id: string, name: string, parentId: string | null = null): Sourc
     url: null,
     notes: null,
     parentId,
+    textLevel: null,
     createdAt: "2026-01-01T00:00:00.000Z",
   };
 }

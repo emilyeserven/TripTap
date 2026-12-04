@@ -2,8 +2,10 @@ import type { FastifyInstance } from "fastify";
 import { idOf, notFound, sendMedia } from "@/routes/handlers";
 import type {
   CreateSentenceInput,
+  SentenceAuthorship,
   SentenceImportInput,
   SentenceKind,
+  SentenceSortState,
   ShadowableState,
   UpdateSentenceInput,
 } from "@sentence-bank/types";
@@ -32,13 +34,7 @@ import {
   updateSentence,
 } from "@/services/sentences";
 import { handleUpstreamError } from "@/routes/upstream-errors";
-import {
-  createSentenceJsonSchema,
-  SENTENCE_KINDS,
-  SHADOWABLE_STATES,
-  sentenceImportJsonSchema,
-  sentenceReadingJsonSchema,
-} from "@sentence-bank/types";
+import { SENTENCE_AUTHORSHIPS, SENTENCE_KINDS, SENTENCE_SORT_STATES, SHADOWABLE_STATES, createSentenceJsonSchema, sentenceImportJsonSchema, sentenceReadingJsonSchema } from "@sentence-bank/types";
 
 /** An inline context screenshot is capped well below a capture image — 15 MiB. */
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
@@ -126,6 +122,16 @@ const listQuery = {
       enum: [...SHADOWABLE_STATES],
       description: "Only shadowable `yes`, `no` or `unset` (undecided).",
     },
+    sortState: {
+      type: "string",
+      enum: [...SENTENCE_SORT_STATES],
+      description: "Only sentences in this sorted state.",
+    },
+    authorship: {
+      type: "string",
+      enum: [...SENTENCE_AUTHORSHIPS, "unknown"],
+      description: "Only sentences written by this author; `unknown` matches rows where nobody has said.",
+    },
   },
 } as const;
 
@@ -137,6 +143,8 @@ interface ListQuery {
   captureId?: string;
   needsCorrection?: boolean;
   shadowable?: ShadowableState;
+  sortState?: SentenceSortState;
+  authorship?: SentenceAuthorship | "unknown";
 }
 
 /** Map the query string onto the service's filter shape. */
@@ -150,6 +158,8 @@ function toFilters(query: ListQuery): SentenceFilters {
     captureId: query.captureId,
     needsCorrection: query.needsCorrection,
     shadowable: query.shadowable,
+    sortState: query.sortState,
+    authorship: query.authorship,
   };
 }
 

@@ -78,6 +78,8 @@ describe("RenshuuExamplePicker", () => {
       language: "Japanese",
       tags: "renshuu",
       notes: "From Renshuu #2184",
+      externalProvider: "renshuu",
+      externalId: "2184",
     });
 
     // After importing, the row's action flips to a disabled "Added" state.

@@ -11800,6 +11800,36 @@
             "name": "shadowable",
             "required": false,
             "description": "Only shadowable `yes`, `no` or `unset` (undecided)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "unsorted",
+                "kept",
+                "set_aside"
+              ]
+            },
+            "in": "query",
+            "name": "sortState",
+            "required": false,
+            "description": "Only sentences in this sorted state."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "me",
+                "published",
+                "sentence_bank",
+                "ai",
+                "unknown"
+              ]
+            },
+            "in": "query",
+            "name": "authorship",
+            "required": false,
+            "description": "Only sentences written by this author; `unknown` matches rows where nobody has said."
           }
         ],
         "responses": {
@@ -11931,6 +11961,61 @@
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                         "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                      },
+                      "authorship": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "me",
+                          "published",
+                          "sentence_bank",
+                          "ai",
+                          null
+                        ],
+                        "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                      },
+                      "textLevel": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "graded",
+                          "native",
+                          null
+                        ],
+                        "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                      },
+                      "sortState": {
+                        "type": "string",
+                        "enum": [
+                          "unsorted",
+                          "kept",
+                          "set_aside"
+                        ],
+                        "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                      },
+                      "externalProvider": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "tatoeba",
+                          "renshuu",
+                          null
+                        ],
+                        "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                      },
+                      "externalId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "description": "The entry's id in `externalProvider`."
                       },
                       "notes": {
                         "type": [
@@ -12418,6 +12503,61 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                     "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                  },
+                  "authorship": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "me",
+                      "published",
+                      "sentence_bank",
+                      "ai",
+                      null
+                    ],
+                    "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                  },
+                  "textLevel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "graded",
+                      "native",
+                      null
+                    ],
+                    "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                  },
+                  "sortState": {
+                    "type": "string",
+                    "enum": [
+                      "unsorted",
+                      "kept",
+                      "set_aside"
+                    ],
+                    "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                  },
+                  "externalProvider": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "tatoeba",
+                      "renshuu",
+                      null
+                    ],
+                    "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                  },
+                  "externalId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The entry's id in `externalProvider`."
                   },
                   "notes": {
                     "type": [
@@ -12954,6 +13094,61 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                    },
+                    "authorship": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "me",
+                        "published",
+                        "sentence_bank",
+                        "ai",
+                        null
+                      ],
+                      "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                    },
+                    "sortState": {
+                      "type": "string",
+                      "enum": [
+                        "unsorted",
+                        "kept",
+                        "set_aside"
+                      ],
+                      "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                    },
+                    "externalProvider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "tatoeba",
+                        "renshuu",
+                        null
+                      ],
+                      "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "description": "The entry's id in `externalProvider`."
                     },
                     "notes": {
                       "type": [
@@ -13535,6 +13730,61 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
                     },
+                    "authorship": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "me",
+                        "published",
+                        "sentence_bank",
+                        "ai",
+                        null
+                      ],
+                      "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                    },
+                    "sortState": {
+                      "type": "string",
+                      "enum": [
+                        "unsorted",
+                        "kept",
+                        "set_aside"
+                      ],
+                      "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                    },
+                    "externalProvider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "tatoeba",
+                        "renshuu",
+                        null
+                      ],
+                      "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "description": "The entry's id in `externalProvider`."
+                    },
                     "notes": {
                       "type": [
                         "string",
@@ -14079,6 +14329,61 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                     "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                  },
+                  "authorship": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "me",
+                      "published",
+                      "sentence_bank",
+                      "ai",
+                      null
+                    ],
+                    "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                  },
+                  "textLevel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "graded",
+                      "native",
+                      null
+                    ],
+                    "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                  },
+                  "sortState": {
+                    "type": "string",
+                    "enum": [
+                      "unsorted",
+                      "kept",
+                      "set_aside"
+                    ],
+                    "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                  },
+                  "externalProvider": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "tatoeba",
+                      "renshuu",
+                      null
+                    ],
+                    "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                  },
+                  "externalId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "description": "The entry's id in `externalProvider`."
                   },
                   "notes": {
                     "type": [
@@ -14647,6 +14952,61 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                    },
+                    "authorship": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "me",
+                        "published",
+                        "sentence_bank",
+                        "ai",
+                        null
+                      ],
+                      "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                    },
+                    "sortState": {
+                      "type": "string",
+                      "enum": [
+                        "unsorted",
+                        "kept",
+                        "set_aside"
+                      ],
+                      "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                    },
+                    "externalProvider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "tatoeba",
+                        "renshuu",
+                        null
+                      ],
+                      "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "description": "The entry's id in `externalProvider`."
                     },
                     "notes": {
                       "type": [
@@ -15516,6 +15876,61 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
                     },
+                    "authorship": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "me",
+                        "published",
+                        "sentence_bank",
+                        "ai",
+                        null
+                      ],
+                      "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                    },
+                    "sortState": {
+                      "type": "string",
+                      "enum": [
+                        "unsorted",
+                        "kept",
+                        "set_aside"
+                      ],
+                      "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                    },
+                    "externalProvider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "tatoeba",
+                        "renshuu",
+                        null
+                      ],
+                      "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "description": "The entry's id in `externalProvider`."
+                    },
                     "notes": {
                       "type": [
                         "string",
@@ -16179,6 +16594,61 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                           "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
                         },
+                        "authorship": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "me",
+                            "published",
+                            "sentence_bank",
+                            "ai",
+                            null
+                          ],
+                          "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                        },
+                        "textLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "graded",
+                            "native",
+                            null
+                          ],
+                          "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                        },
+                        "sortState": {
+                          "type": "string",
+                          "enum": [
+                            "unsorted",
+                            "kept",
+                            "set_aside"
+                          ],
+                          "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                        },
+                        "externalProvider": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "tatoeba",
+                            "renshuu",
+                            null
+                          ],
+                          "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                        },
+                        "externalId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "minLength": 1,
+                          "description": "The entry's id in `externalProvider`."
+                        },
                         "notes": {
                           "type": [
                             "string",
@@ -16721,6 +17191,61 @@
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                         "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                      },
+                      "authorship": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "me",
+                          "published",
+                          "sentence_bank",
+                          "ai",
+                          null
+                        ],
+                        "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                      },
+                      "textLevel": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "graded",
+                          "native",
+                          null
+                        ],
+                        "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                      },
+                      "sortState": {
+                        "type": "string",
+                        "enum": [
+                          "unsorted",
+                          "kept",
+                          "set_aside"
+                        ],
+                        "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                      },
+                      "externalProvider": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "tatoeba",
+                          "renshuu",
+                          null
+                        ],
+                        "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                      },
+                      "externalId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "description": "The entry's id in `externalProvider`."
                       },
                       "notes": {
                         "type": [
@@ -17461,6 +17986,61 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
                     },
+                    "authorship": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "me",
+                        "published",
+                        "sentence_bank",
+                        "ai",
+                        null
+                      ],
+                      "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                    },
+                    "sortState": {
+                      "type": "string",
+                      "enum": [
+                        "unsorted",
+                        "kept",
+                        "set_aside"
+                      ],
+                      "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                    },
+                    "externalProvider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "tatoeba",
+                        "renshuu",
+                        null
+                      ],
+                      "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "description": "The entry's id in `externalProvider`."
+                    },
                     "notes": {
                       "type": [
                         "string",
@@ -18073,6 +18653,61 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice card, or a promoted bank row's original."
+                    },
+                    "authorship": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "me",
+                        "published",
+                        "sentence_bank",
+                        "ai",
+                        null
+                      ],
+                      "description": "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or `ai`. Omit to infer it from the row; null means unknown."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level."
+                    },
+                    "sortState": {
+                      "type": "string",
+                      "enum": [
+                        "unsorted",
+                        "kept",
+                        "set_aside"
+                      ],
+                      "description": "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice."
+                    },
+                    "externalProvider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "tatoeba",
+                        "renshuu",
+                        null
+                      ],
+                      "description": "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`."
+                    },
+                    "externalId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "description": "The entry's id in `externalProvider`."
                     },
                     "notes": {
                       "type": [
@@ -49903,6 +50538,18 @@
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                         "description": "The origin it sits inside (magazine → issue → page), or null for top level. Must exist and must not be this origin or one of its descendants (400)."
+                      },
+                      "textLevel": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "graded",
+                          "native",
+                          null
+                        ],
+                        "description": "`graded` (written for learners) or `native`. Null inherits from the parent chain; the origin's sentences inherit it unless they override it."
                       }
                     }
                   }
@@ -49965,6 +50612,18 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                     "description": "The origin it sits inside (magazine → issue → page), or null for top level. Must exist and must not be this origin or one of its descendants (400)."
+                  },
+                  "textLevel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "graded",
+                      "native",
+                      null
+                    ],
+                    "description": "`graded` (written for learners) or `native`. Null inherits from the parent chain; the origin's sentences inherit it unless they override it."
                   }
                 },
                 "required": [
@@ -50033,6 +50692,18 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The origin it sits inside (magazine → issue → page), or null for top level. Must exist and must not be this origin or one of its descendants (400)."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` (written for learners) or `native`. Null inherits from the parent chain; the origin's sentences inherit it unless they override it."
                     }
                   }
                 }
@@ -50127,6 +50798,18 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                     "description": "The origin it sits inside (magazine → issue → page), or null for top level. Must exist and must not be this origin or one of its descendants (400)."
+                  },
+                  "textLevel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "graded",
+                      "native",
+                      null
+                    ],
+                    "description": "`graded` (written for learners) or `native`. Null inherits from the parent chain; the origin's sentences inherit it unless they override it."
                   }
                 }
               }
@@ -50202,6 +50885,18 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
                       "description": "The origin it sits inside (magazine → issue → page), or null for top level. Must exist and must not be this origin or one of its descendants (400)."
+                    },
+                    "textLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "graded",
+                        "native",
+                        null
+                      ],
+                      "description": "`graded` (written for learners) or `native`. Null inherits from the parent chain; the origin's sentences inherit it unless they override it."
                     }
                   }
                 }

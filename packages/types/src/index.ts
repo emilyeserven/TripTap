@@ -40,6 +40,7 @@ export * from "./sentence.js";
 export * from "./sentence-mark.js";
 export * from "./session.js";
 export * from "./sentence-list.js";
+export * from "./sentence-provenance.js";
 export * from "./shadowable.js";
 export * from "./shadowing-session.js";
 export * from "./source-tree.js";
@@ -96,6 +97,11 @@ export interface Source {
    * rather than deleting the children, so a mis-delete never takes a page's captures with it.
    */
   parentId: string | null;
+  /**
+   * Whether this Origin's text is graded for learners or native. Null inherits from the nearest
+   * ancestor that sets one (see `sourceTextLevel`); its sentences inherit it in turn.
+   */
+  textLevel: "graded" | "native" | null;
   /** ISO-8601 timestamp of when the source was added. */
   createdAt: string;
 }
@@ -109,6 +115,8 @@ export const createSourceSchema = z.object({
   notes: z.string().nullable().optional(),
   /** The source this one nests inside (a page under an issue, an issue under a magazine). */
   parentId: z.guid().nullable().optional(),
+  /** Graded or native; null/omitted inherits from the parent chain. */
+  textLevel: z.enum(["graded", "native"]).nullable().optional(),
 });
 
 /** JSON Schema (draft-07) for the create payload, used verbatim as the route body. */

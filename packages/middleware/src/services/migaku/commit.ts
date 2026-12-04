@@ -338,6 +338,8 @@ async function commitMigakuGroups(
           readingError,
           language: input.language,
           tags: tagsFor(item, sentence),
+          // A Migaku card is mined from real media the learner was watching or reading.
+          authorship: "published",
           migakuImportId: importId,
           audioKey: sentenceAudio?.key ?? null,
           audioMime: sentenceAudio?.mime ?? null,

@@ -11,6 +11,7 @@ import { SentenceCardTools } from "./SentenceCardTools";
 import { SentenceText } from "./SentenceText";
 import { SentenceTranslationReveal } from "./SentenceTranslationReveal";
 import { ShadowableToggle } from "./ShadowableToggle";
+import { SortStateToggle } from "./SortStateToggle";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -60,6 +61,7 @@ export function SentenceCard({
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
+                <SortStateToggle sentence={sentence} />
                 <ShadowableToggle sentence={sentence} />
                 <AddToSentenceListButton
                   id={sentence.id}

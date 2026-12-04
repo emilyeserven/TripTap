@@ -2,11 +2,13 @@ import type { CreateSourceInput, Source } from "@sentence-bank/types";
 
 import { useState } from "react";
 
-import { flattenSourceTree, sourceSubtreeIds } from "@sentence-bank/types";
+import { flattenSourceTree, sourceSubtreeIds, TEXT_LEVEL_LABELS } from "@sentence-bank/types";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, Pencil, Plus } from "lucide-react";
 
+import { TextLevelSelect } from "@/components/SentenceTrustFields";
 import { SourceParentSelect } from "@/components/SourceParentSelect";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -64,6 +66,7 @@ function SourceForm({
   const [url, setUrl] = useState(initial?.url ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [parentId, setParentId] = useState<string | null>(initial?.parentId ?? defaultParentId);
+  const [textLevel, setTextLevel] = useState<Source["textLevel"]>(initial?.textLevel ?? null);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -75,6 +78,7 @@ function SourceForm({
       url: url.trim() || null,
       notes: notes.trim() || null,
       parentId,
+      textLevel,
     });
   }
 
@@ -124,6 +128,16 @@ function SourceForm({
             onChange={e => setUrl(e.target.value)}
             placeholder="https://app.renshuu.org/text/70231/0"
           />
+        </label>
+        <label className="block text-sm font-medium text-slate-700">
+          Text level
+          <div className={fieldClass}>
+            <TextLevelSelect
+              value={textLevel}
+              onChange={setTextLevel}
+              inheritLabel={parentId ? "Same as its parent" : "Not recorded"}
+            />
+          </div>
         </label>
         <SourceParentSelect
           id={initial ? `source-parent-${initial.id}` : "source-parent-new"}
@@ -334,6 +348,9 @@ function SourcesPage() {
                             </Link>
                             {source.type
                               ? <span className="text-xs text-muted-foreground">{source.type}</span>
+                              : null}
+                            {source.textLevel
+                              ? <Badge variant="outline">{TEXT_LEVEL_LABELS[source.textLevel]}</Badge>
                               : null}
                           </div>
                           {source.author

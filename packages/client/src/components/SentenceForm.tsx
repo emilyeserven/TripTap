@@ -1,3 +1,4 @@
+import type { SentenceTrustValue } from "./SentenceTrustFields";
 import type { Sentence, SentenceTermRef } from "@sentence-bank/types";
 
 import { useId, useMemo, useState } from "react";
@@ -8,6 +9,7 @@ import { PenLine } from "lucide-react";
 import { z } from "zod";
 
 import { FuriganaEditor } from "./FuriganaEditor";
+import { SentenceTrustFields } from "./SentenceTrustFields";
 import { SourcePicker } from "./SourcePicker";
 import { TermPicker } from "./TermPicker";
 import { ThemePicker } from "./ThemePicker";
@@ -100,6 +102,12 @@ export function SentenceForm({
   const [generalTerms, setGeneralTerms] = useState<SentenceTermRef[]>(termGroups?.general ?? []);
   const [resourceTerms, setResourceTerms] = useState<SentenceTermRef[]>(termGroups?.resource ?? []);
   const [themeIds, setThemeIds] = useState<string[]>(sentence?.themeIds ?? []);
+  // A sentence typed in by hand is one the learner chose, so it starts kept; imports arrive unsorted.
+  const [trust, setTrust] = useState<SentenceTrustValue>({
+    authorship: sentence?.authorship ?? null,
+    textLevel: sentence?.textLevel ?? null,
+    sortState: sentence?.sortState ?? "kept",
+  });
   const [editFuri, setEditFuri] = useState(false);
 
   const hasKanji = sentence ? HAS_KANJI_RE.test(sentence.text) : false;
@@ -130,6 +138,14 @@ export function SentenceForm({
         terms: terms.length > 0 ? terms : null,
         themeIds: themeIds.length > 0 ? themeIds : null,
         notes: value.notes || null,
+        textLevel: trust.textLevel,
+        sortState: trust.sortState,
+        // On create, an untouched "Not recorded" is left out so the server can infer it from the row.
+        ...(sentence || trust.authorship
+          ? {
+            authorship: trust.authorship,
+          }
+          : {}),
       };
       if (sentence) {
         // Vocab links are managed via "Break it down"; the update endpoint ignores vocabIds.
@@ -305,6 +321,11 @@ export function SentenceForm({
           onChange={setThemeIds}
         />
       </div>
+
+      <SentenceTrustFields
+        value={trust}
+        onChange={setTrust}
+      />
 
       {isEdit
         ? null

@@ -2,11 +2,13 @@ import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import type {
   CreateSentenceInput,
   Sentence,
+  SentenceAuthorship,
   SentenceKind,
+  SentenceSortState,
   ShadowableState,
   UpdateSentenceInput,
 } from "@sentence-bank/types";
-import { shadowableFromState } from "@sentence-bank/types";
+import { defaultAuthorship, defaultSortState, shadowableFromState } from "@sentence-bank/types";
 import { db } from "@/db";
 import { sentenceImages, sentences, sentenceVocab, type SentenceRow } from "@/db/schema";
 import {
@@ -30,6 +32,10 @@ export interface SentenceFilters {
   needsCorrection?: boolean;
   /** `yes`/`no` match the stored flag; `unset` matches rows nobody has decided on yet. */
   shadowable?: ShadowableState;
+  /** Only sentences in this sorted state. */
+  sortState?: SentenceSortState;
+  /** Only sentences written by this author; `unknown` matches rows where nobody has said. */
+  authorship?: SentenceAuthorship | "unknown";
 }
 
 /** Number of vocab items linked to one sentence. */
@@ -97,6 +103,11 @@ export function toSentence(row: SentenceRow, vocabCount = 0, inlineImage = false
     page: row.page,
     captureId: row.captureId,
     derivedFromId: row.derivedFromId,
+    authorship: row.authorship,
+    textLevel: row.textLevel,
+    sortState: row.sortState,
+    externalProvider: row.externalProvider,
+    externalId: row.externalId,
     notes: row.notes,
     tags: row.tags,
     terms: row.terms ?? null,
@@ -141,6 +152,12 @@ async function toSentences(rows: SentenceRow[]): Promise<Sentence[]> {
 /** Drizzle insert shape for one sentence row, from the create input. */
 function toInsert(input: CreateSentenceInput) {
   const kind = input.kind ?? "bank";
+  const bankLink = input.externalProvider && input.externalId
+    ? {
+      provider: input.externalProvider,
+      id: input.externalId,
+    }
+    : null;
   return {
     kind,
     text: input.text,
@@ -151,6 +168,19 @@ function toInsert(input: CreateSentenceInput) {
     page: input.page ?? null,
     captureId: input.captureId ?? null,
     derivedFromId: input.derivedFromId ?? null,
+    // An explicit null is a real answer ("unknown"); only an omitted field is inferred.
+    authorship: input.authorship !== undefined
+      ? input.authorship
+      : defaultAuthorship({
+        ...input,
+        kind,
+        externalProvider: bankLink?.provider,
+      }),
+    textLevel: input.textLevel ?? null,
+    sortState: input.sortState ?? defaultSortState(kind, input.derivedFromId),
+    // The pair travels together: an id without a provider (or the reverse) links to nothing.
+    externalProvider: bankLink?.provider ?? null,
+    externalId: bankLink?.id ?? null,
     notes: input.notes ?? null,
     tags: input.tags ?? null,
     terms: input.terms ?? null,
@@ -187,6 +217,12 @@ function shadowableCondition(state: ShadowableState | undefined) {
   return value === null ? isNull(sentences.shadowable) : eq(sentences.shadowable, value);
 }
 
+/** The WHERE condition for the `authorship` filter; `unknown` matches the unset rows. */
+function authorshipCondition(authorship: SentenceFilters["authorship"]) {
+  if (authorship === undefined) return undefined;
+  return authorship === "unknown" ? isNull(sentences.authorship) : eq(sentences.authorship, authorship);
+}
+
 /** Build the WHERE conditions for a filtered list. */
 function filterConditions(filters: SentenceFilters) {
   const kinds = filters.kinds ?? [];
@@ -200,6 +236,8 @@ function filterConditions(filters: SentenceFilters) {
       ? eq(sentences.needsCorrection, filters.needsCorrection)
       : undefined,
     shadowableCondition(filters.shadowable),
+    filters.sortState ? eq(sentences.sortState, filters.sortState) : undefined,
+    authorshipCondition(filters.authorship),
   ].filter(c => c !== undefined);
 }
 
@@ -266,7 +304,39 @@ function linkRows(sentenceId: string, vocabIds: string[] | undefined) {
   }));
 }
 
-export async function createSentence(input: CreateSentenceInput): Promise<Sentence> {
+/**
+ * Fill in who wrote a derived sentence from its parent, when the caller didn't say and the row
+ * itself proves nothing: a study card of a harvested sentence is still harvested, and a bank row
+ * promoted from My Sentences is still the learner's. One query covers the whole batch.
+ */
+async function inheritAuthorship(inputs: CreateSentenceInput[]): Promise<CreateSentenceInput[]> {
+  const needsParent = (input: CreateSentenceInput) =>
+    input.authorship === undefined
+    && Boolean(input.derivedFromId)
+    && defaultAuthorship({
+      ...input,
+      kind: input.kind ?? "bank",
+    }) === null;
+  const parentIds = [...new Set(inputs.filter(needsParent).map(i => i.derivedFromId as string))];
+  if (parentIds.length === 0) return inputs;
+  const parents = await db
+    .select({
+      id: sentences.id,
+      authorship: sentences.authorship,
+    })
+    .from(sentences)
+    .where(inArray(sentences.id, parentIds));
+  const byId = new Map(parents.map(p => [p.id, p.authorship]));
+  return inputs.map(input => (needsParent(input)
+    ? {
+      ...input,
+      authorship: byId.get(input.derivedFromId as string) ?? undefined,
+    }
+    : input));
+}
+
+export async function createSentence(raw: CreateSentenceInput): Promise<Sentence> {
+  const [input = raw] = await inheritAuthorship([raw]);
   // Generate furigana before the transaction so analysis never holds a DB lock open.
   const furigana = await furiganaColumns(input.text);
   return db.transaction(async (tx) => {
@@ -281,8 +351,9 @@ export async function createSentence(input: CreateSentenceInput): Promise<Senten
 }
 
 /** Create many sentences (and their vocab links) in a single transaction. */
-export async function createSentencesMany(inputs: CreateSentenceInput[]): Promise<Sentence[]> {
-  if (inputs.length === 0) return [];
+export async function createSentencesMany(raw: CreateSentenceInput[]): Promise<Sentence[]> {
+  if (raw.length === 0) return [];
+  const inputs = await inheritAuthorship(raw);
   const furigana = await furiganaColumnsMany(inputs.map(i => i.text));
   return db.transaction(async (tx) => {
     const rows = await tx

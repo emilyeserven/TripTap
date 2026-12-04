@@ -19,6 +19,7 @@ const createSourceBody = describeProps(createSourceJsonSchema, {
   url: "A link to this exact tier (each nesting level keeps its own).",
   notes: "Free notes.",
   parentId: "The origin it sits inside (magazine → issue → page), or null for top level. Must exist and must not be this origin or one of its descendants (400).",
+  textLevel: "`graded` (written for learners) or `native`. Null inherits from the parent chain; the origin's sentences inherit it unless they override it.",
 });
 
 const updateSourceBody = updateBodyOf(createSourceBody);

@@ -1,3 +1,4 @@
+import type { TrustFilters } from "@/lib/sentence-trust";
 import type { ShadowableFilter } from "@/lib/shadowable-filter";
 import type { Sentence } from "@sentence-bank/types";
 
@@ -35,6 +36,14 @@ import { useBackfillFurigana, useSentences } from "@/hooks/useSentences";
 import { useSources } from "@/hooks/useSources";
 import { useThemes } from "@/hooks/useThemes";
 import { dedupeGrammarTags, grammarTermsOf } from "@/lib/grammar-links";
+import {
+  AUTHORSHIP_FILTER_OPTIONS,
+  hasTrustFilter,
+  matchesTrustFilters,
+  NO_TRUST_FILTERS,
+  SORT_STATE_FILTER_OPTIONS,
+  TEXT_LEVEL_FILTER_OPTIONS,
+} from "@/lib/sentence-trust";
 import { matchesShadowableFilter, SHADOWABLE_FILTER_OPTIONS } from "@/lib/shadowable-filter";
 import { matchesSourceFilter, sourceFilterOptions } from "@/lib/source-options";
 
@@ -77,6 +86,7 @@ export function BankSentencesView({
   const [deckFilter, setDeckFilter] = useState("all"); // "all" | migaku deck name
   const [themeFilter, setThemeFilter] = useState("all"); // "all" | theme id
   const [shadowableFilter, setShadowableFilter] = useState<ShadowableFilter>("all");
+  const [trustFilters, setTrustFilters] = useState<TrustFilters>(NO_TRUST_FILTERS);
 
   const manual = sentences ?? [];
 
@@ -160,10 +170,12 @@ export function BankSentencesView({
       && (themeFilter === "all" || (s.themeIds ?? []).includes(themeFilter))
       && byGrammarTag(grammarTermsOf(s))
       && matchesShadowableFilter(s, shadowableFilter)
+      && matchesTrustFilters(s, trustFilters, sources)
       && matches(search, s.text, s.translation, s.source, s.tags, s.notes))
     : [];
-  // AI-Lesson-mined sentences carry no source/deck/theme tag or shadowable flag, so those filters hide them.
-  const aiLessonShown = (themeFilter !== "all" || shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all"
+  // AI-Lesson-mined sentences carry no source/deck/theme tag, shadowable flag or trust facts, so those
+  // filters hide them.
+  const aiLessonShown = (themeFilter !== "all" || shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all" || hasTrustFilter(trustFilters)
     ? []
     : filter === "mine"
       ? []
@@ -176,7 +188,7 @@ export function BankSentencesView({
     <section className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">Your own sentences and those mined from AI Lessons.</p>
+          <p className="text-sm text-muted-foreground">Reference sentences from every source, plus those mined from AI Lessons. Filter by who wrote them and whether you have sorted them.</p>
         </div>
         <div className="flex items-center gap-4">
           <FuriganaToggle />
@@ -338,6 +350,36 @@ export function BankSentencesView({
             value: deckFilter,
             onChange: setDeckFilter,
             options: deckOptions,
+          },
+          {
+            key: "sorted",
+            label: "Sorted",
+            value: trustFilters.sortState,
+            onChange: v => setTrustFilters(f => ({
+              ...f,
+              sortState: v as TrustFilters["sortState"],
+            })),
+            options: SORT_STATE_FILTER_OPTIONS,
+          },
+          {
+            key: "writtenBy",
+            label: "Written by",
+            value: trustFilters.authorship,
+            onChange: v => setTrustFilters(f => ({
+              ...f,
+              authorship: v as TrustFilters["authorship"],
+            })),
+            options: AUTHORSHIP_FILTER_OPTIONS,
+          },
+          {
+            key: "textLevel",
+            label: "Text level",
+            value: trustFilters.textLevel,
+            onChange: v => setTrustFilters(f => ({
+              ...f,
+              textLevel: v as TrustFilters["textLevel"],
+            })),
+            options: TEXT_LEVEL_FILTER_OPTIONS,
           },
           {
             key: "shadowable",
