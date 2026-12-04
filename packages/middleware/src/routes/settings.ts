@@ -337,6 +337,66 @@ const deferredItemSchema = {
   },
 } as const;
 
+/**
+ * One scheduled task. `target` is one object with every variant's fields optional rather than a
+ * `oneOf`: Ajv's `removeAdditional` strips properties while trying each `oneOf` branch, which would
+ * eat the fields of whichever variant comes later. The service (`mapScheduledTaskTarget`) checks the
+ * discriminant and its required id, and drops a malformed task.
+ */
+const scheduledTaskSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "date", "target", "done"],
+  properties: {
+    id: {
+      type: "string",
+    },
+    date: {
+      type: "string",
+      pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+    },
+    label: {
+      type: ["string", "null"],
+    },
+    target: {
+      type: "object",
+      additionalProperties: false,
+      required: ["kind"],
+      properties: {
+        kind: {
+          type: "string",
+          enum: ["resource", "question-sheet", "answer-sheet"],
+        },
+        resourceId: {
+          type: "string",
+        },
+        resourceTitle: {
+          type: "string",
+        },
+        // A denormalized section snapshot, stored as-is.
+        section: {
+          type: ["object", "null"],
+        },
+        questionSheetId: {
+          type: "string",
+        },
+        answerSheetId: {
+          type: "string",
+        },
+        title: {
+          type: ["string", "null"],
+        },
+        partId: {
+          type: ["string", "null"],
+        },
+      },
+    },
+    done: {
+      type: "boolean",
+    },
+  },
+} as const;
+
 const updateStartSettingsBody = {
   type: "object",
   additionalProperties: false,
@@ -402,6 +462,11 @@ const updateStartSettingsBody = {
     dailyTasks: {
       type: ["array", "null"],
       items: dailyTaskSchema,
+    },
+    // Was missing, so Ajv's removeAdditional silently dropped every scheduled-task write.
+    scheduledTasks: {
+      type: ["array", "null"],
+      items: scheduledTaskSchema,
     },
     dailyTaskDone: {
       type: ["object", "null"],
