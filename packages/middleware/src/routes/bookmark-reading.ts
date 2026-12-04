@@ -7,6 +7,7 @@ import type {
 } from "@sentence-bank/types";
 
 import { handleUpstreamError } from "@/routes/upstream-errors";
+import { requireWriteToken } from "@/routes/write-token";
 import {
   BookmarksRejectedError,
   getBookmarkReadingState,
@@ -20,6 +21,12 @@ import {
  * Reading-state proxy routes: the LLM (and later the UI) marks bookmark sections done, sets progress
  * and Content Status through these. Each answers with the refreshed reading state. A rejection from
  * the bookmarks app keeps its status and message (e.g. the list of valid Content Status options).
+ *
+ * The writes go to the bookmarks app's focused endpoints (eeSimple Bookmarks #1489), never its
+ * whole-bookmark PATCH, so nothing is read-modified-written here: the upstream cascades a chapter's
+ * completion to its parts and refuses (400) a progress write on a sections-derived property, each in
+ * one transaction. When `TRIPTAP_API_TOKEN` is set, every write needs it as a Bearer token (401
+ * otherwise); reads stay open.
  */
 
 const idParams = {
@@ -159,6 +166,9 @@ async function proxied<T>(reply: FastifyReply, run: () => Promise<T>): Promise<T
 }
 
 export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void> {
+  // Encapsulated to this plugin: only the reading-state proxy's writes are gated.
+  app.addHook("onRequest", requireWriteToken);
+
   app.get("/api/bookmarks/:id/reading", {
     schema: {
       tags: ["bookmarks"],
