@@ -145,7 +145,7 @@ const dailyOptions = obj("Everything needed to propose today's study.", {
     noGoal: bool("True when no goal is set: suggest setting one."),
   }),
   fixed: obj("Shown regardless of what you pick.", {
-    dueSheets: arr("Exercises due soon that still need doing (at most 2, soonest first).", option),
+    dueSheets: arr("Exercises due soon with no attempt yet, finished or not (at most 2, soonest first).", option),
     questionOfTheDay,
     dailyTasks: arr("Recurring daily tasks (e.g. flashcards).", fixedItem),
     scheduledToday: arr("Tasks scheduled for today.", fixedItem),
