@@ -18,6 +18,8 @@ import {
   listBookmarksForCategory,
   listSectionsByTag,
 } from "@/services/bookmarks";
+import { describeProps } from "@/routes/schemas/docs";
+import { bookmarksDocs as docs } from "@/routes/schemas/settings-docs";
 
 const taxonomyParams = {
   type: "object",
@@ -25,6 +27,7 @@ const taxonomyParams = {
   properties: {
     id: {
       type: "string",
+      description: "The taxonomy id (GET /api/bookmarks/taxonomies).",
     },
   },
 } as const;
@@ -37,11 +40,15 @@ const vocabularyQuery = {
     category: {
       type: "string",
       enum: CATEGORY_ENUM,
+      description: "Tag channel: `vocabulary` (default), `grammar`, `general` or `resource`.",
     },
   },
 } as const;
 
-const createTermBody = createBookmarksTermJsonSchema;
+const createTermBody = describeProps(createBookmarksTermJsonSchema, {
+  name: "The new term's name. Required.",
+  category: "Which channel's source to create it under: `vocabulary` (default), `grammar`, `general` or `resource`.",
+});
 
 const recordsQuery = {
   type: "object",
@@ -50,6 +57,7 @@ const recordsQuery = {
     category: {
       type: "string",
       enum: CATEGORY_ENUM,
+      description: "Tag channel: `vocabulary` (default), `grammar`, `general` or `resource`.",
     },
   },
 } as const;
@@ -60,6 +68,7 @@ const recordParams = {
   properties: {
     id: {
       type: "string",
+      description: "The bookmark id.",
     },
   },
 } as const;
@@ -70,6 +79,7 @@ const byTagParams = {
   properties: {
     tagId: {
       type: "string",
+      description: "A bookmarks-app tag id.",
     },
   },
 } as const;
@@ -80,9 +90,11 @@ const imageParams = {
   properties: {
     bookmarkId: {
       type: "string",
+      description: "The bookmark id.",
     },
     imageId: {
       type: "string",
+      description: "The image id.",
     },
   },
 } as const;
@@ -93,6 +105,7 @@ const screenshotParams = {
   properties: {
     bookmarkId: {
       type: "string",
+      description: "The bookmark id.",
     },
   },
 } as const;
@@ -106,7 +119,10 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/tags", {
     schema: {
       tags: ["bookmarks"],
+      summary: "List bookmarks-app tags",
+      description: "Read-only proxy.",
     },
+    config: docs.tags,
   }, async (_req, reply) => {
     try {
       return await fetchTags();
@@ -119,7 +135,10 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/taxonomies", {
     schema: {
       tags: ["bookmarks"],
+      summary: "List bookmarks-app taxonomies",
+      description: "Read-only proxy.",
     },
+    config: docs.taxonomies,
   }, async (_req, reply) => {
     try {
       return await fetchTaxonomies();
@@ -132,8 +151,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/taxonomies/:id/terms", {
     schema: {
       tags: ["bookmarks"],
+      summary: "List a taxonomy's terms",
+      description: "Read-only proxy.",
       params: taxonomyParams,
     },
+    config: docs.terms,
   }, async (req, reply) => {
     try {
       return await fetchTerms(idOf(req));
@@ -146,8 +168,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/vocabulary", {
     schema: {
       tags: ["bookmarks"],
+      summary: "A tag channel's choices",
+      description: "The terms a picker offers for one channel, from its configured source (Settings → bookmarks).",
       querystring: vocabularyQuery,
     },
+    config: docs.vocabulary,
   }, async (req, reply) => {
     const {
       category,
@@ -163,8 +188,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/records", {
     schema: {
       tags: ["bookmarks"],
+      summary: "Bookmarks in a channel's source",
+      description: "Deduped and sorted by title; `sections` are empty here (fetch one record for them).",
       querystring: recordsQuery,
     },
+    config: docs.records,
   }, async (req, reply) => {
     const {
       category,
@@ -180,7 +208,10 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/resources", {
     schema: {
       tags: ["bookmarks"],
+      summary: "The Library",
+      description: "Every bookmark in the resource channel's source, with website, runtime, complexity and progress.",
     },
+    config: docs.resources,
   }, async (_req, reply) => {
     try {
       return await listBookmarkResources();
@@ -193,8 +224,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/by-tag/:tagId", {
     schema: {
       tags: ["bookmarks"],
+      summary: "Bookmarks with a tag",
+      description: "E.g. the bookmarks under a grammar note's tag.",
       params: byTagParams,
     },
+    config: docs.byTag,
   }, async (req, reply) => {
     const {
       tagId,
@@ -210,7 +244,10 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/sections", {
     schema: {
       tags: ["bookmarks"],
+      summary: "Every bookmark section",
+      description: "Fetches the whole collection; slow on a large library.",
     },
+    config: docs.sections,
   }, async (_req, reply) => {
     try {
       return await listAllSections();
@@ -223,8 +260,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/sections-by-tag/:tagId", {
     schema: {
       tags: ["bookmarks"],
+      summary: "Bookmark sections with a tag",
+      description: "Sections whose own tags include the tag (bookmark-level tags don't count). Fetches the whole collection.",
       params: byTagParams,
     },
+    config: docs.sectionsByTag,
   }, async (req, reply) => {
     const {
       tagId,
@@ -240,8 +280,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/:bookmarkId/images/:imageId", {
     schema: {
       tags: ["bookmarks"],
+      summary: "A bookmark image (binary)",
+      description: "The query string is forwarded to the bookmarks app (sizing/format). `imageUrl` fields already point here.",
       params: imageParams,
     },
+    config: docs.image,
   }, async (req, reply) => {
     const {
       bookmarkId, imageId,
@@ -260,8 +303,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/:bookmarkId/screenshot", {
     schema: {
       tags: ["bookmarks"],
+      summary: "A bookmark's screenshot (binary)",
+      description: "The query string is forwarded to the bookmarks app.",
       params: screenshotParams,
     },
+    config: docs.screenshot,
   }, async (req, reply) => {
     const {
       bookmarkId,
@@ -278,8 +324,10 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/bookmarks/records/:id", {
     schema: {
       tags: ["bookmarks"],
+      summary: "One bookmark with its sections",
       params: recordParams,
     },
+    config: docs.record,
   }, async (req, reply) => {
     try {
       const record = await getBookmark(idOf(req));
@@ -294,8 +342,11 @@ export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/bookmarks/terms", {
     schema: {
       tags: ["bookmarks"],
+      summary: "Create a term in the bookmarks app",
+      description: "**Writes to the bookmarks app:** creates a child tag (tag source) or a taxonomy term (taxonomy source, nested under the drill-down term when set) in the channel's source. 503 when that channel has no source.",
       body: createTermBody,
     },
+    config: docs.createTerm,
   }, async (req, reply) => {
     const {
       name, category,
