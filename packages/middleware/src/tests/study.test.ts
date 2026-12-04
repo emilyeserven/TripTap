@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type {
+  AnswerSheet,
   AnswerSheetEntry,
   BookmarkResource,
   BookmarkSectionMatch,
+  QuestionSheet,
   StartSettings,
   StudyOptionsInput,
   XpSummary,
@@ -177,6 +179,48 @@ test("buildDailyStudyOptions uses today's stored lineup and ignores a stale one"
     },
   }), NOW);
   assert.equal(excluded.options.some(o => o.id === "section-ch15"), false);
+});
+
+function dueSheet(id: string, title: string): QuestionSheet {
+  return {
+    id,
+    title,
+    notes: null,
+    page: null,
+    bookmarkId: null,
+    bookmarkTitle: null,
+    bookmarkUrl: null,
+    sections: [],
+    dueDate: "2026-12-05T00:00:00Z",
+    firstQuestionNumber: 1,
+    learningAreas: ["Writing"],
+    grammarTerms: [],
+    dailyQuestionEnabled: false,
+    layout: "list",
+    questions: [],
+    grid: null,
+    createdAt: "2026-11-20T00:00:00Z",
+    updatedAt: "2026-11-20T00:00:00Z",
+  };
+}
+
+test("buildDailyStudyOptions leaves a due sheet out of the due list once it has any attempt", () => {
+  // An undated, empty attempt: the Start page's stricter rule wouldn't count it, the LLM's does.
+  const attempt: AnswerSheet = {
+    id: "as1",
+    questionSheetId: "qs-started",
+    title: null,
+    date: null,
+    entries: [],
+    hiddenPartIds: null,
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+  };
+  const day = buildDailyStudyOptions(input({
+    questionSheets: [dueSheet("qs-started", "Started sheet"), dueSheet("qs-new", "Untouched sheet")],
+    answerSheets: [attempt],
+  }), NOW);
+  assert.deepEqual(day.fixed.dueSheets.map(o => o.id), ["due-qs-new"]);
 });
 
 test("buildDailyStudyOptions builds paths from the ranked options", () => {
