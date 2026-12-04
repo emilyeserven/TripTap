@@ -25,6 +25,7 @@ import type {
   MaterialType,
   OcrSettings,
   RenshuuSettings,
+  RenshuuStudySettings,
   ScheduledTask,
   ScheduledTaskTarget,
   StartSettings,
@@ -51,6 +52,8 @@ import {
   MATERIAL_TYPES,
   MAX_COMPLETED_GOALS,
   MAX_LEARNER_GOALS,
+  normalizeRenshuuStudySettings,
+  parseRenshuuStudySettings,
   THEORY_TAGS,
   XP_RATE_KEYS,
 } from "@sentence-bank/types";
@@ -950,17 +953,28 @@ export async function getRenshuuApiKey(): Promise<string | null> {
 
 /** Masked view of the stored Renshuu key for the Settings UI — never exposes the raw secret. */
 export async function getRenshuuSettings(): Promise<RenshuuSettings> {
-  const key = await getRenshuuApiKey();
+  const [key, study] = await Promise.all([getRenshuuApiKey(), getRenshuuStudySettings()]);
   return {
     apiKey: {
       configured: Boolean(key),
       hint: hint(key),
     },
+    study,
   };
 }
 
+/** Settings key for the Renshuu daily vocab target and reported schedules (one JSON value). */
+const RENSHUU_STUDY_KEY = "renshuu.study";
+
+/** The daily vocab target and tracked schedules, defaulting field by field. */
+export async function getRenshuuStudySettings(): Promise<RenshuuStudySettings> {
+  const stored = await getSettings([RENSHUU_STUDY_KEY]);
+  return parseRenshuuStudySettings(stored[RENSHUU_STUDY_KEY] ?? null);
+}
+
 /**
- * Apply a partial update to the stored Renshuu key. `apiKey` is tri-state: `undefined` leaves it
+ * Apply a partial update to the Renshuu settings. The study fields (target, schedules, load schedule)
+ * each change only when present. `apiKey` is tri-state: `undefined` leaves it
  * unchanged, `""`/`null` clears it (reverting to the env fallback), any other string replaces it.
  * Returns the new masked view.
  */
@@ -969,6 +983,14 @@ export async function updateRenshuuSettings(
 ): Promise<RenshuuSettings> {
   if (input.apiKey !== undefined) {
     await setSetting(RENSHUU_SECRET_KEY, input.apiKey?.trim() ?? null);
+  }
+  if (input.dailyVocabTarget !== undefined || input.schedules !== undefined || input.loadScheduleId !== undefined) {
+    const next = normalizeRenshuuStudySettings(await getRenshuuStudySettings(), {
+      dailyVocabTarget: input.dailyVocabTarget,
+      schedules: input.schedules,
+      loadScheduleId: input.loadScheduleId,
+    });
+    await setSetting(RENSHUU_STUDY_KEY, JSON.stringify(next));
   }
   return getRenshuuSettings();
 }

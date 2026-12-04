@@ -59,6 +59,12 @@ const dailyOptionsQuery = {
       default: 20,
       description: "How many ranked `options` to return. Fixed items (due sheets, question of the day, tasks) are not counted.",
     },
+    renshuu: {
+      type: "boolean",
+      default: true,
+      description: "Read today's Renshuu numbers (two calls to renshuu.org) and record the day's snapshot. "
+        + "`false` skips both and returns `renshuu: null`.",
+    },
   },
 } as const;
 
@@ -357,7 +363,14 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "(POST /api/study/plan with several `optionIds` at once). Afterwards tick items with `markDone` and move them "
         + "with `notToday` (both PATCH /api/study/plan/items/:id); daily and scheduled tasks and carried-over items carry "
         + "the same actions.",
-        "- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak).",
+        "- `renshuu`: today's Renshuu numbers: `todayVocab` against `dailyVocabTarget` (`vocabRemaining` to go), "
+        + "`dueToday` summed, and the configured `schedules` (due and new today, a renshuu.org `url`). Null when no "
+        + "key is set or Renshuu didn't answer. Renshuu is studied on renshuu.org; nothing here writes to it.",
+        "- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak). Renshuu ones: "
+        + "`renshuu-vocab-target` (under the daily target), `renshuu-load` (warn: the load schedule's due reviews "
+        + "haven't gone down for 3 days, so suggest fewer new words), `renshuu-new-word-spike` (warn: 50+ more vocab "
+        + "studied than at the last snapshot, so suggest reinforcing), `renshuu-unavailable`, `renshuu-not-configured`. "
+        + "The trends come from a daily snapshot this call records (the first reading of the day keeps the due counts).",
         "",
         "**`actions` are ready-made calls.** Each has `method`, `path` (prefix it with `apiBaseUrl`), an example `body` and "
         + "a `note` on when to use it. Replace `<placeholders>` in the body and send it as is; do not search the API for "
@@ -373,7 +386,8 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
   }, async (req) => {
     const query = req.query as { tzOffsetMinutes: number;
       date?: string;
-      limit: number; };
+      limit: number;
+      renshuu: boolean; };
     return getDailyStudyOptions({
       ...query,
       fallbackBaseUrl: requestOrigin(req),

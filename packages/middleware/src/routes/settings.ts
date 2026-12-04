@@ -153,6 +153,35 @@ const updateRenshuuSettingsBody = {
     apiKey: {
       type: ["string", "null"],
     },
+    dailyVocabTarget: {
+      type: "integer",
+      minimum: 0,
+      maximum: 10000,
+    },
+    schedules: {
+      type: "array",
+      maxItems: 50,
+      items: {
+        type: "object",
+        required: ["id"],
+        additionalProperties: false,
+        properties: {
+          id: {
+            type: "string",
+            minLength: 1,
+            maxLength: 40,
+          },
+          label: {
+            type: "string",
+            maxLength: 100,
+          },
+        },
+      },
+    },
+    loadScheduleId: {
+      type: ["string", "null"],
+      maxLength: 40,
+    },
   },
 } as const;
 
@@ -584,6 +613,9 @@ const bookmarksBody = describeProps(updateBookmarksSettingsBody, {
 
 const renshuuBody = describeProps(updateRenshuuSettingsBody, {
   apiKey: "renshuu.org API key. Overrides `RENSHUU_API_KEY`.",
+  dailyVocabTarget: "Vocab questions a day to aim for (default 100). Drives the `renshuu-vocab-target` study signal.",
+  schedules: "Renshuu schedules the study API reports, `{ id, label? }`, in order; replaces the list. Empty means every schedule that isn't frozen.",
+  loadScheduleId: "The schedule whose due count is watched for the `renshuu-load` signal. null or \"\" clears it.",
 });
 
 const profileBody = describeProps(updateLearnerProfileBody, {

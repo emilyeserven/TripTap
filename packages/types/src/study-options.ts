@@ -15,6 +15,7 @@ import type { DailyQuestion, DailyQuestionStep } from "./daily-question.js";
 import type { BookmarkResource, BookmarkSectionMatch } from "./index.js";
 import type { LearnerGoal } from "./learner-profile.js";
 import type { LearningArea } from "./question-sheet.js";
+import type { RenshuuDailyStats, StudyDailySnapshot, StudySignal } from "./renshuu-stats.js";
 import type { StartRecommendationInput, StartSuggestion } from "./start-plan.js";
 import type {
   DailyLineup,
@@ -30,6 +31,7 @@ import type { GoalActivity, GoalGrammarPointRef } from "./study-goals.js";
 
 import { resourceLearningAreas, resourceMaterialTypes } from "./bookmark-resource-tags.js";
 import { dailyQuestionQueue } from "./daily-question.js";
+import { renshuuSignals } from "./renshuu-stats.js";
 import { buildStartSuggestions, lowestXpArea, SESSION_TYPE_ROUTES } from "./start-plan.js";
 import { GOAL_STREAK_DAYS, goalProgressDays, goalStreakDays } from "./study-goals.js";
 
@@ -240,10 +242,13 @@ export interface DailyStudyOptions {
   paths: StudyPath[];
   /** What's already committed for today (empty when nothing is), each item with a link and its actions. */
   lineup: StudyLineup;
+  /**
+   * Renshuu's numbers for today: vocab questions against the daily target and due reviews per
+   * schedule. Null when no Renshuu key is set or Renshuu didn't answer (a signal says which).
+   */
+  renshuu: RenshuuDailyStats | null;
   /** Machine-readable notes the LLM should mention (e.g. no goal set). */
-  signals: { code: string;
-    severity: "info" | "warn";
-    message: string; }[];
+  signals: StudySignal[];
 }
 
 /** Everything {@link buildDailyStudyOptions} reads: the ranker's input plus the day's settings. */
@@ -261,6 +266,10 @@ export interface StudyOptionsInput extends Omit<StartRecommendationInput, "exclu
   goalActivity?: GoalActivity[];
   /** Today's learning day (honouring the day-start hour) for goal progress; defaults to `date`. */
   learningDay?: string;
+  /** Renshuu's numbers for today, or null/absent when unavailable. */
+  renshuu?: RenshuuDailyStats | null;
+  /** The daily snapshot history (today's row included), for the Renshuu trend signals. */
+  snapshots?: StudyDailySnapshot[];
 }
 
 /** Rough per-activity minutes, keyed by the suggestion's link target. A guess until durations are tracked. */
@@ -1090,6 +1099,9 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
           : "no sub goal is queued, so suggest setting the next one."),
     });
   }
+  if (input.renshuu) {
+    signals.push(...renshuuSignals(input.renshuu, input.snapshots ?? [], input.learningDay ?? input.date));
+  }
   if (input.baseUrl === "") {
     signals.push({
       code: "no-public-base-url",
@@ -1125,6 +1137,7 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
         actions: planItemActions(ctx, item.id, true),
       })),
     },
+    renshuu: input.renshuu ?? null,
     signals,
   };
 }
