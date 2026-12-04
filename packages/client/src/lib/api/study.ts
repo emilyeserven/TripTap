@@ -18,6 +18,17 @@ function tzQuery(): string {
 export const studyApi = {
   /** The same payload the LLM gets, computed for this browser's time zone. */
   dailyOptions: () => request<DailyStudyOptions>(`/study/daily-options?${tzQuery()}&renshuu=false&verbose=true`),
+  /**
+   * A dry run of what the LLM would get right now (`preview=true`: no snapshot saved, not logged).
+   */
+  previewDailyOptions: (options: { verbose: boolean;
+    renshuu: boolean; }) => {
+    const params = new URLSearchParams(tzQuery());
+    params.set("preview", "true");
+    params.set("verbose", String(options.verbose));
+    params.set("renshuu", String(options.renshuu));
+    return request<unknown>(`/study/daily-options?${params.toString()}`);
+  },
   log: (filters: { path?: string;
     since?: string; } = {}) => {
     const params = new URLSearchParams();

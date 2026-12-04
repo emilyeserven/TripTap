@@ -27,7 +27,7 @@ import { getStudySettings, updateStudySettings } from "@/services/settings";
 import { getDailyStudyOptions, getStudyItem } from "@/services/study-plan";
 import { StudyAnswerError, answerStudyQuestion, getStudySheetSlots } from "@/services/study-plan/answer";
 import { advanceStudyGoal, setStudyGoals, StudyGoalsError } from "@/services/study-plan/goals";
-import { isLoggedStudyPath, listStudyCalls, parsePayload, recordStudyCall } from "@/services/study-plan/log";
+import { isLoggedStudyPath, isPreviewQuery, listStudyCalls, parsePayload, recordStudyCall } from "@/services/study-plan/log";
 import { commitStudyPlan, updateStudyPlanItem } from "@/services/study-plan/plan";
 
 /**
@@ -66,6 +66,12 @@ const dailyOptionsQuery = {
       description: "Return the full shape: every item with its own pre-filled `actions`, full resource and section "
         + "detail, and full links. The default compact shape lists the calls once at the top and leaves item detail "
         + "to `GET /api/study/items/{id}`.",
+    },
+    preview: {
+      type: "boolean",
+      default: false,
+      description: "Dry run (the LLM log page's Preview): the response is the same, but no daily snapshot is saved "
+        + "and the call isn't logged.",
     },
     renshuu: {
       type: "boolean",
@@ -347,12 +353,13 @@ function requestOrigin(req: FastifyRequest): string {
 export function registerStudyCallLog(app: FastifyInstance): void {
   const responses = new WeakMap<FastifyRequest, unknown>();
   app.addHook("onSend", async (req, _reply, payload) => {
-    if (isLoggedStudyPath(req.url.split("?")[0])) responses.set(req, payload);
+    const [path, query] = req.url.split("?");
+    if (isLoggedStudyPath(path) && !isPreviewQuery(query)) responses.set(req, payload);
     return payload;
   });
   app.addHook("onResponse", async (req, reply) => {
     const [path, query] = req.url.split("?");
-    if (!isLoggedStudyPath(path)) return;
+    if (!isLoggedStudyPath(path) || isPreviewQuery(query)) return;
     await recordStudyCall({
       method: req.method,
       path,
@@ -423,7 +430,8 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
       date?: string;
       limit: number;
       renshuu: boolean;
-      verbose: boolean; };
+      verbose: boolean;
+      preview: boolean; };
     return getDailyStudyOptions({
       ...query,
       fallbackBaseUrl: requestOrigin(req),

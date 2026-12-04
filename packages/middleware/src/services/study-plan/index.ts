@@ -39,6 +39,8 @@ export interface DailyOptionsQuery {
   fallbackBaseUrl: string;
   /** Read Renshuu and record the day's snapshot (default true). The Today page skips it. */
   renshuu?: boolean;
+  /** Dry run: don't record the day's snapshot (the call log skips it too). */
+  preview?: boolean;
   /** Return the full shape (every item's pre-filled calls and full links) instead of the compact one. */
   verbose?: boolean;
 }
@@ -160,8 +162,9 @@ async function getFullDailyStudyOptions(query: DailyOptionsQuery, now: Date): Pr
   const baseUrl = input.baseUrl;
   const renshuu = query.renshuu === false
     ? null
-    // Only today's reading is a snapshot: a `date` override plans another day with today's numbers.
-    : await loadRenshuuDay(input.learningDay ?? input.date, input.summary.today.totalXp, query.date === undefined);
+    // Only today's reading is a snapshot: a `date` override plans another day with today's numbers, and
+    // a preview is a dry run.
+    : await loadRenshuuDay(input.learningDay ?? input.date, input.summary.today.totalXp, query.date === undefined && !query.preview);
   const options = buildDailyStudyOptions({
     ...input,
     renshuu: renshuu?.stats ?? null,

@@ -4129,6 +4129,16 @@
           {
             "schema": {
               "type": "boolean",
+              "default": false
+            },
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "description": "Dry run (the LLM log page's Preview): the response is the same, but no daily snapshot is saved and the call isn't logged."
+          },
+          {
+            "schema": {
+              "type": "boolean",
               "default": true
             },
             "in": "query",

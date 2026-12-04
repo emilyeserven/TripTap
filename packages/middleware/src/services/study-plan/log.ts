@@ -18,6 +18,11 @@ export function isLoggedStudyPath(path: string): boolean {
   return LOGGED_PATH.test(path);
 }
 
+/** A preview run (`?preview=true`, from the LLM log page) is a dry run and isn't logged. */
+export function isPreviewQuery(query: string | undefined): boolean {
+  return new URLSearchParams(query ?? "").get("preview") === "true";
+}
+
 /** Parse a response payload for storage: JSON when it is, else the raw text. */
 export function parsePayload(payload: unknown): unknown {
   if (payload === undefined || payload === null || payload === "") return null;

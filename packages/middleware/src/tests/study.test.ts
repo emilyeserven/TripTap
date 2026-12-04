@@ -25,7 +25,7 @@ import {
 
 import { buildApp } from "@/app";
 import { withFeedback } from "@/services/study-plan/answer";
-import { isLoggedStudyPath, parsePayload } from "@/services/study-plan/log";
+import { isLoggedStudyPath, isPreviewQuery, parsePayload } from "@/services/study-plan/log";
 
 const NOW = new Date("2026-12-03T21:00:00Z");
 
@@ -451,6 +451,12 @@ test("calendarDateAt and normalizeBaseUrl", () => {
   assert.equal(normalizeBaseUrl(null), "");
 });
 
+test("isPreviewQuery spots the LLM log page's dry runs", () => {
+  assert.equal(isPreviewQuery("tzOffsetMinutes=300&preview=true"), true);
+  assert.equal(isPreviewQuery("preview=false"), false);
+  assert.equal(isPreviewQuery(undefined), false);
+});
+
 test("isLoggedStudyPath logs study and bookmark write-back calls, not the log itself or other routes", () => {
   assert.equal(isLoggedStudyPath("/api/study/daily-options"), true);
   assert.equal(isLoggedStudyPath("/api/bookmarks/bk1/sections/ch15"), true);
@@ -505,6 +511,7 @@ test("study and bookmark write-back routes validate their input", async () => {
   assert.equal(await statusOf("GET", "/api/study/daily-options?date=tomorrow"), 400);
   assert.equal(await statusOf("GET", "/api/study/daily-options?renshuu=maybe"), 400);
   assert.equal(await statusOf("GET", "/api/study/daily-options?verbose=maybe"), 400);
+  assert.equal(await statusOf("GET", "/api/study/daily-options?preview=maybe"), 400);
   assert.equal(await statusOf("GET", "/api/study/items/x?date=tomorrow"), 400);
   assert.equal(await statusOf("GET", "/api/study/go/x?tzOffsetMinutes=nope"), 400);
   assert.equal(await statusOf("POST", "/api/study/daily-question/answer", {
