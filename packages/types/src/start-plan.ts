@@ -27,7 +27,6 @@ import type {
 import type { WritingPrompt } from "./writing-prompt.js";
 import type { XpSummary } from "./xp.js";
 
-import { dueDateMet } from "./answer-sheet-slots.js";
 import {
   matchesComplexity,
   resourceDrillTags,
@@ -233,13 +232,16 @@ function bookmarkSearch(match: BookmarkSectionMatch): Record<string, string> {
   };
 }
 
-/** Overdue/soon-due question sheets not yet satisfied by a completed answer sheet. */
+/**
+ * Overdue/soon-due question sheets nobody has started. Any attempt at all, finished or not, dated or
+ * not, counts as handled, so only untouched sheets are suggested as due.
+ */
 function dueSheetSuggestions(input: StartRecommendationInput): StartSuggestion[] {
-  const answers = input.answerSheets ?? [];
+  const attempted = new Set((input.answerSheets ?? []).map(a => a.questionSheetId));
   return (input.questionSheets ?? [])
     .filter((sheet): sheet is QuestionSheet & { dueDate: string } => sheet.dueDate !== null)
     .filter(sheet => isDueSoon(sheet.dueDate, input.now, DUE_SOON_DAYS))
-    .filter(sheet => !dueDateMet(sheet, answers.filter(a => a.questionSheetId === sheet.id)))
+    .filter(sheet => !attempted.has(sheet.id))
     .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
     .slice(0, DUE_LIMIT)
     .map(sheet => ({
