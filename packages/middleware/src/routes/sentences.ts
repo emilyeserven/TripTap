@@ -7,7 +7,14 @@ import type {
   ShadowableState,
   UpdateSentenceInput,
 } from "@sentence-bank/types";
+import { crudDocs, describeProps, entitySchema, errorResponse, int, obj, validationError } from "@/routes/schemas/docs";
 import { idParams } from "@/routes/schemas/params";
+import {
+  noMedia,
+  sentenceFieldDescriptions,
+  sentenceServerFields,
+  vocabLinksSchema,
+} from "@/routes/schemas/sentence-docs";
 import { getVocabForSentence, setVocabForSentence } from "@/services/vocab-links";
 import {
   backfillFurigana,
@@ -36,7 +43,7 @@ import {
 /** An inline context screenshot is capped well below a capture image — 15 MiB. */
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
-const createSentenceBody = createSentenceJsonSchema;
+const createSentenceBody = describeProps(createSentenceJsonSchema, sentenceFieldDescriptions);
 
 const updateSentenceBody = {
   type: "object",
@@ -44,7 +51,10 @@ const updateSentenceBody = {
   properties: {
     ...createSentenceBody.properties,
     // A manual furigana override (clears/edits the generated reading).
-    reading: sentenceReadingJsonSchema,
+    reading: {
+      ...sentenceReadingJsonSchema,
+      description: "Manual furigana override: `{ t, r }` tokens (text, reading or null). Null clears it.",
+    },
   },
 } as const;
 
@@ -56,6 +66,7 @@ const bulkSentencesBody = {
     sentences: {
       type: "array",
       items: createSentenceBody,
+      description: "Sentences to create, each shaped like the POST /api/sentences body.",
     },
   },
 } as const;
@@ -67,6 +78,7 @@ const setVocabBody = {
   properties: {
     vocabIds: {
       type: "array",
+      description: "The complete set of vocab ids to link (replaces the current links; [] unlinks all).",
       items: {
         type: "string",
         format: "uuid",
@@ -83,29 +95,36 @@ const listQuery = {
     kind: {
       type: "string",
       pattern: "^(bank|mine|practice)(,(bank|mine|practice))*$",
+      description: "One kind or a comma-separated set, e.g. `mine` or `bank,practice`. Omit for all kinds.",
     },
     derivedFromId: {
       type: "string",
       format: "uuid",
+      description: "Only sentences derived from this one.",
     },
     lessonId: {
       type: "string",
       format: "uuid",
+      description: "Only sentences added from this tutor lesson.",
     },
     writingId: {
       type: "string",
       format: "uuid",
+      description: "Only sentences promoted from this writing.",
     },
     captureId: {
       type: "string",
       format: "uuid",
+      description: "Only sentences mined from this capture.",
     },
     needsCorrection: {
       type: "boolean",
+      description: "Only sentences that do (true) or don't (false) still need correction.",
     },
     shadowable: {
       type: "string",
       enum: [...SHADOWABLE_STATES],
+      description: "Only shadowable `yes`, `no` or `unset` (undecided).",
     },
   },
 } as const;
@@ -153,20 +172,34 @@ function importToCreateInput(input: SentenceImportInput): CreateSentenceInput {
   };
 }
 
+const sentenceSchema = entitySchema(
+  "A sentence: one row for every kind (`bank`, `mine`, `practice`); facets that don't apply are null.",
+  sentenceServerFields,
+  updateSentenceBody,
+);
+const docs = crudDocs("Sentence", sentenceSchema);
+const notFoundSentence = errorResponse("`Sentence not found`.");
+const invalidId = errorResponse("The id is not a UUID.");
+
 /** CRUD routes for the unified sentences table, mounted under `/api/sentences`. */
 export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/sentences", {
     schema: {
       tags: ["sentences"],
+      summary: "List sentences",
+      description: "Every kind unless `?kind=` narrows it; newest first. Combine the lineage and state filters freely.",
       querystring: listQuery,
     },
+    config: docs.list,
   }, async req => listSentences(toFilters(req.query as ListQuery)));
 
   app.get("/api/sentences/:id", {
     schema: {
       tags: ["sentences"],
+      summary: "One sentence",
       params: idParams,
     },
+    config: docs.get,
   }, async (req, reply) => {
     const sentence = await getSentence(idOf(req));
     if (!sentence) return notFound(reply, "Sentence");
@@ -176,7 +209,18 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/sentences/:id/audio", {
     schema: {
       tags: ["sentences"],
+      summary: "A sentence's audio clip (binary)",
+      description: "Streams the stored audio with its own Content-Type. Check `hasAudio` first.",
       params: idParams,
+    },
+    config: {
+      docResponses: {
+        200: {
+          description: "The audio file (binary).",
+        },
+        404: noMedia("audio"),
+        503: errorResponse("Media storage is not configured."),
+      },
     },
   }, async (req, reply) => {
     try {
@@ -193,7 +237,18 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/sentences/:id/image", {
     schema: {
       tags: ["sentences"],
+      summary: "A sentence's image (binary)",
+      description: "The object-storage image (Migaku imports) when there is one, else the uploaded screenshot. Check `hasImage` first.",
       params: idParams,
+    },
+    config: {
+      docResponses: {
+        200: {
+          description: "The image file (binary).",
+        },
+        404: noMedia("image"),
+        503: errorResponse("Media storage is not configured."),
+      },
     },
   }, async (req, reply) => {
     try {
@@ -214,8 +269,21 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/sentences/:id/image", {
     schema: {
       tags: ["sentences"],
+      summary: "Upload a context screenshot for a sentence",
+      description: "multipart/form-data with the image in a field named `file` (15 MB max). Replaces any earlier screenshot.",
       params: idParams,
       consumes: ["multipart/form-data"],
+    },
+    config: {
+      docResponses: {
+        200: {
+          ...sentenceSchema,
+          description: "Stored. The sentence, now with `hasImage: true`.",
+        },
+        400: errorResponse("`Expected an image upload`."),
+        404: notFoundSentence,
+        413: errorResponse("`The image is too large to upload`."),
+      },
     },
   }, async (req, reply) => {
     const file = await req.file({
@@ -243,7 +311,18 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.delete("/api/sentences/:id/image", {
     schema: {
       tags: ["sentences"],
+      summary: "Remove a sentence's screenshot",
       params: idParams,
+    },
+    config: {
+      docResponses: {
+        204: {
+          description: "Removed. No body.",
+          type: "null",
+        },
+        400: invalidId,
+        404: noMedia("screenshot"),
+      },
     },
   }, async (req, reply) => {
     const deleted = await deleteSentenceImage(idOf(req));
@@ -256,8 +335,11 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/sentences", {
     schema: {
       tags: ["sentences"],
+      summary: "Create a sentence",
+      description: "Furigana is generated on save. Defaults: `kind: bank`; `needsCorrection` false for bank, true otherwise.",
       body: createSentenceBody,
     },
+    config: docs.create,
   }, async (req, reply) => {
     const input = req.body as CreateSentenceInput;
     const sentence = await createSentence(input);
@@ -267,7 +349,18 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/sentences/bulk", {
     schema: {
       tags: ["sentences"],
+      summary: "Create many sentences",
       body: bulkSentencesBody,
+    },
+    config: {
+      docResponses: {
+        201: {
+          type: "array",
+          description: "Created, in input order.",
+          items: sentenceSchema,
+        },
+        400: validationError,
+      },
     },
   }, async (req, reply) => {
     const {
@@ -281,7 +374,18 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/sentences/import", {
     schema: {
       tags: ["sentences"],
+      summary: "Import a pasted sentence breakdown as a practice card",
+      description: "The JSON an AI emits when breaking down one sentence. Creates one `practice` sentence; `language` defaults to Japanese.",
       body: sentenceImportJsonSchema,
+    },
+    config: {
+      docResponses: {
+        201: {
+          ...sentenceSchema,
+          description: "Created. The new practice-kind sentence.",
+        },
+        400: validationError,
+      },
     },
   }, async (req, reply) => {
     const created = await createSentence(
@@ -293,13 +397,35 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/sentences/furigana/backfill", {
     schema: {
       tags: ["sentences"],
+      summary: "Generate furigana for every sentence missing it",
+      description: "Maintenance. Fills `reading` on rows where it is null and records failures in `readingError`.",
+    },
+    config: {
+      docResponses: {
+        200: obj("What the backfill did.", {
+          updated: int("Sentences that got furigana."),
+          errors: int("Sentences whose generation failed."),
+        }),
+      },
     },
   }, async () => backfillFurigana());
 
   app.post("/api/sentences/:id/furigana", {
     schema: {
       tags: ["sentences"],
+      summary: "Regenerate one sentence's furigana",
+      description: "Discards a manual override and regenerates from `text`.",
       params: idParams,
+    },
+    config: {
+      docResponses: {
+        200: {
+          ...sentenceSchema,
+          description: "The sentence with fresh furigana.",
+        },
+        400: invalidId,
+        404: notFoundSentence,
+      },
     },
   }, async (req, reply) => {
     const sentence = await regenerateSentenceFurigana(idOf(req));
@@ -310,7 +436,14 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/sentences/:id/vocab", {
     schema: {
       tags: ["sentences"],
+      summary: "The vocab items linked to a sentence",
       params: idParams,
+    },
+    config: {
+      docResponses: {
+        200: vocabLinksSchema,
+        400: invalidId,
+      },
     },
   }, async (req) => {
     return getVocabForSentence(idOf(req));
@@ -319,8 +452,16 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.put("/api/sentences/:id/vocab", {
     schema: {
       tags: ["sentences"],
+      summary: "Replace the vocab linked to a sentence",
       params: idParams,
       body: setVocabBody,
+    },
+    config: {
+      docResponses: {
+        200: vocabLinksSchema,
+        400: validationError,
+        404: notFoundSentence,
+      },
     },
   }, async (req, reply) => {
     const {
@@ -336,9 +477,12 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
     {
       schema: {
         tags: ["sentences"],
+        summary: "Update a sentence (partial)",
+        description: "Send only the fields to change. Arrays are replaced whole. Changing `text` regenerates furigana unless `reading` is sent.",
         params: idParams,
         body: updateSentenceBody,
       },
+      config: docs.update,
     },
     async (req, reply) => {
       const sentence = await updateSentence(idOf(req), req.body as UpdateSentenceInput);
@@ -350,8 +494,10 @@ export async function sentenceRoutes(app: FastifyInstance): Promise<void> {
   app.delete("/api/sentences/:id", {
     schema: {
       tags: ["sentences"],
+      summary: "Delete a sentence",
       params: idParams,
     },
+    config: docs.remove,
   }, async (req, reply) => {
     const deleted = await deleteSentence(idOf(req));
     if (!deleted) return notFound(reply, "Sentence");
