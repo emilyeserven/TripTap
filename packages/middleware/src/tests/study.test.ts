@@ -205,7 +205,7 @@ function dueSheet(id: string, title: string): QuestionSheet {
 }
 
 test("buildDailyStudyOptions leaves a due sheet out of the due list once it has any attempt", () => {
-  // An undated, empty attempt: the Start page's stricter rule wouldn't count it, the LLM's does.
+  // An undated, empty attempt still counts.
   const attempt: AnswerSheet = {
     id: "as1",
     questionSheetId: "qs-started",

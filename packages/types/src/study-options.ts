@@ -770,8 +770,6 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
   const lineup = currentLineup(input);
   const suggestions = buildStartSuggestions({
     ...input,
-    // For the LLM, any attempt at a due sheet means it's handled; only untouched sheets are "due".
-    anyAttemptMeetsDue: true,
     exclusions: lineup.exclusions,
     favoriteResourceIds: input.startSettings.favoriteResourceIds,
   });

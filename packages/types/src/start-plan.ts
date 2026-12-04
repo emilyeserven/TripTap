@@ -27,7 +27,6 @@ import type {
 import type { WritingPrompt } from "./writing-prompt.js";
 import type { XpSummary } from "./xp.js";
 
-import { dueDateMet } from "./answer-sheet-slots.js";
 import {
   matchesComplexity,
   resourceDrillTags,
@@ -121,11 +120,6 @@ export interface StartRecommendationInput {
   profile?: LearnerProfile;
   questionSheets?: QuestionSheet[];
   answerSheets?: AnswerSheet[];
-  /**
-   * When true, a due question sheet with any attempt at all counts as done and drops out of the due
-   * picks. Off (the Start page) keeps the stricter rule: a completed attempt dated inside the window.
-   */
-  anyAttemptMeetsDue?: boolean;
   grammarNotes?: GrammarNote[];
   writingPrompts?: WritingPrompt[];
   areaTags?: LearningAreaTagMap;
@@ -238,18 +232,16 @@ function bookmarkSearch(match: BookmarkSectionMatch): Record<string, string> {
   };
 }
 
-/** True when the sheet's due date counts as handled (see `anyAttemptMeetsDue`). */
-function dueSheetDone(input: StartRecommendationInput, sheet: QuestionSheet): boolean {
-  const attempts = (input.answerSheets ?? []).filter(a => a.questionSheetId === sheet.id);
-  return input.anyAttemptMeetsDue ? attempts.length > 0 : dueDateMet(sheet, attempts);
-}
-
-/** Overdue/soon-due question sheets not yet satisfied by an answer sheet. */
+/**
+ * Overdue/soon-due question sheets nobody has started. Any attempt at all, finished or not, dated or
+ * not, counts as handled, so only untouched sheets are suggested as due.
+ */
 function dueSheetSuggestions(input: StartRecommendationInput): StartSuggestion[] {
+  const attempted = new Set((input.answerSheets ?? []).map(a => a.questionSheetId));
   return (input.questionSheets ?? [])
     .filter((sheet): sheet is QuestionSheet & { dueDate: string } => sheet.dueDate !== null)
     .filter(sheet => isDueSoon(sheet.dueDate, input.now, DUE_SOON_DAYS))
-    .filter(sheet => !dueSheetDone(input, sheet))
+    .filter(sheet => !attempted.has(sheet.id))
     .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
     .slice(0, DUE_LIMIT)
     .map(sheet => ({
