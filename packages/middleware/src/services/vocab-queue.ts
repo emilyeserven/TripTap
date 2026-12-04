@@ -16,6 +16,7 @@ import {
 } from "@sentence-bank/types";
 import { db } from "@/db";
 import { vocab, vocabBlocklist, type VocabBlocklistRow } from "@/db/schema";
+import { invalidateMasteryProfile } from "@/services/discovery/profile";
 import { lookupRenshuuWord, requireRenshuuApiKey } from "@/services/renshuu/words";
 import { toIso } from "@/services/rows";
 import { createVocabMany, toVocab } from "@/services/vocab";
@@ -130,6 +131,7 @@ export async function ejectVocab(id: string, reason: string | null): Promise<Voc
   const [updated] = await setQueueState([id], "ejected");
   if (!updated) return null;
   await block(updated.term, updated.reading, reason);
+  invalidateMasteryProfile();
   return updated;
 }
 
@@ -142,6 +144,7 @@ export async function restoreVocab(id: string): Promise<Vocab | null> {
     eq(vocabBlocklist.term, updated.term.trim()),
     inArray(vocabBlocklist.reading, readings),
   ));
+  invalidateMasteryProfile();
   return updated;
 }
 
@@ -158,6 +161,8 @@ export async function addToBlocklist(
     reading: reading ?? "",
   }];
   await setQueueState(queued.filter(row => isBlockedWord(entry, row)).map(row => row.id), "ejected");
+  // A blocked word is a word the learner won't study: i+1 and feedback ignore it from now on.
+  invalidateMasteryProfile();
   return listBlocklist();
 }
 
@@ -170,6 +175,7 @@ export async function removeFromBlocklist(id: string): Promise<boolean> {
   if (!entry) return false;
   const ejected = await db.select().from(vocab).where(eq(vocab.queueState, "ejected"));
   await setQueueState(ejected.filter(row => isBlockedWord([entry], row)).map(row => row.id), "queued");
+  invalidateMasteryProfile();
   return true;
 }
 

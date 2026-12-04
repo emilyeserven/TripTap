@@ -62,15 +62,17 @@ const DESCRIPTION = [
   + "sentences only as a last-resort fill (`fallback: true`). The learner's own written sentences are never candidates.",
   "- **`newParts`** answers \"what's new in this sentence?\": the target first (`role: \"target\"`), then any extra "
   + "word or goal grammar point, each with a `span` to highlight, a `status` and a `label`. `plusN` is their count.",
-  "- \"Known\" comes from the learner's studied Renshuu words (with Renshuu's own mastery; the candidates' unknown "
-  + "words are looked up there a few per call and cached, so results can improve on a repeat call), TripTap's vocab queue (queued words are unknown), words in the learner's "
-  + "sentences, their study goals' grammar points (being learned), and their easy / i+1 / hard ratings "
-  + "(`POST /api/study/feedback`). If the learner says they know a flagged word, retry with `profileOverride`.",
+  "- \"Known\" comes from the words the learner studies in Renshuu (any studied word counts as known; the "
+  + "candidates' unknown words are looked up there a few per call and cached, so results can improve on a repeat "
+  + "call), TripTap's vocab queue (queued words are unknown), words in the learner's sentences, their study goals' "
+  + "grammar points (being learned), and their easy / i+1 / hard ratings (`POST /api/study/feedback`). If the "
+  + "learner says they know a flagged word, retry with `profileOverride`. If they say they **won't study** a word, "
+  + "block it (`POST /api/vocab-blocklist`); it then never counts as new.",
   "- `grammar` carries the analyzer's matches for each sentence, so you needn't call analyze-sentence again. "
   + "`unvettedRules` are informational only.",
   "- A Tatoeba sentence's `license` must be shown with it.",
   "",
-  "Read-only: nothing is written. **400**: bad `quota` or `profileOverride` (the message says which part). "
+  "Writes nothing but TripTap's cache of Renshuu lookups. **400**: bad `quota` or `profileOverride` (the message says which part). "
   + "**404**/**422**: the grammar target doesn't exist, isn't settled, or isn't linked to an analyzer rule. "
   + "**503**: the tokenizer is not ready; retry shortly. An unavailable Renshuu or Tatoeba is not an error: it "
   + "shows up in `shortfall`.",

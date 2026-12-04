@@ -281,10 +281,14 @@ describe("Renshuu words: looked up as they are met", () => {
       mastery: 0.2,
       inQueue: true,
     });
+    profile.vocab.set("鳥", {
+      mastery: 0,
+      ignored: true,
+    });
     assert.deepEqual(
-      unknownWordsForRenshuu(["机", "宿題", "電車", "傘", "猫", "机", "する"], profile),
+      unknownWordsForRenshuu(["机", "宿題", "電車", "傘", "鳥", "猫", "机", "する"], profile),
       ["机", "猫"],
-      "known, queued, Renshuu and core words are not asked about",
+      "known, queued, blocked (won't study), Renshuu and core words are not asked about",
     );
     let asked: string[] = [];
     const next = await lookUpUnknownRenshuuWords(["机", "猫"], profile, async (terms) => {

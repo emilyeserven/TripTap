@@ -169,8 +169,11 @@ export async function vocabQueueRoutes(app: FastifyInstance): Promise<void> {
 
   app.post("/api/vocab-blocklist", {
     schema: {
-      summary: "Block a word",
-      description: "Blocks a word that may not be in the queue at all; any queued copy is ejected. Blocking an already-blocked word changes nothing.",
+      summary: "Block a word (the learner won't study it)",
+      description: "Blocks a word that may not be in the queue at all; any queued copy is ejected. Blocking an already-blocked word changes nothing. "
+        + "This is TripTap's \"Won't study\" mark (Renshuu has no such field): a blocked word is never queued, never counts as a new "
+        + "word in `GET /api/discovery/i-plus-one`, is never blamed or suggested by `POST /api/study/feedback`, and is never looked up "
+        + "in Renshuu. Use it when the learner says they won't study a word, e.g. with `reason: \"won't study\"`.",
       tags,
       body: blockBody,
     },

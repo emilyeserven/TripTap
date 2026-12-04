@@ -99,7 +99,8 @@ const FEEDBACK_DESCRIPTION = [
   + "on hard the least-known other part is **blamed** (pulled toward 0.5 if it was above). 0.7 and up counts as known.",
   "",
   "Tell the learner what moved, from `changes`. If `suggestQueue` is not empty, **offer** to queue those words; "
-  + "queue only if they agree. Nothing is written to Renshuu. **400**: a target word not in the sentence, or a "
+  + "queue only if they agree (`POST /api/vocab/offer`). If they say they won't study one, block it instead "
+  + "(`POST /api/vocab-blocklist`), so it is never suggested or counted again. Nothing is written to Renshuu. **400**: a target word not in the sentence, or a "
   + "grammar point that is missing or not settled.",
 ].join("\n");
 
