@@ -185,7 +185,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         "- `goals`: the learner's main goal and sub-goals. They are deliberately **not** merged into `options`: match "
         + "options to goals yourself, and if `goalStatus.noGoal` is true, suggest setting one.",
         "- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, "
-        + "soonest first) that do not yet have a complete attempt dated on or before the due date; `questionOfTheDay` is the "
+        + "soonest first) that have no attempt at all: any attempt, finished or not, dated or not, drops a sheet out; `questionOfTheDay` is the "
         + "next exercise question to ask (null when the queue is empty); `dailyTasks`, `scheduledToday` and `carriedOver` "
         + "carry a `done` flag.",
         "- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has "
