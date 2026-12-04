@@ -135,7 +135,7 @@ test("buildDailyStudyOptions turns a section pick into an option with reasons, a
   assert.equal(option.section?.label, "Chapter 15");
   assert.ok(option.url.startsWith("https://triptap.example/reading-sessions/new?"));
   const names = option.actions.map(a => a.name);
-  assert.deepEqual(names, ["logSession", "readingState", "markSectionDone", "markSectionsDoneUpTo", "setContentStatus"]);
+  assert.deepEqual(names, ["addToPlan", "logSession", "readingState", "markSectionDone", "markSectionsDoneUpTo", "setContentStatus"]);
   const markDone = option.actions.find(a => a.name === "markSectionDone");
   assert.equal(markDone?.path, "/api/bookmarks/bk1/sections/ch15");
   assert.equal(day.status.lowestArea, "Reading");
@@ -288,6 +288,42 @@ test("buildDailyStudyOptions resolves goals with grammar points, resource sectio
   assert.ok(!day.signals.some(s => s.code === "no-goal"));
 });
 
+test("buildDailyStudyOptions gives options addToPlan and plan items markDone/notToday with links", () => {
+  const day = buildDailyStudyOptions(input({
+    startSettings: {
+      ...emptySettings,
+      lineup: {
+        date: "2026-12-03",
+        items: [{
+          id: "custom-1",
+          kind: "custom",
+          area: null,
+          title: "Write a diary entry",
+          description: null,
+          to: "/my-writing",
+          done: false,
+        }],
+        exclusions: {
+          mediaTypes: [],
+          sessionTypes: [],
+          learningAreas: [],
+        },
+      },
+    },
+  }), NOW);
+  const add = day.options[0].actions.find(a => a.name === "addToPlan");
+  assert.deepEqual(add?.body, {
+    optionIds: [day.options[0].id],
+  });
+  const planned = day.lineup.items[0];
+  assert.equal(planned.url, "https://triptap.example/my-writing");
+  const notToday = planned.actions.find(a => a.name === "notToday");
+  assert.equal(notToday?.path, "/api/study/plan/items/custom-1");
+  assert.deepEqual(notToday?.body, {
+    deferTo: "2026-12-04",
+  });
+});
+
 test("buildDailyStudyOptions builds paths from the ranked options", () => {
   const day = buildDailyStudyOptions(input(), NOW);
   assert.equal(day.paths[0].id, "light-day");
@@ -407,4 +443,18 @@ test("study and bookmark write-back routes validate their input", async () => {
     }],
   }), 400);
   assert.equal(await statusOf("GET", "/api/grammar-points?q=" + "x".repeat(201)), 400);
+  assert.equal(await statusOf("POST", "/api/study/plan", {
+    optionIds: [],
+  }), 400);
+  assert.equal(await statusOf("POST", "/api/study/plan", {}), 400);
+  assert.equal(await statusOf("PATCH", "/api/study/plan/items/p1", {}), 400);
+  assert.equal(await statusOf("PATCH", "/api/study/plan/items/p1", {
+    deferTo: "tomorrow",
+  }), 400);
+  assert.equal(await statusOf("GET", "/api/study/sheets/not-a-uuid/slots"), 400);
+  assert.equal(await statusOf("POST", "/api/study/answer", {
+    questionSheetId: "not-a-uuid",
+    slotId: "s1",
+    value: "x",
+  }), 400);
 });
