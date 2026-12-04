@@ -900,3 +900,88 @@ test(
     }
   },
 );
+
+// `scheduledTasks` was missing from the body schema, so removeAdditional stripped it and scheduled
+// tasks never saved. A malformed task can only be rejected if the field is validated at all.
+test("PATCH /api/settings/start validates scheduledTasks instead of dropping them", async () => {
+  const app = await buildApp();
+  const badDate = await app.inject({
+    method: "PATCH",
+    url: "/api/settings/start",
+    payload: {
+      scheduledTasks: [{
+        id: "sched-1",
+        date: "tomorrow",
+        label: null,
+        target: {
+          kind: "resource",
+          resourceId: "r1",
+          resourceTitle: "Book",
+          section: null,
+        },
+        done: false,
+      }],
+    },
+  });
+  assert.equal(badDate.statusCode, 400);
+  const badKind = await app.inject({
+    method: "PATCH",
+    url: "/api/settings/start",
+    payload: {
+      scheduledTasks: [{
+        id: "sched-1",
+        date: "2026-07-21",
+        target: {
+          kind: "video",
+        },
+        done: false,
+      }],
+    },
+  });
+  assert.equal(badKind.statusCode, 400);
+  await app.close();
+});
+
+test("PATCH /api/settings/start accepts resource and question-sheet scheduled tasks", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/api/settings/start",
+    payload: {
+      scheduledTasks: [
+        {
+          id: "sched-1",
+          date: "2026-07-21",
+          label: "Chapter 3",
+          target: {
+            kind: "resource",
+            resourceId: "r1",
+            resourceTitle: "Book",
+            section: {
+              id: "s1",
+              label: "Ch. 3",
+              type: "page",
+              startValue: "40",
+              endValue: "52",
+            },
+          },
+          done: false,
+        },
+        {
+          id: "sched-2",
+          date: "2026-07-21",
+          label: null,
+          target: {
+            kind: "question-sheet",
+            questionSheetId: "qs1",
+            title: "Genki L5",
+            partId: null,
+          },
+          done: true,
+        },
+      ],
+    },
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});
