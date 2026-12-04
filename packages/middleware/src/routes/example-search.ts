@@ -10,6 +10,7 @@
 
 import type { FastifyInstance } from "fastify";
 
+import type { DocResponsesConfig } from "@/routes/schemas/docs";
 import { handleUpstreamError } from "@/routes/upstream-errors";
 
 const searchQuery = {
@@ -19,11 +20,13 @@ const searchQuery = {
     query: {
       type: "string",
       minLength: 1,
+      description: "A word or phrase to find example sentences for.",
     },
     limit: {
       type: "integer",
       minimum: 1,
       maximum: 20,
+      description: "Max results (1–20).",
     },
   },
 } as const;
@@ -38,13 +41,21 @@ export function exampleSearchRoute(
     tag: string;
     /** The upstream lookup; upstream errors are mapped to 503/502 by the caller-shared handler. */
     search: (query: string, limit?: number) => Promise<unknown>;
+    /** The OpenAPI summary and description. */
+    summary: string;
+    description: string;
+    /** Documentation-only responses (see `schemas/docs.ts`). */
+    docs: DocResponsesConfig;
   },
 ): void {
   app.get(options.path, {
     schema: {
       tags: [options.tag],
+      summary: options.summary,
+      description: options.description,
       querystring: searchQuery,
     },
+    config: options.docs,
   }, async (req, reply) => {
     const {
       query, limit,

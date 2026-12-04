@@ -12,6 +12,13 @@ import {
   listKanji,
   setKanjiStatus,
 } from "@/services/kanji";
+import { describeProps } from "@/routes/schemas/docs";
+import { kanjiDocs as docs } from "@/routes/schemas/lookup-docs";
+
+const statusBody = describeProps(updateKanjiStatusJsonSchema, {
+  status: "`new`, `learning` or `known`. Required.",
+  note: "Free-text note. Omit to keep the current one, null to clear it.",
+});
 
 const listQuery = {
   type: "object",
@@ -19,18 +26,22 @@ const listQuery = {
     status: {
       type: "string",
       enum: [...KANJI_STATUSES],
+      description: "Only characters with this mark (`new` includes never-marked ones).",
     },
     kind: {
       type: "string",
       enum: [...KANJI_SOURCE_KINDS],
+      description: "Only characters that appear in at least one item of this kind.",
     },
     minOccurrences: {
       type: "integer",
       minimum: 1,
+      description: "Only characters with at least this many total occurrences.",
     },
     sort: {
       type: "string",
       enum: [...KANJI_SORTS],
+      description: "`occurrences` (default, most first), `recent` (last seen first) or `char` (code point).",
     },
   },
 } as const;
@@ -51,6 +62,7 @@ const charParams = {
       type: "string",
       minLength: 1,
       maxLength: 2,
+      description: "One kanji (URL-encoded).",
     },
   },
 } as const;
@@ -65,15 +77,20 @@ export async function kanjiRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/kanji", {
     schema: {
       tags: ["kanji"],
+      summary: "List kanji in the corpus",
+      description: "Derived on read from sentences (all kinds), vocab, dialogue lines and writings. Characters marked but no longer in the corpus are left out.",
       querystring: listQuery,
     },
+    config: docs.list,
   }, async req => listKanji(req.query as KanjiListQuery));
 
   app.get("/api/kanji/:char", {
     schema: {
       tags: ["kanji"],
+      summary: "One kanji and where it appears",
       params: charParams,
     },
+    config: docs.get,
   }, async (req, reply) => {
     const {
       char,
@@ -86,9 +103,12 @@ export async function kanjiRoutes(app: FastifyInstance): Promise<void> {
   app.put("/api/kanji/:char/status", {
     schema: {
       tags: ["kanji"],
+      summary: "Mark a kanji new, learning or known",
+      description: "Only characters that appear in the corpus can be marked (404 otherwise).",
       params: charParams,
-      body: updateKanjiStatusJsonSchema,
+      body: statusBody,
     },
+    config: docs.setStatus,
   }, async (req, reply) => {
     const {
       char,

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { exampleSearchRoute } from "@/routes/example-search";
+import { renshuuExampleDocs } from "@/routes/schemas/lookup-docs";
 import { searchExampleSentences } from "@/services/renshuu";
 
 /**
@@ -12,5 +13,9 @@ export async function renshuuRoutes(app: FastifyInstance): Promise<void> {
     path: "/api/renshuu/search",
     tag: "renshuu",
     search: searchExampleSentences,
+    summary: "Find example sentences on Renshuu",
+    description: "Read-only search of renshuu.org's example-sentence bank with the stored API key. Text is "
+      + "normalized toward common kana spellings and furigana is generated here. Default `limit` 10. Nothing is saved.",
+    docs: renshuuExampleDocs,
   });
 }
