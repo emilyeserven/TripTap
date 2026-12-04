@@ -362,7 +362,7 @@ export function bookExercisesXp(
     {
       sourceId: sheet.id,
       title: sheet.title,
-      to: "/question-sheets/$id",
+      to: "/exercises/$id",
       params: {
         id: sheet.id,
       },
@@ -386,7 +386,7 @@ export function bookExercisesXp(
       {
         sourceId: answer.id,
         title: answer.title ?? sheet?.title ?? null,
-        to: "/answer-sheets/$id",
+        to: "/attempts/$id",
         params: {
           id: answer.id,
         },
@@ -462,7 +462,7 @@ export function shadowingXp(rows: ShadowingXpRow[], rates: XpRates = DEFAULT_XP_
       dateOnly: row.date,
       sourceId: row.id,
       title: row.title,
-      to: "/shadowing/$id",
+      to: "/shadowing-sessions/$id",
       params: {
         id: row.id,
       },
@@ -544,7 +544,7 @@ export function drillXp(rows: DrillXpRow[], rates: XpRates = DEFAULT_XP_RATES): 
       dateOnly: row.date,
       sourceId: row.id,
       title: row.title,
-      to: "/drill-sessions/$id",
+      to: "/drill-log/$id",
       params: {
         id: row.id,
       },
@@ -584,7 +584,7 @@ export function lessonXp(rows: LessonXpRow[], rates: XpRates = DEFAULT_XP_RATES)
     const meta = {
       sourceId: row.id,
       title: row.title,
-      to: "/lessons/$id",
+      to: "/tutor-lessons/$id",
       params: {
         id: row.id,
       },
@@ -745,7 +745,7 @@ export function correctionTriageXp(rows: CorrectionTriageXpRow[], rates: XpRates
       at,
       sourceId: row.id,
       title: row.original,
-      to: "/corrections/log",
+      to: "/mistake-review/log",
     }];
   });
 }

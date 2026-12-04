@@ -15,7 +15,7 @@ export function ShadowingSessionCard({
   const noteCount = session.entries?.length ?? 0;
   return (
     <Link
-      to="/shadowing/$id"
+      to="/shadowing-sessions/$id"
       params={{
         id: session.id,
       }}

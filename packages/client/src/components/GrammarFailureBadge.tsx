@@ -26,7 +26,7 @@ export function GrammarFailureBadge({
   if (!stats || stats.count === 0) return null;
 
   return (
-    <Link to="/corrections/log">
+    <Link to="/mistake-review/log">
       <Badge
         variant="destructive"
         className="gap-1"

@@ -157,7 +157,7 @@ describe("nav sections", () => {
 
   it("keeps looking back at mistakes out of Today and Practice", () => {
     const review = sections.find(s => s.label === "Review");
-    expect(review?.items.map(item => item.to)).toEqual(["/corrections", "/drill-sessions/stats"]);
+    expect(review?.items.map(item => item.to)).toEqual(["/mistake-review", "/drill-log/stats"]);
   });
 
   it("keeps section labels unique", () => {

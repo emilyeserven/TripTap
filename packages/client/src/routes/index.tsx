@@ -86,12 +86,12 @@ const QUICK_STARTS = [
   },
   {
     title: "Lesson",
-    to: "/lessons/new",
+    to: "/tutor-lessons/new",
     icon: BookAIcon,
   },
   {
     title: "Drills",
-    to: "/drill-sessions/new",
+    to: "/drill-log/new",
     icon: DrillIcon,
   },
   {
@@ -111,7 +111,7 @@ const QUICK_STARTS = [
   },
   {
     title: "Shadowing",
-    to: "/shadowing/new",
+    to: "/shadowing-sessions/new",
     icon: Repeat2Icon,
   },
   {

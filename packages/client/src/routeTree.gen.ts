@@ -10,59 +10,49 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VocabularyRouteImport } from './routes/vocabulary'
-import { Route as VocabRouteImport } from './routes/vocab'
 import { Route as ThemesRouteImport } from './routes/themes'
-import { Route as StudyLogRouteImport } from './routes/study-log'
-import { Route as StartRouteImport } from './routes/start'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RenshuuRouteImport } from './routes/renshuu'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as GrammarRouteImport } from './routes/grammar'
-import { Route as ExercisesRouteImport } from './routes/exercises'
+import { Route as LlmLogRouteImport } from './routes/llm-log'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as CaptureRouteImport } from './routes/capture'
-import { Route as AttentionRouteImport } from './routes/attention'
 import { Route as AnkiRouteImport } from './routes/anki'
 import { Route as AllRouteImport } from './routes/all'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WritingPromptsIndexRouteImport } from './routes/writing-prompts.index'
 import { Route as TutorsIndexRouteImport } from './routes/tutors.index'
+import { Route as TutorLessonsIndexRouteImport } from './routes/tutor-lessons.index'
 import { Route as TheorySessionsIndexRouteImport } from './routes/theory-sessions.index'
 import { Route as SpeakingListeningIndexRouteImport } from './routes/speaking-listening.index'
-import { Route as SourcesIndexRouteImport } from './routes/sources.index'
-import { Route as ShadowingIndexRouteImport } from './routes/shadowing.index'
-import { Route as ShadowingListsIndexRouteImport } from './routes/shadowing-lists.index'
+import { Route as ShadowingSessionsIndexRouteImport } from './routes/shadowing-sessions.index'
 import { Route as SentencesIndexRouteImport } from './routes/sentences.index'
 import { Route as SentenceListsIndexRouteImport } from './routes/sentence-lists.index'
 import { Route as ReadingWritingIndexRouteImport } from './routes/reading-writing.index'
 import { Route as ReadingSessionsIndexRouteImport } from './routes/reading-sessions.index'
-import { Route as QuestionSheetsIndexRouteImport } from './routes/question-sheets.index'
-import { Route as PracticeIndexRouteImport } from './routes/practice.index'
+import { Route as OriginsIndexRouteImport } from './routes/origins.index'
 import { Route as MyWritingIndexRouteImport } from './routes/my-writing.index'
-import { Route as MySentencesIndexRouteImport } from './routes/my-sentences.index'
+import { Route as MistakeReviewIndexRouteImport } from './routes/mistake-review.index'
 import { Route as MigakuImportIndexRouteImport } from './routes/migaku-import.index'
 import { Route as ListeningSessionsIndexRouteImport } from './routes/listening-sessions.index'
-import { Route as LessonsIndexRouteImport } from './routes/lessons.index'
+import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as KanjiIndexRouteImport } from './routes/kanji.index'
-import { Route as GrammarNotesIndexRouteImport } from './routes/grammar-notes.index'
-import { Route as FindResourceIndexRouteImport } from './routes/find-resource.index'
-import { Route as DrillSessionsIndexRouteImport } from './routes/drill-sessions.index'
+import { Route as GrammarIndexRouteImport } from './routes/grammar.index'
+import { Route as ExercisesIndexRouteImport } from './routes/exercises.index'
+import { Route as DrillLogIndexRouteImport } from './routes/drill-log.index'
 import { Route as DialoguesIndexRouteImport } from './routes/dialogues.index'
 import { Route as CultureIndexRouteImport } from './routes/culture.index'
-import { Route as CorrectionsIndexRouteImport } from './routes/corrections.index'
-import { Route as CollectionsIndexRouteImport } from './routes/collections.index'
 import { Route as CapturesIndexRouteImport } from './routes/captures.index'
-import { Route as BookExercisesIndexRouteImport } from './routes/book-exercises.index'
-import { Route as AnswerSheetsIndexRouteImport } from './routes/answer-sheets.index'
 import { Route as AiLessonsIndexRouteImport } from './routes/ai-lessons.index'
 import { Route as WritingPromptsIdRouteImport } from './routes/writing-prompts.$id'
 import { Route as TutorsNewRouteImport } from './routes/tutors.new'
 import { Route as TutorsIdRouteImport } from './routes/tutors.$id'
+import { Route as TutorLessonsNewRouteImport } from './routes/tutor-lessons.new'
+import { Route as TutorLessonsIdRouteImport } from './routes/tutor-lessons.$id'
 import { Route as TheorySessionsNewRouteImport } from './routes/theory-sessions.new'
 import { Route as TheorySessionsIdRouteImport } from './routes/theory-sessions.$id'
-import { Route as SourcesIdRouteImport } from './routes/sources.$id'
-import { Route as ShadowingNewRouteImport } from './routes/shadowing.new'
-import { Route as ShadowingIdRouteImport } from './routes/shadowing.$id'
-import { Route as ShadowingListsIdRouteImport } from './routes/shadowing-lists.$id'
+import { Route as ShadowingSessionsNewRouteImport } from './routes/shadowing-sessions.new'
+import { Route as ShadowingSessionsIdRouteImport } from './routes/shadowing-sessions.$id'
 import { Route as SentencesNewRouteImport } from './routes/sentences.new'
 import { Route as SentencesImportRouteImport } from './routes/sentences.import'
 import { Route as SentencesIdRouteImport } from './routes/sentences.$id'
@@ -70,98 +60,73 @@ import { Route as SentenceListsNewRouteImport } from './routes/sentence-lists.ne
 import { Route as SentenceListsIdRouteImport } from './routes/sentence-lists.$id'
 import { Route as ReadingSessionsNewRouteImport } from './routes/reading-sessions.new'
 import { Route as ReadingSessionsIdRouteImport } from './routes/reading-sessions.$id'
-import { Route as QuestionSheetsNewRouteImport } from './routes/question-sheets.new'
-import { Route as QuestionSheetsIdRouteImport } from './routes/question-sheets.$id'
-import { Route as PracticeNewRouteImport } from './routes/practice.new'
-import { Route as PracticeImportRouteImport } from './routes/practice.import'
-import { Route as PracticeIdRouteImport } from './routes/practice.$id'
+import { Route as OriginsIdRouteImport } from './routes/origins.$id'
 import { Route as MyWritingRewriteRouteImport } from './routes/my-writing.rewrite'
 import { Route as MyWritingIdRouteImport } from './routes/my-writing.$id'
-import { Route as MySentencesNewRouteImport } from './routes/my-sentences.new'
-import { Route as MySentencesIdRouteImport } from './routes/my-sentences.$id'
+import { Route as MistakeReviewTriageRouteImport } from './routes/mistake-review.triage'
+import { Route as MistakeReviewLogRouteImport } from './routes/mistake-review.log'
+import { Route as MistakeReviewGroupsRouteImport } from './routes/mistake-review.groups'
 import { Route as MigakuImportIdRouteImport } from './routes/migaku-import.$id'
 import { Route as ListeningSessionsNewRouteImport } from './routes/listening-sessions.new'
 import { Route as ListeningSessionsIdRouteImport } from './routes/listening-sessions.$id'
-import { Route as LessonsNewRouteImport } from './routes/lessons.new'
-import { Route as LessonsIdRouteImport } from './routes/lessons.$id'
 import { Route as KanjiCharRouteImport } from './routes/kanji.$char'
-import { Route as GrammarNotesRulesRouteImport } from './routes/grammar-notes.rules'
-import { Route as GrammarNotesNewRouteImport } from './routes/grammar-notes.new'
-import { Route as GrammarNotesCondenseRouteImport } from './routes/grammar-notes.condense'
-import { Route as GrammarNotesIdRouteImport } from './routes/grammar-notes.$id'
-import { Route as DrillSessionsStatsRouteImport } from './routes/drill-sessions.stats'
-import { Route as DrillSessionsReasonsRouteImport } from './routes/drill-sessions.reasons'
-import { Route as DrillSessionsNewRouteImport } from './routes/drill-sessions.new'
-import { Route as DrillSessionsIdRouteImport } from './routes/drill-sessions.$id'
+import { Route as GrammarRulesRouteImport } from './routes/grammar.rules'
+import { Route as GrammarNewRouteImport } from './routes/grammar.new'
+import { Route as GrammarCondenseRouteImport } from './routes/grammar.condense'
+import { Route as GrammarIdRouteImport } from './routes/grammar.$id'
+import { Route as ExercisesNewRouteImport } from './routes/exercises.new'
+import { Route as ExercisesIdRouteImport } from './routes/exercises.$id'
+import { Route as DrillLogStatsRouteImport } from './routes/drill-log.stats'
+import { Route as DrillLogReasonsRouteImport } from './routes/drill-log.reasons'
+import { Route as DrillLogNewRouteImport } from './routes/drill-log.new'
+import { Route as DrillLogIdRouteImport } from './routes/drill-log.$id'
 import { Route as DialoguesNewRouteImport } from './routes/dialogues.new'
 import { Route as DialoguesIdRouteImport } from './routes/dialogues.$id'
 import { Route as CultureTopicsRouteImport } from './routes/culture.topics'
 import { Route as CultureNewRouteImport } from './routes/culture.new'
 import { Route as CultureIdRouteImport } from './routes/culture.$id'
-import { Route as CorrectionsTriageRouteImport } from './routes/corrections.triage'
-import { Route as CorrectionsLogRouteImport } from './routes/corrections.log'
-import { Route as CorrectionsGroupsRouteImport } from './routes/corrections.groups'
 import { Route as CapturesIdRouteImport } from './routes/captures.$id'
-import { Route as AnswerSheetsNewRouteImport } from './routes/answer-sheets.new'
-import { Route as AnswerSheetsIdRouteImport } from './routes/answer-sheets.$id'
+import { Route as AttemptsNewRouteImport } from './routes/attempts.new'
+import { Route as AttemptsIdRouteImport } from './routes/attempts.$id'
 import { Route as AiLessonsNewRouteImport } from './routes/ai-lessons.new'
 import { Route as AiLessonsSlugRouteImport } from './routes/ai-lessons.$slug'
 import { Route as TutorsIdIndexRouteImport } from './routes/tutors.$id.index'
+import { Route as TutorLessonsIdIndexRouteImport } from './routes/tutor-lessons.$id.index'
 import { Route as TheorySessionsIdIndexRouteImport } from './routes/theory-sessions.$id.index'
-import { Route as ShadowingIdIndexRouteImport } from './routes/shadowing.$id.index'
+import { Route as ShadowingSessionsIdIndexRouteImport } from './routes/shadowing-sessions.$id.index'
 import { Route as SentencesIdIndexRouteImport } from './routes/sentences.$id.index'
 import { Route as SentenceListsIdIndexRouteImport } from './routes/sentence-lists.$id.index'
 import { Route as ReadingSessionsIdIndexRouteImport } from './routes/reading-sessions.$id.index'
-import { Route as QuestionSheetsIdIndexRouteImport } from './routes/question-sheets.$id.index'
-import { Route as PracticeIdIndexRouteImport } from './routes/practice.$id.index'
-import { Route as MySentencesIdIndexRouteImport } from './routes/my-sentences.$id.index'
 import { Route as ListeningSessionsIdIndexRouteImport } from './routes/listening-sessions.$id.index'
-import { Route as LessonsIdIndexRouteImport } from './routes/lessons.$id.index'
-import { Route as GrammarNotesIdIndexRouteImport } from './routes/grammar-notes.$id.index'
-import { Route as DrillSessionsIdIndexRouteImport } from './routes/drill-sessions.$id.index'
+import { Route as GrammarIdIndexRouteImport } from './routes/grammar.$id.index'
+import { Route as ExercisesIdIndexRouteImport } from './routes/exercises.$id.index'
+import { Route as DrillLogIdIndexRouteImport } from './routes/drill-log.$id.index'
 import { Route as DialoguesIdIndexRouteImport } from './routes/dialogues.$id.index'
 import { Route as CultureIdIndexRouteImport } from './routes/culture.$id.index'
-import { Route as AnswerSheetsIdIndexRouteImport } from './routes/answer-sheets.$id.index'
+import { Route as AttemptsIdIndexRouteImport } from './routes/attempts.$id.index'
 import { Route as TutorsIdEditRouteImport } from './routes/tutors.$id.edit'
+import { Route as TutorLessonsIdEditRouteImport } from './routes/tutor-lessons.$id.edit'
 import { Route as TheorySessionsIdEditRouteImport } from './routes/theory-sessions.$id.edit'
-import { Route as ShadowingIdEditRouteImport } from './routes/shadowing.$id.edit'
+import { Route as ShadowingSessionsIdEditRouteImport } from './routes/shadowing-sessions.$id.edit'
 import { Route as SentencesIdEditRouteImport } from './routes/sentences.$id.edit'
 import { Route as SentenceListsIdEditRouteImport } from './routes/sentence-lists.$id.edit'
 import { Route as ReadingSessionsIdEditRouteImport } from './routes/reading-sessions.$id.edit'
-import { Route as QuestionSheetsIdEditRouteImport } from './routes/question-sheets.$id.edit'
-import { Route as PracticeIdEditRouteImport } from './routes/practice.$id.edit'
-import { Route as MySentencesIdEditRouteImport } from './routes/my-sentences.$id.edit'
 import { Route as ListeningSessionsIdEditRouteImport } from './routes/listening-sessions.$id.edit'
-import { Route as LessonsIdEditRouteImport } from './routes/lessons.$id.edit'
-import { Route as GrammarNotesIdEditRouteImport } from './routes/grammar-notes.$id.edit'
-import { Route as DrillSessionsIdEditRouteImport } from './routes/drill-sessions.$id.edit'
+import { Route as GrammarIdEditRouteImport } from './routes/grammar.$id.edit'
+import { Route as ExercisesIdEditRouteImport } from './routes/exercises.$id.edit'
+import { Route as DrillLogIdEditRouteImport } from './routes/drill-log.$id.edit'
 import { Route as DialoguesIdEditRouteImport } from './routes/dialogues.$id.edit'
 import { Route as CultureIdEditRouteImport } from './routes/culture.$id.edit'
-import { Route as AnswerSheetsIdEditRouteImport } from './routes/answer-sheets.$id.edit'
+import { Route as AttemptsIdEditRouteImport } from './routes/attempts.$id.edit'
 
 const VocabularyRoute = VocabularyRouteImport.update({
   id: '/vocabulary',
   path: '/vocabulary',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VocabRoute = VocabRouteImport.update({
-  id: '/vocab',
-  path: '/vocab',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ThemesRoute = ThemesRouteImport.update({
   id: '/themes',
   path: '/themes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StudyLogRoute = StudyLogRouteImport.update({
-  id: '/study-log',
-  path: '/study-log',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StartRoute = StartRouteImport.update({
-  id: '/start',
-  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -179,24 +144,19 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarRoute = GrammarRouteImport.update({
-  id: '/grammar',
-  path: '/grammar',
+const LlmLogRoute = LlmLogRouteImport.update({
+  id: '/llm-log',
+  path: '/llm-log',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ExercisesRoute = ExercisesRouteImport.update({
-  id: '/exercises',
-  path: '/exercises',
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CaptureRoute = CaptureRouteImport.update({
   id: '/capture',
   path: '/capture',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AttentionRoute = AttentionRouteImport.update({
-  id: '/attention',
-  path: '/attention',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnkiRoute = AnkiRouteImport.update({
@@ -224,6 +184,11 @@ const TutorsIndexRoute = TutorsIndexRouteImport.update({
   path: '/tutors/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TutorLessonsIndexRoute = TutorLessonsIndexRouteImport.update({
+  id: '/tutor-lessons/',
+  path: '/tutor-lessons/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TheorySessionsIndexRoute = TheorySessionsIndexRouteImport.update({
   id: '/theory-sessions/',
   path: '/theory-sessions/',
@@ -234,19 +199,9 @@ const SpeakingListeningIndexRoute = SpeakingListeningIndexRouteImport.update({
   path: '/speaking-listening/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SourcesIndexRoute = SourcesIndexRouteImport.update({
-  id: '/sources/',
-  path: '/sources/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShadowingIndexRoute = ShadowingIndexRouteImport.update({
-  id: '/shadowing/',
-  path: '/shadowing/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShadowingListsIndexRoute = ShadowingListsIndexRouteImport.update({
-  id: '/shadowing-lists/',
-  path: '/shadowing-lists/',
+const ShadowingSessionsIndexRoute = ShadowingSessionsIndexRouteImport.update({
+  id: '/shadowing-sessions/',
+  path: '/shadowing-sessions/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SentencesIndexRoute = SentencesIndexRouteImport.update({
@@ -269,14 +224,9 @@ const ReadingSessionsIndexRoute = ReadingSessionsIndexRouteImport.update({
   path: '/reading-sessions/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const QuestionSheetsIndexRoute = QuestionSheetsIndexRouteImport.update({
-  id: '/question-sheets/',
-  path: '/question-sheets/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PracticeIndexRoute = PracticeIndexRouteImport.update({
-  id: '/practice/',
-  path: '/practice/',
+const OriginsIndexRoute = OriginsIndexRouteImport.update({
+  id: '/origins/',
+  path: '/origins/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyWritingIndexRoute = MyWritingIndexRouteImport.update({
@@ -284,9 +234,9 @@ const MyWritingIndexRoute = MyWritingIndexRouteImport.update({
   path: '/my-writing/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MySentencesIndexRoute = MySentencesIndexRouteImport.update({
-  id: '/my-sentences/',
-  path: '/my-sentences/',
+const MistakeReviewIndexRoute = MistakeReviewIndexRouteImport.update({
+  id: '/mistake-review/',
+  path: '/mistake-review/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MigakuImportIndexRoute = MigakuImportIndexRouteImport.update({
@@ -299,9 +249,9 @@ const ListeningSessionsIndexRoute = ListeningSessionsIndexRouteImport.update({
   path: '/listening-sessions/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LessonsIndexRoute = LessonsIndexRouteImport.update({
-  id: '/lessons/',
-  path: '/lessons/',
+const LibraryIndexRoute = LibraryIndexRouteImport.update({
+  id: '/library/',
+  path: '/library/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KanjiIndexRoute = KanjiIndexRouteImport.update({
@@ -309,19 +259,19 @@ const KanjiIndexRoute = KanjiIndexRouteImport.update({
   path: '/kanji/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarNotesIndexRoute = GrammarNotesIndexRouteImport.update({
-  id: '/grammar-notes/',
-  path: '/grammar-notes/',
+const GrammarIndexRoute = GrammarIndexRouteImport.update({
+  id: '/grammar/',
+  path: '/grammar/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FindResourceIndexRoute = FindResourceIndexRouteImport.update({
-  id: '/find-resource/',
-  path: '/find-resource/',
+const ExercisesIndexRoute = ExercisesIndexRouteImport.update({
+  id: '/exercises/',
+  path: '/exercises/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrillSessionsIndexRoute = DrillSessionsIndexRouteImport.update({
-  id: '/drill-sessions/',
-  path: '/drill-sessions/',
+const DrillLogIndexRoute = DrillLogIndexRouteImport.update({
+  id: '/drill-log/',
+  path: '/drill-log/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DialoguesIndexRoute = DialoguesIndexRouteImport.update({
@@ -334,29 +284,9 @@ const CultureIndexRoute = CultureIndexRouteImport.update({
   path: '/culture/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CorrectionsIndexRoute = CorrectionsIndexRouteImport.update({
-  id: '/corrections/',
-  path: '/corrections/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
-  id: '/collections/',
-  path: '/collections/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CapturesIndexRoute = CapturesIndexRouteImport.update({
   id: '/captures/',
   path: '/captures/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BookExercisesIndexRoute = BookExercisesIndexRouteImport.update({
-  id: '/book-exercises/',
-  path: '/book-exercises/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AnswerSheetsIndexRoute = AnswerSheetsIndexRouteImport.update({
-  id: '/answer-sheets/',
-  path: '/answer-sheets/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiLessonsIndexRoute = AiLessonsIndexRouteImport.update({
@@ -379,6 +309,16 @@ const TutorsIdRoute = TutorsIdRouteImport.update({
   path: '/tutors/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TutorLessonsNewRoute = TutorLessonsNewRouteImport.update({
+  id: '/tutor-lessons/new',
+  path: '/tutor-lessons/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorLessonsIdRoute = TutorLessonsIdRouteImport.update({
+  id: '/tutor-lessons/$id',
+  path: '/tutor-lessons/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TheorySessionsNewRoute = TheorySessionsNewRouteImport.update({
   id: '/theory-sessions/new',
   path: '/theory-sessions/new',
@@ -389,24 +329,14 @@ const TheorySessionsIdRoute = TheorySessionsIdRouteImport.update({
   path: '/theory-sessions/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SourcesIdRoute = SourcesIdRouteImport.update({
-  id: '/sources/$id',
-  path: '/sources/$id',
+const ShadowingSessionsNewRoute = ShadowingSessionsNewRouteImport.update({
+  id: '/shadowing-sessions/new',
+  path: '/shadowing-sessions/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShadowingNewRoute = ShadowingNewRouteImport.update({
-  id: '/shadowing/new',
-  path: '/shadowing/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShadowingIdRoute = ShadowingIdRouteImport.update({
-  id: '/shadowing/$id',
-  path: '/shadowing/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShadowingListsIdRoute = ShadowingListsIdRouteImport.update({
-  id: '/shadowing-lists/$id',
-  path: '/shadowing-lists/$id',
+const ShadowingSessionsIdRoute = ShadowingSessionsIdRouteImport.update({
+  id: '/shadowing-sessions/$id',
+  path: '/shadowing-sessions/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SentencesNewRoute = SentencesNewRouteImport.update({
@@ -444,29 +374,9 @@ const ReadingSessionsIdRoute = ReadingSessionsIdRouteImport.update({
   path: '/reading-sessions/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const QuestionSheetsNewRoute = QuestionSheetsNewRouteImport.update({
-  id: '/question-sheets/new',
-  path: '/question-sheets/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuestionSheetsIdRoute = QuestionSheetsIdRouteImport.update({
-  id: '/question-sheets/$id',
-  path: '/question-sheets/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PracticeNewRoute = PracticeNewRouteImport.update({
-  id: '/practice/new',
-  path: '/practice/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PracticeImportRoute = PracticeImportRouteImport.update({
-  id: '/practice/import',
-  path: '/practice/import',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PracticeIdRoute = PracticeIdRouteImport.update({
-  id: '/practice/$id',
-  path: '/practice/$id',
+const OriginsIdRoute = OriginsIdRouteImport.update({
+  id: '/origins/$id',
+  path: '/origins/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyWritingRewriteRoute = MyWritingRewriteRouteImport.update({
@@ -479,14 +389,19 @@ const MyWritingIdRoute = MyWritingIdRouteImport.update({
   path: '/my-writing/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MySentencesNewRoute = MySentencesNewRouteImport.update({
-  id: '/my-sentences/new',
-  path: '/my-sentences/new',
+const MistakeReviewTriageRoute = MistakeReviewTriageRouteImport.update({
+  id: '/mistake-review/triage',
+  path: '/mistake-review/triage',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MySentencesIdRoute = MySentencesIdRouteImport.update({
-  id: '/my-sentences/$id',
-  path: '/my-sentences/$id',
+const MistakeReviewLogRoute = MistakeReviewLogRouteImport.update({
+  id: '/mistake-review/log',
+  path: '/mistake-review/log',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MistakeReviewGroupsRoute = MistakeReviewGroupsRouteImport.update({
+  id: '/mistake-review/groups',
+  path: '/mistake-review/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MigakuImportIdRoute = MigakuImportIdRouteImport.update({
@@ -504,59 +419,59 @@ const ListeningSessionsIdRoute = ListeningSessionsIdRouteImport.update({
   path: '/listening-sessions/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LessonsNewRoute = LessonsNewRouteImport.update({
-  id: '/lessons/new',
-  path: '/lessons/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LessonsIdRoute = LessonsIdRouteImport.update({
-  id: '/lessons/$id',
-  path: '/lessons/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const KanjiCharRoute = KanjiCharRouteImport.update({
   id: '/kanji/$char',
   path: '/kanji/$char',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarNotesRulesRoute = GrammarNotesRulesRouteImport.update({
-  id: '/grammar-notes/rules',
-  path: '/grammar-notes/rules',
+const GrammarRulesRoute = GrammarRulesRouteImport.update({
+  id: '/grammar/rules',
+  path: '/grammar/rules',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarNotesNewRoute = GrammarNotesNewRouteImport.update({
-  id: '/grammar-notes/new',
-  path: '/grammar-notes/new',
+const GrammarNewRoute = GrammarNewRouteImport.update({
+  id: '/grammar/new',
+  path: '/grammar/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarNotesCondenseRoute = GrammarNotesCondenseRouteImport.update({
-  id: '/grammar-notes/condense',
-  path: '/grammar-notes/condense',
+const GrammarCondenseRoute = GrammarCondenseRouteImport.update({
+  id: '/grammar/condense',
+  path: '/grammar/condense',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarNotesIdRoute = GrammarNotesIdRouteImport.update({
-  id: '/grammar-notes/$id',
-  path: '/grammar-notes/$id',
+const GrammarIdRoute = GrammarIdRouteImport.update({
+  id: '/grammar/$id',
+  path: '/grammar/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrillSessionsStatsRoute = DrillSessionsStatsRouteImport.update({
-  id: '/drill-sessions/stats',
-  path: '/drill-sessions/stats',
+const ExercisesNewRoute = ExercisesNewRouteImport.update({
+  id: '/exercises/new',
+  path: '/exercises/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrillSessionsReasonsRoute = DrillSessionsReasonsRouteImport.update({
-  id: '/drill-sessions/reasons',
-  path: '/drill-sessions/reasons',
+const ExercisesIdRoute = ExercisesIdRouteImport.update({
+  id: '/exercises/$id',
+  path: '/exercises/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrillSessionsNewRoute = DrillSessionsNewRouteImport.update({
-  id: '/drill-sessions/new',
-  path: '/drill-sessions/new',
+const DrillLogStatsRoute = DrillLogStatsRouteImport.update({
+  id: '/drill-log/stats',
+  path: '/drill-log/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrillSessionsIdRoute = DrillSessionsIdRouteImport.update({
-  id: '/drill-sessions/$id',
-  path: '/drill-sessions/$id',
+const DrillLogReasonsRoute = DrillLogReasonsRouteImport.update({
+  id: '/drill-log/reasons',
+  path: '/drill-log/reasons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DrillLogNewRoute = DrillLogNewRouteImport.update({
+  id: '/drill-log/new',
+  path: '/drill-log/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DrillLogIdRoute = DrillLogIdRouteImport.update({
+  id: '/drill-log/$id',
+  path: '/drill-log/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DialoguesNewRoute = DialoguesNewRouteImport.update({
@@ -584,34 +499,19 @@ const CultureIdRoute = CultureIdRouteImport.update({
   path: '/culture/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CorrectionsTriageRoute = CorrectionsTriageRouteImport.update({
-  id: '/corrections/triage',
-  path: '/corrections/triage',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CorrectionsLogRoute = CorrectionsLogRouteImport.update({
-  id: '/corrections/log',
-  path: '/corrections/log',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CorrectionsGroupsRoute = CorrectionsGroupsRouteImport.update({
-  id: '/corrections/groups',
-  path: '/corrections/groups',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CapturesIdRoute = CapturesIdRouteImport.update({
   id: '/captures/$id',
   path: '/captures/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AnswerSheetsNewRoute = AnswerSheetsNewRouteImport.update({
-  id: '/answer-sheets/new',
-  path: '/answer-sheets/new',
+const AttemptsNewRoute = AttemptsNewRouteImport.update({
+  id: '/attempts/new',
+  path: '/attempts/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AnswerSheetsIdRoute = AnswerSheetsIdRouteImport.update({
-  id: '/answer-sheets/$id',
-  path: '/answer-sheets/$id',
+const AttemptsIdRoute = AttemptsIdRouteImport.update({
+  id: '/attempts/$id',
+  path: '/attempts/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiLessonsNewRoute = AiLessonsNewRouteImport.update({
@@ -629,16 +529,22 @@ const TutorsIdIndexRoute = TutorsIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TutorsIdRoute,
 } as any)
+const TutorLessonsIdIndexRoute = TutorLessonsIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TutorLessonsIdRoute,
+} as any)
 const TheorySessionsIdIndexRoute = TheorySessionsIdIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => TheorySessionsIdRoute,
 } as any)
-const ShadowingIdIndexRoute = ShadowingIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ShadowingIdRoute,
-} as any)
+const ShadowingSessionsIdIndexRoute =
+  ShadowingSessionsIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ShadowingSessionsIdRoute,
+  } as any)
 const SentencesIdIndexRoute = SentencesIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -654,41 +560,26 @@ const ReadingSessionsIdIndexRoute = ReadingSessionsIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ReadingSessionsIdRoute,
 } as any)
-const QuestionSheetsIdIndexRoute = QuestionSheetsIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => QuestionSheetsIdRoute,
-} as any)
-const PracticeIdIndexRoute = PracticeIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => PracticeIdRoute,
-} as any)
-const MySentencesIdIndexRoute = MySentencesIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MySentencesIdRoute,
-} as any)
 const ListeningSessionsIdIndexRoute =
   ListeningSessionsIdIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => ListeningSessionsIdRoute,
   } as any)
-const LessonsIdIndexRoute = LessonsIdIndexRouteImport.update({
+const GrammarIdIndexRoute = GrammarIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => LessonsIdRoute,
+  getParentRoute: () => GrammarIdRoute,
 } as any)
-const GrammarNotesIdIndexRoute = GrammarNotesIdIndexRouteImport.update({
+const ExercisesIdIndexRoute = ExercisesIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => GrammarNotesIdRoute,
+  getParentRoute: () => ExercisesIdRoute,
 } as any)
-const DrillSessionsIdIndexRoute = DrillSessionsIdIndexRouteImport.update({
+const DrillLogIdIndexRoute = DrillLogIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DrillSessionsIdRoute,
+  getParentRoute: () => DrillLogIdRoute,
 } as any)
 const DialoguesIdIndexRoute = DialoguesIdIndexRouteImport.update({
   id: '/',
@@ -700,25 +591,30 @@ const CultureIdIndexRoute = CultureIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CultureIdRoute,
 } as any)
-const AnswerSheetsIdIndexRoute = AnswerSheetsIdIndexRouteImport.update({
+const AttemptsIdIndexRoute = AttemptsIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AnswerSheetsIdRoute,
+  getParentRoute: () => AttemptsIdRoute,
 } as any)
 const TutorsIdEditRoute = TutorsIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
   getParentRoute: () => TutorsIdRoute,
 } as any)
+const TutorLessonsIdEditRoute = TutorLessonsIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => TutorLessonsIdRoute,
+} as any)
 const TheorySessionsIdEditRoute = TheorySessionsIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
   getParentRoute: () => TheorySessionsIdRoute,
 } as any)
-const ShadowingIdEditRoute = ShadowingIdEditRouteImport.update({
+const ShadowingSessionsIdEditRoute = ShadowingSessionsIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
-  getParentRoute: () => ShadowingIdRoute,
+  getParentRoute: () => ShadowingSessionsIdRoute,
 } as any)
 const SentencesIdEditRoute = SentencesIdEditRouteImport.update({
   id: '/edit',
@@ -735,40 +631,25 @@ const ReadingSessionsIdEditRoute = ReadingSessionsIdEditRouteImport.update({
   path: '/edit',
   getParentRoute: () => ReadingSessionsIdRoute,
 } as any)
-const QuestionSheetsIdEditRoute = QuestionSheetsIdEditRouteImport.update({
-  id: '/edit',
-  path: '/edit',
-  getParentRoute: () => QuestionSheetsIdRoute,
-} as any)
-const PracticeIdEditRoute = PracticeIdEditRouteImport.update({
-  id: '/edit',
-  path: '/edit',
-  getParentRoute: () => PracticeIdRoute,
-} as any)
-const MySentencesIdEditRoute = MySentencesIdEditRouteImport.update({
-  id: '/edit',
-  path: '/edit',
-  getParentRoute: () => MySentencesIdRoute,
-} as any)
 const ListeningSessionsIdEditRoute = ListeningSessionsIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
   getParentRoute: () => ListeningSessionsIdRoute,
 } as any)
-const LessonsIdEditRoute = LessonsIdEditRouteImport.update({
+const GrammarIdEditRoute = GrammarIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
-  getParentRoute: () => LessonsIdRoute,
+  getParentRoute: () => GrammarIdRoute,
 } as any)
-const GrammarNotesIdEditRoute = GrammarNotesIdEditRouteImport.update({
+const ExercisesIdEditRoute = ExercisesIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
-  getParentRoute: () => GrammarNotesIdRoute,
+  getParentRoute: () => ExercisesIdRoute,
 } as any)
-const DrillSessionsIdEditRoute = DrillSessionsIdEditRouteImport.update({
+const DrillLogIdEditRoute = DrillLogIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
-  getParentRoute: () => DrillSessionsIdRoute,
+  getParentRoute: () => DrillLogIdRoute,
 } as any)
 const DialoguesIdEditRoute = DialoguesIdEditRouteImport.update({
   id: '/edit',
@@ -780,64 +661,54 @@ const CultureIdEditRoute = CultureIdEditRouteImport.update({
   path: '/edit',
   getParentRoute: () => CultureIdRoute,
 } as any)
-const AnswerSheetsIdEditRoute = AnswerSheetsIdEditRouteImport.update({
+const AttemptsIdEditRoute = AttemptsIdEditRouteImport.update({
   id: '/edit',
   path: '/edit',
-  getParentRoute: () => AnswerSheetsIdRoute,
+  getParentRoute: () => AttemptsIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/all': typeof AllRoute
   '/anki': typeof AnkiRoute
-  '/attention': typeof AttentionRoute
   '/capture': typeof CaptureRoute
-  '/exercises': typeof ExercisesRoute
-  '/grammar': typeof GrammarRoute
+  '/inbox': typeof InboxRoute
+  '/llm-log': typeof LlmLogRoute
   '/profile': typeof ProfileRoute
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
-  '/start': typeof StartRoute
-  '/study-log': typeof StudyLogRoute
   '/themes': typeof ThemesRoute
-  '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
   '/ai-lessons/$slug': typeof AiLessonsSlugRoute
   '/ai-lessons/new': typeof AiLessonsNewRoute
-  '/answer-sheets/$id': typeof AnswerSheetsIdRouteWithChildren
-  '/answer-sheets/new': typeof AnswerSheetsNewRoute
+  '/attempts/$id': typeof AttemptsIdRouteWithChildren
+  '/attempts/new': typeof AttemptsNewRoute
   '/captures/$id': typeof CapturesIdRoute
-  '/corrections/groups': typeof CorrectionsGroupsRoute
-  '/corrections/log': typeof CorrectionsLogRoute
-  '/corrections/triage': typeof CorrectionsTriageRoute
   '/culture/$id': typeof CultureIdRouteWithChildren
   '/culture/new': typeof CultureNewRoute
   '/culture/topics': typeof CultureTopicsRoute
   '/dialogues/$id': typeof DialoguesIdRouteWithChildren
   '/dialogues/new': typeof DialoguesNewRoute
-  '/drill-sessions/$id': typeof DrillSessionsIdRouteWithChildren
-  '/drill-sessions/new': typeof DrillSessionsNewRoute
-  '/drill-sessions/reasons': typeof DrillSessionsReasonsRoute
-  '/drill-sessions/stats': typeof DrillSessionsStatsRoute
-  '/grammar-notes/$id': typeof GrammarNotesIdRouteWithChildren
-  '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
-  '/grammar-notes/new': typeof GrammarNotesNewRoute
-  '/grammar-notes/rules': typeof GrammarNotesRulesRoute
+  '/drill-log/$id': typeof DrillLogIdRouteWithChildren
+  '/drill-log/new': typeof DrillLogNewRoute
+  '/drill-log/reasons': typeof DrillLogReasonsRoute
+  '/drill-log/stats': typeof DrillLogStatsRoute
+  '/exercises/$id': typeof ExercisesIdRouteWithChildren
+  '/exercises/new': typeof ExercisesNewRoute
+  '/grammar/$id': typeof GrammarIdRouteWithChildren
+  '/grammar/condense': typeof GrammarCondenseRoute
+  '/grammar/new': typeof GrammarNewRoute
+  '/grammar/rules': typeof GrammarRulesRoute
   '/kanji/$char': typeof KanjiCharRoute
-  '/lessons/$id': typeof LessonsIdRouteWithChildren
-  '/lessons/new': typeof LessonsNewRoute
   '/listening-sessions/$id': typeof ListeningSessionsIdRouteWithChildren
   '/listening-sessions/new': typeof ListeningSessionsNewRoute
   '/migaku-import/$id': typeof MigakuImportIdRoute
-  '/my-sentences/$id': typeof MySentencesIdRouteWithChildren
-  '/my-sentences/new': typeof MySentencesNewRoute
+  '/mistake-review/groups': typeof MistakeReviewGroupsRoute
+  '/mistake-review/log': typeof MistakeReviewLogRoute
+  '/mistake-review/triage': typeof MistakeReviewTriageRoute
   '/my-writing/$id': typeof MyWritingIdRoute
   '/my-writing/rewrite': typeof MyWritingRewriteRoute
-  '/practice/$id': typeof PracticeIdRouteWithChildren
-  '/practice/import': typeof PracticeImportRoute
-  '/practice/new': typeof PracticeNewRoute
-  '/question-sheets/$id': typeof QuestionSheetsIdRouteWithChildren
-  '/question-sheets/new': typeof QuestionSheetsNewRoute
+  '/origins/$id': typeof OriginsIdRoute
   '/reading-sessions/$id': typeof ReadingSessionsIdRouteWithChildren
   '/reading-sessions/new': typeof ReadingSessionsNewRoute
   '/sentence-lists/$id': typeof SentenceListsIdRouteWithChildren
@@ -845,191 +716,163 @@ export interface FileRoutesByFullPath {
   '/sentences/$id': typeof SentencesIdRouteWithChildren
   '/sentences/import': typeof SentencesImportRoute
   '/sentences/new': typeof SentencesNewRoute
-  '/shadowing-lists/$id': typeof ShadowingListsIdRoute
-  '/shadowing/$id': typeof ShadowingIdRouteWithChildren
-  '/shadowing/new': typeof ShadowingNewRoute
-  '/sources/$id': typeof SourcesIdRoute
+  '/shadowing-sessions/$id': typeof ShadowingSessionsIdRouteWithChildren
+  '/shadowing-sessions/new': typeof ShadowingSessionsNewRoute
   '/theory-sessions/$id': typeof TheorySessionsIdRouteWithChildren
   '/theory-sessions/new': typeof TheorySessionsNewRoute
+  '/tutor-lessons/$id': typeof TutorLessonsIdRouteWithChildren
+  '/tutor-lessons/new': typeof TutorLessonsNewRoute
   '/tutors/$id': typeof TutorsIdRouteWithChildren
   '/tutors/new': typeof TutorsNewRoute
   '/writing-prompts/$id': typeof WritingPromptsIdRoute
   '/ai-lessons/': typeof AiLessonsIndexRoute
-  '/answer-sheets/': typeof AnswerSheetsIndexRoute
-  '/book-exercises/': typeof BookExercisesIndexRoute
   '/captures/': typeof CapturesIndexRoute
-  '/collections/': typeof CollectionsIndexRoute
-  '/corrections/': typeof CorrectionsIndexRoute
   '/culture/': typeof CultureIndexRoute
   '/dialogues/': typeof DialoguesIndexRoute
-  '/drill-sessions/': typeof DrillSessionsIndexRoute
-  '/find-resource/': typeof FindResourceIndexRoute
-  '/grammar-notes/': typeof GrammarNotesIndexRoute
+  '/drill-log/': typeof DrillLogIndexRoute
+  '/exercises/': typeof ExercisesIndexRoute
+  '/grammar/': typeof GrammarIndexRoute
   '/kanji/': typeof KanjiIndexRoute
-  '/lessons/': typeof LessonsIndexRoute
+  '/library/': typeof LibraryIndexRoute
   '/listening-sessions/': typeof ListeningSessionsIndexRoute
   '/migaku-import/': typeof MigakuImportIndexRoute
-  '/my-sentences/': typeof MySentencesIndexRoute
+  '/mistake-review/': typeof MistakeReviewIndexRoute
   '/my-writing/': typeof MyWritingIndexRoute
-  '/practice/': typeof PracticeIndexRoute
-  '/question-sheets/': typeof QuestionSheetsIndexRoute
+  '/origins/': typeof OriginsIndexRoute
   '/reading-sessions/': typeof ReadingSessionsIndexRoute
   '/reading-writing/': typeof ReadingWritingIndexRoute
   '/sentence-lists/': typeof SentenceListsIndexRoute
   '/sentences/': typeof SentencesIndexRoute
-  '/shadowing-lists/': typeof ShadowingListsIndexRoute
-  '/shadowing/': typeof ShadowingIndexRoute
-  '/sources/': typeof SourcesIndexRoute
+  '/shadowing-sessions/': typeof ShadowingSessionsIndexRoute
   '/speaking-listening/': typeof SpeakingListeningIndexRoute
   '/theory-sessions/': typeof TheorySessionsIndexRoute
+  '/tutor-lessons/': typeof TutorLessonsIndexRoute
   '/tutors/': typeof TutorsIndexRoute
   '/writing-prompts/': typeof WritingPromptsIndexRoute
-  '/answer-sheets/$id/edit': typeof AnswerSheetsIdEditRoute
+  '/attempts/$id/edit': typeof AttemptsIdEditRoute
   '/culture/$id/edit': typeof CultureIdEditRoute
   '/dialogues/$id/edit': typeof DialoguesIdEditRoute
-  '/drill-sessions/$id/edit': typeof DrillSessionsIdEditRoute
-  '/grammar-notes/$id/edit': typeof GrammarNotesIdEditRoute
-  '/lessons/$id/edit': typeof LessonsIdEditRoute
+  '/drill-log/$id/edit': typeof DrillLogIdEditRoute
+  '/exercises/$id/edit': typeof ExercisesIdEditRoute
+  '/grammar/$id/edit': typeof GrammarIdEditRoute
   '/listening-sessions/$id/edit': typeof ListeningSessionsIdEditRoute
-  '/my-sentences/$id/edit': typeof MySentencesIdEditRoute
-  '/practice/$id/edit': typeof PracticeIdEditRoute
-  '/question-sheets/$id/edit': typeof QuestionSheetsIdEditRoute
   '/reading-sessions/$id/edit': typeof ReadingSessionsIdEditRoute
   '/sentence-lists/$id/edit': typeof SentenceListsIdEditRoute
   '/sentences/$id/edit': typeof SentencesIdEditRoute
-  '/shadowing/$id/edit': typeof ShadowingIdEditRoute
+  '/shadowing-sessions/$id/edit': typeof ShadowingSessionsIdEditRoute
   '/theory-sessions/$id/edit': typeof TheorySessionsIdEditRoute
+  '/tutor-lessons/$id/edit': typeof TutorLessonsIdEditRoute
   '/tutors/$id/edit': typeof TutorsIdEditRoute
-  '/answer-sheets/$id/': typeof AnswerSheetsIdIndexRoute
+  '/attempts/$id/': typeof AttemptsIdIndexRoute
   '/culture/$id/': typeof CultureIdIndexRoute
   '/dialogues/$id/': typeof DialoguesIdIndexRoute
-  '/drill-sessions/$id/': typeof DrillSessionsIdIndexRoute
-  '/grammar-notes/$id/': typeof GrammarNotesIdIndexRoute
-  '/lessons/$id/': typeof LessonsIdIndexRoute
+  '/drill-log/$id/': typeof DrillLogIdIndexRoute
+  '/exercises/$id/': typeof ExercisesIdIndexRoute
+  '/grammar/$id/': typeof GrammarIdIndexRoute
   '/listening-sessions/$id/': typeof ListeningSessionsIdIndexRoute
-  '/my-sentences/$id/': typeof MySentencesIdIndexRoute
-  '/practice/$id/': typeof PracticeIdIndexRoute
-  '/question-sheets/$id/': typeof QuestionSheetsIdIndexRoute
   '/reading-sessions/$id/': typeof ReadingSessionsIdIndexRoute
   '/sentence-lists/$id/': typeof SentenceListsIdIndexRoute
   '/sentences/$id/': typeof SentencesIdIndexRoute
-  '/shadowing/$id/': typeof ShadowingIdIndexRoute
+  '/shadowing-sessions/$id/': typeof ShadowingSessionsIdIndexRoute
   '/theory-sessions/$id/': typeof TheorySessionsIdIndexRoute
+  '/tutor-lessons/$id/': typeof TutorLessonsIdIndexRoute
   '/tutors/$id/': typeof TutorsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/all': typeof AllRoute
   '/anki': typeof AnkiRoute
-  '/attention': typeof AttentionRoute
   '/capture': typeof CaptureRoute
-  '/exercises': typeof ExercisesRoute
-  '/grammar': typeof GrammarRoute
+  '/inbox': typeof InboxRoute
+  '/llm-log': typeof LlmLogRoute
   '/profile': typeof ProfileRoute
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
-  '/start': typeof StartRoute
-  '/study-log': typeof StudyLogRoute
   '/themes': typeof ThemesRoute
-  '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
   '/ai-lessons/$slug': typeof AiLessonsSlugRoute
   '/ai-lessons/new': typeof AiLessonsNewRoute
-  '/answer-sheets/new': typeof AnswerSheetsNewRoute
+  '/attempts/new': typeof AttemptsNewRoute
   '/captures/$id': typeof CapturesIdRoute
-  '/corrections/groups': typeof CorrectionsGroupsRoute
-  '/corrections/log': typeof CorrectionsLogRoute
-  '/corrections/triage': typeof CorrectionsTriageRoute
   '/culture/new': typeof CultureNewRoute
   '/culture/topics': typeof CultureTopicsRoute
   '/dialogues/new': typeof DialoguesNewRoute
-  '/drill-sessions/new': typeof DrillSessionsNewRoute
-  '/drill-sessions/reasons': typeof DrillSessionsReasonsRoute
-  '/drill-sessions/stats': typeof DrillSessionsStatsRoute
-  '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
-  '/grammar-notes/new': typeof GrammarNotesNewRoute
-  '/grammar-notes/rules': typeof GrammarNotesRulesRoute
+  '/drill-log/new': typeof DrillLogNewRoute
+  '/drill-log/reasons': typeof DrillLogReasonsRoute
+  '/drill-log/stats': typeof DrillLogStatsRoute
+  '/exercises/new': typeof ExercisesNewRoute
+  '/grammar/condense': typeof GrammarCondenseRoute
+  '/grammar/new': typeof GrammarNewRoute
+  '/grammar/rules': typeof GrammarRulesRoute
   '/kanji/$char': typeof KanjiCharRoute
-  '/lessons/new': typeof LessonsNewRoute
   '/listening-sessions/new': typeof ListeningSessionsNewRoute
   '/migaku-import/$id': typeof MigakuImportIdRoute
-  '/my-sentences/new': typeof MySentencesNewRoute
+  '/mistake-review/groups': typeof MistakeReviewGroupsRoute
+  '/mistake-review/log': typeof MistakeReviewLogRoute
+  '/mistake-review/triage': typeof MistakeReviewTriageRoute
   '/my-writing/$id': typeof MyWritingIdRoute
   '/my-writing/rewrite': typeof MyWritingRewriteRoute
-  '/practice/import': typeof PracticeImportRoute
-  '/practice/new': typeof PracticeNewRoute
-  '/question-sheets/new': typeof QuestionSheetsNewRoute
+  '/origins/$id': typeof OriginsIdRoute
   '/reading-sessions/new': typeof ReadingSessionsNewRoute
   '/sentence-lists/new': typeof SentenceListsNewRoute
   '/sentences/import': typeof SentencesImportRoute
   '/sentences/new': typeof SentencesNewRoute
-  '/shadowing-lists/$id': typeof ShadowingListsIdRoute
-  '/shadowing/new': typeof ShadowingNewRoute
-  '/sources/$id': typeof SourcesIdRoute
+  '/shadowing-sessions/new': typeof ShadowingSessionsNewRoute
   '/theory-sessions/new': typeof TheorySessionsNewRoute
+  '/tutor-lessons/new': typeof TutorLessonsNewRoute
   '/tutors/new': typeof TutorsNewRoute
   '/writing-prompts/$id': typeof WritingPromptsIdRoute
   '/ai-lessons': typeof AiLessonsIndexRoute
-  '/answer-sheets': typeof AnswerSheetsIndexRoute
-  '/book-exercises': typeof BookExercisesIndexRoute
   '/captures': typeof CapturesIndexRoute
-  '/collections': typeof CollectionsIndexRoute
-  '/corrections': typeof CorrectionsIndexRoute
   '/culture': typeof CultureIndexRoute
   '/dialogues': typeof DialoguesIndexRoute
-  '/drill-sessions': typeof DrillSessionsIndexRoute
-  '/find-resource': typeof FindResourceIndexRoute
-  '/grammar-notes': typeof GrammarNotesIndexRoute
+  '/drill-log': typeof DrillLogIndexRoute
+  '/exercises': typeof ExercisesIndexRoute
+  '/grammar': typeof GrammarIndexRoute
   '/kanji': typeof KanjiIndexRoute
-  '/lessons': typeof LessonsIndexRoute
+  '/library': typeof LibraryIndexRoute
   '/listening-sessions': typeof ListeningSessionsIndexRoute
   '/migaku-import': typeof MigakuImportIndexRoute
-  '/my-sentences': typeof MySentencesIndexRoute
+  '/mistake-review': typeof MistakeReviewIndexRoute
   '/my-writing': typeof MyWritingIndexRoute
-  '/practice': typeof PracticeIndexRoute
-  '/question-sheets': typeof QuestionSheetsIndexRoute
+  '/origins': typeof OriginsIndexRoute
   '/reading-sessions': typeof ReadingSessionsIndexRoute
   '/reading-writing': typeof ReadingWritingIndexRoute
   '/sentence-lists': typeof SentenceListsIndexRoute
   '/sentences': typeof SentencesIndexRoute
-  '/shadowing-lists': typeof ShadowingListsIndexRoute
-  '/shadowing': typeof ShadowingIndexRoute
-  '/sources': typeof SourcesIndexRoute
+  '/shadowing-sessions': typeof ShadowingSessionsIndexRoute
   '/speaking-listening': typeof SpeakingListeningIndexRoute
   '/theory-sessions': typeof TheorySessionsIndexRoute
+  '/tutor-lessons': typeof TutorLessonsIndexRoute
   '/tutors': typeof TutorsIndexRoute
   '/writing-prompts': typeof WritingPromptsIndexRoute
-  '/answer-sheets/$id/edit': typeof AnswerSheetsIdEditRoute
+  '/attempts/$id/edit': typeof AttemptsIdEditRoute
   '/culture/$id/edit': typeof CultureIdEditRoute
   '/dialogues/$id/edit': typeof DialoguesIdEditRoute
-  '/drill-sessions/$id/edit': typeof DrillSessionsIdEditRoute
-  '/grammar-notes/$id/edit': typeof GrammarNotesIdEditRoute
-  '/lessons/$id/edit': typeof LessonsIdEditRoute
+  '/drill-log/$id/edit': typeof DrillLogIdEditRoute
+  '/exercises/$id/edit': typeof ExercisesIdEditRoute
+  '/grammar/$id/edit': typeof GrammarIdEditRoute
   '/listening-sessions/$id/edit': typeof ListeningSessionsIdEditRoute
-  '/my-sentences/$id/edit': typeof MySentencesIdEditRoute
-  '/practice/$id/edit': typeof PracticeIdEditRoute
-  '/question-sheets/$id/edit': typeof QuestionSheetsIdEditRoute
   '/reading-sessions/$id/edit': typeof ReadingSessionsIdEditRoute
   '/sentence-lists/$id/edit': typeof SentenceListsIdEditRoute
   '/sentences/$id/edit': typeof SentencesIdEditRoute
-  '/shadowing/$id/edit': typeof ShadowingIdEditRoute
+  '/shadowing-sessions/$id/edit': typeof ShadowingSessionsIdEditRoute
   '/theory-sessions/$id/edit': typeof TheorySessionsIdEditRoute
+  '/tutor-lessons/$id/edit': typeof TutorLessonsIdEditRoute
   '/tutors/$id/edit': typeof TutorsIdEditRoute
-  '/answer-sheets/$id': typeof AnswerSheetsIdIndexRoute
+  '/attempts/$id': typeof AttemptsIdIndexRoute
   '/culture/$id': typeof CultureIdIndexRoute
   '/dialogues/$id': typeof DialoguesIdIndexRoute
-  '/drill-sessions/$id': typeof DrillSessionsIdIndexRoute
-  '/grammar-notes/$id': typeof GrammarNotesIdIndexRoute
-  '/lessons/$id': typeof LessonsIdIndexRoute
+  '/drill-log/$id': typeof DrillLogIdIndexRoute
+  '/exercises/$id': typeof ExercisesIdIndexRoute
+  '/grammar/$id': typeof GrammarIdIndexRoute
   '/listening-sessions/$id': typeof ListeningSessionsIdIndexRoute
-  '/my-sentences/$id': typeof MySentencesIdIndexRoute
-  '/practice/$id': typeof PracticeIdIndexRoute
-  '/question-sheets/$id': typeof QuestionSheetsIdIndexRoute
   '/reading-sessions/$id': typeof ReadingSessionsIdIndexRoute
   '/sentence-lists/$id': typeof SentenceListsIdIndexRoute
   '/sentences/$id': typeof SentencesIdIndexRoute
-  '/shadowing/$id': typeof ShadowingIdIndexRoute
+  '/shadowing-sessions/$id': typeof ShadowingSessionsIdIndexRoute
   '/theory-sessions/$id': typeof TheorySessionsIdIndexRoute
+  '/tutor-lessons/$id': typeof TutorLessonsIdIndexRoute
   '/tutors/$id': typeof TutorsIdIndexRoute
 }
 export interface FileRoutesById {
@@ -1037,54 +880,44 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/all': typeof AllRoute
   '/anki': typeof AnkiRoute
-  '/attention': typeof AttentionRoute
   '/capture': typeof CaptureRoute
-  '/exercises': typeof ExercisesRoute
-  '/grammar': typeof GrammarRoute
+  '/inbox': typeof InboxRoute
+  '/llm-log': typeof LlmLogRoute
   '/profile': typeof ProfileRoute
   '/renshuu': typeof RenshuuRoute
   '/settings': typeof SettingsRoute
-  '/start': typeof StartRoute
-  '/study-log': typeof StudyLogRoute
   '/themes': typeof ThemesRoute
-  '/vocab': typeof VocabRoute
   '/vocabulary': typeof VocabularyRoute
   '/ai-lessons/$slug': typeof AiLessonsSlugRoute
   '/ai-lessons/new': typeof AiLessonsNewRoute
-  '/answer-sheets/$id': typeof AnswerSheetsIdRouteWithChildren
-  '/answer-sheets/new': typeof AnswerSheetsNewRoute
+  '/attempts/$id': typeof AttemptsIdRouteWithChildren
+  '/attempts/new': typeof AttemptsNewRoute
   '/captures/$id': typeof CapturesIdRoute
-  '/corrections/groups': typeof CorrectionsGroupsRoute
-  '/corrections/log': typeof CorrectionsLogRoute
-  '/corrections/triage': typeof CorrectionsTriageRoute
   '/culture/$id': typeof CultureIdRouteWithChildren
   '/culture/new': typeof CultureNewRoute
   '/culture/topics': typeof CultureTopicsRoute
   '/dialogues/$id': typeof DialoguesIdRouteWithChildren
   '/dialogues/new': typeof DialoguesNewRoute
-  '/drill-sessions/$id': typeof DrillSessionsIdRouteWithChildren
-  '/drill-sessions/new': typeof DrillSessionsNewRoute
-  '/drill-sessions/reasons': typeof DrillSessionsReasonsRoute
-  '/drill-sessions/stats': typeof DrillSessionsStatsRoute
-  '/grammar-notes/$id': typeof GrammarNotesIdRouteWithChildren
-  '/grammar-notes/condense': typeof GrammarNotesCondenseRoute
-  '/grammar-notes/new': typeof GrammarNotesNewRoute
-  '/grammar-notes/rules': typeof GrammarNotesRulesRoute
+  '/drill-log/$id': typeof DrillLogIdRouteWithChildren
+  '/drill-log/new': typeof DrillLogNewRoute
+  '/drill-log/reasons': typeof DrillLogReasonsRoute
+  '/drill-log/stats': typeof DrillLogStatsRoute
+  '/exercises/$id': typeof ExercisesIdRouteWithChildren
+  '/exercises/new': typeof ExercisesNewRoute
+  '/grammar/$id': typeof GrammarIdRouteWithChildren
+  '/grammar/condense': typeof GrammarCondenseRoute
+  '/grammar/new': typeof GrammarNewRoute
+  '/grammar/rules': typeof GrammarRulesRoute
   '/kanji/$char': typeof KanjiCharRoute
-  '/lessons/$id': typeof LessonsIdRouteWithChildren
-  '/lessons/new': typeof LessonsNewRoute
   '/listening-sessions/$id': typeof ListeningSessionsIdRouteWithChildren
   '/listening-sessions/new': typeof ListeningSessionsNewRoute
   '/migaku-import/$id': typeof MigakuImportIdRoute
-  '/my-sentences/$id': typeof MySentencesIdRouteWithChildren
-  '/my-sentences/new': typeof MySentencesNewRoute
+  '/mistake-review/groups': typeof MistakeReviewGroupsRoute
+  '/mistake-review/log': typeof MistakeReviewLogRoute
+  '/mistake-review/triage': typeof MistakeReviewTriageRoute
   '/my-writing/$id': typeof MyWritingIdRoute
   '/my-writing/rewrite': typeof MyWritingRewriteRoute
-  '/practice/$id': typeof PracticeIdRouteWithChildren
-  '/practice/import': typeof PracticeImportRoute
-  '/practice/new': typeof PracticeNewRoute
-  '/question-sheets/$id': typeof QuestionSheetsIdRouteWithChildren
-  '/question-sheets/new': typeof QuestionSheetsNewRoute
+  '/origins/$id': typeof OriginsIdRoute
   '/reading-sessions/$id': typeof ReadingSessionsIdRouteWithChildren
   '/reading-sessions/new': typeof ReadingSessionsNewRoute
   '/sentence-lists/$id': typeof SentenceListsIdRouteWithChildren
@@ -1092,76 +925,66 @@ export interface FileRoutesById {
   '/sentences/$id': typeof SentencesIdRouteWithChildren
   '/sentences/import': typeof SentencesImportRoute
   '/sentences/new': typeof SentencesNewRoute
-  '/shadowing-lists/$id': typeof ShadowingListsIdRoute
-  '/shadowing/$id': typeof ShadowingIdRouteWithChildren
-  '/shadowing/new': typeof ShadowingNewRoute
-  '/sources/$id': typeof SourcesIdRoute
+  '/shadowing-sessions/$id': typeof ShadowingSessionsIdRouteWithChildren
+  '/shadowing-sessions/new': typeof ShadowingSessionsNewRoute
   '/theory-sessions/$id': typeof TheorySessionsIdRouteWithChildren
   '/theory-sessions/new': typeof TheorySessionsNewRoute
+  '/tutor-lessons/$id': typeof TutorLessonsIdRouteWithChildren
+  '/tutor-lessons/new': typeof TutorLessonsNewRoute
   '/tutors/$id': typeof TutorsIdRouteWithChildren
   '/tutors/new': typeof TutorsNewRoute
   '/writing-prompts/$id': typeof WritingPromptsIdRoute
   '/ai-lessons/': typeof AiLessonsIndexRoute
-  '/answer-sheets/': typeof AnswerSheetsIndexRoute
-  '/book-exercises/': typeof BookExercisesIndexRoute
   '/captures/': typeof CapturesIndexRoute
-  '/collections/': typeof CollectionsIndexRoute
-  '/corrections/': typeof CorrectionsIndexRoute
   '/culture/': typeof CultureIndexRoute
   '/dialogues/': typeof DialoguesIndexRoute
-  '/drill-sessions/': typeof DrillSessionsIndexRoute
-  '/find-resource/': typeof FindResourceIndexRoute
-  '/grammar-notes/': typeof GrammarNotesIndexRoute
+  '/drill-log/': typeof DrillLogIndexRoute
+  '/exercises/': typeof ExercisesIndexRoute
+  '/grammar/': typeof GrammarIndexRoute
   '/kanji/': typeof KanjiIndexRoute
-  '/lessons/': typeof LessonsIndexRoute
+  '/library/': typeof LibraryIndexRoute
   '/listening-sessions/': typeof ListeningSessionsIndexRoute
   '/migaku-import/': typeof MigakuImportIndexRoute
-  '/my-sentences/': typeof MySentencesIndexRoute
+  '/mistake-review/': typeof MistakeReviewIndexRoute
   '/my-writing/': typeof MyWritingIndexRoute
-  '/practice/': typeof PracticeIndexRoute
-  '/question-sheets/': typeof QuestionSheetsIndexRoute
+  '/origins/': typeof OriginsIndexRoute
   '/reading-sessions/': typeof ReadingSessionsIndexRoute
   '/reading-writing/': typeof ReadingWritingIndexRoute
   '/sentence-lists/': typeof SentenceListsIndexRoute
   '/sentences/': typeof SentencesIndexRoute
-  '/shadowing-lists/': typeof ShadowingListsIndexRoute
-  '/shadowing/': typeof ShadowingIndexRoute
-  '/sources/': typeof SourcesIndexRoute
+  '/shadowing-sessions/': typeof ShadowingSessionsIndexRoute
   '/speaking-listening/': typeof SpeakingListeningIndexRoute
   '/theory-sessions/': typeof TheorySessionsIndexRoute
+  '/tutor-lessons/': typeof TutorLessonsIndexRoute
   '/tutors/': typeof TutorsIndexRoute
   '/writing-prompts/': typeof WritingPromptsIndexRoute
-  '/answer-sheets/$id/edit': typeof AnswerSheetsIdEditRoute
+  '/attempts/$id/edit': typeof AttemptsIdEditRoute
   '/culture/$id/edit': typeof CultureIdEditRoute
   '/dialogues/$id/edit': typeof DialoguesIdEditRoute
-  '/drill-sessions/$id/edit': typeof DrillSessionsIdEditRoute
-  '/grammar-notes/$id/edit': typeof GrammarNotesIdEditRoute
-  '/lessons/$id/edit': typeof LessonsIdEditRoute
+  '/drill-log/$id/edit': typeof DrillLogIdEditRoute
+  '/exercises/$id/edit': typeof ExercisesIdEditRoute
+  '/grammar/$id/edit': typeof GrammarIdEditRoute
   '/listening-sessions/$id/edit': typeof ListeningSessionsIdEditRoute
-  '/my-sentences/$id/edit': typeof MySentencesIdEditRoute
-  '/practice/$id/edit': typeof PracticeIdEditRoute
-  '/question-sheets/$id/edit': typeof QuestionSheetsIdEditRoute
   '/reading-sessions/$id/edit': typeof ReadingSessionsIdEditRoute
   '/sentence-lists/$id/edit': typeof SentenceListsIdEditRoute
   '/sentences/$id/edit': typeof SentencesIdEditRoute
-  '/shadowing/$id/edit': typeof ShadowingIdEditRoute
+  '/shadowing-sessions/$id/edit': typeof ShadowingSessionsIdEditRoute
   '/theory-sessions/$id/edit': typeof TheorySessionsIdEditRoute
+  '/tutor-lessons/$id/edit': typeof TutorLessonsIdEditRoute
   '/tutors/$id/edit': typeof TutorsIdEditRoute
-  '/answer-sheets/$id/': typeof AnswerSheetsIdIndexRoute
+  '/attempts/$id/': typeof AttemptsIdIndexRoute
   '/culture/$id/': typeof CultureIdIndexRoute
   '/dialogues/$id/': typeof DialoguesIdIndexRoute
-  '/drill-sessions/$id/': typeof DrillSessionsIdIndexRoute
-  '/grammar-notes/$id/': typeof GrammarNotesIdIndexRoute
-  '/lessons/$id/': typeof LessonsIdIndexRoute
+  '/drill-log/$id/': typeof DrillLogIdIndexRoute
+  '/exercises/$id/': typeof ExercisesIdIndexRoute
+  '/grammar/$id/': typeof GrammarIdIndexRoute
   '/listening-sessions/$id/': typeof ListeningSessionsIdIndexRoute
-  '/my-sentences/$id/': typeof MySentencesIdIndexRoute
-  '/practice/$id/': typeof PracticeIdIndexRoute
-  '/question-sheets/$id/': typeof QuestionSheetsIdIndexRoute
   '/reading-sessions/$id/': typeof ReadingSessionsIdIndexRoute
   '/sentence-lists/$id/': typeof SentenceListsIdIndexRoute
   '/sentences/$id/': typeof SentencesIdIndexRoute
-  '/shadowing/$id/': typeof ShadowingIdIndexRoute
+  '/shadowing-sessions/$id/': typeof ShadowingSessionsIdIndexRoute
   '/theory-sessions/$id/': typeof TheorySessionsIdIndexRoute
+  '/tutor-lessons/$id/': typeof TutorLessonsIdIndexRoute
   '/tutors/$id/': typeof TutorsIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -1170,54 +993,44 @@ export interface FileRouteTypes {
     | '/'
     | '/all'
     | '/anki'
-    | '/attention'
     | '/capture'
-    | '/exercises'
-    | '/grammar'
+    | '/inbox'
+    | '/llm-log'
     | '/profile'
     | '/renshuu'
     | '/settings'
-    | '/start'
-    | '/study-log'
     | '/themes'
-    | '/vocab'
     | '/vocabulary'
     | '/ai-lessons/$slug'
     | '/ai-lessons/new'
-    | '/answer-sheets/$id'
-    | '/answer-sheets/new'
+    | '/attempts/$id'
+    | '/attempts/new'
     | '/captures/$id'
-    | '/corrections/groups'
-    | '/corrections/log'
-    | '/corrections/triage'
     | '/culture/$id'
     | '/culture/new'
     | '/culture/topics'
     | '/dialogues/$id'
     | '/dialogues/new'
-    | '/drill-sessions/$id'
-    | '/drill-sessions/new'
-    | '/drill-sessions/reasons'
-    | '/drill-sessions/stats'
-    | '/grammar-notes/$id'
-    | '/grammar-notes/condense'
-    | '/grammar-notes/new'
-    | '/grammar-notes/rules'
+    | '/drill-log/$id'
+    | '/drill-log/new'
+    | '/drill-log/reasons'
+    | '/drill-log/stats'
+    | '/exercises/$id'
+    | '/exercises/new'
+    | '/grammar/$id'
+    | '/grammar/condense'
+    | '/grammar/new'
+    | '/grammar/rules'
     | '/kanji/$char'
-    | '/lessons/$id'
-    | '/lessons/new'
     | '/listening-sessions/$id'
     | '/listening-sessions/new'
     | '/migaku-import/$id'
-    | '/my-sentences/$id'
-    | '/my-sentences/new'
+    | '/mistake-review/groups'
+    | '/mistake-review/log'
+    | '/mistake-review/triage'
     | '/my-writing/$id'
     | '/my-writing/rewrite'
-    | '/practice/$id'
-    | '/practice/import'
-    | '/practice/new'
-    | '/question-sheets/$id'
-    | '/question-sheets/new'
+    | '/origins/$id'
     | '/reading-sessions/$id'
     | '/reading-sessions/new'
     | '/sentence-lists/$id'
@@ -1225,245 +1038,207 @@ export interface FileRouteTypes {
     | '/sentences/$id'
     | '/sentences/import'
     | '/sentences/new'
-    | '/shadowing-lists/$id'
-    | '/shadowing/$id'
-    | '/shadowing/new'
-    | '/sources/$id'
+    | '/shadowing-sessions/$id'
+    | '/shadowing-sessions/new'
     | '/theory-sessions/$id'
     | '/theory-sessions/new'
+    | '/tutor-lessons/$id'
+    | '/tutor-lessons/new'
     | '/tutors/$id'
     | '/tutors/new'
     | '/writing-prompts/$id'
     | '/ai-lessons/'
-    | '/answer-sheets/'
-    | '/book-exercises/'
     | '/captures/'
-    | '/collections/'
-    | '/corrections/'
     | '/culture/'
     | '/dialogues/'
-    | '/drill-sessions/'
-    | '/find-resource/'
-    | '/grammar-notes/'
+    | '/drill-log/'
+    | '/exercises/'
+    | '/grammar/'
     | '/kanji/'
-    | '/lessons/'
+    | '/library/'
     | '/listening-sessions/'
     | '/migaku-import/'
-    | '/my-sentences/'
+    | '/mistake-review/'
     | '/my-writing/'
-    | '/practice/'
-    | '/question-sheets/'
+    | '/origins/'
     | '/reading-sessions/'
     | '/reading-writing/'
     | '/sentence-lists/'
     | '/sentences/'
-    | '/shadowing-lists/'
-    | '/shadowing/'
-    | '/sources/'
+    | '/shadowing-sessions/'
     | '/speaking-listening/'
     | '/theory-sessions/'
+    | '/tutor-lessons/'
     | '/tutors/'
     | '/writing-prompts/'
-    | '/answer-sheets/$id/edit'
+    | '/attempts/$id/edit'
     | '/culture/$id/edit'
     | '/dialogues/$id/edit'
-    | '/drill-sessions/$id/edit'
-    | '/grammar-notes/$id/edit'
-    | '/lessons/$id/edit'
+    | '/drill-log/$id/edit'
+    | '/exercises/$id/edit'
+    | '/grammar/$id/edit'
     | '/listening-sessions/$id/edit'
-    | '/my-sentences/$id/edit'
-    | '/practice/$id/edit'
-    | '/question-sheets/$id/edit'
     | '/reading-sessions/$id/edit'
     | '/sentence-lists/$id/edit'
     | '/sentences/$id/edit'
-    | '/shadowing/$id/edit'
+    | '/shadowing-sessions/$id/edit'
     | '/theory-sessions/$id/edit'
+    | '/tutor-lessons/$id/edit'
     | '/tutors/$id/edit'
-    | '/answer-sheets/$id/'
+    | '/attempts/$id/'
     | '/culture/$id/'
     | '/dialogues/$id/'
-    | '/drill-sessions/$id/'
-    | '/grammar-notes/$id/'
-    | '/lessons/$id/'
+    | '/drill-log/$id/'
+    | '/exercises/$id/'
+    | '/grammar/$id/'
     | '/listening-sessions/$id/'
-    | '/my-sentences/$id/'
-    | '/practice/$id/'
-    | '/question-sheets/$id/'
     | '/reading-sessions/$id/'
     | '/sentence-lists/$id/'
     | '/sentences/$id/'
-    | '/shadowing/$id/'
+    | '/shadowing-sessions/$id/'
     | '/theory-sessions/$id/'
+    | '/tutor-lessons/$id/'
     | '/tutors/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/all'
     | '/anki'
-    | '/attention'
     | '/capture'
-    | '/exercises'
-    | '/grammar'
+    | '/inbox'
+    | '/llm-log'
     | '/profile'
     | '/renshuu'
     | '/settings'
-    | '/start'
-    | '/study-log'
     | '/themes'
-    | '/vocab'
     | '/vocabulary'
     | '/ai-lessons/$slug'
     | '/ai-lessons/new'
-    | '/answer-sheets/new'
+    | '/attempts/new'
     | '/captures/$id'
-    | '/corrections/groups'
-    | '/corrections/log'
-    | '/corrections/triage'
     | '/culture/new'
     | '/culture/topics'
     | '/dialogues/new'
-    | '/drill-sessions/new'
-    | '/drill-sessions/reasons'
-    | '/drill-sessions/stats'
-    | '/grammar-notes/condense'
-    | '/grammar-notes/new'
-    | '/grammar-notes/rules'
+    | '/drill-log/new'
+    | '/drill-log/reasons'
+    | '/drill-log/stats'
+    | '/exercises/new'
+    | '/grammar/condense'
+    | '/grammar/new'
+    | '/grammar/rules'
     | '/kanji/$char'
-    | '/lessons/new'
     | '/listening-sessions/new'
     | '/migaku-import/$id'
-    | '/my-sentences/new'
+    | '/mistake-review/groups'
+    | '/mistake-review/log'
+    | '/mistake-review/triage'
     | '/my-writing/$id'
     | '/my-writing/rewrite'
-    | '/practice/import'
-    | '/practice/new'
-    | '/question-sheets/new'
+    | '/origins/$id'
     | '/reading-sessions/new'
     | '/sentence-lists/new'
     | '/sentences/import'
     | '/sentences/new'
-    | '/shadowing-lists/$id'
-    | '/shadowing/new'
-    | '/sources/$id'
+    | '/shadowing-sessions/new'
     | '/theory-sessions/new'
+    | '/tutor-lessons/new'
     | '/tutors/new'
     | '/writing-prompts/$id'
     | '/ai-lessons'
-    | '/answer-sheets'
-    | '/book-exercises'
     | '/captures'
-    | '/collections'
-    | '/corrections'
     | '/culture'
     | '/dialogues'
-    | '/drill-sessions'
-    | '/find-resource'
-    | '/grammar-notes'
+    | '/drill-log'
+    | '/exercises'
+    | '/grammar'
     | '/kanji'
-    | '/lessons'
+    | '/library'
     | '/listening-sessions'
     | '/migaku-import'
-    | '/my-sentences'
+    | '/mistake-review'
     | '/my-writing'
-    | '/practice'
-    | '/question-sheets'
+    | '/origins'
     | '/reading-sessions'
     | '/reading-writing'
     | '/sentence-lists'
     | '/sentences'
-    | '/shadowing-lists'
-    | '/shadowing'
-    | '/sources'
+    | '/shadowing-sessions'
     | '/speaking-listening'
     | '/theory-sessions'
+    | '/tutor-lessons'
     | '/tutors'
     | '/writing-prompts'
-    | '/answer-sheets/$id/edit'
+    | '/attempts/$id/edit'
     | '/culture/$id/edit'
     | '/dialogues/$id/edit'
-    | '/drill-sessions/$id/edit'
-    | '/grammar-notes/$id/edit'
-    | '/lessons/$id/edit'
+    | '/drill-log/$id/edit'
+    | '/exercises/$id/edit'
+    | '/grammar/$id/edit'
     | '/listening-sessions/$id/edit'
-    | '/my-sentences/$id/edit'
-    | '/practice/$id/edit'
-    | '/question-sheets/$id/edit'
     | '/reading-sessions/$id/edit'
     | '/sentence-lists/$id/edit'
     | '/sentences/$id/edit'
-    | '/shadowing/$id/edit'
+    | '/shadowing-sessions/$id/edit'
     | '/theory-sessions/$id/edit'
+    | '/tutor-lessons/$id/edit'
     | '/tutors/$id/edit'
-    | '/answer-sheets/$id'
+    | '/attempts/$id'
     | '/culture/$id'
     | '/dialogues/$id'
-    | '/drill-sessions/$id'
-    | '/grammar-notes/$id'
-    | '/lessons/$id'
+    | '/drill-log/$id'
+    | '/exercises/$id'
+    | '/grammar/$id'
     | '/listening-sessions/$id'
-    | '/my-sentences/$id'
-    | '/practice/$id'
-    | '/question-sheets/$id'
     | '/reading-sessions/$id'
     | '/sentence-lists/$id'
     | '/sentences/$id'
-    | '/shadowing/$id'
+    | '/shadowing-sessions/$id'
     | '/theory-sessions/$id'
+    | '/tutor-lessons/$id'
     | '/tutors/$id'
   id:
     | '__root__'
     | '/'
     | '/all'
     | '/anki'
-    | '/attention'
     | '/capture'
-    | '/exercises'
-    | '/grammar'
+    | '/inbox'
+    | '/llm-log'
     | '/profile'
     | '/renshuu'
     | '/settings'
-    | '/start'
-    | '/study-log'
     | '/themes'
-    | '/vocab'
     | '/vocabulary'
     | '/ai-lessons/$slug'
     | '/ai-lessons/new'
-    | '/answer-sheets/$id'
-    | '/answer-sheets/new'
+    | '/attempts/$id'
+    | '/attempts/new'
     | '/captures/$id'
-    | '/corrections/groups'
-    | '/corrections/log'
-    | '/corrections/triage'
     | '/culture/$id'
     | '/culture/new'
     | '/culture/topics'
     | '/dialogues/$id'
     | '/dialogues/new'
-    | '/drill-sessions/$id'
-    | '/drill-sessions/new'
-    | '/drill-sessions/reasons'
-    | '/drill-sessions/stats'
-    | '/grammar-notes/$id'
-    | '/grammar-notes/condense'
-    | '/grammar-notes/new'
-    | '/grammar-notes/rules'
+    | '/drill-log/$id'
+    | '/drill-log/new'
+    | '/drill-log/reasons'
+    | '/drill-log/stats'
+    | '/exercises/$id'
+    | '/exercises/new'
+    | '/grammar/$id'
+    | '/grammar/condense'
+    | '/grammar/new'
+    | '/grammar/rules'
     | '/kanji/$char'
-    | '/lessons/$id'
-    | '/lessons/new'
     | '/listening-sessions/$id'
     | '/listening-sessions/new'
     | '/migaku-import/$id'
-    | '/my-sentences/$id'
-    | '/my-sentences/new'
+    | '/mistake-review/groups'
+    | '/mistake-review/log'
+    | '/mistake-review/triage'
     | '/my-writing/$id'
     | '/my-writing/rewrite'
-    | '/practice/$id'
-    | '/practice/import'
-    | '/practice/new'
-    | '/question-sheets/$id'
-    | '/question-sheets/new'
+    | '/origins/$id'
     | '/reading-sessions/$id'
     | '/reading-sessions/new'
     | '/sentence-lists/$id'
@@ -1471,76 +1246,66 @@ export interface FileRouteTypes {
     | '/sentences/$id'
     | '/sentences/import'
     | '/sentences/new'
-    | '/shadowing-lists/$id'
-    | '/shadowing/$id'
-    | '/shadowing/new'
-    | '/sources/$id'
+    | '/shadowing-sessions/$id'
+    | '/shadowing-sessions/new'
     | '/theory-sessions/$id'
     | '/theory-sessions/new'
+    | '/tutor-lessons/$id'
+    | '/tutor-lessons/new'
     | '/tutors/$id'
     | '/tutors/new'
     | '/writing-prompts/$id'
     | '/ai-lessons/'
-    | '/answer-sheets/'
-    | '/book-exercises/'
     | '/captures/'
-    | '/collections/'
-    | '/corrections/'
     | '/culture/'
     | '/dialogues/'
-    | '/drill-sessions/'
-    | '/find-resource/'
-    | '/grammar-notes/'
+    | '/drill-log/'
+    | '/exercises/'
+    | '/grammar/'
     | '/kanji/'
-    | '/lessons/'
+    | '/library/'
     | '/listening-sessions/'
     | '/migaku-import/'
-    | '/my-sentences/'
+    | '/mistake-review/'
     | '/my-writing/'
-    | '/practice/'
-    | '/question-sheets/'
+    | '/origins/'
     | '/reading-sessions/'
     | '/reading-writing/'
     | '/sentence-lists/'
     | '/sentences/'
-    | '/shadowing-lists/'
-    | '/shadowing/'
-    | '/sources/'
+    | '/shadowing-sessions/'
     | '/speaking-listening/'
     | '/theory-sessions/'
+    | '/tutor-lessons/'
     | '/tutors/'
     | '/writing-prompts/'
-    | '/answer-sheets/$id/edit'
+    | '/attempts/$id/edit'
     | '/culture/$id/edit'
     | '/dialogues/$id/edit'
-    | '/drill-sessions/$id/edit'
-    | '/grammar-notes/$id/edit'
-    | '/lessons/$id/edit'
+    | '/drill-log/$id/edit'
+    | '/exercises/$id/edit'
+    | '/grammar/$id/edit'
     | '/listening-sessions/$id/edit'
-    | '/my-sentences/$id/edit'
-    | '/practice/$id/edit'
-    | '/question-sheets/$id/edit'
     | '/reading-sessions/$id/edit'
     | '/sentence-lists/$id/edit'
     | '/sentences/$id/edit'
-    | '/shadowing/$id/edit'
+    | '/shadowing-sessions/$id/edit'
     | '/theory-sessions/$id/edit'
+    | '/tutor-lessons/$id/edit'
     | '/tutors/$id/edit'
-    | '/answer-sheets/$id/'
+    | '/attempts/$id/'
     | '/culture/$id/'
     | '/dialogues/$id/'
-    | '/drill-sessions/$id/'
-    | '/grammar-notes/$id/'
-    | '/lessons/$id/'
+    | '/drill-log/$id/'
+    | '/exercises/$id/'
+    | '/grammar/$id/'
     | '/listening-sessions/$id/'
-    | '/my-sentences/$id/'
-    | '/practice/$id/'
-    | '/question-sheets/$id/'
     | '/reading-sessions/$id/'
     | '/sentence-lists/$id/'
     | '/sentences/$id/'
-    | '/shadowing/$id/'
+    | '/shadowing-sessions/$id/'
     | '/theory-sessions/$id/'
+    | '/tutor-lessons/$id/'
     | '/tutors/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -1548,54 +1313,44 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AllRoute: typeof AllRoute
   AnkiRoute: typeof AnkiRoute
-  AttentionRoute: typeof AttentionRoute
   CaptureRoute: typeof CaptureRoute
-  ExercisesRoute: typeof ExercisesRoute
-  GrammarRoute: typeof GrammarRoute
+  InboxRoute: typeof InboxRoute
+  LlmLogRoute: typeof LlmLogRoute
   ProfileRoute: typeof ProfileRoute
   RenshuuRoute: typeof RenshuuRoute
   SettingsRoute: typeof SettingsRoute
-  StartRoute: typeof StartRoute
-  StudyLogRoute: typeof StudyLogRoute
   ThemesRoute: typeof ThemesRoute
-  VocabRoute: typeof VocabRoute
   VocabularyRoute: typeof VocabularyRoute
   AiLessonsSlugRoute: typeof AiLessonsSlugRoute
   AiLessonsNewRoute: typeof AiLessonsNewRoute
-  AnswerSheetsIdRoute: typeof AnswerSheetsIdRouteWithChildren
-  AnswerSheetsNewRoute: typeof AnswerSheetsNewRoute
+  AttemptsIdRoute: typeof AttemptsIdRouteWithChildren
+  AttemptsNewRoute: typeof AttemptsNewRoute
   CapturesIdRoute: typeof CapturesIdRoute
-  CorrectionsGroupsRoute: typeof CorrectionsGroupsRoute
-  CorrectionsLogRoute: typeof CorrectionsLogRoute
-  CorrectionsTriageRoute: typeof CorrectionsTriageRoute
   CultureIdRoute: typeof CultureIdRouteWithChildren
   CultureNewRoute: typeof CultureNewRoute
   CultureTopicsRoute: typeof CultureTopicsRoute
   DialoguesIdRoute: typeof DialoguesIdRouteWithChildren
   DialoguesNewRoute: typeof DialoguesNewRoute
-  DrillSessionsIdRoute: typeof DrillSessionsIdRouteWithChildren
-  DrillSessionsNewRoute: typeof DrillSessionsNewRoute
-  DrillSessionsReasonsRoute: typeof DrillSessionsReasonsRoute
-  DrillSessionsStatsRoute: typeof DrillSessionsStatsRoute
-  GrammarNotesIdRoute: typeof GrammarNotesIdRouteWithChildren
-  GrammarNotesCondenseRoute: typeof GrammarNotesCondenseRoute
-  GrammarNotesNewRoute: typeof GrammarNotesNewRoute
-  GrammarNotesRulesRoute: typeof GrammarNotesRulesRoute
+  DrillLogIdRoute: typeof DrillLogIdRouteWithChildren
+  DrillLogNewRoute: typeof DrillLogNewRoute
+  DrillLogReasonsRoute: typeof DrillLogReasonsRoute
+  DrillLogStatsRoute: typeof DrillLogStatsRoute
+  ExercisesIdRoute: typeof ExercisesIdRouteWithChildren
+  ExercisesNewRoute: typeof ExercisesNewRoute
+  GrammarIdRoute: typeof GrammarIdRouteWithChildren
+  GrammarCondenseRoute: typeof GrammarCondenseRoute
+  GrammarNewRoute: typeof GrammarNewRoute
+  GrammarRulesRoute: typeof GrammarRulesRoute
   KanjiCharRoute: typeof KanjiCharRoute
-  LessonsIdRoute: typeof LessonsIdRouteWithChildren
-  LessonsNewRoute: typeof LessonsNewRoute
   ListeningSessionsIdRoute: typeof ListeningSessionsIdRouteWithChildren
   ListeningSessionsNewRoute: typeof ListeningSessionsNewRoute
   MigakuImportIdRoute: typeof MigakuImportIdRoute
-  MySentencesIdRoute: typeof MySentencesIdRouteWithChildren
-  MySentencesNewRoute: typeof MySentencesNewRoute
+  MistakeReviewGroupsRoute: typeof MistakeReviewGroupsRoute
+  MistakeReviewLogRoute: typeof MistakeReviewLogRoute
+  MistakeReviewTriageRoute: typeof MistakeReviewTriageRoute
   MyWritingIdRoute: typeof MyWritingIdRoute
   MyWritingRewriteRoute: typeof MyWritingRewriteRoute
-  PracticeIdRoute: typeof PracticeIdRouteWithChildren
-  PracticeImportRoute: typeof PracticeImportRoute
-  PracticeNewRoute: typeof PracticeNewRoute
-  QuestionSheetsIdRoute: typeof QuestionSheetsIdRouteWithChildren
-  QuestionSheetsNewRoute: typeof QuestionSheetsNewRoute
+  OriginsIdRoute: typeof OriginsIdRoute
   ReadingSessionsIdRoute: typeof ReadingSessionsIdRouteWithChildren
   ReadingSessionsNewRoute: typeof ReadingSessionsNewRoute
   SentenceListsIdRoute: typeof SentenceListsIdRouteWithChildren
@@ -1603,43 +1358,37 @@ export interface RootRouteChildren {
   SentencesIdRoute: typeof SentencesIdRouteWithChildren
   SentencesImportRoute: typeof SentencesImportRoute
   SentencesNewRoute: typeof SentencesNewRoute
-  ShadowingListsIdRoute: typeof ShadowingListsIdRoute
-  ShadowingIdRoute: typeof ShadowingIdRouteWithChildren
-  ShadowingNewRoute: typeof ShadowingNewRoute
-  SourcesIdRoute: typeof SourcesIdRoute
+  ShadowingSessionsIdRoute: typeof ShadowingSessionsIdRouteWithChildren
+  ShadowingSessionsNewRoute: typeof ShadowingSessionsNewRoute
   TheorySessionsIdRoute: typeof TheorySessionsIdRouteWithChildren
   TheorySessionsNewRoute: typeof TheorySessionsNewRoute
+  TutorLessonsIdRoute: typeof TutorLessonsIdRouteWithChildren
+  TutorLessonsNewRoute: typeof TutorLessonsNewRoute
   TutorsIdRoute: typeof TutorsIdRouteWithChildren
   TutorsNewRoute: typeof TutorsNewRoute
   WritingPromptsIdRoute: typeof WritingPromptsIdRoute
   AiLessonsIndexRoute: typeof AiLessonsIndexRoute
-  AnswerSheetsIndexRoute: typeof AnswerSheetsIndexRoute
-  BookExercisesIndexRoute: typeof BookExercisesIndexRoute
   CapturesIndexRoute: typeof CapturesIndexRoute
-  CollectionsIndexRoute: typeof CollectionsIndexRoute
-  CorrectionsIndexRoute: typeof CorrectionsIndexRoute
   CultureIndexRoute: typeof CultureIndexRoute
   DialoguesIndexRoute: typeof DialoguesIndexRoute
-  DrillSessionsIndexRoute: typeof DrillSessionsIndexRoute
-  FindResourceIndexRoute: typeof FindResourceIndexRoute
-  GrammarNotesIndexRoute: typeof GrammarNotesIndexRoute
+  DrillLogIndexRoute: typeof DrillLogIndexRoute
+  ExercisesIndexRoute: typeof ExercisesIndexRoute
+  GrammarIndexRoute: typeof GrammarIndexRoute
   KanjiIndexRoute: typeof KanjiIndexRoute
-  LessonsIndexRoute: typeof LessonsIndexRoute
+  LibraryIndexRoute: typeof LibraryIndexRoute
   ListeningSessionsIndexRoute: typeof ListeningSessionsIndexRoute
   MigakuImportIndexRoute: typeof MigakuImportIndexRoute
-  MySentencesIndexRoute: typeof MySentencesIndexRoute
+  MistakeReviewIndexRoute: typeof MistakeReviewIndexRoute
   MyWritingIndexRoute: typeof MyWritingIndexRoute
-  PracticeIndexRoute: typeof PracticeIndexRoute
-  QuestionSheetsIndexRoute: typeof QuestionSheetsIndexRoute
+  OriginsIndexRoute: typeof OriginsIndexRoute
   ReadingSessionsIndexRoute: typeof ReadingSessionsIndexRoute
   ReadingWritingIndexRoute: typeof ReadingWritingIndexRoute
   SentenceListsIndexRoute: typeof SentenceListsIndexRoute
   SentencesIndexRoute: typeof SentencesIndexRoute
-  ShadowingListsIndexRoute: typeof ShadowingListsIndexRoute
-  ShadowingIndexRoute: typeof ShadowingIndexRoute
-  SourcesIndexRoute: typeof SourcesIndexRoute
+  ShadowingSessionsIndexRoute: typeof ShadowingSessionsIndexRoute
   SpeakingListeningIndexRoute: typeof SpeakingListeningIndexRoute
   TheorySessionsIndexRoute: typeof TheorySessionsIndexRoute
+  TutorLessonsIndexRoute: typeof TutorLessonsIndexRoute
   TutorsIndexRoute: typeof TutorsIndexRoute
   WritingPromptsIndexRoute: typeof WritingPromptsIndexRoute
 }
@@ -1653,32 +1402,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VocabularyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vocab': {
-      id: '/vocab'
-      path: '/vocab'
-      fullPath: '/vocab'
-      preLoaderRoute: typeof VocabRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/themes': {
       id: '/themes'
       path: '/themes'
       fullPath: '/themes'
       preLoaderRoute: typeof ThemesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/study-log': {
-      id: '/study-log'
-      path: '/study-log'
-      fullPath: '/study-log'
-      preLoaderRoute: typeof StudyLogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/start': {
-      id: '/start'
-      path: '/start'
-      fullPath: '/start'
-      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -1702,18 +1430,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar': {
-      id: '/grammar'
-      path: '/grammar'
-      fullPath: '/grammar'
-      preLoaderRoute: typeof GrammarRouteImport
+    '/llm-log': {
+      id: '/llm-log'
+      path: '/llm-log'
+      fullPath: '/llm-log'
+      preLoaderRoute: typeof LlmLogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/exercises': {
-      id: '/exercises'
-      path: '/exercises'
-      fullPath: '/exercises'
-      preLoaderRoute: typeof ExercisesRouteImport
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/capture': {
@@ -1721,13 +1449,6 @@ declare module '@tanstack/react-router' {
       path: '/capture'
       fullPath: '/capture'
       preLoaderRoute: typeof CaptureRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/attention': {
-      id: '/attention'
-      path: '/attention'
-      fullPath: '/attention'
-      preLoaderRoute: typeof AttentionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/anki': {
@@ -1765,6 +1486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TutorsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tutor-lessons/': {
+      id: '/tutor-lessons/'
+      path: '/tutor-lessons'
+      fullPath: '/tutor-lessons/'
+      preLoaderRoute: typeof TutorLessonsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/theory-sessions/': {
       id: '/theory-sessions/'
       path: '/theory-sessions'
@@ -1779,25 +1507,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpeakingListeningIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sources/': {
-      id: '/sources/'
-      path: '/sources'
-      fullPath: '/sources/'
-      preLoaderRoute: typeof SourcesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shadowing/': {
-      id: '/shadowing/'
-      path: '/shadowing'
-      fullPath: '/shadowing/'
-      preLoaderRoute: typeof ShadowingIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shadowing-lists/': {
-      id: '/shadowing-lists/'
-      path: '/shadowing-lists'
-      fullPath: '/shadowing-lists/'
-      preLoaderRoute: typeof ShadowingListsIndexRouteImport
+    '/shadowing-sessions/': {
+      id: '/shadowing-sessions/'
+      path: '/shadowing-sessions'
+      fullPath: '/shadowing-sessions/'
+      preLoaderRoute: typeof ShadowingSessionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sentences/': {
@@ -1828,18 +1542,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadingSessionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/question-sheets/': {
-      id: '/question-sheets/'
-      path: '/question-sheets'
-      fullPath: '/question-sheets/'
-      preLoaderRoute: typeof QuestionSheetsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/practice/': {
-      id: '/practice/'
-      path: '/practice'
-      fullPath: '/practice/'
-      preLoaderRoute: typeof PracticeIndexRouteImport
+    '/origins/': {
+      id: '/origins/'
+      path: '/origins'
+      fullPath: '/origins/'
+      preLoaderRoute: typeof OriginsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-writing/': {
@@ -1849,11 +1556,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyWritingIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/my-sentences/': {
-      id: '/my-sentences/'
-      path: '/my-sentences'
-      fullPath: '/my-sentences/'
-      preLoaderRoute: typeof MySentencesIndexRouteImport
+    '/mistake-review/': {
+      id: '/mistake-review/'
+      path: '/mistake-review'
+      fullPath: '/mistake-review/'
+      preLoaderRoute: typeof MistakeReviewIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/migaku-import/': {
@@ -1870,11 +1577,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListeningSessionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lessons/': {
-      id: '/lessons/'
-      path: '/lessons'
-      fullPath: '/lessons/'
-      preLoaderRoute: typeof LessonsIndexRouteImport
+    '/library/': {
+      id: '/library/'
+      path: '/library'
+      fullPath: '/library/'
+      preLoaderRoute: typeof LibraryIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kanji/': {
@@ -1884,25 +1591,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KanjiIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar-notes/': {
-      id: '/grammar-notes/'
-      path: '/grammar-notes'
-      fullPath: '/grammar-notes/'
-      preLoaderRoute: typeof GrammarNotesIndexRouteImport
+    '/grammar/': {
+      id: '/grammar/'
+      path: '/grammar'
+      fullPath: '/grammar/'
+      preLoaderRoute: typeof GrammarIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/find-resource/': {
-      id: '/find-resource/'
-      path: '/find-resource'
-      fullPath: '/find-resource/'
-      preLoaderRoute: typeof FindResourceIndexRouteImport
+    '/exercises/': {
+      id: '/exercises/'
+      path: '/exercises'
+      fullPath: '/exercises/'
+      preLoaderRoute: typeof ExercisesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/drill-sessions/': {
-      id: '/drill-sessions/'
-      path: '/drill-sessions'
-      fullPath: '/drill-sessions/'
-      preLoaderRoute: typeof DrillSessionsIndexRouteImport
+    '/drill-log/': {
+      id: '/drill-log/'
+      path: '/drill-log'
+      fullPath: '/drill-log/'
+      preLoaderRoute: typeof DrillLogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dialogues/': {
@@ -1919,39 +1626,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CultureIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/corrections/': {
-      id: '/corrections/'
-      path: '/corrections'
-      fullPath: '/corrections/'
-      preLoaderRoute: typeof CorrectionsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/collections/': {
-      id: '/collections/'
-      path: '/collections'
-      fullPath: '/collections/'
-      preLoaderRoute: typeof CollectionsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/captures/': {
       id: '/captures/'
       path: '/captures'
       fullPath: '/captures/'
       preLoaderRoute: typeof CapturesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/book-exercises/': {
-      id: '/book-exercises/'
-      path: '/book-exercises'
-      fullPath: '/book-exercises/'
-      preLoaderRoute: typeof BookExercisesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/answer-sheets/': {
-      id: '/answer-sheets/'
-      path: '/answer-sheets'
-      fullPath: '/answer-sheets/'
-      preLoaderRoute: typeof AnswerSheetsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-lessons/': {
@@ -1982,6 +1661,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TutorsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tutor-lessons/new': {
+      id: '/tutor-lessons/new'
+      path: '/tutor-lessons/new'
+      fullPath: '/tutor-lessons/new'
+      preLoaderRoute: typeof TutorLessonsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutor-lessons/$id': {
+      id: '/tutor-lessons/$id'
+      path: '/tutor-lessons/$id'
+      fullPath: '/tutor-lessons/$id'
+      preLoaderRoute: typeof TutorLessonsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/theory-sessions/new': {
       id: '/theory-sessions/new'
       path: '/theory-sessions/new'
@@ -1996,32 +1689,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TheorySessionsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sources/$id': {
-      id: '/sources/$id'
-      path: '/sources/$id'
-      fullPath: '/sources/$id'
-      preLoaderRoute: typeof SourcesIdRouteImport
+    '/shadowing-sessions/new': {
+      id: '/shadowing-sessions/new'
+      path: '/shadowing-sessions/new'
+      fullPath: '/shadowing-sessions/new'
+      preLoaderRoute: typeof ShadowingSessionsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shadowing/new': {
-      id: '/shadowing/new'
-      path: '/shadowing/new'
-      fullPath: '/shadowing/new'
-      preLoaderRoute: typeof ShadowingNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shadowing/$id': {
-      id: '/shadowing/$id'
-      path: '/shadowing/$id'
-      fullPath: '/shadowing/$id'
-      preLoaderRoute: typeof ShadowingIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shadowing-lists/$id': {
-      id: '/shadowing-lists/$id'
-      path: '/shadowing-lists/$id'
-      fullPath: '/shadowing-lists/$id'
-      preLoaderRoute: typeof ShadowingListsIdRouteImport
+    '/shadowing-sessions/$id': {
+      id: '/shadowing-sessions/$id'
+      path: '/shadowing-sessions/$id'
+      fullPath: '/shadowing-sessions/$id'
+      preLoaderRoute: typeof ShadowingSessionsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sentences/new': {
@@ -2073,39 +1752,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadingSessionsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/question-sheets/new': {
-      id: '/question-sheets/new'
-      path: '/question-sheets/new'
-      fullPath: '/question-sheets/new'
-      preLoaderRoute: typeof QuestionSheetsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/question-sheets/$id': {
-      id: '/question-sheets/$id'
-      path: '/question-sheets/$id'
-      fullPath: '/question-sheets/$id'
-      preLoaderRoute: typeof QuestionSheetsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/practice/new': {
-      id: '/practice/new'
-      path: '/practice/new'
-      fullPath: '/practice/new'
-      preLoaderRoute: typeof PracticeNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/practice/import': {
-      id: '/practice/import'
-      path: '/practice/import'
-      fullPath: '/practice/import'
-      preLoaderRoute: typeof PracticeImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/practice/$id': {
-      id: '/practice/$id'
-      path: '/practice/$id'
-      fullPath: '/practice/$id'
-      preLoaderRoute: typeof PracticeIdRouteImport
+    '/origins/$id': {
+      id: '/origins/$id'
+      path: '/origins/$id'
+      fullPath: '/origins/$id'
+      preLoaderRoute: typeof OriginsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-writing/rewrite': {
@@ -2122,18 +1773,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyWritingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/my-sentences/new': {
-      id: '/my-sentences/new'
-      path: '/my-sentences/new'
-      fullPath: '/my-sentences/new'
-      preLoaderRoute: typeof MySentencesNewRouteImport
+    '/mistake-review/triage': {
+      id: '/mistake-review/triage'
+      path: '/mistake-review/triage'
+      fullPath: '/mistake-review/triage'
+      preLoaderRoute: typeof MistakeReviewTriageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/my-sentences/$id': {
-      id: '/my-sentences/$id'
-      path: '/my-sentences/$id'
-      fullPath: '/my-sentences/$id'
-      preLoaderRoute: typeof MySentencesIdRouteImport
+    '/mistake-review/log': {
+      id: '/mistake-review/log'
+      path: '/mistake-review/log'
+      fullPath: '/mistake-review/log'
+      preLoaderRoute: typeof MistakeReviewLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mistake-review/groups': {
+      id: '/mistake-review/groups'
+      path: '/mistake-review/groups'
+      fullPath: '/mistake-review/groups'
+      preLoaderRoute: typeof MistakeReviewGroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/migaku-import/$id': {
@@ -2157,20 +1815,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListeningSessionsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lessons/new': {
-      id: '/lessons/new'
-      path: '/lessons/new'
-      fullPath: '/lessons/new'
-      preLoaderRoute: typeof LessonsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lessons/$id': {
-      id: '/lessons/$id'
-      path: '/lessons/$id'
-      fullPath: '/lessons/$id'
-      preLoaderRoute: typeof LessonsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/kanji/$char': {
       id: '/kanji/$char'
       path: '/kanji/$char'
@@ -2178,60 +1822,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KanjiCharRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar-notes/rules': {
-      id: '/grammar-notes/rules'
-      path: '/grammar-notes/rules'
-      fullPath: '/grammar-notes/rules'
-      preLoaderRoute: typeof GrammarNotesRulesRouteImport
+    '/grammar/rules': {
+      id: '/grammar/rules'
+      path: '/grammar/rules'
+      fullPath: '/grammar/rules'
+      preLoaderRoute: typeof GrammarRulesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar-notes/new': {
-      id: '/grammar-notes/new'
-      path: '/grammar-notes/new'
-      fullPath: '/grammar-notes/new'
-      preLoaderRoute: typeof GrammarNotesNewRouteImport
+    '/grammar/new': {
+      id: '/grammar/new'
+      path: '/grammar/new'
+      fullPath: '/grammar/new'
+      preLoaderRoute: typeof GrammarNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar-notes/condense': {
-      id: '/grammar-notes/condense'
-      path: '/grammar-notes/condense'
-      fullPath: '/grammar-notes/condense'
-      preLoaderRoute: typeof GrammarNotesCondenseRouteImport
+    '/grammar/condense': {
+      id: '/grammar/condense'
+      path: '/grammar/condense'
+      fullPath: '/grammar/condense'
+      preLoaderRoute: typeof GrammarCondenseRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar-notes/$id': {
-      id: '/grammar-notes/$id'
-      path: '/grammar-notes/$id'
-      fullPath: '/grammar-notes/$id'
-      preLoaderRoute: typeof GrammarNotesIdRouteImport
+    '/grammar/$id': {
+      id: '/grammar/$id'
+      path: '/grammar/$id'
+      fullPath: '/grammar/$id'
+      preLoaderRoute: typeof GrammarIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/drill-sessions/stats': {
-      id: '/drill-sessions/stats'
-      path: '/drill-sessions/stats'
-      fullPath: '/drill-sessions/stats'
-      preLoaderRoute: typeof DrillSessionsStatsRouteImport
+    '/exercises/new': {
+      id: '/exercises/new'
+      path: '/exercises/new'
+      fullPath: '/exercises/new'
+      preLoaderRoute: typeof ExercisesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/drill-sessions/reasons': {
-      id: '/drill-sessions/reasons'
-      path: '/drill-sessions/reasons'
-      fullPath: '/drill-sessions/reasons'
-      preLoaderRoute: typeof DrillSessionsReasonsRouteImport
+    '/exercises/$id': {
+      id: '/exercises/$id'
+      path: '/exercises/$id'
+      fullPath: '/exercises/$id'
+      preLoaderRoute: typeof ExercisesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/drill-sessions/new': {
-      id: '/drill-sessions/new'
-      path: '/drill-sessions/new'
-      fullPath: '/drill-sessions/new'
-      preLoaderRoute: typeof DrillSessionsNewRouteImport
+    '/drill-log/stats': {
+      id: '/drill-log/stats'
+      path: '/drill-log/stats'
+      fullPath: '/drill-log/stats'
+      preLoaderRoute: typeof DrillLogStatsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/drill-sessions/$id': {
-      id: '/drill-sessions/$id'
-      path: '/drill-sessions/$id'
-      fullPath: '/drill-sessions/$id'
-      preLoaderRoute: typeof DrillSessionsIdRouteImport
+    '/drill-log/reasons': {
+      id: '/drill-log/reasons'
+      path: '/drill-log/reasons'
+      fullPath: '/drill-log/reasons'
+      preLoaderRoute: typeof DrillLogReasonsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drill-log/new': {
+      id: '/drill-log/new'
+      path: '/drill-log/new'
+      fullPath: '/drill-log/new'
+      preLoaderRoute: typeof DrillLogNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drill-log/$id': {
+      id: '/drill-log/$id'
+      path: '/drill-log/$id'
+      fullPath: '/drill-log/$id'
+      preLoaderRoute: typeof DrillLogIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dialogues/new': {
@@ -2269,27 +1927,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CultureIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/corrections/triage': {
-      id: '/corrections/triage'
-      path: '/corrections/triage'
-      fullPath: '/corrections/triage'
-      preLoaderRoute: typeof CorrectionsTriageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/corrections/log': {
-      id: '/corrections/log'
-      path: '/corrections/log'
-      fullPath: '/corrections/log'
-      preLoaderRoute: typeof CorrectionsLogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/corrections/groups': {
-      id: '/corrections/groups'
-      path: '/corrections/groups'
-      fullPath: '/corrections/groups'
-      preLoaderRoute: typeof CorrectionsGroupsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/captures/$id': {
       id: '/captures/$id'
       path: '/captures/$id'
@@ -2297,18 +1934,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CapturesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/answer-sheets/new': {
-      id: '/answer-sheets/new'
-      path: '/answer-sheets/new'
-      fullPath: '/answer-sheets/new'
-      preLoaderRoute: typeof AnswerSheetsNewRouteImport
+    '/attempts/new': {
+      id: '/attempts/new'
+      path: '/attempts/new'
+      fullPath: '/attempts/new'
+      preLoaderRoute: typeof AttemptsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/answer-sheets/$id': {
-      id: '/answer-sheets/$id'
-      path: '/answer-sheets/$id'
-      fullPath: '/answer-sheets/$id'
-      preLoaderRoute: typeof AnswerSheetsIdRouteImport
+    '/attempts/$id': {
+      id: '/attempts/$id'
+      path: '/attempts/$id'
+      fullPath: '/attempts/$id'
+      preLoaderRoute: typeof AttemptsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-lessons/new': {
@@ -2332,6 +1969,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TutorsIdIndexRouteImport
       parentRoute: typeof TutorsIdRoute
     }
+    '/tutor-lessons/$id/': {
+      id: '/tutor-lessons/$id/'
+      path: '/'
+      fullPath: '/tutor-lessons/$id/'
+      preLoaderRoute: typeof TutorLessonsIdIndexRouteImport
+      parentRoute: typeof TutorLessonsIdRoute
+    }
     '/theory-sessions/$id/': {
       id: '/theory-sessions/$id/'
       path: '/'
@@ -2339,12 +1983,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TheorySessionsIdIndexRouteImport
       parentRoute: typeof TheorySessionsIdRoute
     }
-    '/shadowing/$id/': {
-      id: '/shadowing/$id/'
+    '/shadowing-sessions/$id/': {
+      id: '/shadowing-sessions/$id/'
       path: '/'
-      fullPath: '/shadowing/$id/'
-      preLoaderRoute: typeof ShadowingIdIndexRouteImport
-      parentRoute: typeof ShadowingIdRoute
+      fullPath: '/shadowing-sessions/$id/'
+      preLoaderRoute: typeof ShadowingSessionsIdIndexRouteImport
+      parentRoute: typeof ShadowingSessionsIdRoute
     }
     '/sentences/$id/': {
       id: '/sentences/$id/'
@@ -2367,27 +2011,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadingSessionsIdIndexRouteImport
       parentRoute: typeof ReadingSessionsIdRoute
     }
-    '/question-sheets/$id/': {
-      id: '/question-sheets/$id/'
-      path: '/'
-      fullPath: '/question-sheets/$id/'
-      preLoaderRoute: typeof QuestionSheetsIdIndexRouteImport
-      parentRoute: typeof QuestionSheetsIdRoute
-    }
-    '/practice/$id/': {
-      id: '/practice/$id/'
-      path: '/'
-      fullPath: '/practice/$id/'
-      preLoaderRoute: typeof PracticeIdIndexRouteImport
-      parentRoute: typeof PracticeIdRoute
-    }
-    '/my-sentences/$id/': {
-      id: '/my-sentences/$id/'
-      path: '/'
-      fullPath: '/my-sentences/$id/'
-      preLoaderRoute: typeof MySentencesIdIndexRouteImport
-      parentRoute: typeof MySentencesIdRoute
-    }
     '/listening-sessions/$id/': {
       id: '/listening-sessions/$id/'
       path: '/'
@@ -2395,26 +2018,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListeningSessionsIdIndexRouteImport
       parentRoute: typeof ListeningSessionsIdRoute
     }
-    '/lessons/$id/': {
-      id: '/lessons/$id/'
+    '/grammar/$id/': {
+      id: '/grammar/$id/'
       path: '/'
-      fullPath: '/lessons/$id/'
-      preLoaderRoute: typeof LessonsIdIndexRouteImport
-      parentRoute: typeof LessonsIdRoute
+      fullPath: '/grammar/$id/'
+      preLoaderRoute: typeof GrammarIdIndexRouteImport
+      parentRoute: typeof GrammarIdRoute
     }
-    '/grammar-notes/$id/': {
-      id: '/grammar-notes/$id/'
+    '/exercises/$id/': {
+      id: '/exercises/$id/'
       path: '/'
-      fullPath: '/grammar-notes/$id/'
-      preLoaderRoute: typeof GrammarNotesIdIndexRouteImport
-      parentRoute: typeof GrammarNotesIdRoute
+      fullPath: '/exercises/$id/'
+      preLoaderRoute: typeof ExercisesIdIndexRouteImport
+      parentRoute: typeof ExercisesIdRoute
     }
-    '/drill-sessions/$id/': {
-      id: '/drill-sessions/$id/'
+    '/drill-log/$id/': {
+      id: '/drill-log/$id/'
       path: '/'
-      fullPath: '/drill-sessions/$id/'
-      preLoaderRoute: typeof DrillSessionsIdIndexRouteImport
-      parentRoute: typeof DrillSessionsIdRoute
+      fullPath: '/drill-log/$id/'
+      preLoaderRoute: typeof DrillLogIdIndexRouteImport
+      parentRoute: typeof DrillLogIdRoute
     }
     '/dialogues/$id/': {
       id: '/dialogues/$id/'
@@ -2430,12 +2053,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CultureIdIndexRouteImport
       parentRoute: typeof CultureIdRoute
     }
-    '/answer-sheets/$id/': {
-      id: '/answer-sheets/$id/'
+    '/attempts/$id/': {
+      id: '/attempts/$id/'
       path: '/'
-      fullPath: '/answer-sheets/$id/'
-      preLoaderRoute: typeof AnswerSheetsIdIndexRouteImport
-      parentRoute: typeof AnswerSheetsIdRoute
+      fullPath: '/attempts/$id/'
+      preLoaderRoute: typeof AttemptsIdIndexRouteImport
+      parentRoute: typeof AttemptsIdRoute
     }
     '/tutors/$id/edit': {
       id: '/tutors/$id/edit'
@@ -2444,6 +2067,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TutorsIdEditRouteImport
       parentRoute: typeof TutorsIdRoute
     }
+    '/tutor-lessons/$id/edit': {
+      id: '/tutor-lessons/$id/edit'
+      path: '/edit'
+      fullPath: '/tutor-lessons/$id/edit'
+      preLoaderRoute: typeof TutorLessonsIdEditRouteImport
+      parentRoute: typeof TutorLessonsIdRoute
+    }
     '/theory-sessions/$id/edit': {
       id: '/theory-sessions/$id/edit'
       path: '/edit'
@@ -2451,12 +2081,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TheorySessionsIdEditRouteImport
       parentRoute: typeof TheorySessionsIdRoute
     }
-    '/shadowing/$id/edit': {
-      id: '/shadowing/$id/edit'
+    '/shadowing-sessions/$id/edit': {
+      id: '/shadowing-sessions/$id/edit'
       path: '/edit'
-      fullPath: '/shadowing/$id/edit'
-      preLoaderRoute: typeof ShadowingIdEditRouteImport
-      parentRoute: typeof ShadowingIdRoute
+      fullPath: '/shadowing-sessions/$id/edit'
+      preLoaderRoute: typeof ShadowingSessionsIdEditRouteImport
+      parentRoute: typeof ShadowingSessionsIdRoute
     }
     '/sentences/$id/edit': {
       id: '/sentences/$id/edit'
@@ -2479,27 +2109,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadingSessionsIdEditRouteImport
       parentRoute: typeof ReadingSessionsIdRoute
     }
-    '/question-sheets/$id/edit': {
-      id: '/question-sheets/$id/edit'
-      path: '/edit'
-      fullPath: '/question-sheets/$id/edit'
-      preLoaderRoute: typeof QuestionSheetsIdEditRouteImport
-      parentRoute: typeof QuestionSheetsIdRoute
-    }
-    '/practice/$id/edit': {
-      id: '/practice/$id/edit'
-      path: '/edit'
-      fullPath: '/practice/$id/edit'
-      preLoaderRoute: typeof PracticeIdEditRouteImport
-      parentRoute: typeof PracticeIdRoute
-    }
-    '/my-sentences/$id/edit': {
-      id: '/my-sentences/$id/edit'
-      path: '/edit'
-      fullPath: '/my-sentences/$id/edit'
-      preLoaderRoute: typeof MySentencesIdEditRouteImport
-      parentRoute: typeof MySentencesIdRoute
-    }
     '/listening-sessions/$id/edit': {
       id: '/listening-sessions/$id/edit'
       path: '/edit'
@@ -2507,26 +2116,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListeningSessionsIdEditRouteImport
       parentRoute: typeof ListeningSessionsIdRoute
     }
-    '/lessons/$id/edit': {
-      id: '/lessons/$id/edit'
+    '/grammar/$id/edit': {
+      id: '/grammar/$id/edit'
       path: '/edit'
-      fullPath: '/lessons/$id/edit'
-      preLoaderRoute: typeof LessonsIdEditRouteImport
-      parentRoute: typeof LessonsIdRoute
+      fullPath: '/grammar/$id/edit'
+      preLoaderRoute: typeof GrammarIdEditRouteImport
+      parentRoute: typeof GrammarIdRoute
     }
-    '/grammar-notes/$id/edit': {
-      id: '/grammar-notes/$id/edit'
+    '/exercises/$id/edit': {
+      id: '/exercises/$id/edit'
       path: '/edit'
-      fullPath: '/grammar-notes/$id/edit'
-      preLoaderRoute: typeof GrammarNotesIdEditRouteImport
-      parentRoute: typeof GrammarNotesIdRoute
+      fullPath: '/exercises/$id/edit'
+      preLoaderRoute: typeof ExercisesIdEditRouteImport
+      parentRoute: typeof ExercisesIdRoute
     }
-    '/drill-sessions/$id/edit': {
-      id: '/drill-sessions/$id/edit'
+    '/drill-log/$id/edit': {
+      id: '/drill-log/$id/edit'
       path: '/edit'
-      fullPath: '/drill-sessions/$id/edit'
-      preLoaderRoute: typeof DrillSessionsIdEditRouteImport
-      parentRoute: typeof DrillSessionsIdRoute
+      fullPath: '/drill-log/$id/edit'
+      preLoaderRoute: typeof DrillLogIdEditRouteImport
+      parentRoute: typeof DrillLogIdRoute
     }
     '/dialogues/$id/edit': {
       id: '/dialogues/$id/edit'
@@ -2542,28 +2151,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CultureIdEditRouteImport
       parentRoute: typeof CultureIdRoute
     }
-    '/answer-sheets/$id/edit': {
-      id: '/answer-sheets/$id/edit'
+    '/attempts/$id/edit': {
+      id: '/attempts/$id/edit'
       path: '/edit'
-      fullPath: '/answer-sheets/$id/edit'
-      preLoaderRoute: typeof AnswerSheetsIdEditRouteImport
-      parentRoute: typeof AnswerSheetsIdRoute
+      fullPath: '/attempts/$id/edit'
+      preLoaderRoute: typeof AttemptsIdEditRouteImport
+      parentRoute: typeof AttemptsIdRoute
     }
   }
 }
 
-interface AnswerSheetsIdRouteChildren {
-  AnswerSheetsIdEditRoute: typeof AnswerSheetsIdEditRoute
-  AnswerSheetsIdIndexRoute: typeof AnswerSheetsIdIndexRoute
+interface AttemptsIdRouteChildren {
+  AttemptsIdEditRoute: typeof AttemptsIdEditRoute
+  AttemptsIdIndexRoute: typeof AttemptsIdIndexRoute
 }
 
-const AnswerSheetsIdRouteChildren: AnswerSheetsIdRouteChildren = {
-  AnswerSheetsIdEditRoute: AnswerSheetsIdEditRoute,
-  AnswerSheetsIdIndexRoute: AnswerSheetsIdIndexRoute,
+const AttemptsIdRouteChildren: AttemptsIdRouteChildren = {
+  AttemptsIdEditRoute: AttemptsIdEditRoute,
+  AttemptsIdIndexRoute: AttemptsIdIndexRoute,
 }
 
-const AnswerSheetsIdRouteWithChildren = AnswerSheetsIdRoute._addFileChildren(
-  AnswerSheetsIdRouteChildren,
+const AttemptsIdRouteWithChildren = AttemptsIdRoute._addFileChildren(
+  AttemptsIdRouteChildren,
 )
 
 interface CultureIdRouteChildren {
@@ -2594,46 +2203,46 @@ const DialoguesIdRouteWithChildren = DialoguesIdRoute._addFileChildren(
   DialoguesIdRouteChildren,
 )
 
-interface DrillSessionsIdRouteChildren {
-  DrillSessionsIdEditRoute: typeof DrillSessionsIdEditRoute
-  DrillSessionsIdIndexRoute: typeof DrillSessionsIdIndexRoute
+interface DrillLogIdRouteChildren {
+  DrillLogIdEditRoute: typeof DrillLogIdEditRoute
+  DrillLogIdIndexRoute: typeof DrillLogIdIndexRoute
 }
 
-const DrillSessionsIdRouteChildren: DrillSessionsIdRouteChildren = {
-  DrillSessionsIdEditRoute: DrillSessionsIdEditRoute,
-  DrillSessionsIdIndexRoute: DrillSessionsIdIndexRoute,
+const DrillLogIdRouteChildren: DrillLogIdRouteChildren = {
+  DrillLogIdEditRoute: DrillLogIdEditRoute,
+  DrillLogIdIndexRoute: DrillLogIdIndexRoute,
 }
 
-const DrillSessionsIdRouteWithChildren = DrillSessionsIdRoute._addFileChildren(
-  DrillSessionsIdRouteChildren,
+const DrillLogIdRouteWithChildren = DrillLogIdRoute._addFileChildren(
+  DrillLogIdRouteChildren,
 )
 
-interface GrammarNotesIdRouteChildren {
-  GrammarNotesIdEditRoute: typeof GrammarNotesIdEditRoute
-  GrammarNotesIdIndexRoute: typeof GrammarNotesIdIndexRoute
+interface ExercisesIdRouteChildren {
+  ExercisesIdEditRoute: typeof ExercisesIdEditRoute
+  ExercisesIdIndexRoute: typeof ExercisesIdIndexRoute
 }
 
-const GrammarNotesIdRouteChildren: GrammarNotesIdRouteChildren = {
-  GrammarNotesIdEditRoute: GrammarNotesIdEditRoute,
-  GrammarNotesIdIndexRoute: GrammarNotesIdIndexRoute,
+const ExercisesIdRouteChildren: ExercisesIdRouteChildren = {
+  ExercisesIdEditRoute: ExercisesIdEditRoute,
+  ExercisesIdIndexRoute: ExercisesIdIndexRoute,
 }
 
-const GrammarNotesIdRouteWithChildren = GrammarNotesIdRoute._addFileChildren(
-  GrammarNotesIdRouteChildren,
+const ExercisesIdRouteWithChildren = ExercisesIdRoute._addFileChildren(
+  ExercisesIdRouteChildren,
 )
 
-interface LessonsIdRouteChildren {
-  LessonsIdEditRoute: typeof LessonsIdEditRoute
-  LessonsIdIndexRoute: typeof LessonsIdIndexRoute
+interface GrammarIdRouteChildren {
+  GrammarIdEditRoute: typeof GrammarIdEditRoute
+  GrammarIdIndexRoute: typeof GrammarIdIndexRoute
 }
 
-const LessonsIdRouteChildren: LessonsIdRouteChildren = {
-  LessonsIdEditRoute: LessonsIdEditRoute,
-  LessonsIdIndexRoute: LessonsIdIndexRoute,
+const GrammarIdRouteChildren: GrammarIdRouteChildren = {
+  GrammarIdEditRoute: GrammarIdEditRoute,
+  GrammarIdIndexRoute: GrammarIdIndexRoute,
 }
 
-const LessonsIdRouteWithChildren = LessonsIdRoute._addFileChildren(
-  LessonsIdRouteChildren,
+const GrammarIdRouteWithChildren = GrammarIdRoute._addFileChildren(
+  GrammarIdRouteChildren,
 )
 
 interface ListeningSessionsIdRouteChildren {
@@ -2648,47 +2257,6 @@ const ListeningSessionsIdRouteChildren: ListeningSessionsIdRouteChildren = {
 
 const ListeningSessionsIdRouteWithChildren =
   ListeningSessionsIdRoute._addFileChildren(ListeningSessionsIdRouteChildren)
-
-interface MySentencesIdRouteChildren {
-  MySentencesIdEditRoute: typeof MySentencesIdEditRoute
-  MySentencesIdIndexRoute: typeof MySentencesIdIndexRoute
-}
-
-const MySentencesIdRouteChildren: MySentencesIdRouteChildren = {
-  MySentencesIdEditRoute: MySentencesIdEditRoute,
-  MySentencesIdIndexRoute: MySentencesIdIndexRoute,
-}
-
-const MySentencesIdRouteWithChildren = MySentencesIdRoute._addFileChildren(
-  MySentencesIdRouteChildren,
-)
-
-interface PracticeIdRouteChildren {
-  PracticeIdEditRoute: typeof PracticeIdEditRoute
-  PracticeIdIndexRoute: typeof PracticeIdIndexRoute
-}
-
-const PracticeIdRouteChildren: PracticeIdRouteChildren = {
-  PracticeIdEditRoute: PracticeIdEditRoute,
-  PracticeIdIndexRoute: PracticeIdIndexRoute,
-}
-
-const PracticeIdRouteWithChildren = PracticeIdRoute._addFileChildren(
-  PracticeIdRouteChildren,
-)
-
-interface QuestionSheetsIdRouteChildren {
-  QuestionSheetsIdEditRoute: typeof QuestionSheetsIdEditRoute
-  QuestionSheetsIdIndexRoute: typeof QuestionSheetsIdIndexRoute
-}
-
-const QuestionSheetsIdRouteChildren: QuestionSheetsIdRouteChildren = {
-  QuestionSheetsIdEditRoute: QuestionSheetsIdEditRoute,
-  QuestionSheetsIdIndexRoute: QuestionSheetsIdIndexRoute,
-}
-
-const QuestionSheetsIdRouteWithChildren =
-  QuestionSheetsIdRoute._addFileChildren(QuestionSheetsIdRouteChildren)
 
 interface ReadingSessionsIdRouteChildren {
   ReadingSessionsIdEditRoute: typeof ReadingSessionsIdEditRoute
@@ -2731,19 +2299,18 @@ const SentencesIdRouteWithChildren = SentencesIdRoute._addFileChildren(
   SentencesIdRouteChildren,
 )
 
-interface ShadowingIdRouteChildren {
-  ShadowingIdEditRoute: typeof ShadowingIdEditRoute
-  ShadowingIdIndexRoute: typeof ShadowingIdIndexRoute
+interface ShadowingSessionsIdRouteChildren {
+  ShadowingSessionsIdEditRoute: typeof ShadowingSessionsIdEditRoute
+  ShadowingSessionsIdIndexRoute: typeof ShadowingSessionsIdIndexRoute
 }
 
-const ShadowingIdRouteChildren: ShadowingIdRouteChildren = {
-  ShadowingIdEditRoute: ShadowingIdEditRoute,
-  ShadowingIdIndexRoute: ShadowingIdIndexRoute,
+const ShadowingSessionsIdRouteChildren: ShadowingSessionsIdRouteChildren = {
+  ShadowingSessionsIdEditRoute: ShadowingSessionsIdEditRoute,
+  ShadowingSessionsIdIndexRoute: ShadowingSessionsIdIndexRoute,
 }
 
-const ShadowingIdRouteWithChildren = ShadowingIdRoute._addFileChildren(
-  ShadowingIdRouteChildren,
-)
+const ShadowingSessionsIdRouteWithChildren =
+  ShadowingSessionsIdRoute._addFileChildren(ShadowingSessionsIdRouteChildren)
 
 interface TheorySessionsIdRouteChildren {
   TheorySessionsIdEditRoute: typeof TheorySessionsIdEditRoute
@@ -2757,6 +2324,20 @@ const TheorySessionsIdRouteChildren: TheorySessionsIdRouteChildren = {
 
 const TheorySessionsIdRouteWithChildren =
   TheorySessionsIdRoute._addFileChildren(TheorySessionsIdRouteChildren)
+
+interface TutorLessonsIdRouteChildren {
+  TutorLessonsIdEditRoute: typeof TutorLessonsIdEditRoute
+  TutorLessonsIdIndexRoute: typeof TutorLessonsIdIndexRoute
+}
+
+const TutorLessonsIdRouteChildren: TutorLessonsIdRouteChildren = {
+  TutorLessonsIdEditRoute: TutorLessonsIdEditRoute,
+  TutorLessonsIdIndexRoute: TutorLessonsIdIndexRoute,
+}
+
+const TutorLessonsIdRouteWithChildren = TutorLessonsIdRoute._addFileChildren(
+  TutorLessonsIdRouteChildren,
+)
 
 interface TutorsIdRouteChildren {
   TutorsIdEditRoute: typeof TutorsIdEditRoute
@@ -2776,54 +2357,44 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AllRoute: AllRoute,
   AnkiRoute: AnkiRoute,
-  AttentionRoute: AttentionRoute,
   CaptureRoute: CaptureRoute,
-  ExercisesRoute: ExercisesRoute,
-  GrammarRoute: GrammarRoute,
+  InboxRoute: InboxRoute,
+  LlmLogRoute: LlmLogRoute,
   ProfileRoute: ProfileRoute,
   RenshuuRoute: RenshuuRoute,
   SettingsRoute: SettingsRoute,
-  StartRoute: StartRoute,
-  StudyLogRoute: StudyLogRoute,
   ThemesRoute: ThemesRoute,
-  VocabRoute: VocabRoute,
   VocabularyRoute: VocabularyRoute,
   AiLessonsSlugRoute: AiLessonsSlugRoute,
   AiLessonsNewRoute: AiLessonsNewRoute,
-  AnswerSheetsIdRoute: AnswerSheetsIdRouteWithChildren,
-  AnswerSheetsNewRoute: AnswerSheetsNewRoute,
+  AttemptsIdRoute: AttemptsIdRouteWithChildren,
+  AttemptsNewRoute: AttemptsNewRoute,
   CapturesIdRoute: CapturesIdRoute,
-  CorrectionsGroupsRoute: CorrectionsGroupsRoute,
-  CorrectionsLogRoute: CorrectionsLogRoute,
-  CorrectionsTriageRoute: CorrectionsTriageRoute,
   CultureIdRoute: CultureIdRouteWithChildren,
   CultureNewRoute: CultureNewRoute,
   CultureTopicsRoute: CultureTopicsRoute,
   DialoguesIdRoute: DialoguesIdRouteWithChildren,
   DialoguesNewRoute: DialoguesNewRoute,
-  DrillSessionsIdRoute: DrillSessionsIdRouteWithChildren,
-  DrillSessionsNewRoute: DrillSessionsNewRoute,
-  DrillSessionsReasonsRoute: DrillSessionsReasonsRoute,
-  DrillSessionsStatsRoute: DrillSessionsStatsRoute,
-  GrammarNotesIdRoute: GrammarNotesIdRouteWithChildren,
-  GrammarNotesCondenseRoute: GrammarNotesCondenseRoute,
-  GrammarNotesNewRoute: GrammarNotesNewRoute,
-  GrammarNotesRulesRoute: GrammarNotesRulesRoute,
+  DrillLogIdRoute: DrillLogIdRouteWithChildren,
+  DrillLogNewRoute: DrillLogNewRoute,
+  DrillLogReasonsRoute: DrillLogReasonsRoute,
+  DrillLogStatsRoute: DrillLogStatsRoute,
+  ExercisesIdRoute: ExercisesIdRouteWithChildren,
+  ExercisesNewRoute: ExercisesNewRoute,
+  GrammarIdRoute: GrammarIdRouteWithChildren,
+  GrammarCondenseRoute: GrammarCondenseRoute,
+  GrammarNewRoute: GrammarNewRoute,
+  GrammarRulesRoute: GrammarRulesRoute,
   KanjiCharRoute: KanjiCharRoute,
-  LessonsIdRoute: LessonsIdRouteWithChildren,
-  LessonsNewRoute: LessonsNewRoute,
   ListeningSessionsIdRoute: ListeningSessionsIdRouteWithChildren,
   ListeningSessionsNewRoute: ListeningSessionsNewRoute,
   MigakuImportIdRoute: MigakuImportIdRoute,
-  MySentencesIdRoute: MySentencesIdRouteWithChildren,
-  MySentencesNewRoute: MySentencesNewRoute,
+  MistakeReviewGroupsRoute: MistakeReviewGroupsRoute,
+  MistakeReviewLogRoute: MistakeReviewLogRoute,
+  MistakeReviewTriageRoute: MistakeReviewTriageRoute,
   MyWritingIdRoute: MyWritingIdRoute,
   MyWritingRewriteRoute: MyWritingRewriteRoute,
-  PracticeIdRoute: PracticeIdRouteWithChildren,
-  PracticeImportRoute: PracticeImportRoute,
-  PracticeNewRoute: PracticeNewRoute,
-  QuestionSheetsIdRoute: QuestionSheetsIdRouteWithChildren,
-  QuestionSheetsNewRoute: QuestionSheetsNewRoute,
+  OriginsIdRoute: OriginsIdRoute,
   ReadingSessionsIdRoute: ReadingSessionsIdRouteWithChildren,
   ReadingSessionsNewRoute: ReadingSessionsNewRoute,
   SentenceListsIdRoute: SentenceListsIdRouteWithChildren,
@@ -2831,43 +2402,37 @@ const rootRouteChildren: RootRouteChildren = {
   SentencesIdRoute: SentencesIdRouteWithChildren,
   SentencesImportRoute: SentencesImportRoute,
   SentencesNewRoute: SentencesNewRoute,
-  ShadowingListsIdRoute: ShadowingListsIdRoute,
-  ShadowingIdRoute: ShadowingIdRouteWithChildren,
-  ShadowingNewRoute: ShadowingNewRoute,
-  SourcesIdRoute: SourcesIdRoute,
+  ShadowingSessionsIdRoute: ShadowingSessionsIdRouteWithChildren,
+  ShadowingSessionsNewRoute: ShadowingSessionsNewRoute,
   TheorySessionsIdRoute: TheorySessionsIdRouteWithChildren,
   TheorySessionsNewRoute: TheorySessionsNewRoute,
+  TutorLessonsIdRoute: TutorLessonsIdRouteWithChildren,
+  TutorLessonsNewRoute: TutorLessonsNewRoute,
   TutorsIdRoute: TutorsIdRouteWithChildren,
   TutorsNewRoute: TutorsNewRoute,
   WritingPromptsIdRoute: WritingPromptsIdRoute,
   AiLessonsIndexRoute: AiLessonsIndexRoute,
-  AnswerSheetsIndexRoute: AnswerSheetsIndexRoute,
-  BookExercisesIndexRoute: BookExercisesIndexRoute,
   CapturesIndexRoute: CapturesIndexRoute,
-  CollectionsIndexRoute: CollectionsIndexRoute,
-  CorrectionsIndexRoute: CorrectionsIndexRoute,
   CultureIndexRoute: CultureIndexRoute,
   DialoguesIndexRoute: DialoguesIndexRoute,
-  DrillSessionsIndexRoute: DrillSessionsIndexRoute,
-  FindResourceIndexRoute: FindResourceIndexRoute,
-  GrammarNotesIndexRoute: GrammarNotesIndexRoute,
+  DrillLogIndexRoute: DrillLogIndexRoute,
+  ExercisesIndexRoute: ExercisesIndexRoute,
+  GrammarIndexRoute: GrammarIndexRoute,
   KanjiIndexRoute: KanjiIndexRoute,
-  LessonsIndexRoute: LessonsIndexRoute,
+  LibraryIndexRoute: LibraryIndexRoute,
   ListeningSessionsIndexRoute: ListeningSessionsIndexRoute,
   MigakuImportIndexRoute: MigakuImportIndexRoute,
-  MySentencesIndexRoute: MySentencesIndexRoute,
+  MistakeReviewIndexRoute: MistakeReviewIndexRoute,
   MyWritingIndexRoute: MyWritingIndexRoute,
-  PracticeIndexRoute: PracticeIndexRoute,
-  QuestionSheetsIndexRoute: QuestionSheetsIndexRoute,
+  OriginsIndexRoute: OriginsIndexRoute,
   ReadingSessionsIndexRoute: ReadingSessionsIndexRoute,
   ReadingWritingIndexRoute: ReadingWritingIndexRoute,
   SentenceListsIndexRoute: SentenceListsIndexRoute,
   SentencesIndexRoute: SentencesIndexRoute,
-  ShadowingListsIndexRoute: ShadowingListsIndexRoute,
-  ShadowingIndexRoute: ShadowingIndexRoute,
-  SourcesIndexRoute: SourcesIndexRoute,
+  ShadowingSessionsIndexRoute: ShadowingSessionsIndexRoute,
   SpeakingListeningIndexRoute: SpeakingListeningIndexRoute,
   TheorySessionsIndexRoute: TheorySessionsIndexRoute,
+  TutorLessonsIndexRoute: TutorLessonsIndexRoute,
   TutorsIndexRoute: TutorsIndexRoute,
   WritingPromptsIndexRoute: WritingPromptsIndexRoute,
 }

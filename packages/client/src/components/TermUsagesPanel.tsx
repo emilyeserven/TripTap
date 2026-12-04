@@ -28,7 +28,7 @@ const GROUPS = [
   {
     kind: "practice_sentence",
     label: "Practice sentences",
-    to: "/practice/$id",
+    to: "/sentences/$id",
   },
   {
     kind: "writing",
@@ -43,7 +43,7 @@ const GROUPS = [
   {
     kind: "shadowing_session",
     label: "Shadowing sessions",
-    to: "/shadowing/$id",
+    to: "/shadowing-sessions/$id",
   },
 ] as const satisfies readonly { kind: TermUsageKind;
   label: string;

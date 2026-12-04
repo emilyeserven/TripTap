@@ -79,7 +79,7 @@ export function PracticeBreakdownImport() {
       setText("");
       selectFile(null);
       await navigate({
-        to: "/practice/$id",
+        to: "/sentences/$id",
         params: {
           id: created.id,
         },

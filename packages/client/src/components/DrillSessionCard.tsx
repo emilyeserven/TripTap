@@ -17,7 +17,7 @@ export function DrillSessionCard({
     <Card>
       <CardContent className="space-y-3 p-4">
         <Link
-          to="/drill-sessions/$id"
+          to="/drill-log/$id"
           params={{
             id: session.id,
           }}

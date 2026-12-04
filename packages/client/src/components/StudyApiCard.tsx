@@ -54,7 +54,7 @@ export function StudyApiCard() {
           listed in the
           {" "}
           <Link
-            to="/study-log"
+            to="/llm-log"
             className="underline underline-offset-2"
           >
             LLM log

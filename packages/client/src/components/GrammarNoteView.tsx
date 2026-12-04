@@ -365,7 +365,7 @@ export function GrammarNoteView({
                   className="text-sm"
                 >
                   <Link
-                    to="/question-sheets/$id"
+                    to="/exercises/$id"
                     params={{
                       id: qs.id,
                     }}
@@ -395,7 +395,7 @@ export function GrammarNoteView({
               {usages.map(u => (
                 <li key={u.id}>
                   <Link
-                    to="/grammar-notes/$id"
+                    to="/grammar/$id"
                     params={{
                       id: u.id,
                     }}
@@ -429,7 +429,7 @@ export function GrammarNoteView({
                   {r.target
                     ? (
                       <Link
-                        to="/grammar-notes/$id"
+                        to="/grammar/$id"
                         params={{
                           id: r.target.id,
                         }}
@@ -445,7 +445,7 @@ export function GrammarNoteView({
                       <>
                         <span className="font-medium">{r.tagName}</span>
                         <Link
-                          to="/grammar-notes/new"
+                          to="/grammar/new"
                           search={{
                             tag: r.tagId,
                             name: r.tagName,

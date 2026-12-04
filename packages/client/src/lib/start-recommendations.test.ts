@@ -199,7 +199,7 @@ describe("buildStartSuggestions", () => {
     const pick = suggestions.find(s => s.id === "section-s1");
     expect(pick?.area).toBe("Speaking");
     expect(pick?.title).toContain("Ep. 3");
-    expect(pick?.to).toBe("/shadowing/new");
+    expect(pick?.to).toBe("/shadowing-sessions/new");
     expect(pick?.search).toMatchObject({
       bookmarkId: "b1",
     });
@@ -392,7 +392,7 @@ describe("buildStartSuggestions", () => {
       now: NOW,
     });
     // Speaking is lowest, but its pick targets /shadowing/new, which is ruled out for the day.
-    expect(suggestions.find(s => s.to === "/shadowing/new")).toBeUndefined();
+    expect(suggestions.find(s => s.to === "/shadowing-sessions/new")).toBeUndefined();
   });
 
   it("floats favorited resources to the front of the pool", () => {
@@ -875,7 +875,7 @@ describe("activity-specific session links", () => {
       now: NOW,
     });
     expect(suggestions.find(s => s.id === "resource-vocab-deck")?.to).toBe("/practice");
-    expect(suggestions.find(s => s.id === "resource-grammar-guide")?.to).toBe("/grammar-notes");
+    expect(suggestions.find(s => s.id === "resource-grammar-guide")?.to).toBe("/grammar");
   });
 });
 
@@ -886,7 +886,7 @@ describe("drill nudge", () => {
       now: NOW,
     });
     const nudge = suggestions.find(s => s.id === "drill-nudge");
-    expect(nudge?.to).toBe("/drill-sessions/new");
+    expect(nudge?.to).toBe("/drill-log/new");
     expect(nudge?.area).toBe("Grammar");
   });
 

@@ -395,7 +395,7 @@ test("PATCH /api/settings/start accepts favorites and a full valid lineup", asyn
             area: "Speaking",
             title: "Shadow section 3",
             description: "Speaking is your lowest area.",
-            to: "/shadowing/new",
+            to: "/shadowing-sessions/new",
             search: {
               bookmarkId: "bk-1",
             },

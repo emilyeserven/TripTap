@@ -29,7 +29,7 @@ export function GrammarPointView({
           <p className="text-sm">
             {"This point was merged into another. "}
             <Link
-              to="/grammar-notes/$id"
+              to="/grammar/$id"
               params={{
                 id: point.mergedIntoId,
               }}
@@ -46,7 +46,7 @@ export function GrammarPointView({
           <p className="text-sm text-muted-foreground">
             {"Not condensed yet. "}
             <Link
-              to="/grammar-notes/condense"
+              to="/grammar/condense"
               className="underline"
             >
               Review new grammar

@@ -53,13 +53,13 @@ function TermIconLink({
       "
       {...(note
         ? {
-          to: "/grammar-notes/$id",
+          to: "/grammar/$id",
           params: {
             id: note.id,
           },
         }
         : {
-          to: "/grammar-notes/new",
+          to: "/grammar/new",
           search: {
             tag: alt.term.id,
             name: alt.term.name,

@@ -113,7 +113,7 @@ const todaySection: NavSection = {
     startSomething,
     {
       title: "Inbox",
-      to: "/attention",
+      to: "/inbox",
       icon: InboxIcon,
       description: "Everything you flagged for later — corrections, grading, words, flashcards.",
     },
@@ -165,7 +165,7 @@ const practiceSection: NavSection = {
         },
         {
           title: "Shadowing Sessions",
-          to: "/shadowing",
+          to: "/shadowing-sessions",
           icon: Repeat2Icon,
           description: "Repeat audio to sharpen pronunciation and rhythm.",
         },
@@ -185,19 +185,19 @@ const practiceSection: NavSection = {
     },
     {
       title: "Drill Log",
-      to: "/drill-sessions",
+      to: "/drill-log",
       icon: TargetIcon,
       description: "Review your timed drills and what they turned up.",
       children: [
         {
           title: "Start Drills",
-          to: "/drill-sessions/new",
+          to: "/drill-log/new",
           icon: DrillIcon,
           description: "Run a timed drill and log the mistakes you make.",
         },
         {
           title: "Drill mistake reasons",
-          to: "/drill-sessions/reasons",
+          to: "/drill-log/reasons",
           icon: FolderTreeIcon,
           description: "The reasons you tag drill mistakes with.",
         },
@@ -211,13 +211,13 @@ const practiceSection: NavSection = {
     },
     {
       title: "Tutor Lessons",
-      to: "/lessons",
+      to: "/tutor-lessons",
       icon: BookAIcon,
       description: "Records of your tutoring lessons.",
       children: [
         {
           title: "Start Lesson",
-          to: "/lessons/new",
+          to: "/tutor-lessons/new",
           icon: NotebookPenIcon,
           description: "Write up a tutoring lesson while it's still fresh.",
         },
@@ -233,25 +233,25 @@ const reviewSection: NavSection = {
   items: [
     {
       title: "Mistake Review",
-      to: "/corrections",
+      to: "/mistake-review",
       icon: ListChecksIcon,
       description: "Work through the corrections you've been given.",
       children: [
         {
           title: "Triage",
-          to: "/corrections/triage",
+          to: "/mistake-review/triage",
           icon: SpellCheckIcon,
           description: "Sort new corrections into the rules you want to fix.",
         },
         {
           title: "Error Log",
-          to: "/corrections/log",
+          to: "/mistake-review/log",
           icon: ScrollTextIcon,
           description: "Every correction you've logged, in one place.",
         },
         {
           title: "Contrast sets",
-          to: "/corrections/groups",
+          to: "/mistake-review/groups",
           icon: LayersIcon,
           description: "Contrast sets and phrase cards built from mistakes that keep coming back.",
         },
@@ -259,7 +259,7 @@ const reviewSection: NavSection = {
     },
     {
       title: "Drill statistics",
-      to: "/drill-sessions/stats",
+      to: "/drill-log/stats",
       icon: ChartColumnIcon,
       description: "See which drill mistakes keep coming back.",
     },
@@ -307,7 +307,7 @@ const knowledgeSection: NavSection = {
     },
     {
       title: "Grammar",
-      to: "/grammar-notes",
+      to: "/grammar",
       icon: SpellCheckIcon,
       description: "Your own notes on grammar points, with the sheets that practise them.",
     },
@@ -335,7 +335,7 @@ const materialSection: NavSection = {
   items: [
     {
       title: "Library",
-      to: "/collections",
+      to: "/library",
       icon: TelescopeIcon,
       description: "The books, shows, and articles you're working through.",
     },
@@ -364,7 +364,7 @@ const materialSection: NavSection = {
       // nested under it: /collections is the bookmarks-backed browser and never links here, and a
       // hub may only own children it actually surfaces. The rename off "Sources" separates the two.
       title: "Origins",
-      to: "/sources",
+      to: "/origins",
       icon: DatabaseIcon,
       description: "Where your sentences come from — books, shows, articles.",
     },
@@ -408,7 +408,7 @@ const setupSection: NavSection = {
     },
     {
       title: "LLM log",
-      to: "/study-log",
+      to: "/llm-log",
       icon: BotIcon,
       description: "Every call an LLM made to the study API, with what it sent and got back.",
     },

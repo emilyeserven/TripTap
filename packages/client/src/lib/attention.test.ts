@@ -290,7 +290,7 @@ describe("ungradedSheets", () => {
     })]);
     expect(items).toHaveLength(1);
     expect(items[0].detail).toBe("0 of 1 graded");
-    expect(items[0].to).toBe("/answer-sheets/$id/edit");
+    expect(items[0].to).toBe("/attempts/$id/edit");
   });
 
   it("skips incomplete and fully graded attempts", () => {
@@ -369,7 +369,7 @@ describe("flashcardsPending", () => {
     );
     expect(items).toHaveLength(2);
     expect(items.find(i => i.to === "/reading-sessions/$id")?.detail).toBe("1 flashcard to make");
-    expect(items.find(i => i.to === "/lessons/$id")?.title).toBe("Lesson — 2026-08-04");
+    expect(items.find(i => i.to === "/tutor-lessons/$id")?.title).toBe("Lesson — 2026-08-04");
   });
 
   it("treats a legacy note without the field as not made", () => {

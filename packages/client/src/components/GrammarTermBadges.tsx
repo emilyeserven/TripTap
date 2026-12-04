@@ -38,7 +38,7 @@ export function GrammarTermBadges({
             {note
               ? (
                 <Link
-                  to="/grammar-notes/$id"
+                  to="/grammar/$id"
                   params={{
                     id: note.id,
                   }}
@@ -48,7 +48,7 @@ export function GrammarTermBadges({
               )
               : (
                 <Link
-                  to="/grammar-notes/new"
+                  to="/grammar/new"
                   search={{
                     tag: term.id,
                     name: term.name,

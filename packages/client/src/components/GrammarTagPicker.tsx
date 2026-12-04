@@ -86,7 +86,7 @@ export function GrammarTagPicker({
                         This tag already has a note —
                         {" "}
                         <Link
-                          to="/grammar-notes/$id"
+                          to="/grammar/$id"
                           params={{
                             id: notedNote.id,
                           }}

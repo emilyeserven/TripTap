@@ -1471,7 +1471,7 @@ test("correctionTriageXp grants Writing XP per triaged correction, dated by tria
   assert.equal(grants[0]?.feature, "corrections");
   assert.equal(grants[0]?.xp, DEFAULT_XP_RATES.correctionTriaged);
   assert.equal(grants[0]?.at.toISOString(), "2026-07-20T10:30:00.000Z");
-  assert.equal(grants[0]?.to, "/corrections/log");
+  assert.equal(grants[0]?.to, "/mistake-review/log");
 });
 
 test("correctionTriageXp skips a triage record with an unparsable timestamp", () => {

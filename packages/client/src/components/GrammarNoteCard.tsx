@@ -29,7 +29,7 @@ export function GrammarNoteCard({
         <div className="flex items-baseline justify-between gap-2">
           <span className="inline-flex items-center gap-1.5">
             <Link
-              to="/grammar-notes/$id"
+              to="/grammar/$id"
               params={{
                 id: note.id,
               }}

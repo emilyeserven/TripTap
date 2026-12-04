@@ -125,7 +125,7 @@ export function DailyQuestionCard({
               to
               {" "}
               <Link
-                to="/answer-sheets/$id"
+                to="/attempts/$id"
                 params={{
                   id: lastSaved.answerSheetId,
                 }}
@@ -156,7 +156,7 @@ export function DailyQuestionCard({
                     on a
                     {" "}
                     <Link
-                      to="/question-sheets"
+                      to="/exercises"
                       className="
                         text-primary
                         hover:underline
@@ -188,7 +188,7 @@ export function DailyQuestionCard({
                 "
               >
                 <Link
-                  to="/question-sheets/$id"
+                  to="/exercises/$id"
                   params={{
                     id: current.sheet.id,
                   }}

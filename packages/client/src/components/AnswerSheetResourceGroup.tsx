@@ -19,7 +19,7 @@ function AnswerSheetLink({
   return (
     <li className="flex items-center gap-2 text-sm">
       <Link
-        to="/answer-sheets/$id"
+        to="/attempts/$id"
         params={{
           id: as.id,
         }}

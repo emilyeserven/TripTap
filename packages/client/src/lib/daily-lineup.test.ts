@@ -24,7 +24,7 @@ function item(id: string, done = false): LineupItem {
     area: "Speaking",
     title: `Item ${id}`,
     description: null,
-    to: "/shadowing/new",
+    to: "/shadowing-sessions/new",
     done,
   };
 }
@@ -72,7 +72,7 @@ describe("lineup item helpers", () => {
       area: "Grammar",
       title: "Revisit は",
       description: "You starred this.",
-      to: "/grammar-notes/$id",
+      to: "/grammar/$id",
       params: {
         id: "n1",
       },
@@ -103,7 +103,7 @@ describe("lineup item helpers", () => {
       title: "Review yesterday's mistakes",
       description: "Drill the ones I skipped.",
       area: "Grammar",
-      to: "/drill-sessions/new",
+      to: "/drill-log/new",
     });
     expect(custom.kind).toBe("custom");
     expect(custom.id.startsWith("custom-")).toBe(true);

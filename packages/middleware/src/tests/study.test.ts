@@ -434,9 +434,9 @@ test("buildDailyStudyOptions builds paths from the ranked options", () => {
 });
 
 test("studyUrl fills params and JSON-quotes search values that parse as JSON", () => {
-  assert.equal(studyUrl("https://x", "/question-sheets/$id", {
+  assert.equal(studyUrl("https://x", "/exercises/$id", {
     id: "a b",
-  }), "https://x/question-sheets/a%20b");
+  }), "https://x/exercises/a%20b");
   const url = new URL(studyUrl("https://x", "/reading-sessions/new", undefined, {
     title: "Genki",
     section: "{\"id\":\"ch15\"}",

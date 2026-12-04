@@ -27,7 +27,7 @@ describe("scheduledTaskOpen", () => {
       null,
     );
     expect(open.internal).toEqual({
-      to: "/question-sheets/$id",
+      to: "/exercises/$id",
       params: {
         id: "qs-1",
       },
@@ -44,7 +44,7 @@ describe("scheduledTaskOpen", () => {
       },
       null,
     );
-    expect(open.internal?.to).toBe("/answer-sheets/$id/edit");
+    expect(open.internal?.to).toBe("/attempts/$id/edit");
     expect(open.internal?.params).toEqual({
       id: "as-1",
     });
