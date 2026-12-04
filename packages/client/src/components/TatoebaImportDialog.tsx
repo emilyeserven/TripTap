@@ -16,6 +16,9 @@ function toInput(example: ExampleSentence): CreateSentenceInput {
     language: "Japanese",
     tags: "tatoeba",
     notes: `From Tatoeba #${example.id} (${credit}) · ${example.license}`,
+    authorship: "sentence_bank",
+    externalProvider: "tatoeba",
+    externalId: String(example.id),
   };
 }
 

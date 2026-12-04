@@ -3,6 +3,7 @@ import type { Sentence } from "@sentence-bank/types";
 import { Link } from "@tanstack/react-router";
 import { Camera, Database } from "lucide-react";
 
+import { SentenceTrustBadges } from "@/components/SentenceTrustBadges";
 import { ThemeBadges } from "@/components/ThemeBadges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ export function SentenceCardMeta({
       "
     >
       <Badge variant="secondary">{sentence.language}</Badge>
+      <SentenceTrustBadges sentence={sentence} />
       {sourceId && displaySource
         ? (
           <Button

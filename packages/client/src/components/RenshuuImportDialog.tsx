@@ -15,6 +15,9 @@ function toInput(example: RenshuuExampleSentence): CreateSentenceInput {
     language: "Japanese",
     tags: "renshuu",
     notes: `From Renshuu #${example.id}`,
+    authorship: "sentence_bank",
+    externalProvider: "renshuu",
+    externalId: String(example.id),
   };
 }
 

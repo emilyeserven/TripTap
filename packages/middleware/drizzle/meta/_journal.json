@@ -659,6 +659,20 @@
       "when": 1796421717961,
       "tag": "0093_study_daily_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1796424181107,
+      "tag": "0094_sentence_provenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1796424182168,
+      "tag": "0095_backfill_sentence_provenance",
+      "breakpoints": true
     }
   ]
 }

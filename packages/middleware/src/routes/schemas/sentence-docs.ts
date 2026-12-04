@@ -21,6 +21,12 @@ export const sentenceFieldDescriptions = {
   captureId: "The capture (OCR) it was mined from, or null.",
   derivedFromId: "The sentence this one derives from: a practice card's bank sentence, a mine sentence's practice "
     + "card, or a promoted bank row's original.",
+  authorship: "Who produced the Japanese: `me`, `published` (a real source), `sentence_bank` (Tatoeba, Renshuu) or "
+    + "`ai`. Omit to infer it from the row; null means unknown.",
+  textLevel: "`graded` or `native`, overriding the Origin's. Null inherits the Origin's level.",
+  sortState: "`unsorted`, `kept` or `set_aside`. Defaults to `unsorted` for bank, `kept` for mine and practice.",
+  externalProvider: "The sentence bank it was imported from (`tatoeba` or `renshuu`). Stored only with `externalId`.",
+  externalId: "The entry's id in `externalProvider`.",
   notes: "Free-form notes.",
   tags: "Comma-separated free-text tags (unrelated to `terms`).",
   terms: "Bookmarks-app tags across the four channels (vocabulary, grammar, general, resource).",

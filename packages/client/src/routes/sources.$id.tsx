@@ -1,4 +1,10 @@
-import { sourceAncestors, sourceChildren, sourceSubtreeIds } from "@sentence-bank/types";
+import {
+  sourceAncestors,
+  sourceChildren,
+  sourceSubtreeIds,
+  sourceTextLevel,
+  TEXT_LEVEL_LABELS,
+} from "@sentence-bank/types";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Camera, ExternalLink, ImageOff, Images } from "lucide-react";
 
@@ -44,6 +50,7 @@ function SourceDetailPage() {
 
   const allSources = sources ?? [];
   const source = allSources.find(s => s.id === id) ?? null;
+  const level = sourceTextLevel(allSources, id);
   const ancestors = sourceAncestors(allSources, id);
   const children = sourceChildren(allSources, id);
   const subtree = sourceSubtreeIds(allSources, id);
@@ -111,10 +118,27 @@ function SourceDetailPage() {
                   </p>
                 )
                 : null}
-              {source.type
+              {source.type || level
                 ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-muted-foreground">{source.type}</span>
+                    {source.type
+                      ? (
+                        <span
+                          className="text-sm text-muted-foreground"
+                        >{source.type}
+                        </span>
+                      )
+                      : null}
+                    {level
+                      ? (
+                        <Badge
+                          variant="outline"
+                          title={source.textLevel ? "Set on this Origin" : "Inherited from its parent"}
+                        >
+                          {TEXT_LEVEL_LABELS[level]}
+                        </Badge>
+                      )
+                      : null}
                   </div>
                 )
                 : null}

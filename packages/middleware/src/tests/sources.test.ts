@@ -151,3 +151,26 @@ test("PATCH /api/sources/:id accepts clearing the parent", async () => {
   assert.notEqual(res.statusCode, 400);
   await app.close();
 });
+
+test("POST /api/sources accepts a text level and rejects an unknown one", async () => {
+  const app = await buildApp();
+  const ok = await app.inject({
+    method: "POST",
+    url: "/api/sources",
+    payload: {
+      name: "Graded reader",
+      textLevel: "graded",
+    },
+  });
+  assert.notEqual(ok.statusCode, 400);
+  const bad = await app.inject({
+    method: "POST",
+    url: "/api/sources",
+    payload: {
+      name: "Graded reader",
+      textLevel: "easy",
+    },
+  });
+  assert.equal(bad.statusCode, 400);
+  await app.close();
+});

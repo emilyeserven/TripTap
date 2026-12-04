@@ -79,6 +79,9 @@ describe("RenshuuImportDialog", () => {
         language: "Japanese",
         tags: "renshuu",
         notes: "From Renshuu #7",
+        authorship: "sentence_bank",
+        externalProvider: "renshuu",
+        externalId: "7",
       },
     ]);
   });
@@ -102,6 +105,9 @@ describe("RenshuuImportDialog", () => {
         language: "Japanese",
         tags: "renshuu",
         notes: "From Renshuu #7",
+        authorship: "sentence_bank",
+        externalProvider: "renshuu",
+        externalId: "7",
       },
     ]);
   });

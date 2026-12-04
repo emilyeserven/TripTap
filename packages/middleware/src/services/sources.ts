@@ -15,6 +15,7 @@ function toSource(row: SourceRow): Source {
     url: row.url,
     notes: row.notes,
     parentId: row.parentId,
+    textLevel: row.textLevel,
     createdAt: toIso(row.createdAt),
   };
 }
@@ -28,6 +29,7 @@ function toInsert(input: CreateSourceInput) {
     url: input.url ?? null,
     notes: input.notes ?? null,
     parentId: input.parentId ?? null,
+    textLevel: input.textLevel ?? null,
   };
 }
 

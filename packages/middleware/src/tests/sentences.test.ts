@@ -352,3 +352,90 @@ test("POST /api/sentences/import accepts a full breakdown payload", async () => 
   assert.notEqual(res.statusCode, 400);
   await app.close();
 });
+
+test("GET /api/sentences accepts the sorted and written-by filters", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "GET",
+    url: "/api/sentences?sortState=unsorted&authorship=unknown",
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});
+
+test("GET /api/sentences rejects an unknown sorted state or author", async () => {
+  const app = await buildApp();
+  for (const query of ["sortState=maybe", "authorship=robot"]) {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/sentences?${query}`,
+    });
+    assert.equal(res.statusCode, 400, query);
+  }
+  await app.close();
+});
+
+test("POST /api/sentences accepts the trust fields and a sentence-bank link", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/sentences",
+    payload: {
+      text: "猫が好きです。",
+      language: "Japanese",
+      authorship: "sentence_bank",
+      textLevel: "native",
+      sortState: "kept",
+      externalProvider: "tatoeba",
+      externalId: "42",
+    },
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});
+
+test("POST /api/sentences rejects trust values outside their sets", async () => {
+  const app = await buildApp();
+  const bad = [
+    {
+      authorship: "robot",
+    },
+    {
+      textLevel: "easy",
+    },
+    {
+      sortState: null,
+    },
+    {
+      externalProvider: "jisho",
+    },
+  ];
+  for (const fields of bad) {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/sentences",
+      payload: {
+        text: "猫が好きです。",
+        language: "Japanese",
+        ...fields,
+      },
+    });
+    assert.equal(res.statusCode, 400, JSON.stringify(fields));
+  }
+  await app.close();
+});
+
+test("PATCH /api/sentences/:id accepts setting a sentence aside and clearing its author", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/api/sentences/6f1f2f60-0000-4000-8000-000000000000",
+    payload: {
+      sortState: "set_aside",
+      authorship: null,
+      textLevel: null,
+    },
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});

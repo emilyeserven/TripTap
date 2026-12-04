@@ -18,6 +18,12 @@
 import type { DrillMistakeReasonRef } from "./drill-session.js";
 import type { FuriToken, SentenceTermRef } from "./index.js";
 import type { SentenceMark } from "./sentence-mark.js";
+import type {
+  SentenceAuthorship,
+  SentenceBankProvider,
+  SentenceSortState,
+  TextLevel,
+} from "./sentence-provenance.js";
 
 import { z } from "zod";
 
@@ -25,6 +31,12 @@ import { drillMistakeReasonRefSchema } from "./drill-session.js";
 import { furiTokenSchema } from "./furigana.js";
 import { fieldJsonSchema, objectJsonSchema } from "./json-schema.js";
 import { sentenceMarkSchema } from "./sentence-mark.js";
+import {
+  sentenceAuthorshipSchema,
+  sentenceBankProviderSchema,
+  sentenceSortStateSchema,
+  textLevelSchema,
+} from "./sentence-provenance.js";
 import { termsListSchema } from "./terms.js";
 import { themeIdsSchema } from "./theme.js";
 
@@ -182,6 +194,21 @@ export interface Sentence {
    */
   derivedFromId: string | null;
 
+  /* Trust — see `sentence-provenance.ts`. Separate from {@link kind}, which is the role. */
+  /** Who produced the Japanese; null when nobody has said. */
+  authorship: SentenceAuthorship | null;
+  /**
+   * Graded or native, as an override on this sentence. Null means "inherit from the Origin"; read it
+   * through `effectiveTextLevel`.
+   */
+  textLevel: TextLevel | null;
+  /** Whether the learner has sorted it: unsorted, kept, or set aside. */
+  sortState: SentenceSortState;
+  /** The sentence bank this was imported from, paired with {@link externalId}; null when none. */
+  externalProvider: SentenceBankProvider | null;
+  /** The entry's id in {@link externalProvider}; null when none. */
+  externalId: string | null;
+
   /** Optional free-form notes. */
   notes: string | null;
   /** Optional comma-separated free-text tags (distinct from structured {@link terms}). */
@@ -276,6 +303,15 @@ export const createSentenceSchema = z.object({
   page: z.string().nullable().optional(),
   captureId: z.guid().nullable().optional(),
   derivedFromId: z.guid().nullable().optional(),
+  /** Who produced the Japanese. Omitted = inferred from the row (see `defaultAuthorship`). */
+  authorship: sentenceAuthorshipSchema.nullable().optional(),
+  /** Graded/native override; null or omitted inherits the Origin's. */
+  textLevel: textLevelSchema.nullable().optional(),
+  /** Omitted = `unsorted` for a bank row, `kept` for mine/practice. */
+  sortState: sentenceSortStateSchema.optional(),
+  /** The sentence bank this came from, with its entry id. */
+  externalProvider: sentenceBankProviderSchema.nullable().optional(),
+  externalId: z.string().min(1).nullable().optional(),
   notes: z.string().nullable().optional(),
   tags: z.string().nullable().optional(),
   /** Structured taxonomy terms borrowed from the bookmarks app; see {@link SentenceTermRef}. */

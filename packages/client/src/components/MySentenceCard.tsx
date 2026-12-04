@@ -106,6 +106,8 @@ export function MySentenceCard({
         language: ms.language,
         terms: ms.terms,
         notes: "Promoted from My Sentences",
+        // Still the learner's own Japanese, corrected: the bank must not read it as harvested.
+        authorship: "me",
         // Lineage: the new bank row points back at the sentence it was promoted from.
         derivedFromId: ms.id,
       },
