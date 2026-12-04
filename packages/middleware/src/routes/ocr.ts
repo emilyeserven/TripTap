@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { runOcr } from "@/services/ocr";
+import { ocrDocs } from "@/routes/schemas/content-docs";
 import { handleUpstreamError } from "@/routes/upstream-errors";
 
 /**
@@ -11,8 +12,11 @@ export async function ocrRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/ocr", {
     schema: {
       tags: ["ocr"],
+      summary: "Recognize text in an image",
+      description: "`multipart/form-data` with the image in a `file` field. Tries each configured backend in turn (the `OCR_PROVIDERS` order, else self-hosted, OCR.space, Google Vision) until one succeeds. Nothing is saved: send the result to POST /api/captures to keep it.",
       consumes: ["multipart/form-data"],
     },
+    config: ocrDocs,
   }, async (req, reply) => {
     const file = await req.file();
     if (!file) {
