@@ -74,8 +74,9 @@ const sectionQuery = {
     propertyId: {
       type: "string",
       minLength: 1,
-      description: "Only needed when the bookmark has more than one sections property and the Bookmarks app answers 400 "
-        + "because the section id is ambiguous. Pass that section's `propertyId` from the GET. Omit it otherwise.",
+      description: "Leave it out unless the call fails with 400 \"Section id is ambiguous across sections properties; "
+        + "pass propertyId\" (the same section id exists in two sections properties of the bookmark). Then retry with "
+        + "that section's `propertyId` from the GET.",
     },
   },
 } as const;
@@ -176,8 +177,10 @@ const WRITE_NOTES = [
   + "and tell the learner; do not retry in a loop or try another route.",
   "",
   "**Never call the Bookmarks app directly, and never use its whole-bookmark `PATCH /api/bookmarks/{id}`** (on the "
-  + "Bookmarks host, not TripTap): it replaces every sections/progress/choices value of a type and wipes data. These "
-  + "TripTap routes touch only what they name.",
+  + "Bookmarks host, not TripTap; TripTap has no such route). Each `sectionsValues` / `progressValues` / "
+  + "`choicesValues` array sent there deletes all of the bookmark's values of that type and inserts only what was "
+  + "sent, so a one-section update wipes the rest, and a duplicated entry fails as a 500. These TripTap routes "
+  + "touch only what they name.",
 ].join("\n");
 
 /** Run a proxy call, mapping a bookmarks-app rejection to its own status and other failures to 502/503. */
@@ -276,7 +279,8 @@ export async function bookmarkReadingRoutes(app: FastifyInstance): Promise<void>
         + "`propertySlug` (or `propertyId`) from the GET's `progress[]`.\n\n"
         + "**Check `derived` first.** When that entry has `derived: true`, its value is computed from the sections and this call "
         + "returns **400**: mark sections with the section PATCH routes instead.\n\n"
-        + "`current` is an absolute value, not an increment. `total` is optional and keeps the stored total when omitted."
+        + "`current` is an absolute value, not an increment. `total` keeps the stored total when omitted, but the first "
+        + "write for a bookmark must include it (400 otherwise). A property of the wrong type (not a progress property) is also a 400."
         + WRITE_NOTES,
       params: propertyParams,
       body: setProgressBody,
