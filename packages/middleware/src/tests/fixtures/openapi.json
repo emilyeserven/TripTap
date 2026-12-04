@@ -59057,7 +59057,7 @@
                   "deckName": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Deck name, tagged onto every created row as `deck:<name>` (DELETE …/cards deletes by this tag)."
+                    "description": "Deck name, tagged onto every created row as `deck:<name>` for filtering. Rows are also stamped with the import id, which is what DELETE …/cards deletes by."
                   },
                   "items": {
                     "type": "array",
@@ -59457,7 +59457,7 @@
         "tags": [
           "migaku-import"
         ],
-        "description": "**Destructive:** deletes every sentence and vocab item tagged `deck:<deckName>` (including rows from other imports that used the same deck name), their media, and the import record.",
+        "description": "**Destructive:** deletes the sentences and vocab items this import created (matched by import id, so another import with the same deck name is untouched), their media, and the import record. Legacy rows tagged `deck:<deckName>` that predate import ids and couldn't be attributed to one import are kept and counted in `legacySentencesKept`/`legacyVocabKept`; find them with the deck filter on the Sentences page.",
         "parameters": [
           {
             "schema": {
@@ -59485,6 +59485,14 @@
                     "vocabDeleted": {
                       "type": "integer",
                       "description": "Vocab items deleted."
+                    },
+                    "legacySentencesKept": {
+                      "type": "integer",
+                      "description": "Sentences tagged with this deck but not stamped with any import id (imported before ids were recorded, ambiguous). Left in place."
+                    },
+                    "legacyVocabKept": {
+                      "type": "integer",
+                      "description": "Vocab items tagged with this deck but not stamped with any import id. Left in place."
                     }
                   }
                 }

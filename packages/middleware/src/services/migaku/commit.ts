@@ -83,16 +83,18 @@ async function storeMedia(apkg: Buffer, candidate: StoredMigakuCandidate): Promi
 
 /**
  * Create bank rows from the kept candidates. `apkg` is the raw package (re-fetched from storage) used
- * to extract media; `stored` is the parsed candidate set to look up per-item media references. Routes
+ * to extract media; `stored` is the parsed candidate set to look up per-item media references. Every
+ * row created is stamped with `importId` so the import's "Delete cards" can find exactly its rows. Routes
  * to the paired Migaku path when the candidates were parsed as grouped notes, else the generic path.
  */
 export async function commitCandidates(
   apkg: Buffer,
   stored: StoredMigakuCandidate[],
   input: CommitMigakuImportInput,
+  importId: string,
 ): Promise<CommitMigakuImportResult> {
-  if (stored.some(c => c.groupId)) return commitMigakuGroups(apkg, stored, input);
-  return commitFlat(apkg, stored, input);
+  if (stored.some(c => c.groupId)) return commitMigakuGroups(apkg, stored, input, importId);
+  return commitFlat(apkg, stored, input, importId);
 }
 
 /** Generic single-row commit: each kept candidate becomes one sentence or vocab row, unlinked. */
@@ -100,6 +102,7 @@ async function commitFlat(
   apkg: Buffer,
   stored: StoredMigakuCandidate[],
   input: CommitMigakuImportInput,
+  importId: string,
 ): Promise<CommitMigakuImportResult> {
   const byId = new Map(stored.map(c => [c.id, c]));
   const kept = input.items.filter(item => item.include && item.text.trim());
@@ -152,6 +155,7 @@ async function commitFlat(
         readingError,
         language: input.language,
         tags,
+        migakuImportId: importId,
         ...media,
       });
       sentencesCreated += 1;
@@ -167,6 +171,7 @@ async function commitFlat(
         meaning: item.meaning ?? source?.meaning ?? null,
         language: input.language,
         tags,
+        migakuImportId: importId,
         audioKey: media.audioKey,
         audioMime: media.audioMime,
         imageKey: media.imageKey,
@@ -206,6 +211,7 @@ async function commitMigakuGroups(
   apkg: Buffer,
   stored: StoredMigakuCandidate[],
   input: CommitMigakuImportInput,
+  importId: string,
 ): Promise<CommitMigakuImportResult> {
   const itemById = new Map(input.items.map(i => [i.id, i]));
   const groupInputById = new Map((input.groups ?? []).map(g => [g.id, g]));
@@ -283,6 +289,7 @@ async function commitMigakuGroups(
             notes: item.notes ?? group.vocab.notes ?? null,
             language: input.language,
             tags: tagsFor(item, group.vocab),
+            migakuImportId: importId,
             audioKey: wordAudio?.key ?? null,
             audioMime: wordAudio?.mime ?? null,
             imageKey: image?.key ?? null,
@@ -333,6 +340,7 @@ async function commitMigakuGroups(
           tags: tagsFor(item, sentence),
           // A Migaku card is mined from real media the learner was watching or reading.
           authorship: "published",
+          migakuImportId: importId,
           audioKey: sentenceAudio?.key ?? null,
           audioMime: sentenceAudio?.mime ?? null,
           imageKey: image?.key ?? null,

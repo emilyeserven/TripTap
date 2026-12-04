@@ -1,5 +1,5 @@
 {
-  "id": "34c1adcc-b2ec-4ba1-8c0c-bb181f7997ce",
+  "id": "3438b20d-83be-48e0-9882-4ec8c19b262c",
   "prevId": "5d088880-1afb-4930-bc55-191f515b56ec",
   "version": "7",
   "dialect": "postgresql",
@@ -2774,37 +2774,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "authorship": {
-          "name": "authorship",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "text_level": {
-          "name": "text_level",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sort_state": {
-          "name": "sort_state",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'unsorted'"
-        },
-        "external_provider": {
-          "name": "external_provider",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "external_id": {
-          "name": "external_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "page": {
           "name": "page",
           "type": "text",
@@ -2837,6 +2806,12 @@
         },
         "capture_id": {
           "name": "capture_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "migaku_import_id": {
+          "name": "migaku_import_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -3079,6 +3054,19 @@
           "tableTo": "captures",
           "columnsFrom": [
             "capture_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "sentences_migaku_import_id_migaku_imports_id_fk": {
+          "name": "sentences_migaku_import_id_migaku_imports_id_fk",
+          "tableFrom": "sentences",
+          "tableTo": "migaku_imports",
+          "columnsFrom": [
+            "migaku_import_id"
           ],
           "columnsTo": [
             "id"
@@ -3390,12 +3378,6 @@
         "parent_id": {
           "name": "parent_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "text_level": {
-          "name": "text_level",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -3843,6 +3825,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "migaku_import_id": {
+          "name": "migaku_import_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "queue_state": {
           "name": "queue_state",
           "type": "text",
@@ -3898,6 +3886,19 @@
           "tableTo": "captures",
           "columnsFrom": [
             "capture_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "vocab_migaku_import_id_migaku_imports_id_fk": {
+          "name": "vocab_migaku_import_id_migaku_imports_id_fk",
+          "tableFrom": "vocab",
+          "tableTo": "migaku_imports",
+          "columnsFrom": [
+            "migaku_import_id"
           ],
           "columnsTo": [
             "id"

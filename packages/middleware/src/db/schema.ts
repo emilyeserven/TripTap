@@ -153,6 +153,12 @@ export const sentences = pgTable("sentences", {
   captureId: uuid("capture_id").references((): AnyPgColumn => captures.id, {
     onDelete: "set null",
   }),
+  // The Migaku/Anki import that created this row, so "Delete cards" removes only that import's rows
+  // (never another import's that shared a deck name). Null for rows not created by an import, and for
+  // legacy imported rows the backfill couldn't attribute; nulled if the import record is removed.
+  migakuImportId: uuid("migaku_import_id").references((): AnyPgColumn => migakuImports.id, {
+    onDelete: "set null",
+  }),
   // The sentence this one was derived from: a practice card points at the bank sentence it was mined
   // from; a mine-kind row points at the practice card whose "Output" step produced it; a bank row
   // promoted from My Sentences points back at the original. The target row's `kind` disambiguates.
@@ -253,6 +259,10 @@ export const vocab = pgTable("vocab", {
   audioMime: text("audio_mime"),
   imageKey: text("image_key"),
   imageMime: text("image_mime"),
+  // The Migaku/Anki import that created this row (see `sentences.migaku_import_id`).
+  migakuImportId: uuid("migaku_import_id").references((): AnyPgColumn => migakuImports.id, {
+    onDelete: "set null",
+  }),
   // The Renshuu queue (see `types/src/vocab-queue.ts`). Renshuu is where vocabulary is studied; a row
   // here is a word on its way there. `queue_state` is where it stands, `renshuu_status` is what the
   // last Renshuu lookup said (`not_found` = must be added there by hand).

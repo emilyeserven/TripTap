@@ -1,6 +1,6 @@
 {
-  "id": "673e5eba-36df-4601-a39f-df55be016663",
-  "prevId": "34c1adcc-b2ec-4ba1-8c0c-bb181f7997ce",
+  "id": "6fa36580-8bd2-423a-bbaa-3a01c2b1b0c4",
+  "prevId": "3438b20d-83be-48e0-9882-4ec8c19b262c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -70,24 +70,24 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "ai_lesson_categories_ai_lesson_id_ai_lessons_id_fk": {
           "name": "ai_lesson_categories_ai_lesson_id_ai_lessons_id_fk",
           "tableFrom": "ai_lesson_categories",
+          "tableTo": "ai_lessons",
           "columnsFrom": [
             "ai_lesson_id"
           ],
-          "tableTo": "ai_lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -173,15 +173,15 @@
         "ai_lesson_culture_ai_lesson_id_ai_lessons_id_fk": {
           "name": "ai_lesson_culture_ai_lesson_id_ai_lessons_id_fk",
           "tableFrom": "ai_lesson_culture",
+          "tableTo": "ai_lessons",
           "columnsFrom": [
             "ai_lesson_id"
           ],
-          "tableTo": "ai_lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -262,24 +262,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "ai_lesson_grammar_ai_lesson_id_ai_lessons_id_fk": {
           "name": "ai_lesson_grammar_ai_lesson_id_ai_lessons_id_fk",
           "tableFrom": "ai_lesson_grammar",
+          "tableTo": "ai_lessons",
           "columnsFrom": [
             "ai_lesson_id"
           ],
-          "tableTo": "ai_lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -372,24 +372,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "ai_lesson_source_sentences_ai_lesson_id_ai_lessons_id_fk": {
           "name": "ai_lesson_source_sentences_ai_lesson_id_ai_lessons_id_fk",
           "tableFrom": "ai_lesson_source_sentences",
+          "tableTo": "ai_lessons",
           "columnsFrom": [
             "ai_lesson_id"
           ],
-          "tableTo": "ai_lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -483,15 +483,15 @@
         "ai_lesson_vocab_ai_lesson_id_ai_lessons_id_fk": {
           "name": "ai_lesson_vocab_ai_lesson_id_ai_lessons_id_fk",
           "tableFrom": "ai_lesson_vocab",
+          "tableTo": "ai_lessons",
           "columnsFrom": [
             "ai_lesson_id"
           ],
-          "tableTo": "ai_lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -591,10 +591,10 @@
       "uniqueConstraints": {
         "ai_lessons_slug_unique": {
           "name": "ai_lessons_slug_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -662,15 +662,15 @@
         "answer_sheets_question_sheet_id_question_sheets_id_fk": {
           "name": "answer_sheets_question_sheet_id_question_sheets_id_fk",
           "tableFrom": "answer_sheets",
+          "tableTo": "question_sheets",
           "columnsFrom": [
             "question_sheet_id"
           ],
-          "tableTo": "question_sheets",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "restrict"
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -788,15 +788,15 @@
         "captures_source_id_sources_id_fk": {
           "name": "captures_source_id_sources_id_fk",
           "tableFrom": "captures",
+          "tableTo": "sources",
           "columnsFrom": [
             "source_id"
           ],
-          "tableTo": "sources",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -883,15 +883,15 @@
         "chunk_cards_correction_id_corrections_id_fk": {
           "name": "chunk_cards_correction_id_corrections_id_fk",
           "tableFrom": "chunk_cards",
+          "tableTo": "corrections",
           "columnsFrom": [
             "correction_id"
           ],
-          "tableTo": "corrections",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -980,15 +980,15 @@
         "corrections_lesson_id_lessons_id_fk": {
           "name": "corrections_lesson_id_lessons_id_fk",
           "tableFrom": "corrections",
+          "tableTo": "lessons",
           "columnsFrom": [
             "lesson_id"
           ],
-          "tableTo": "lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1460,10 +1460,10 @@
       "uniqueConstraints": {
         "grammar_notes_tag_id_unique": {
           "name": "grammar_notes_tag_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "tag_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1612,9 +1612,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "grammar_points_status_idx": {
           "name": "grammar_points_status_idx",
@@ -1627,24 +1627,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "grammar_points_merged_into_id_grammar_points_id_fk": {
           "name": "grammar_points_merged_into_id_grammar_points_id_fk",
           "tableFrom": "grammar_points",
+          "tableTo": "grammar_points",
           "columnsFrom": [
             "merged_into_id"
           ],
-          "tableTo": "grammar_points",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1791,15 +1791,15 @@
         "lessons_tutor_id_tutors_id_fk": {
           "name": "lessons_tutor_id_tutors_id_fk",
           "tableFrom": "lessons",
+          "tableTo": "tutors",
           "columnsFrom": [
             "tutor_id"
           ],
-          "tableTo": "tutors",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1933,9 +1933,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2210,9 +2210,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2395,15 +2395,15 @@
         "reading_sessions_source_id_sources_id_fk": {
           "name": "reading_sessions_source_id_sources_id_fk",
           "tableFrom": "reading_sessions",
+          "tableTo": "sources",
           "columnsFrom": [
             "source_id"
           ],
-          "tableTo": "sources",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2480,25 +2480,25 @@
         "rule_groups_rule_tag_key_rule_tags_key_fk": {
           "name": "rule_groups_rule_tag_key_rule_tags_key_fk",
           "tableFrom": "rule_groups",
+          "tableTo": "rule_tags",
           "columnsFrom": [
             "rule_tag_key"
           ],
-          "tableTo": "rule_tags",
           "columnsTo": [
             "key"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "rule_groups_rule_tag_key_unique": {
           "name": "rule_groups_rule_tag_key_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "rule_tag_key"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -2584,15 +2584,15 @@
         "sentence_images_sentence_id_sentences_id_fk": {
           "name": "sentence_images_sentence_id_sentences_id_fk",
           "tableFrom": "sentence_images",
+          "tableTo": "sentences",
           "columnsFrom": [
             "sentence_id"
           ],
-          "tableTo": "sentences",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2676,28 +2676,28 @@
         "sentence_vocab_sentence_id_sentences_id_fk": {
           "name": "sentence_vocab_sentence_id_sentences_id_fk",
           "tableFrom": "sentence_vocab",
+          "tableTo": "sentences",
           "columnsFrom": [
             "sentence_id"
           ],
-          "tableTo": "sentences",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "sentence_vocab_vocab_id_vocab_id_fk": {
           "name": "sentence_vocab_vocab_id_vocab_id_fk",
           "tableFrom": "sentence_vocab",
+          "tableTo": "vocab",
           "columnsFrom": [
             "vocab_id"
           ],
-          "tableTo": "vocab",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2837,6 +2837,12 @@
         },
         "capture_id": {
           "name": "capture_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "migaku_import_id": {
+          "name": "migaku_import_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -3024,9 +3030,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "sentences_incorrect_grammar_terms_gin": {
           "name": "sentences_incorrect_grammar_terms_gin",
@@ -3039,9 +3045,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         },
         "sentences_kind_idx": {
           "name": "sentences_kind_idx",
@@ -3054,76 +3060,89 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "sentences_source_id_sources_id_fk": {
           "name": "sentences_source_id_sources_id_fk",
           "tableFrom": "sentences",
+          "tableTo": "sources",
           "columnsFrom": [
             "source_id"
           ],
-          "tableTo": "sources",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "sentences_capture_id_captures_id_fk": {
           "name": "sentences_capture_id_captures_id_fk",
           "tableFrom": "sentences",
+          "tableTo": "captures",
           "columnsFrom": [
             "capture_id"
           ],
-          "tableTo": "captures",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "sentences_migaku_import_id_migaku_imports_id_fk": {
+          "name": "sentences_migaku_import_id_migaku_imports_id_fk",
+          "tableFrom": "sentences",
+          "tableTo": "migaku_imports",
+          "columnsFrom": [
+            "migaku_import_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "sentences_derived_from_id_sentences_id_fk": {
           "name": "sentences_derived_from_id_sentences_id_fk",
           "tableFrom": "sentences",
+          "tableTo": "sentences",
           "columnsFrom": [
             "derived_from_id"
           ],
-          "tableTo": "sentences",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "sentences_writing_id_writings_id_fk": {
           "name": "sentences_writing_id_writings_id_fk",
           "tableFrom": "sentences",
+          "tableTo": "writings",
           "columnsFrom": [
             "writing_id"
           ],
-          "tableTo": "writings",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "sentences_lesson_id_lessons_id_fk": {
           "name": "sentences_lesson_id_lessons_id_fk",
           "tableFrom": "sentences",
+          "tableTo": "lessons",
           "columnsFrom": [
             "lesson_id"
           ],
-          "tableTo": "lessons",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3320,24 +3339,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "shadowing_sessions_shadowing_list_id_shadowing_lists_id_fk": {
           "name": "shadowing_sessions_shadowing_list_id_shadowing_lists_id_fk",
           "tableFrom": "shadowing_sessions",
+          "tableTo": "shadowing_lists",
           "columnsFrom": [
             "shadowing_list_id"
           ],
-          "tableTo": "shadowing_lists",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3412,15 +3431,15 @@
         "sources_parent_id_sources_id_fk": {
           "name": "sources_parent_id_sources_id_fk",
           "tableFrom": "sources",
+          "tableTo": "sources",
           "columnsFrom": [
             "parent_id"
           ],
-          "tableTo": "sources",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3502,9 +3521,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -3843,6 +3862,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "migaku_import_id": {
+          "name": "migaku_import_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "queue_state": {
           "name": "queue_state",
           "type": "text",
@@ -3882,28 +3907,41 @@
         "vocab_source_id_sources_id_fk": {
           "name": "vocab_source_id_sources_id_fk",
           "tableFrom": "vocab",
+          "tableTo": "sources",
           "columnsFrom": [
             "source_id"
           ],
-          "tableTo": "sources",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "vocab_capture_id_captures_id_fk": {
           "name": "vocab_capture_id_captures_id_fk",
           "tableFrom": "vocab",
+          "tableTo": "captures",
           "columnsFrom": [
             "capture_id"
           ],
-          "tableTo": "captures",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "vocab_migaku_import_id_migaku_imports_id_fk": {
+          "name": "vocab_migaku_import_id_migaku_imports_id_fk",
+          "tableFrom": "vocab",
+          "tableTo": "migaku_imports",
+          "columnsFrom": [
+            "migaku_import_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3968,9 +4006,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -4150,9 +4188,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "gin",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -4165,10 +4203,10 @@
   },
   "enums": {},
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

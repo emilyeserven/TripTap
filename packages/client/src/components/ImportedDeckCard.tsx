@@ -51,11 +51,18 @@ export function ImportedDeckCard({
           disabled={busy}
           onClick={() => {
             if (globalThis.confirm(
-              `Delete every card imported under "${imp.deckName}"? This permanently removes those sentences and vocab (and their media). This can't be undone.`,
+              `Delete every card this import of "${imp.deckName}" created? This permanently removes those sentences and vocab (and their media). This can't be undone.`,
             )) {
               deleteCards.mutate(imp.id, {
-                onSuccess: r =>
-                  toast.success(`Deleted ${r.sentencesDeleted} sentence(s) and ${r.vocabDeleted} vocab item(s)`),
+                onSuccess: (r) => {
+                  toast.success(`Deleted ${r.sentencesDeleted} sentence(s) and ${r.vocabDeleted} vocab item(s)`);
+                  const kept = r.legacySentencesKept + r.legacyVocabKept;
+                  if (kept > 0) {
+                    toast.warning(
+                      `Kept ${kept} older card(s) tagged "deck:${imp.deckName}" that can't be traced to this import. Filter the Sentences page by that deck to review them.`,
+                    );
+                  }
+                },
               });
             }
           }}
