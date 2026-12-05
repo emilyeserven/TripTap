@@ -42,7 +42,7 @@ export function VocabBlocklistPanel() {
       <div>
         <h2 className="font-semibold">{`Blocklist (${entries?.length ?? 0})`}</h2>
         <p className="text-sm text-muted-foreground">
-          Blocked words are skipped whenever a lesson, capture or import tries to queue them.
+          Blocked words are your “won’t study” list: they are skipped whenever a lesson, capture or import tries to queue them, and i+1 sentence suggestions never count them as new.
         </p>
       </div>
 

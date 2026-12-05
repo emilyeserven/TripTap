@@ -73,12 +73,9 @@ export interface NewPart {
   unit: UnitRef;
   /** `target` is what was asked for; `extra` is the additional new part (i+2). */
   role: "target" | "extra";
-  /**
-   * `unseen`: TripTap has no record of it. `learning`: seen, but below the known threshold. `known`
-   * only ever appears on the target, when the learner already knows it.
-   */
-  status: "unseen" | "learning" | "known";
-  /** Current mastery, 0–1 (0 when unseen). */
+  /** `new`: not known yet. `known` only ever appears on the target, when the learner already knows it. */
+  status: "new" | "known";
+  /** Current mastery, 0–1 (0 when TripTap has no record of it). */
   mastery: number;
   /** The word with its reading (and meaning when TripTap has one), or the grammar point's title. */
   label: string;

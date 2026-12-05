@@ -46,6 +46,7 @@ import type {
   Triage,
   WordNote,
   WritingCorrection,
+  UnitRef,
 } from "@sentence-bank/types";
 import { type AnyPgColumn, boolean, customType, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
@@ -1395,3 +1396,56 @@ export const studyDailySnapshots = pgTable("study_daily_snapshots", {
 });
 
 export type StudyDailySnapshotRow = typeof studyDailySnapshots.$inferSelect;
+
+/**
+ * Study feedback (`POST /api/study/feedback`): one append-only row per "easy / i+1 / hard" rating of
+ * a sentence. It is the source of truth for feedback-driven mastery: the i+1 profile folds these
+ * events, in order, over the signals it derives on read (`services/study-feedback/`), so changing
+ * the formula never needs a data migration. `units` records what the analyzer found in the sentence
+ * at the time, so an event means the same thing even after the rules change.
+ */
+export const studyFeedback = pgTable("study_feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** `renshuu`, `tatoeba`, `bank`, `ai-lesson`, or `text` for a sentence with no stored home. */
+  sentenceSource: text("sentence_source").notNull(),
+  /** The external id or TripTap id, when there is one. */
+  sentenceRef: text("sentence_ref"),
+  sentenceText: text("sentence_text").notNull(),
+  difficulty: text("difficulty", {
+    enum: ["easy", "i+1", "hard"],
+  }).notNull(),
+  target: jsonb("target").$type<UnitRef | null>(),
+  grammarPointId: uuid("grammar_point_id").references(() => grammarPoints.id, {
+    onDelete: "set null",
+  }),
+  units: jsonb("units").$type<UnitRef[]>().notNull(),
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+}, table => [
+  index("study_feedback_created_at_idx").on(table.createdAt),
+]);
+
+export type StudyFeedbackRow = typeof studyFeedback.$inferSelect;
+
+/**
+ * What Renshuu said about each word TripTap has looked up, cached as words are encountered: i+1
+ * discovery and study feedback look up only the words they meet that the profile doesn't already
+ * know, through `GET /v1/word/search` (`services/renshuu/word-cache.ts`), and store the answer here.
+ * Renshuu is where vocab is studied, so a `studying` word is the i+1 profile's main word signal.
+ * Read-only to Renshuu; an entry past its age is looked up again the next time it is met.
+ */
+export const renshuuWordCache = pgTable("renshuu_word_cache", {
+  /** The looked-up word: a dictionary form, normalized. */
+  term: text("term").primaryKey(),
+  /** `studying` (in one of the learner's lists or schedules), `available`, or `not_found`. */
+  status: text("status", {
+    enum: ["studying", "available", "not_found"],
+  }).notNull(),
+  wordId: text("word_id"),
+  checkedAt: timestamp("checked_at", {
+    withTimezone: true,
+  }).notNull().defaultNow(),
+});
+
+export type RenshuuWordCacheRow = typeof renshuuWordCache.$inferSelect;

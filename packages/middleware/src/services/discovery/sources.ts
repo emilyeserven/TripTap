@@ -7,7 +7,7 @@
 import type { DiscoverySource, DiscoveryShortfall } from "@sentence-bank/types";
 import type { Candidate } from "@/services/discovery/select";
 
-import { and, eq, ilike, or, sql } from "drizzle-orm";
+import { and, eq, ilike, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { aiLessonSourceSentences, sentences } from "@/db/schema";
 import { RenshuuNotConfiguredError } from "@/services/renshuu/errors";
@@ -128,6 +128,9 @@ const bankPool: PoolFetcher = async ({
     .from(sentences)
     .where(and(
       eq(sentences.kind, "bank"),
+      // The learner's own (promoted) sentences are never model sentences; AI text is a fallback only.
+      or(isNull(sentences.authorship), notInArray(sentences.authorship, ["me", "ai"])),
+      ne(sentences.sortState, "set_aside"),
       tagId
         ? or(textMatch, sql`${sentences.terms} @> ${JSON.stringify([{
           id: tagId,

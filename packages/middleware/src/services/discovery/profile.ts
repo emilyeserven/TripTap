@@ -2,30 +2,36 @@
  * The learner's mastery profile for i+1 discovery, derived on read from what TripTap already stores
  * (like XP and Kanji): nothing new is written. Signals, strongest first:
  *
+ * - Renshuu (`renshuu_word_cache`): a word the learner studies there counts as known (1). The cache fills as words are met: discovery and
+ *   feedback look up the unknown words of the sentences they handle (`lookUpUnknownRenshuuWords`).
  * - Vocab queue (`vocab`): queued words are explicitly not known yet (0.2); words already handed to
- *   Renshuu (`added`, or Renshuu reports them `studying`) are being learned (0.6); ejected words and
+ *   Renshuu (`added`, or Renshuu reports them `studying`) count as known (1); ejected words and
  *   the blocklist are ignored, so an obscure word never blocks a sentence.
  * - Words in the learner's sentences: practice cards (0.8), their own corrected sentences (0.75) and
  *   bank sentences they collected (0.7). The learner's own sentences are evidence only, never candidates.
  * - Grammar: points in a current goal are being learned (0.5); points of completed goals are known
  *   (0.9); any other settled point counts as known (see `DEFAULT_VETTED_GRAMMAR_MASTERY`).
  *
- * Renshuu is the learner's main vocabulary source, but its per-word data isn't synced yet, so words
- * studied only there are not visible here. `profileOverride` covers "what if" calls meanwhile.
+ * Ejected and blocklisted words stay ignored whatever else says. `profileOverride` covers "what if"
+ * calls on top of all of it.
  */
 
 import type { MasteryProfile, VocabMastery } from "@/services/discovery/select";
 
-import { inArray } from "drizzle-orm";
+import { asc, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { sentences, vocab, vocabBlocklist } from "@/db/schema";
-import { isContentToken, lemmaOf } from "@/services/discovery/select";
+import { KNOWN_THRESHOLD } from "@sentence-bank/types";
+import { sentences, studyFeedback, vocab, vocabBlocklist } from "@/db/schema";
+import { isContentToken, lemmaOf, vocabMastery } from "@/services/discovery/select";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
+import { type CachedRenshuuWord, loadRenshuuWordCache, lookUpUncachedRenshuuWords } from "@/services/renshuu/word-cache";
 import { getLearnerProfile } from "@/services/settings";
+import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
 export const MASTERY = {
   queued: 0.2,
-  inRenshuu: 0.6,
+  /** A word studied in Renshuu counts as known, whatever Renshuu's own progress on it. */
+  inRenshuu: 1,
   practice: 0.8,
   mine: 0.75,
   bank: 0.7,
@@ -79,11 +85,73 @@ async function corpusLemmas(now: number): Promise<Map<string, number>> {
   return lemmas;
 }
 
+/** Drop the cached profile, e.g. after a feedback write, so the next read rebuilds it. */
+export function invalidateMasteryProfile(): void {
+  profileCache = null;
+}
+
+/**
+ * Apply Renshuu's answers: a word studied there outranks the queue and the corpus (Renshuu is where
+ * vocab is studied). Ignored words stay ignored; other answers (`available`, `not_found`) change nothing.
+ */
+export function applyRenshuuWords(vocabMap: Map<string, VocabMastery>, words: Pick<CachedRenshuuWord, "term" | "status">[]): void {
+  for (const word of words) {
+    if (word.status !== "studying") continue;
+    const key = normalizeText(word.term);
+    const existing = vocabMap.get(key);
+    if (existing?.ignored || existing?.overridden) continue;
+    vocabMap.set(key, {
+      ...existing,
+      mastery: MASTERY.inRenshuu,
+      inQueue: false,
+      inRenshuu: true,
+    });
+  }
+}
+
+/**
+ * The words of `lemmas` worth asking Renshuu about: not known yet, not ignored, and not something the
+ * vocab queue or Renshuu has already answered for. Most frequent first, since a word shared by many
+ * candidate sentences decides the most.
+ */
+export function unknownWordsForRenshuu(lemmas: string[], profile: MasteryProfile): string[] {
+  const counts = new Map<string, number>();
+  for (const lemma of lemmas) {
+    const entry = vocabMastery(lemma, profile);
+    if (!entry || entry.overridden || entry.inQueue || entry.inRenshuu || entry.mastery >= KNOWN_THRESHOLD) continue;
+    counts.set(lemma, (counts.get(lemma) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([lemma]) => lemma);
+}
+
+/**
+ * Look up the unknown words among `lemmas` in Renshuu (a few per call, cached) and return a copy of
+ * `profile` with any newly found studied words applied. Never throws; the next profile build picks
+ * the answers up from the cache.
+ */
+export async function lookUpUnknownRenshuuWords(
+  lemmas: string[],
+  profile: MasteryProfile,
+  lookUp: (terms: string[]) => Promise<Pick<CachedRenshuuWord, "term" | "status">[]> = lookUpUncachedRenshuuWords,
+): Promise<MasteryProfile> {
+  const terms = unknownWordsForRenshuu(lemmas, profile);
+  if (terms.length === 0) return profile;
+  const found = await lookUp(terms).catch(() => []);
+  if (found.length === 0) return profile;
+  invalidateMasteryProfile();
+  const vocabMap = new Map(profile.vocab);
+  applyRenshuuWords(vocabMap, found);
+  return {
+    vocab: vocabMap,
+    grammar: profile.grammar,
+  };
+}
+
 /** Build (or reuse, for up to a minute) the learner's profile. */
 export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfile> {
   if (profileCache && now - profileCache.at < PROFILE_TTL_MS) return profileCache.profile;
 
-  const [lemmas, words, blocked, learner] = await Promise.all([
+  const [lemmas, words, blocked, learner, studied, feedback] = await Promise.all([
     corpusLemmas(now),
     db.select({
       term: vocab.term,
@@ -96,6 +164,12 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       term: vocabBlocklist.term,
     }).from(vocabBlocklist),
     getLearnerProfile(),
+    loadRenshuuWordCache(),
+    db.select({
+      difficulty: studyFeedback.difficulty,
+      target: studyFeedback.target,
+      units: studyFeedback.units,
+    }).from(studyFeedback).orderBy(asc(studyFeedback.createdAt)),
   ]);
 
   const vocabMap = new Map<string, VocabMastery>();
@@ -119,6 +193,7 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       vocabMap.set(term, {
         ...base,
         mastery: MASTERY.inRenshuu,
+        inRenshuu: true,
       });
     }
     else {
@@ -129,6 +204,8 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
       });
     }
   }
+  applyRenshuuWords(vocabMap, studied);
+
   for (const entry of blocked) {
     vocabMap.set(normalizeText(entry.term), {
       mastery: 0,
@@ -148,6 +225,7 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
     vocab: vocabMap,
     grammar,
   };
+  for (const event of feedback) applyFeedbackEvent(profile, event);
   profileCache = {
     at: now,
     profile,
