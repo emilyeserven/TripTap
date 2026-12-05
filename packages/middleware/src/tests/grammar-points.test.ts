@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type CondensePlanPoint, planCondense } from "@sentence-bank/types";
+import { type CondensePlanPoint, findDuplicateGrammarPoint, planCondense } from "@sentence-bank/types";
 import { buildApp } from "@/app";
 
 // Route tests use Fastify's `inject` and JSON-schema validation, so they run without a live
@@ -238,4 +238,110 @@ test("planCondense skips bad decisions without failing the batch", () => {
   assert.equal(plan.dropped, 1);
   assert.equal(plan.kept, 0);
   assert.equal(plan.skipped.length, 4);
+});
+
+test("POST /api/grammar-points requires a title", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/grammar-points",
+    payload: {
+      nuance: "regret / completion",
+    },
+  });
+  assert.equal(res.statusCode, 400);
+  await app.close();
+});
+
+test("POST /api/grammar-points rejects status merged or dropped", async () => {
+  const app = await buildApp();
+  for (const status of ["merged", "dropped"]) {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/grammar-points",
+      payload: {
+        title: "〜てしまう",
+        status,
+      },
+    });
+    assert.equal(res.statusCode, 400, status);
+  }
+  await app.close();
+});
+
+test("POST /api/grammar-points rejects an unknown ruleSlug before touching the database", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/grammar-points",
+    payload: {
+      title: "〜てしまう",
+      ruleSlug: "no-such-rule",
+    },
+  });
+  assert.equal(res.statusCode, 400);
+  assert.match(res.json().message, /Unknown ruleSlug/);
+  await app.close();
+});
+
+test("POST /api/grammar-points accepts a full point", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/grammar-points",
+    payload: {
+      title: "〜てしまう",
+      nuance: "regret / completion",
+      summary: "Something happened completely, often with regret.",
+      examples: [{
+        jp: "財布を忘れてしまった。",
+        en: "I (unfortunately) forgot my wallet.",
+      }],
+      status: "new",
+    },
+  });
+  assert.notEqual(res.statusCode, 400);
+  await app.close();
+});
+
+test("findDuplicateGrammarPoint matches title and nuance, ignoring 〜, case and spaces", () => {
+  const points = [
+    {
+      id: "a",
+      title: "は",
+      nuance: "topic marker",
+      status: "settled" as const,
+    },
+    {
+      id: "b",
+      title: "〜てしまう",
+      nuance: null,
+      status: "new" as const,
+    },
+    {
+      id: "c",
+      title: "ても",
+      nuance: null,
+      status: "dropped" as const,
+    },
+  ];
+  assert.equal(findDuplicateGrammarPoint(points, {
+    title: "は",
+    nuance: " Topic Marker ",
+  })?.id, "a");
+  assert.equal(findDuplicateGrammarPoint(points, {
+    title: "は",
+    nuance: "contrast",
+  }), undefined);
+  assert.equal(findDuplicateGrammarPoint(points, {
+    title: "てしまう",
+  })?.id, "b");
+  assert.equal(findDuplicateGrammarPoint(points, {
+    title: "〜てしまう",
+    nuance: "regret",
+  }), undefined);
+  // A retired point doesn't block re-adding it.
+  assert.equal(findDuplicateGrammarPoint(points, {
+    title: "〜ても",
+  }), undefined);
 });

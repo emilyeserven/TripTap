@@ -16,7 +16,8 @@ export const Route = createFileRoute("/grammar/$id/")({
 /**
  * A grammar point's page. Every point lives in the master grammar table under the id of the note
  * or AI-lesson pattern it came from, so one URL serves both: a note-backed point renders the full
- * note view, and a point kept from an AI lesson (which has no note) renders the plain point view.
+ * note view, and a point with no note (kept from an AI lesson, or created through the API) renders
+ * the plain point view.
  */
 function ViewGrammarNotePage() {
   const {

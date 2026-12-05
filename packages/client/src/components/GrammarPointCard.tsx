@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 /**
- * List-item for a grammar point that has no grammar note behind it — one kept from an AI lesson by
- * the condensing pass. Note-backed points keep using `GrammarNoteCard`.
+ * List-item for a grammar point that has no grammar note behind it: one created through the API, or
+ * one kept from an AI lesson by the condensing pass. Note-backed points keep using `GrammarNoteCard`.
  */
 export function GrammarPointCard({
   point,
@@ -37,7 +37,7 @@ export function GrammarPointCard({
             flex flex-wrap items-center gap-2 text-xs text-muted-foreground
           "
         >
-          <Badge variant="secondary">From an AI lesson</Badge>
+          {point.origin === "ai_lesson" ? <Badge variant="secondary">From an AI lesson</Badge> : null}
           {point.examples.length > 0
             ? `${point.examples.length} example${point.examples.length === 1 ? "" : "s"}`
             : null}
