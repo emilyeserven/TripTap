@@ -20,7 +20,7 @@ const searchQuery = {
     query: {
       type: "string",
       minLength: 1,
-      description: "A word or phrase to find example sentences for.",
+      description: "A word or phrase to search for.",
     },
     limit: {
       type: "integer",

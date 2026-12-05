@@ -6,9 +6,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GrammarPointPanel } from "./GrammarPointPanel";
 
 const {
-  mutateAsync,
+  mutateAsync, searchState,
 } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
+  searchState: {
+    mutate: vi.fn(),
+    isPending: false,
+    data: undefined as unknown,
+  },
+}));
+
+vi.mock("@/hooks/useRenshuu", () => ({
+  useRenshuuGrammarSearch: () => searchState,
 }));
 
 vi.mock("@/hooks/useGrammarPoints", () => ({
@@ -32,6 +41,7 @@ const point: GrammarPoint = {
   tagId: null,
   tagName: null,
   renshuuGrammarId: null,
+  renshuuGrammarUrl: null,
   ruleSlug: null,
   origin: "note",
   status: "settled",
@@ -45,6 +55,8 @@ describe("GrammarPointPanel", () => {
   beforeEach(() => {
     mutateAsync.mockReset();
     mutateAsync.mockResolvedValue(point);
+    searchState.mutate.mockReset();
+    searchState.data = undefined;
   });
 
   it("keeps Save disabled until the id changes, then saves the trimmed value", async () => {
@@ -54,7 +66,7 @@ describe("GrammarPointPanel", () => {
     });
     expect(save).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText("Renshuu grammar id (optional)"), {
+    fireEvent.change(screen.getByLabelText("Renshuu grammar (id or link, optional)"), {
       target: {
         value: " 4821 ",
       },
@@ -77,7 +89,7 @@ describe("GrammarPointPanel", () => {
         }}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Renshuu grammar id (optional)"), {
+    fireEvent.change(screen.getByLabelText("Renshuu grammar (id or link, optional)"), {
       target: {
         value: "",
       },
@@ -89,6 +101,76 @@ describe("GrammarPointPanel", () => {
       id: point.id,
       input: {
         renshuuGrammarId: null,
+      },
+    }));
+  });
+
+  it("stores only the id when a Renshuu page link is pasted", async () => {
+    render(<GrammarPointPanel point={point} />);
+    fireEvent.change(screen.getByLabelText("Renshuu grammar (id or link, optional)"), {
+      target: {
+        value: "https://www.renshuu.org/grammar/184/%E3%81%95%E3%81%88",
+      },
+    });
+    fireEvent.click(screen.getByRole("button", {
+      name: "Save",
+    }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
+      id: point.id,
+      input: {
+        renshuuGrammarId: "184",
+      },
+    }));
+  });
+
+  it("flags text that is neither an id nor a Renshuu link and won't save it", () => {
+    render(<GrammarPointPanel point={point} />);
+    fireEvent.change(screen.getByLabelText("Renshuu grammar (id or link, optional)"), {
+      target: {
+        value: "https://example.com/grammar/184",
+      },
+    });
+    expect(screen.getByText(/Paste a Renshuu grammar id/)).toBeInTheDocument();
+    expect(screen.getByRole("button", {
+      name: "Save",
+    })).toBeDisabled();
+  });
+
+  it("links to the Renshuu page when the point has an id", () => {
+    render(
+      <GrammarPointPanel
+        point={{
+          ...point,
+          renshuuGrammarId: "184",
+          renshuuGrammarUrl: "https://www.renshuu.org/grammar/184/",
+        }}
+      />,
+    );
+    expect(screen.getByRole("link", {
+      name: /Open on Renshuu/,
+    })).toHaveAttribute("href", "https://www.renshuu.org/grammar/184/");
+  });
+
+  it("searches Renshuu by the point's title and links a result in one click", async () => {
+    searchState.data = [{
+      id: "927",
+      titleJapanese: "たい",
+      titleEnglish: "want to",
+      meaning: "want to do",
+      url: "https://www.renshuu.org/grammar/927/",
+    }];
+    render(<GrammarPointPanel point={point} />);
+    fireEvent.click(screen.getByRole("button", {
+      name: /Find on Renshuu/,
+    }));
+    expect(searchState.mutate).toHaveBeenCalledWith("〜たい");
+    fireEvent.click(screen.getByRole("button", {
+      name: "Link",
+    }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
+      id: point.id,
+      input: {
+        renshuuGrammarId: "927",
       },
     }));
   });

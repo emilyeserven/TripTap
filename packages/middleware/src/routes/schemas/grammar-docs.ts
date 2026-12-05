@@ -153,6 +153,7 @@ const grammarPoint = obj("A grammar point.", {
   tagId: nullableStr("Grammar Source tag id, when tied to one."),
   tagName: nullableStr("That tag's name."),
   renshuuGrammarId: nullableStr("The matching renshuu.org grammar id, once known."),
+  renshuuGrammarUrl: nullableStr("That entry's page on renshuu.org (link the learner here), else null."),
   ruleSlug: nullableStr("The analyzer rule it is linked to; null when unlinked."),
   origin: str("`note` (copied from a learner-written grammar note), `ai_lesson`, or `created` (made with POST "
     + "/api/grammar-points)."),
@@ -186,8 +187,9 @@ export const createGrammarPointDocs: DocResponsesConfig = {
       ...grammarPoint,
       description: "The new point (`origin: created`). Check it: unknown body fields are dropped silently.",
     },
-    400: errorResponse("Invalid body (e.g. no `title`, or `status` other than `settled`/`new`), or `Unknown ruleSlug "
-      + "\\`…\\`: see GET /api/grammar/rules`."),
+    400: errorResponse("Invalid body (e.g. no `title`, or `status` other than `settled`/`new`), `Unknown ruleSlug "
+      + "\\`…\\`: see GET /api/grammar/rules`, or a `renshuuGrammarId` that is neither an id nor a renshuu.org grammar "
+      + "link."),
     409: obj("A `settled` or `new` point already has this title and nuance. Nothing was created.", {
       message: str("`A grammar point with this title and nuance already exists`."),
       existing: {
@@ -205,7 +207,8 @@ export const updateGrammarPointDocs: DocResponsesConfig = {
       ...grammarPoint,
       description: "The updated point. Check it: unknown body fields are dropped silently.",
     },
-    400: errorResponse("Invalid id or body, e.g. `body/status must be equal to one of the allowed values` for `merged`."),
+    400: errorResponse("Invalid id or body, e.g. `body/status must be equal to one of the allowed values` for `merged`, "
+      + "or a `renshuuGrammarId` that is neither an id nor a renshuu.org grammar link."),
     404: notFound,
   },
 };

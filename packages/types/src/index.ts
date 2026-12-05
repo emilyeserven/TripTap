@@ -51,6 +51,7 @@ export * from "./text-segments.js";
 export * from "./theory-session.js";
 export * from "./renshuu.js";
 export * from "./renshuu-stats.js";
+export * from "./renshuu-grammar.js";
 export * from "./tatoeba.js";
 export * from "./theme.js";
 export * from "./json-schema.js";

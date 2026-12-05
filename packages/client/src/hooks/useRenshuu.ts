@@ -15,3 +15,16 @@ export function useRenshuuExamples() {
     }),
   });
 }
+
+/**
+ * Searches Renshuu's grammar dictionary, to find the entry a grammar point links to. A mutation for
+ * the same reason as {@link useRenshuuExamples}: one explicit "Find on Renshuu" click.
+ */
+export function useRenshuuGrammarSearch() {
+  return useMutation({
+    mutationFn: (query: string) => renshuuApi.grammarSearch(query),
+    onError: err => toast.error("Couldn't reach Renshuu", {
+      description: err instanceof Error ? err.message : undefined,
+    }),
+  });
+}
