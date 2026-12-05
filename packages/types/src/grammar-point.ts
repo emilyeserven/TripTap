@@ -72,6 +72,8 @@ export interface GrammarPoint {
    * looked up there again.
    */
   renshuuGrammarId: string | null;
+  /** The renshuu.org page for {@link renshuuGrammarId} (derived on read), else null. */
+  renshuuGrammarUrl: string | null;
   /** The sentence analyzer's rule slug for this point, when a rule covers it; else null. */
   ruleSlug: string | null;
   origin: GrammarPointOrigin;
@@ -97,6 +99,7 @@ export const updateGrammarPointSchema = z.object({
   starred: z.boolean(),
   tagId: z.string().min(1).nullable(),
   tagName: z.string().min(1).nullable(),
+  // A bare id or a renshuu.org grammar link; the service stores just the id (`parseRenshuuGrammarId`).
   renshuuGrammarId: z.string().min(1).nullable(),
   ruleSlug: z.string().min(1).nullable(),
   // "merged" is reachable only through the condensing pass, which also sets `mergedIntoId`.

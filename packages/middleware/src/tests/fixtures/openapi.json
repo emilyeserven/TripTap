@@ -11414,7 +11414,7 @@
             "in": "query",
             "name": "query",
             "required": true,
-            "description": "A word or phrase to find example sentences for."
+            "description": "A word or phrase to search for."
           },
           {
             "schema": {
@@ -11565,7 +11565,7 @@
             "in": "query",
             "name": "query",
             "required": true,
-            "description": "A word or phrase to find example sentences for."
+            "description": "A word or phrase to search for."
           },
           {
             "schema": {
@@ -11623,6 +11623,167 @@
                         "type": "string",
                         "nullable": true,
                         "description": "English translation, or null."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Renshuu could not be reached, or rejected the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Renshuu could not be reached, or rejected the request.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`).",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/renshuu/grammar/search": {
+      "get": {
+        "summary": "Find grammar entries on Renshuu (to link a grammar point)",
+        "tags": [
+          "renshuu"
+        ],
+        "description": "Read-only search of renshuu.org's grammar dictionary with the stored API key. Use it to find the `id` for a grammar point's `renshuuGrammarId`: search the point's pattern (e.g. `ましょう`) or an English gloss (`without`), pick the entry whose title and meaning match the point's usage, then PATCH /api/grammar-points/{id} `{ \"renshuuGrammarId\": \"…\" }` **only when the learner asks** to link it. When several entries could fit, show the learner their titles and `url`s and let them choose. Default `limit` 10. Nothing is saved.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "description": "A word or phrase to search for."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Max results (1–20)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grammar entries, up to `limit`, in Renshuu's order. Empty when nothing matched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "description": "Grammar entries, up to `limit`, in Renshuu's order. Empty when nothing matched.",
+                  "items": {
+                    "type": "object",
+                    "description": "A Renshuu grammar entry.",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Renshuu's grammar id: the value for a grammar point's `renshuuGrammarId`."
+                      },
+                      "titleJapanese": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Japanese title, e.g. さえ～ば."
+                      },
+                      "titleEnglish": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "English title."
+                      },
+                      "meaning": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Short English meaning, when Renshuu gives one."
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "The entry's page on renshuu.org."
                       }
                     }
                   }
@@ -38822,6 +38983,11 @@
                         "nullable": true,
                         "description": "The matching renshuu.org grammar id, once known."
                       },
+                      "renshuuGrammarUrl": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "That entry's page on renshuu.org (link the learner here), else null."
+                      },
                       "ruleSlug": {
                         "type": "string",
                         "nullable": true,
@@ -38895,7 +39061,7 @@
         "tags": [
           "grammar-points"
         ],
-        "description": "**Write only when the learner asks** for a grammar point to be added. Only `title` is required; send what you know, and it can be filled in later with PATCH.\n\n- **Search first** with GET /api/grammar-points?q=… so you don't add a point the learner already has. A `settled` or `new` point with the same title (case, 〜 and spaces ignored) and the same `nuance` is a 409 that returns it as `existing`; PATCH that one instead. Two usages of one form (は as topic marker, は as contrast) are separate points told apart by `nuance`, so always set `nuance` when the form has several uses.\n- `status` defaults to `settled`: the learner's vetted list, so the point can go into goals (PUT /api/study/goals `grammarPointIds`) and i+1 discovery straight away. Send `\"status\": \"new\"` when you are proposing a point rather than adding one the learner asked for; it then waits for the condensing review and is not presented as the learner's grammar.\n- `ruleSlug` links it to an analyzer rule (GET /api/grammar/rules; an unknown slug is a 400). A point appears in analyze-sentence `matches` and works as an i+1 grammar target only when it is `settled` **and** linked. GET /api/grammar/rule-links/suggestions proposes a rule once the point has examples (the learner reviews those).\n- `examples` / `easyExamples` are `{ jp, en }` pairs; put the pattern's explanation in `summary` (Markdown). Constructions, relations and resources can't be set here. `tagId`/`tagName` (a Grammar-channel tag from the bookmarks app) are optional; leave them out unless you have a real tag.\n- The new point has `origin: created` and shows on the learner's /grammar page. Unknown fields are dropped silently, so check the returned point.",
+        "description": "**Write only when the learner asks** for a grammar point to be added. Only `title` is required; send what you know, and it can be filled in later with PATCH.\n\n- **Search first** with GET /api/grammar-points?q=… so you don't add a point the learner already has. A `settled` or `new` point with the same title (case, 〜 and spaces ignored) and the same `nuance` is a 409 that returns it as `existing`; PATCH that one instead. Two usages of one form (は as topic marker, は as contrast) are separate points told apart by `nuance`, so always set `nuance` when the form has several uses.\n- `status` defaults to `settled`: the learner's vetted list, so the point can go into goals (PUT /api/study/goals `grammarPointIds`) and i+1 discovery straight away. Send `\"status\": \"new\"` when you are proposing a point rather than adding one the learner asked for; it then waits for the condensing review and is not presented as the learner's grammar.\n- `ruleSlug` links it to an analyzer rule (GET /api/grammar/rules; an unknown slug is a 400). A point appears in analyze-sentence `matches` and works as an i+1 grammar target only when it is `settled` **and** linked. GET /api/grammar/rule-links/suggestions proposes a rule once the point has examples (the learner reviews those).\n- `renshuuGrammarId` links the matching renshuu.org grammar entry: its id, or its page link (only the id is stored). Find it with GET /api/renshuu/grammar/search; leave it out when unsure.\n- `examples` / `easyExamples` are `{ jp, en }` pairs; put the pattern's explanation in `summary` (Markdown). Constructions, relations and resources can't be set here. `tagId`/`tagName` (a Grammar-channel tag from the bookmarks app) are optional; leave them out unless you have a real tag.\n- The new point has `origin: created` and shows on the learner's /grammar page. Unknown fields are dropped silently, so check the returned point.",
         "requestBody": {
           "required": true,
           "content": {
@@ -39173,6 +39339,11 @@
                       "nullable": true,
                       "description": "The matching renshuu.org grammar id, once known."
                     },
+                    "renshuuGrammarUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "That entry's page on renshuu.org (link the learner here), else null."
+                    },
                     "ruleSlug": {
                       "type": "string",
                       "nullable": true,
@@ -39210,12 +39381,12 @@
             }
           },
           "400": {
-            "description": "Invalid body (e.g. no `title`, or `status` other than `settled`/`new`), or `Unknown ruleSlug \\`…\\`: see GET /api/grammar/rules`.",
+            "description": "Invalid body (e.g. no `title`, or `status` other than `settled`/`new`), `Unknown ruleSlug \\`…\\`: see GET /api/grammar/rules`, or a `renshuuGrammarId` that is neither an id nor a renshuu.org grammar link.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "Invalid body (e.g. no `title`, or `status` other than `settled`/`new`), or `Unknown ruleSlug \\`…\\`: see GET /api/grammar/rules`.",
+                  "description": "Invalid body (e.g. no `title`, or `status` other than `settled`/`new`), `Unknown ruleSlug \\`…\\`: see GET /api/grammar/rules`, or a `renshuuGrammarId` that is neither an id nor a renshuu.org grammar link.",
                   "properties": {
                     "message": {
                       "type": "string",
@@ -39409,6 +39580,11 @@
                           "type": "string",
                           "nullable": true,
                           "description": "The matching renshuu.org grammar id, once known."
+                        },
+                        "renshuuGrammarUrl": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "That entry's page on renshuu.org (link the learner here), else null."
                         },
                         "ruleSlug": {
                           "type": "string",
@@ -39897,6 +40073,11 @@
                       "nullable": true,
                       "description": "The matching renshuu.org grammar id, once known."
                     },
+                    "renshuuGrammarUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "That entry's page on renshuu.org (link the learner here), else null."
+                    },
                     "ruleSlug": {
                       "type": "string",
                       "nullable": true,
@@ -39998,7 +40179,7 @@
         "tags": [
           "grammar-points"
         ],
-        "description": "**Write only when the learner asks.** Send just the fields to change; the rest are kept. Arrays (`examples`, `constructions`, …) are replaced whole, so send the full list.\n\n- `status` may only be `settled`, `new` or `dropped`. `merged` is set only by the condensing pass (with `mergedIntoId`), so a PATCH to `merged` is a 400.\n- `{ \"ruleSlug\": \"te-shimau\" }` links the point to an analyzer rule (see GET /api/grammar/rules); `{ \"ruleSlug\": null }` unlinks it. A point shows up in analyze-sentence `matches` only when it is `settled` **and** linked.\n- `id`, `origin` and `aiLessonId` are fixed. Unknown fields are silently dropped, not rejected, so check the returned point to confirm the change. 404 when the point does not exist.",
+        "description": "**Write only when the learner asks.** Send just the fields to change; the rest are kept. Arrays (`examples`, `constructions`, …) are replaced whole, so send the full list.\n\n- `status` may only be `settled`, `new` or `dropped`. `merged` is set only by the condensing pass (with `mergedIntoId`), so a PATCH to `merged` is a 400.\n- `{ \"ruleSlug\": \"te-shimau\" }` links the point to an analyzer rule (see GET /api/grammar/rules); `{ \"ruleSlug\": null }` unlinks it. A point shows up in analyze-sentence `matches` only when it is `settled` **and** linked.\n- `{ \"renshuuGrammarId\": \"184\" }` links the point to that renshuu.org grammar entry; a link (`https://www.renshuu.org/grammar/184/…`) works too, and only the id is stored. Find the id with GET /api/renshuu/grammar/search. `null` unlinks. The point's `renshuuGrammarUrl` is its Renshuu page.\n- `id`, `origin` and `aiLessonId` are fixed. Unknown fields are silently dropped, not rejected, so check the returned point to confirm the change. 404 when the point does not exist.",
         "requestBody": {
           "required": true,
           "content": {
@@ -40516,6 +40697,11 @@
                       "nullable": true,
                       "description": "The matching renshuu.org grammar id, once known."
                     },
+                    "renshuuGrammarUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "That entry's page on renshuu.org (link the learner here), else null."
+                    },
                     "ruleSlug": {
                       "type": "string",
                       "nullable": true,
@@ -40553,12 +40739,12 @@
             }
           },
           "400": {
-            "description": "Invalid id or body, e.g. `body/status must be equal to one of the allowed values` for `merged`.",
+            "description": "Invalid id or body, e.g. `body/status must be equal to one of the allowed values` for `merged`, or a `renshuuGrammarId` that is neither an id nor a renshuu.org grammar link.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "Invalid id or body, e.g. `body/status must be equal to one of the allowed values` for `merged`.",
+                  "description": "Invalid id or body, e.g. `body/status must be equal to one of the allowed values` for `merged`, or a `renshuuGrammarId` that is neither an id nor a renshuu.org grammar link.",
                   "properties": {
                     "message": {
                       "type": "string",

@@ -269,6 +269,20 @@ export const renshuuExampleDocs = {
   },
 } satisfies DocResponsesConfig;
 
+export const renshuuGrammarSearchDocs = {
+  docResponses: {
+    200: arr("Grammar entries, up to `limit`, in Renshuu's order. Empty when nothing matched.", obj("A Renshuu grammar entry.", {
+      id: str("Renshuu's grammar id: the value for a grammar point's `renshuuGrammarId`."),
+      titleJapanese: nullableStr("Japanese title, e.g. さえ～ば."),
+      titleEnglish: nullableStr("English title."),
+      meaning: nullableStr("Short English meaning, when Renshuu gives one."),
+      url: str("The entry's page on renshuu.org."),
+    })),
+    400: validationError,
+    ...upstream("Renshuu", "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`)."),
+  },
+} satisfies DocResponsesConfig;
+
 export const tatoebaExampleDocs = {
   docResponses: {
     200: arr("Example sentences, up to `limit`.", obj("A Tatoeba example sentence.", {

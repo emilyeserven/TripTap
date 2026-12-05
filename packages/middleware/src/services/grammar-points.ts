@@ -9,6 +9,8 @@ import {
   type GrammarPointStatus,
   grammarPointMatches,
   planCondense,
+  parseRenshuuGrammarId,
+  renshuuGrammarUrl,
   type UpdateGrammarPointInput,
 } from "@sentence-bank/types";
 import { db } from "@/db";
@@ -42,6 +44,7 @@ function toGrammarPoint(row: GrammarPointRow): GrammarPoint {
     tagId: row.tagId,
     tagName: row.tagName,
     renshuuGrammarId: row.renshuuGrammarId,
+    renshuuGrammarUrl: row.renshuuGrammarId ? renshuuGrammarUrl(row.renshuuGrammarId) : null,
     ruleSlug: row.ruleSlug,
     origin: row.origin,
     status: row.status,
@@ -142,15 +145,36 @@ export class UnknownRuleSlugError extends Error {
   }
 }
 
+/** The `renshuuGrammarId` is neither a Renshuu grammar id nor a renshuu.org grammar link. */
+export class InvalidRenshuuGrammarIdError extends Error {
+  constructor(readonly value: string) {
+    super(`renshuuGrammarId \`${value}\` is not a Renshuu grammar id or a renshuu.org/grammar/… link`);
+    this.name = "InvalidRenshuuGrammarIdError";
+  }
+}
+
+/** Reduce a pasted Renshuu id or link to the id; `undefined`/null pass through. */
+function normalizeRenshuuGrammarId<T extends { renshuuGrammarId?: string | null }>(input: T): T {
+  const value = input.renshuuGrammarId;
+  if (value === undefined || value === null) return input;
+  const id = parseRenshuuGrammarId(value);
+  if (!id) throw new InvalidRenshuuGrammarIdError(value);
+  return {
+    ...input,
+    renshuuGrammarId: id,
+  };
+}
+
 /**
  * Create a grammar point directly (origin `created`), with no grammar note or AI-lesson pattern
  * behind it, so {@link syncGrammarPoints} never touches it. `status` defaults to `settled`.
  *
  * Throws {@link GrammarPointExistsError} when a `settled` or `new` point already has the same title
  * and nuance (see `findDuplicateGrammarPoint`), and {@link UnknownRuleSlugError} for a `ruleSlug` no
- * analyzer rule has.
+ * analyzer rule has, and {@link InvalidRenshuuGrammarIdError} for an unreadable `renshuuGrammarId`.
  */
-export async function createGrammarPoint(input: CreateGrammarPointInput): Promise<GrammarPoint> {
+export async function createGrammarPoint(raw: CreateGrammarPointInput): Promise<GrammarPoint> {
+  const input = normalizeRenshuuGrammarId(raw);
   if (input.ruleSlug && !RULES.some(rule => rule.slug === input.ruleSlug)) {
     throw new UnknownRuleSlugError(input.ruleSlug);
   }
@@ -174,11 +198,15 @@ export async function createGrammarPoint(input: CreateGrammarPointInput): Promis
   return toGrammarPoint(row);
 }
 
-/** Patch one grammar point; null when the id doesn't exist. */
+/**
+ * Patch one grammar point; null when the id doesn't exist. A `renshuuGrammarId` may be a link; only
+ * the id is stored ({@link InvalidRenshuuGrammarIdError} when it is neither).
+ */
 export async function updateGrammarPoint(
   id: string,
-  input: UpdateGrammarPointInput,
+  raw: UpdateGrammarPointInput,
 ): Promise<GrammarPoint | null> {
+  const input = normalizeRenshuuGrammarId(raw);
   await syncGrammarPoints();
   const [row] = await db
     .update(grammarPoints)

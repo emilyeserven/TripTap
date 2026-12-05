@@ -20,6 +20,7 @@ import type {
   XpSettings,
   OcrSettings,
   RenshuuExampleSentence,
+  RenshuuGrammarEntry,
   RenshuuSettings,
   SentenceTermCategory,
   TagTermOption,
@@ -150,6 +151,11 @@ export const renshuuApi = {
   search: (query: string, limit = 10) =>
     request<RenshuuExampleSentence[]>(
       `/renshuu/search?query=${encodeURIComponent(query)}&limit=${limit}`,
+    ),
+  /** Renshuu's grammar dictionary, to find the id a grammar point links to. */
+  grammarSearch: (query: string, limit = 10) =>
+    request<RenshuuGrammarEntry[]>(
+      `/renshuu/grammar/search?query=${encodeURIComponent(query)}&limit=${limit}`,
     ),
 };
 

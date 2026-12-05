@@ -27,6 +27,7 @@ import {
   exportForCondensing,
   getGrammarPoint,
   GrammarPointExistsError,
+  InvalidRenshuuGrammarIdError,
   listGrammarPoints,
   UnknownRuleSlugError,
   updateGrammarPoint,
@@ -93,6 +94,8 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
         + "- `ruleSlug` links it to an analyzer rule (GET /api/grammar/rules; an unknown slug is a 400). A point appears "
         + "in analyze-sentence `matches` and works as an i+1 grammar target only when it is `settled` **and** linked. "
         + "GET /api/grammar/rule-links/suggestions proposes a rule once the point has examples (the learner reviews those).\n"
+        + "- `renshuuGrammarId` links the matching renshuu.org grammar entry: its id, or its page link (only the id is "
+        + "stored). Find it with GET /api/renshuu/grammar/search; leave it out when unsure.\n"
         + "- `examples` / `easyExamples` are `{ jp, en }` pairs; put the pattern's explanation in `summary` (Markdown). "
         + "Constructions, relations and resources can't be set here. `tagId`/`tagName` (a Grammar-channel tag from the "
         + "bookmarks app) are optional; leave them out unless you have a real tag.\n"
@@ -113,7 +116,7 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
           existing: err.existing,
         });
       }
-      if (err instanceof UnknownRuleSlugError) {
+      if (err instanceof UnknownRuleSlugError || err instanceof InvalidRenshuuGrammarIdError) {
         return reply.code(400).send({
           message: err.message,
         });
@@ -171,6 +174,9 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
         + "- `{ \"ruleSlug\": \"te-shimau\" }` links the point to an analyzer rule (see GET /api/grammar/rules); "
         + "`{ \"ruleSlug\": null }` unlinks it. A point shows up in analyze-sentence `matches` only when it is `settled` "
         + "**and** linked.\n"
+        + "- `{ \"renshuuGrammarId\": \"184\" }` links the point to that renshuu.org grammar entry; a link "
+        + "(`https://www.renshuu.org/grammar/184/…`) works too, and only the id is stored. Find the id with GET "
+        + "/api/renshuu/grammar/search. `null` unlinks. The point's `renshuuGrammarUrl` is its Renshuu page.\n"
         + "- `id`, `origin` and `aiLessonId` are fixed. Unknown fields are silently dropped, not rejected, so check the "
         + "returned point to confirm the change. 404 when the point does not exist.",
       params: idParams,
@@ -178,8 +184,18 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
     },
     config: updateGrammarPointDocs,
   }, async (req, reply) => {
-    const updated = await updateGrammarPoint(idOf(req), req.body as UpdateGrammarPointInput);
-    if (!updated) return notFound(reply, "Grammar point");
-    return updated;
+    try {
+      const updated = await updateGrammarPoint(idOf(req), req.body as UpdateGrammarPointInput);
+      if (!updated) return notFound(reply, "Grammar point");
+      return updated;
+    }
+    catch (err) {
+      if (err instanceof InvalidRenshuuGrammarIdError) {
+        return reply.code(400).send({
+          message: err.message,
+        });
+      }
+      throw err;
+    }
   });
 }
