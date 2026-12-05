@@ -3,6 +3,7 @@ import { idOf, notFound } from "@/routes/handlers";
 import {
   condenseApplyDocs,
   condenseExportDocs,
+  createGrammarPointDocs,
   getGrammarPointDocs,
   listGrammarPointsDocs,
   updateGrammarPointDocs,
@@ -10,19 +11,24 @@ import {
 import { idParams } from "@/routes/schemas/params";
 import type {
   ApplyCondenseInput,
+  CreateGrammarPointInput,
   GrammarPointStatus,
   UpdateGrammarPointInput,
 } from "@sentence-bank/types";
 import {
   applyCondenseJsonSchema,
+  createGrammarPointJsonSchema,
   GRAMMAR_POINT_STATUSES,
   updateGrammarPointJsonSchema,
 } from "@sentence-bank/types";
 import {
   applyCondensing,
+  createGrammarPoint,
   exportForCondensing,
   getGrammarPoint,
+  GrammarPointExistsError,
   listGrammarPoints,
+  UnknownRuleSlugError,
   updateGrammarPoint,
 } from "@/services/grammar-points";
 
@@ -47,9 +53,9 @@ const listQuery = {
 /**
  * Routes for the master grammar type, mounted under `/api/grammar-points`.
  *
- * There is no POST or DELETE yet: points are still created through the grammar-note editor and the
- * AI-lesson import, and synced in from there. The two `condense` routes are the export/import halves
- * of the LLM condensing pass.
+ * POST creates a point directly (origin `created`); points also still arrive from the grammar-note
+ * editor and the AI-lesson import, synced in from there. There is no DELETE: `status: dropped`
+ * retires a point. The two `condense` routes are the export/import halves of the LLM condensing pass.
  */
 export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/grammar-points", {
@@ -68,6 +74,52 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
     } = req.query as { status?: GrammarPointStatus;
       q?: string; };
     return listGrammarPoints(status, q);
+  });
+
+  app.post("/api/grammar-points", {
+    schema: {
+      tags: ["grammar-points"],
+      summary: "Create a grammar point",
+      description: "**Write only when the learner asks** for a grammar point to be added. Only `title` is required; "
+        + "send what you know, and it can be filled in later with PATCH.\n\n"
+        + "- **Search first** with GET /api/grammar-points?q=… so you don't add a point the learner already has. A "
+        + "`settled` or `new` point with the same title (case, 〜 and spaces ignored) and the same `nuance` is a 409 "
+        + "that returns it as `existing`; PATCH that one instead. Two usages of one form (は as topic marker, は as "
+        + "contrast) are separate points told apart by `nuance`, so always set `nuance` when the form has several uses.\n"
+        + "- `status` defaults to `settled`: the learner's vetted list, so the point can go into goals "
+        + "(PUT /api/study/goals `grammarPointIds`) and i+1 discovery straight away. Send `\"status\": \"new\"` when you "
+        + "are proposing a point rather than adding one the learner asked for; it then waits for the condensing review "
+        + "and is not presented as the learner's grammar.\n"
+        + "- `ruleSlug` links it to an analyzer rule (GET /api/grammar/rules; an unknown slug is a 400). A point appears "
+        + "in analyze-sentence `matches` and works as an i+1 grammar target only when it is `settled` **and** linked. "
+        + "GET /api/grammar/rule-links/suggestions proposes a rule once the point has examples (the learner reviews those).\n"
+        + "- `examples` / `easyExamples` are `{ jp, en }` pairs; put the pattern's explanation in `summary` (Markdown). "
+        + "Constructions, relations and resources can't be set here. `tagId`/`tagName` (a Grammar-channel tag from the "
+        + "bookmarks app) are optional; leave them out unless you have a real tag.\n"
+        + "- The new point has `origin: created` and shows on the learner's /grammar page. Unknown fields are dropped "
+        + "silently, so check the returned point.",
+      body: createGrammarPointJsonSchema,
+    },
+    config: createGrammarPointDocs,
+  }, async (req, reply) => {
+    try {
+      const created = await createGrammarPoint(req.body as CreateGrammarPointInput);
+      return reply.code(201).send(created);
+    }
+    catch (err) {
+      if (err instanceof GrammarPointExistsError) {
+        return reply.code(409).send({
+          message: err.message,
+          existing: err.existing,
+        });
+      }
+      if (err instanceof UnknownRuleSlugError) {
+        return reply.code(400).send({
+          message: err.message,
+        });
+      }
+      throw err;
+    }
   });
 
   // Registered before `/:id` reads clearly; find-my-way matches static segments first either way.

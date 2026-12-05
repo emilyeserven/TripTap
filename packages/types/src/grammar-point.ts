@@ -26,8 +26,12 @@ import { grammarExampleSchema } from "./ai-lesson.js";
 import { constructionSchema, relationSchema, resourceSchema } from "./grammar-note.js";
 import { objectJsonSchema } from "./json-schema.js";
 
-/** Which store a point was copied from. */
-export const GRAMMAR_POINT_ORIGINS = ["note", "ai_lesson"] as const;
+/**
+ * Where a point came from: copied from a grammar note (`note`) or an AI-lesson pattern
+ * (`ai_lesson`), or created directly as a grammar point with `POST /api/grammar-points` (`created`),
+ * which has no row in either old table behind it.
+ */
+export const GRAMMAR_POINT_ORIGINS = ["note", "ai_lesson", "created"] as const;
 export type GrammarPointOrigin = (typeof GRAMMAR_POINT_ORIGINS)[number];
 
 /**
@@ -101,6 +105,30 @@ export const updateGrammarPointSchema = z.object({
 
 /** JSON Schema (draft-07) for the PATCH body, used verbatim as the route body. */
 export const updateGrammarPointJsonSchema = objectJsonSchema(updateGrammarPointSchema);
+
+/**
+ * POST body for a grammar point created directly (origin `created`). Only `title` is required.
+ * `status` defaults to `settled` (the learner asked for it); `new` files it for the condensing review
+ * instead. `merged`/`dropped` make no sense for a point that doesn't exist yet.
+ *
+ * `constructions`, `relations` and `resources` are left out: they carry client-generated ids and
+ * bookmark references, and the plain point view (`GrammarPointView`) doesn't show them, so a point
+ * made here would hold data nobody sees.
+ */
+export const createGrammarPointSchema = updateGrammarPointSchema.omit({
+  constructions: true,
+  relations: true,
+  resources: true,
+}).required({
+  title: true,
+}).extend({
+  status: z.enum(["settled", "new"]).optional(),
+});
+
+/** JSON Schema (draft-07) for the POST body, used verbatim as the route body. */
+export const createGrammarPointJsonSchema = objectJsonSchema(createGrammarPointSchema);
+
+export type CreateGrammarPointInput = z.infer<typeof createGrammarPointSchema>;
 
 /** See `CreateGrammarNoteInput` for why the three list fields are overridden rather than inferred. */
 export type UpdateGrammarPointInput = Omit<
@@ -354,4 +382,23 @@ export function grammarPointMatches(point: GrammarPoint, q: string): boolean {
     ...point.constructions.flatMap(c => [c.pattern, c.meaning ?? ""]),
   ].join("\u0000"));
   return words.every(word => haystack.includes(word));
+}
+
+/**
+ * The live point (`settled` or `new`) a new one would duplicate: same title (ignoring case, 〜 and
+ * spaces) and same nuance (ignoring case and surrounding spaces; no nuance matches only no nuance).
+ * Two usages of one form, like は as topic and は as contrast, differ by nuance, so they don't clash.
+ * Backs the 409 on `POST /api/grammar-points`.
+ */
+export function findDuplicateGrammarPoint<P extends Pick<GrammarPoint, "title" | "nuance" | "status">>(
+  points: readonly P[],
+  candidate: { title: string;
+    nuance?: string | null; },
+): P | undefined {
+  const title = grammarSearchText(candidate.title);
+  const nuance = (candidate.nuance ?? "").trim().toLowerCase();
+  return points.find(p =>
+    (p.status === "settled" || p.status === "new")
+    && grammarSearchText(p.title) === title
+    && (p.nuance ?? "").trim().toLowerCase() === nuance);
 }

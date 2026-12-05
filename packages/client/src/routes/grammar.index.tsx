@@ -49,15 +49,15 @@ function GrammarNotesPage() {
     });
   }, [notes, search]);
 
-  // Settled points with no note behind them: AI-lesson grammar the condensing pass kept. They list
-  // alongside the notes, so the page shows the whole curated set from the master grammar table.
+  // Settled points with no note behind them: AI-lesson grammar the condensing pass kept, and points
+  // created through POST /api/grammar-points. They list alongside the notes, so the page shows the whole curated set from the master grammar table.
   const {
     data: settledPoints,
   } = useGrammarPoints("settled");
   const keptPoints = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (settledPoints ?? []).filter(p =>
-      p.origin === "ai_lesson"
+      p.origin !== "note"
       && (!q || usageLabel(p).toLowerCase().includes(q) || (p.summary ?? "").toLowerCase().includes(q)));
   }, [settledPoints, search]);
 

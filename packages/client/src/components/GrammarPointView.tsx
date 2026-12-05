@@ -6,9 +6,9 @@ import { Markdown } from "@/components/Markdown";
 import { Badge } from "@/components/ui/badge";
 
 /**
- * Read-only view of a grammar point that has no grammar note behind it (kept from an AI lesson).
- * Deliberately plain next to `GrammarNoteView`: such a point has no constructions, relations or
- * resources yet — just what the lesson said, plus any examples merged into it.
+ * Read-only view of a grammar point that has no grammar note behind it (kept from an AI lesson, or
+ * created through the API). Deliberately plain next to `GrammarNoteView`: such a point has no
+ * constructions, relations or resources, just its summary and examples.
  */
 export function GrammarPointView({
   point,
@@ -19,7 +19,7 @@ export function GrammarPointView({
         <h2 className="text-2xl font-semibold">{point.title}</h2>
         {point.nuance ? <p className="text-muted-foreground">{point.nuance}</p> : null}
         <p className="flex flex-wrap items-center gap-2 pt-1">
-          <Badge variant="secondary">From an AI lesson</Badge>
+          {point.origin === "ai_lesson" ? <Badge variant="secondary">From an AI lesson</Badge> : null}
           {point.tagName ? <Badge variant="outline">{point.tagName}</Badge> : null}
         </p>
       </div>

@@ -2,6 +2,8 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 import {
   type ApplyCondenseResult,
   type CondenseDecision,
+  type CreateGrammarPointInput,
+  findDuplicateGrammarPoint,
   type GrammarCondenseExport,
   type GrammarPoint,
   type GrammarPointStatus,
@@ -10,6 +12,7 @@ import {
   type UpdateGrammarPointInput,
 } from "@sentence-bank/types";
 import { db } from "@/db";
+import { RULES } from "@/services/grammar-analysis/rules";
 import { aiLessons, grammarPoints, type GrammarPointRow } from "@/db/schema";
 import { toIso } from "@/services/rows";
 
@@ -121,6 +124,54 @@ export async function getGrammarPoint(id: string): Promise<GrammarPoint | null> 
   await syncGrammarPoints();
   const [row] = await db.select().from(grammarPoints).where(eq(grammarPoints.id, id));
   return row ? toGrammarPoint(row) : null;
+}
+
+/** `POST /api/grammar-points` would duplicate this live point (same title and nuance). */
+export class GrammarPointExistsError extends Error {
+  constructor(readonly existing: GrammarPoint) {
+    super("A grammar point with this title and nuance already exists");
+    this.name = "GrammarPointExistsError";
+  }
+}
+
+/** The `ruleSlug` names no analyzer rule. */
+export class UnknownRuleSlugError extends Error {
+  constructor(readonly ruleSlug: string) {
+    super(`Unknown ruleSlug \`${ruleSlug}\`: see GET /api/grammar/rules`);
+    this.name = "UnknownRuleSlugError";
+  }
+}
+
+/**
+ * Create a grammar point directly (origin `created`), with no grammar note or AI-lesson pattern
+ * behind it, so {@link syncGrammarPoints} never touches it. `status` defaults to `settled`.
+ *
+ * Throws {@link GrammarPointExistsError} when a `settled` or `new` point already has the same title
+ * and nuance (see `findDuplicateGrammarPoint`), and {@link UnknownRuleSlugError} for a `ruleSlug` no
+ * analyzer rule has.
+ */
+export async function createGrammarPoint(input: CreateGrammarPointInput): Promise<GrammarPoint> {
+  if (input.ruleSlug && !RULES.some(rule => rule.slug === input.ruleSlug)) {
+    throw new UnknownRuleSlugError(input.ruleSlug);
+  }
+  await syncGrammarPoints();
+  const live = await db
+    .select()
+    .from(grammarPoints)
+    .where(inArray(grammarPoints.status, ["settled", "new"]));
+  const duplicate = findDuplicateGrammarPoint(live, input);
+  if (duplicate) throw new GrammarPointExistsError(toGrammarPoint(duplicate));
+
+  const [row] = await db
+    .insert(grammarPoints)
+    .values({
+      ...input,
+      title: input.title.trim(),
+      origin: "created",
+      status: input.status ?? "settled",
+    })
+    .returning();
+  return toGrammarPoint(row);
 }
 
 /** Patch one grammar point; null when the id doesn't exist. */
