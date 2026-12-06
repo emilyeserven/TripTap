@@ -138,6 +138,23 @@ POSTGRES_HOST_PORT=5433
 GATEWAY_HOST_PORT=3000
 ```
 
+## Agent skill (calling the API from an LLM agent)
+
+[`skills/triptap-api`](skills/triptap-api/SKILL.md) is an [Agent Skill](https://agentskills.io) that
+teaches an LLM agent how to use TripTap's API: connecting, the ground rules, and the main workflows
+(planning the study day, exercises, reading progress, i+1 discovery and feedback, grammar, goals, the
+Renshuu vocab queue). Install it into another agent with the
+[skills CLI](https://github.com/vercel-labs/skills):
+
+```
+npx skills add emilyeserven/TripTap --skill triptap-api
+```
+
+or copy the `skills/triptap-api` folder into the agent's skills directory (e.g. `~/.claude/skills/`).
+The agent then needs `TRIPTAP_BASE` set to the deployed base URL (e.g. `http://<host>:3000`) and access to
+the Tailnet. `references/endpoints.md` is generated from the OpenAPI document; a middleware test fails when
+it drifts, and `pnpm --filter=@sentence-bank/middleware skill:endpoints` regenerates it.
+
 ## Releases
 
 Versioning and `CHANGELOG.md` are automated by

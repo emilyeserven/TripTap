@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "dotenv -e .env -- tsx src/db/migrate.ts",
-    "studio": "dotenv -e .env -- drizzle-kit studio"
+    "studio": "dotenv -e .env -- drizzle-kit studio",
+    "skill:endpoints": "UPDATE_SKILL_ENDPOINTS=1 LOG_LEVEL=silent node --test --import tsx src/tests/agent-skill.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1089.0",
