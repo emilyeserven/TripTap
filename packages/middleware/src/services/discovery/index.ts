@@ -205,7 +205,11 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       const key = normalizeText(candidate.text);
       if (!key || key.length > ANALYZE_SENTENCE_MAX_LENGTH || seen.has(key)) continue;
       seen.add(key);
-      unique.push(candidate);
+      // The pool it came from is the source, whatever the fetcher stamped on it.
+      unique.push({
+        ...candidate,
+        source,
+      });
     }
   }
 
@@ -229,6 +233,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
     const assessment = assessCandidate(analysis, resolved.target, profile, isBaseline);
     if (!assessment || assessment.plusN > maxUnknown) continue;
     const sentence: DiscoverySentence = {
+      source: candidate.source,
       ref: candidate.ref,
       text: analysis.sentence,
       reading: candidate.reading,

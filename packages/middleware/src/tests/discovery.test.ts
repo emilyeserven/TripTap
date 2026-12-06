@@ -202,6 +202,7 @@ describe("i+1 discovery: what is new in a sentence", () => {
 
 function found(text: string, score: number, plusN = 1, simple = false): DiscoverySentence {
   return {
+    source: "bank",
     ref: {
       source: "bank",
       id: text,
@@ -459,6 +460,25 @@ describe("i+1 discovery: the whole call", () => {
       "renshuu": 3,
       "ai-lesson": 0,
     });
+  });
+
+  it("names the provider of every sentence", async () => {
+    const result = await discoverIPlusOne({
+      target: "te-shimau",
+      quota: "renshuu:1",
+    }, deps());
+    assert.deepEqual(result.sentences.map(s => s.source), ["renshuu"]);
+
+    const fallback = await discoverIPlusOne({
+      target: "te-shimau",
+      quota: "bank:1",
+    }, deps({
+      pools: {
+        ...deps().pools,
+        "ai-lesson": pool("宿題を忘れてしまった"),
+      },
+    }));
+    assert.deepEqual(fallback.sentences.map(s => [s.source, s.fallback]), [["ai-lesson", true]]);
   });
 
   it("is strict i+1 with maxUnknown=1, and an override can make it pass", async () => {

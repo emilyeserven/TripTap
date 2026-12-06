@@ -194,6 +194,8 @@ export interface NewPart {
 }
 
 export interface DiscoverySentence {
+  /** Which provider supplied the sentence: the quota source it counts toward, or `ai-lesson` for a fallback. */
+  source: DiscoverySource;
   ref: SentenceRef;
   /** NFKC-normalized text; every span indexes into this. */
   text: string;

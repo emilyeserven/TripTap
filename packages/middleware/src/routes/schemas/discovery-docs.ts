@@ -31,6 +31,9 @@ const newPart = obj("One part of the sentence the learner doesn't know yet.", {
 });
 
 const sentence = obj("One discovered sentence.", {
+  source: str("Which provider supplied it: `renshuu`, `tatoeba`, `bank` (the learner's sentence bank), or "
+    + "`ai-lesson` for a fallback. It's the `quota` source the sentence counts toward, so use it to check the quota "
+    + "was met and to attribute the sentence."),
   ref: obj("Where the sentence lives: `{ source: \"renshuu\" | \"tatoeba\", externalId }` or "
     + "`{ source: \"bank\" | \"ai-lesson\", id }` (bank ids are TripTap sentence ids).", {
     source: str("`renshuu`, `tatoeba`, `bank` or `ai-lesson`."),
