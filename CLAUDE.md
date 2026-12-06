@@ -84,6 +84,11 @@ Multi-table or external-proxy features use a service **directory** instead of a 
 | Bookmarks | *(pickers/cards in forms + settings)* | `bookmarks.ts` → `services/bookmarks/`; `bookmark-reading.ts` → `services/bookmarks/reading.ts` | Proxy to the external bookmarks app for tag/taxonomy terms (see below). The reading-state proxy (`GET /api/bookmarks/:id/reading`, `PATCH …/sections[/:sectionId]`, `PUT …/progress/:property`, `PUT …/choices/:property`) wraps the bookmarks app's single-value writes; properties go by id or slug (`content-status`), every write returns the refreshed reading state, and an upstream 4xx keeps its status and message. Never use the upstream whole-bookmark PATCH for these: it replaces every value of a type. |
 | Themes | `themes.tsx` (manager, linked from the Sentences page) | `themes.ts` | **TripTap's own tag list for what an item is about** (travel, work, food…) — the second tag dimension. Channels (`SentenceTermRef`) keep coming from the bookmarks app; themes live here in a flat `themes` table, referenced by id from a jsonb `theme_ids` array with no FK (the culture-topics precedent), so deleting a theme just stops it rendering. Currently on `sentences` (all kinds): `ThemePicker` in `SentenceForm`/`MySentenceForm` (inline create), `ThemeBadges` on the cards, and a Theme filter on the bank view. `resolveThemes` in `types/src/theme.ts` drops ids whose theme is gone. |
 
+**Agent skill:** `skills/triptap-api/` is the installable skill outside agents use to call this API. When a
+route an agent would use changes (a new workflow, a new rule in a route `description`), update its
+`SKILL.md` by hand; its `references/endpoints.md` route index is generated
+(`pnpm --filter=@sentence-bank/middleware skill:endpoints`) and `agent-skill.test.ts` fails when it drifts.
+
 Root layout is `routes/__root.tsx`. The home page (`routes/index.tsx`, `/`) is **Today**. The exhaustive tile index of every destination is `routes/all.tsx` (`/all`,
 "All pages"), linked from the sidebar footer. The Swagger UI at
 `/docs` (built in `app.ts`) is the fastest way to see the full live API surface and its tags.
