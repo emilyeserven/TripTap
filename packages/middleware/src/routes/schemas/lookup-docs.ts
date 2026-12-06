@@ -276,7 +276,6 @@ export const renshuuGrammarSearchDocs = {
       titleJapanese: nullableStr("Japanese title, e.g. さえ～ば."),
       titleEnglish: nullableStr("English title."),
       meaning: nullableStr("Short English meaning, when Renshuu gives one."),
-      jlpt: nullableStr("Renshuu's JLPT tag for the entry (`N5`…`N1`), when its answer carries one, else null."),
       url: str("The entry's page on renshuu.org."),
     })),
     400: validationError,

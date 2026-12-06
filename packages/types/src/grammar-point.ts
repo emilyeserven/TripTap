@@ -19,13 +19,11 @@ import type {
   GrammarRelation,
   GrammarResourceRef,
 } from "./index.js";
-import type { JlptLevel } from "./jlpt.js";
 
 import { z } from "zod";
 
 import { grammarExampleSchema } from "./ai-lesson.js";
 import { constructionSchema, relationSchema, resourceSchema } from "./grammar-note.js";
-import { JLPT_LEVELS } from "./jlpt.js";
 import { objectJsonSchema } from "./json-schema.js";
 
 /**
@@ -76,11 +74,6 @@ export interface GrammarPoint {
   renshuuGrammarId: string | null;
   /** The renshuu.org page for {@link renshuuGrammarId} (derived on read), else null. */
   renshuuGrammarUrl: string | null;
-  /**
-   * JLPT level, as Renshuu tags the linked entry: filled from Renshuu when `renshuuGrammarId` is set
-   * (if Renshuu sends one), or set by hand. Null when unknown.
-   */
-  jlpt: JlptLevel | null;
   /** The sentence analyzer's rule slug for this point, when a rule covers it; else null. */
   ruleSlug: string | null;
   origin: GrammarPointOrigin;
@@ -108,8 +101,6 @@ export const updateGrammarPointSchema = z.object({
   tagName: z.string().min(1).nullable(),
   // A bare id or a renshuu.org grammar link; the service stores just the id (`parseRenshuuGrammarId`).
   renshuuGrammarId: z.string().min(1).nullable(),
-  // Set by hand; otherwise filled from the linked Renshuu entry when Renshuu sends a level.
-  jlpt: z.enum(JLPT_LEVELS).nullable(),
   ruleSlug: z.string().min(1).nullable(),
   // "merged" is reachable only through the condensing pass, which also sets `mergedIntoId`.
   status: z.enum(["settled", "new", "dropped"]),

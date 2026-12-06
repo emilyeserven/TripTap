@@ -26,7 +26,6 @@ import {
   DEFAULT_SIMPLE_MODE,
   isBaselineGrammar,
   KNOWN_THRESHOLD,
-  parseJlptLevel,
   parseQuota,
   parseSimpleGrammar,
 } from "@sentence-bank/types";
@@ -172,8 +171,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   const isBaseline = (reading: GrammarReading) => isBaselineGrammar(baseline, {
     slug: reading.slug,
     grammarPointId: reading.grammarPointId,
-    // The point's own level (Renshuu's tag, or set by hand) wins over the rule's fallback level.
-    level: parseJlptLevel(reading.jlpt) ?? RULE_JLPT[reading.slug] ?? null,
+    level: RULE_JLPT[reading.slug] ?? null,
   });
 
   let override = null;

@@ -1,10 +1,8 @@
 import type { JlptLevel } from "@sentence-bank/types";
 
 /**
- * The **fallback** JLPT level of each analyzer rule, for i+1 discovery's "simple grammar" baseline
+ * The JLPT level of each analyzer rule, for i+1 discovery's "simple grammar" baseline
  * (`simpleGrammar`, default N5): grammar at or below the baseline doesn't make a sentence less simple.
- * A grammar point's own `jlpt` (Renshuu's tag for its linked entry, or set by hand) always wins; this
- * table only covers points with none.
  *
  * There is no official JLPT grammar list, so levels follow the common study lists. The N5 entries
  * match JLPT Sensei's N5 list (https://jlptsensei.com/jlpt-n5-grammar-list/); the rest are the usual

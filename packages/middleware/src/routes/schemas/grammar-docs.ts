@@ -154,7 +154,6 @@ const grammarPoint = obj("A grammar point.", {
   tagName: nullableStr("That tag's name."),
   renshuuGrammarId: nullableStr("The matching renshuu.org grammar id, once known."),
   renshuuGrammarUrl: nullableStr("That entry's page on renshuu.org (link the learner here), else null."),
-  jlpt: nullableStr("JLPT level (`N5`…`N1`) as Renshuu tags the linked entry, or as set by hand; null when unknown."),
   ruleSlug: nullableStr("The analyzer rule it is linked to; null when unlinked."),
   origin: str("`note` (copied from a learner-written grammar note), `ai_lesson`, or `created` (made with POST "
     + "/api/grammar-points)."),
@@ -247,15 +246,5 @@ export const condenseApplyDocs: DocResponsesConfig = {
       })),
     }),
     400: validationError,
-  },
-};
-
-export const refreshRenshuuJlptDocs: DocResponsesConfig = {
-  docResponses: {
-    200: obj("What the refresh did.", {
-      checked: int("Linked entries Renshuu answered about (each is only ever asked once)."),
-      filled: int("Of those, the ones Renshuu gave a JLPT level for."),
-      remaining: int("Linked entries not checked yet (more than one batch, or Renshuu was unreachable)."),
-    }),
   },
 };

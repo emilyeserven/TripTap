@@ -31,7 +31,6 @@ export const defaultVettedGrammarLookup: VettedGrammarLookup = async () => {
     slug: grammarPoints.ruleSlug,
     title: grammarPoints.title,
     renshuuGrammarId: grammarPoints.renshuuGrammarId,
-    jlpt: grammarPoints.jlpt,
   })
     .from(grammarPoints)
     .where(and(eq(grammarPoints.status, "settled"), isNotNull(grammarPoints.ruleSlug)));

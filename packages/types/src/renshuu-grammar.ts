@@ -8,10 +8,6 @@
  * so {@link readRenshuuGrammarSearch} reads it defensively, like `readRenshuuWordSearch`.
  */
 
-import type { JlptLevel } from "./jlpt.js";
-
-import { parseJlptLevel } from "./jlpt.js";
-
 /** The public page for one Renshuu grammar entry. Renshuu adds a title slug, but the id alone works. */
 export function renshuuGrammarUrl(id: string): string {
   return `https://www.renshuu.org/grammar/${encodeURIComponent(id)}/`;
@@ -50,8 +46,6 @@ export interface RenshuuGrammarEntry {
   titleEnglish: string | null;
   /** A short English meaning, when Renshuu gives one. */
   meaning: string | null;
-  /** Renshuu's JLPT tag for the entry, when the answer carries one (see {@link readRenshuuJlpt}). */
-  jlpt: JlptLevel | null;
   /** The entry's page on renshuu.org. */
   url: string;
 }
@@ -80,41 +74,8 @@ function readEntry(raw: Record<string, unknown>): RenshuuGrammarEntry | null {
     titleJapanese: textOf(raw.title_japanese),
     titleEnglish: textOf(raw.title_english),
     meaning: textOf(raw.meaning),
-    jlpt: readRenshuuJlpt(raw),
     url: renshuuGrammarUrl(id),
   };
-}
-
-/**
- * Renshuu's JLPT tag on a grammar entry. Renshuu filters its grammar dictionary by JLPT level, but no
- * documentation says which field the API puts it in, so the likely ones are tried in turn: `jlpt`,
- * `jlpt_level`, `level`, then a `tags`/`markers` list holding one level. Null when none reads as
- * exactly one level.
- */
-export function readRenshuuJlpt(raw: Record<string, unknown>): JlptLevel | null {
-  for (const key of ["jlpt", "jlpt_level", "level"]) {
-    const level = parseJlptLevel(raw[key]);
-    if (level) return level;
-  }
-  for (const key of ["tags", "markers"]) {
-    const list = raw[key];
-    if (!Array.isArray(list)) continue;
-    const levels = [...new Set(list.map(tag => parseJlptLevel(isRecord(tag) ? tag.name ?? tag.title : tag))
-      .filter((level): level is JlptLevel => level !== null))];
-    if (levels.length === 1) return levels[0];
-  }
-  return null;
-}
-
-/**
- * Read a `GET /v1/grammar/{id}` body: the entry itself, or the entry under `grammar` (an object, or a
- * one-item list). Null when no entry with a numeric id is there.
- */
-export function readRenshuuGrammarEntry(body: unknown): RenshuuGrammarEntry | null {
-  if (!isRecord(body)) return null;
-  const nested = Array.isArray(body.grammar) ? body.grammar[0] : body.grammar;
-  if (isRecord(nested)) return readEntry(nested);
-  return readEntry(body);
 }
 
 /**

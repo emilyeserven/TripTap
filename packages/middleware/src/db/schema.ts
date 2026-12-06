@@ -20,7 +20,6 @@ import type {
   GrammarPointStatus,
   GrammarRelation,
   GrammarResourceRef,
-  JlptLevel,
   KanjiStatus,
   LessonListeningNote,
   LessonWordNote,
@@ -739,12 +738,6 @@ export const grammarPoints = pgTable("grammar_points", {
   tagName: text("tag_name"),
   // The matching grammar entry on renshuu.org, stored so it never has to be looked up again.
   renshuuGrammarId: text("renshuu_grammar_id"),
-  // JLPT level as Renshuu tags the linked entry (filled when the link is set, if Renshuu sends one),
-  // or set by hand. Null when unknown; i+1 discovery then falls back to the analyzer rule's level.
-  jlpt: text("jlpt").$type<JlptLevel>(),
-  // The Renshuu entry whose JLPT tag was last read (even when it had none), so the same entry is
-  // never looked up twice. A new `renshuu_grammar_id` that differs from it gets looked up once.
-  jlptRenshuuId: text("jlpt_renshuu_id"),
   // The sentence analyzer's rule for this point, when one exists — the join between "the analyzer
   // matched rule X" and the learner's write-up of it. Null for points no rule covers.
   ruleSlug: text("rule_slug"),
