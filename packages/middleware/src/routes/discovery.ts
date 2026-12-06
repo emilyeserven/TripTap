@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { IPlusOneQuery } from "@sentence-bank/types";
 
-import { MAX_MAX_UNKNOWN } from "@sentence-bank/types";
+import { MAX_MAX_UNKNOWN, SIMPLE_MAX_CHARS, SIMPLE_MODES } from "@sentence-bank/types";
 import { iPlusOneDocs } from "@/routes/schemas/discovery-docs";
 import { DiscoveryError, discoverIPlusOne } from "@/services/discovery";
 import { TokenizerUnavailable } from "@/services/grammar-analysis";
@@ -48,6 +48,16 @@ const querySchema = {
         + "{\"<point id>\":0.2}}`. Values 0–1; 0.7 and up counts as known. Use it when the learner tells you "
         + "they know (or don't know) something TripTap can't see. Nothing is saved.",
     },
+    simple: {
+      type: "string",
+      enum: [...SIMPLE_MODES],
+      description: "What to do with **overly simple** sentences (each sentence's `simple` flag): `include` (default, "
+        + "keep them), `limit-one` (at most one in the whole response) or `exclude` (none). A sentence is overly "
+        + `simple when it is ${SIMPLE_MAX_CHARS} characters or shorter (punctuation and spaces not counted), or when `
+        + "besides the target it has at most one other content word and no other grammar point, i.e. too little "
+        + "context to learn the target from. Use `limit-one` or `exclude` when the learner asks for richer "
+        + "examples. Left-out sentences are replaced by the next best, and counted in `simpleSkipped`.",
+    },
   },
   additionalProperties: false,
 } as const;
@@ -71,6 +81,9 @@ const DESCRIPTION = [
   "- `grammar` carries the analyzer's matches for each sentence, so you needn't call analyze-sentence again. "
   + "`unvettedRules` are informational only.",
   "- A Tatoeba sentence's `license` must be shown with it.",
+  "- `simple: true` marks a sentence with too little around the target to learn from (very short, or no other "
+  + "word or grammar to speak of). Pass `simple=limit-one` to keep at most one such sentence, or `simple=exclude` "
+  + "to drop them; `simpleSkipped` says how many were left out, and a quota they leave unmet shows in `shortfall`.",
   "",
   "Writes nothing but TripTap's cache of Renshuu lookups. **400**: bad `quota` or `profileOverride` (the message says which part). "
   + "**404**/**422**: the grammar target doesn't exist, isn't settled, or isn't linked to an analyzer rule. "

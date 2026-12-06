@@ -13,9 +13,10 @@ import type {
   DiscoverySource,
   NewPart,
   SentenceRef,
+  SimpleMode,
 } from "@sentence-bank/types";
 
-import { KNOWN_THRESHOLD } from "@sentence-bank/types";
+import { isOverlySimple, KNOWN_THRESHOLD } from "@sentence-bank/types";
 
 /** What TripTap knows about one word, keyed by dictionary form. */
 export interface VocabMastery {
@@ -177,6 +178,8 @@ export interface Assessment {
   newParts: NewPart[];
   plusN: number;
   coverage: number;
+  /** Too little sentence around the target to learn from (`isOverlySimple`). */
+  simple: boolean;
 }
 
 /**
@@ -235,6 +238,7 @@ export function assessCandidate(
     if (located.covered.has(i) || !isContentToken(token)) return;
     const lemma = lemmaOf(token);
     if (lemma === (target.kind === "vocab" ? target.lemma : null) || seenLemmas.has(lemma)) return;
+    // Every other word is context, known, unknown or ignored alike.
     seenLemmas.add(lemma);
     const entry = vocabMastery(lemma, profile);
     if (!entry) return;
@@ -285,6 +289,11 @@ export function assessCandidate(
     newParts,
     plusN: newParts.length,
     coverage: counted === 0 ? 1 : round(known / counted),
+    simple: isOverlySimple({
+      text: sentence,
+      contextWords: seenLemmas.size,
+      otherGrammar: seenPoints.size,
+    }),
   };
 }
 
@@ -308,21 +317,50 @@ export function scoreCandidate(assessment: Assessment, text: string): number {
 const byScore = (a: DiscoverySentence, b: DiscoverySentence) =>
   b.score - a.score || a.plusN - b.plusN || a.text.localeCompare(b.text);
 
+const SIMPLE_LIMIT: Record<SimpleMode, number> = {
+  "include": Infinity,
+  "limit-one": 1,
+  "exclude": 0,
+};
+
 /**
  * Take the best `quota[source]` sentences from each source, then fill any gap from the AI-lesson
  * fallback pool. A quota that can't be met is reported, never met by relaxing `maxUnknown`.
+ *
+ * `simple` caps overly simple sentences across the whole response: with `limit-one` the first one
+ * reached is kept (sources in quota order, each best first, the fallback last) and later ones are
+ * passed over for the next sentence in line. `simpleSkipped` counts the ones passed over.
  */
 export function fillQuotas(
   passing: Map<DiscoverySource, DiscoverySentence[]>,
   quota: DiscoveryQuota,
   failures = new Map<DiscoverySource, DiscoveryShortfall["reason"]>(),
+  simple: SimpleMode = "include",
 ): { sentences: DiscoverySentence[];
-  shortfall: DiscoveryShortfall[]; } {
+  shortfall: DiscoveryShortfall[];
+  simpleSkipped: number; } {
+  let simpleLeft = SIMPLE_LIMIT[simple];
+  let simpleSkipped = 0;
+  const take = (pool: DiscoverySentence[], wanted: number): DiscoverySentence[] => {
+    const taken: DiscoverySentence[] = [];
+    for (const sentence of [...pool].sort(byScore)) {
+      if (taken.length >= wanted) break;
+      if (sentence.simple) {
+        if (simpleLeft <= 0) {
+          simpleSkipped++;
+          continue;
+        }
+        simpleLeft--;
+      }
+      taken.push(sentence);
+    }
+    return taken;
+  };
+
   const chosen: DiscoverySentence[] = [];
   const shortfall: DiscoveryShortfall[] = [];
   for (const [source, wanted] of Object.entries(quota) as [DiscoverySource, number][]) {
-    const pool = [...(passing.get(source) ?? [])].sort(byScore);
-    const taken = pool.slice(0, wanted);
+    const taken = take(passing.get(source) ?? [], wanted);
     chosen.push(...taken);
     if (taken.length < wanted) {
       shortfall.push({
@@ -334,12 +372,13 @@ export function fillQuotas(
     }
   }
   const missing = shortfall.reduce((n, s) => n + s.wanted - s.got, 0);
-  const fallback = [...(passing.get("ai-lesson") ?? [])].sort(byScore).slice(0, missing);
+  const fallback = take(passing.get("ai-lesson") ?? [], missing);
   return {
     sentences: [...chosen.sort(byScore), ...fallback.map(s => ({
       ...s,
       fallback: true,
     }))],
     shortfall,
+    simpleSkipped,
   };
 }

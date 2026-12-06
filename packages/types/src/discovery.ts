@@ -33,6 +33,40 @@ export const KNOWN_THRESHOLD = 0.7;
 
 export type DiscoveryTargetKind = "vocab" | "grammar";
 
+/**
+ * What to do with overly simple sentences (see {@link isOverlySimple}): keep them (`include`, the
+ * default), keep at most one in the whole response (`limit-one`), or leave them all out (`exclude`).
+ */
+export const SIMPLE_MODES = ["include", "limit-one", "exclude"] as const;
+export type SimpleMode = (typeof SIMPLE_MODES)[number];
+export const DEFAULT_SIMPLE_MODE: SimpleMode = "include";
+
+/** Below this many characters (punctuation and spaces not counted) a sentence is overly simple. */
+export const SIMPLE_MAX_CHARS = 7;
+/** At most this many content words besides the target, and no other grammar point, is overly simple. */
+export const SIMPLE_MAX_CONTEXT_WORDS = 1;
+
+export interface SimplicityFacts {
+  text: string;
+  /** Distinct content words (by dictionary form) other than the target. */
+  contextWords: number;
+  /** Distinct vetted grammar points found in the sentence other than the target. */
+  otherGrammar: number;
+}
+
+/**
+ * An **overly simple** sentence gives the target almost no context to learn it from: it is at most
+ * {@link SIMPLE_MAX_CHARS} characters long (punctuation and spaces not counted; パンを食べる。), or
+ * besides the target it has at most {@link SIMPLE_MAX_CONTEXT_WORDS} other content word and no other
+ * grammar point (忘れてしまった for 〜てしまう). Known or unknown doesn't matter: this is about how much
+ * sentence there is, not how hard it is.
+ */
+export function isOverlySimple(facts: SimplicityFacts): boolean {
+  const length = facts.text.replace(/[\p{P}\p{S}\s]/gu, "").length;
+  if (length <= SIMPLE_MAX_CHARS) return true;
+  return facts.contextWords <= SIMPLE_MAX_CONTEXT_WORDS && facts.otherGrammar === 0;
+}
+
 export interface IPlusOneQuery {
   /** A word (食べる), or a grammar point id, rule slug (`te-shimau`) or title (〜てしまう). */
   target: string;
@@ -49,6 +83,8 @@ export interface IPlusOneQuery {
    * Values are 0–1; they replace whatever TripTap derived for those units, for this call only.
    */
   profileOverride?: string;
+  /** Overly simple sentences: `include` (default), `limit-one` or `exclude`. See {@link isOverlySimple}. */
+  simple?: SimpleMode;
 }
 
 /** Where a sentence lives, so it can be linked back to or given feedback on. */
@@ -97,6 +133,8 @@ export interface DiscoverySentence {
   coverage: number;
   /** Ranking score, higher first. Only meaningful within one response. */
   score: number;
+  /** The sentence is overly simple (see {@link isOverlySimple}). */
+  simple: boolean;
   /** Vetted grammar found in the sentence (the analyzer's matches), so it needn't be analyzed again. */
   grammar: GrammarMatch[];
   /** Rules that fired on grammar the learner hasn't vetted yet. Informational: never counted as new parts. */
@@ -125,6 +163,10 @@ export interface DiscoverySet {
     search: string;
   };
   maxUnknown: number;
+  /** How overly simple sentences were treated. */
+  simple: SimpleMode;
+  /** Passing sentences left out for being overly simple (0 with `simple=include`). */
+  simpleSkipped: number;
   sentences: DiscoverySentence[];
   shortfall: DiscoveryShortfall[];
   /** How many candidates each source returned before filtering. */

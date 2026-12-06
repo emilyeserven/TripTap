@@ -47,6 +47,9 @@ const sentence = obj("One discovered sentence.", {
   plusN: int("`newParts.length`: 1 = i+1, 2 = i+2."),
   coverage: num("Share of the sentence's content words already known, 0–1."),
   score: num("Ranking score, higher first; only meaningful within one response."),
+  simple: bool("True when the sentence is overly simple: 7 characters or shorter (punctuation and spaces not "
+    + "counted), or at most one content word besides the target and no other grammar point. The `simple` query "
+    + "parameter limits or drops these."),
   grammar: arr(
     "Vetted grammar found in the sentence (the analyzer's `matches`; spans index `text`, `tokenRange` "
     + "indexes the analyzer's tokens, which are not included here: call GET /api/grammar/analyze-sentence for them).",
@@ -70,6 +73,9 @@ export const iPlusOneDocs: DocResponsesConfig = {
         search: str("The text the searches ran with. Pass `search` to try another form."),
       }),
       maxUnknown: int("New parts allowed per sentence, the target included."),
+      simple: str("How overly simple sentences were treated: `include`, `limit-one` or `exclude`."),
+      simpleSkipped: int("Sentences that passed the filter but were left out for being overly simple. When a "
+        + "quota falls short because of this, say so."),
       sentences: arr("Best first, then any AI-lesson fallback sentences.", sentence),
       shortfall: arr("Sources that returned fewer sentences than asked. Report these; never pad with "
         + "sentences of your own.", obj("One gap.", {

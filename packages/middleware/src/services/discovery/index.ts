@@ -21,6 +21,7 @@ import {
   ANALYZE_SENTENCE_MAX_LENGTH,
   DEFAULT_DISCOVERY_QUOTA,
   DEFAULT_MAX_UNKNOWN,
+  DEFAULT_SIMPLE_MODE,
   KNOWN_THRESHOLD,
   parseQuota,
 } from "@sentence-bank/types";
@@ -158,6 +159,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   if ("error" in parsedQuota) throw new DiscoveryError(parsedQuota.error, 400);
   const quota = parsedQuota.quota;
   const maxUnknown = query.maxUnknown ?? DEFAULT_MAX_UNKNOWN;
+  const simple = query.simple ?? DEFAULT_SIMPLE_MODE;
 
   let override = null;
   if (query.profileOverride) {
@@ -220,6 +222,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       plusN: assessment.plusN,
       coverage: assessment.coverage,
       score: scoreCandidate(assessment, analysis.sentence),
+      simple: assessment.simple,
       grammar: analysis.matches,
       unvettedRules: [...new Set(analysis.unrecognized.flatMap(u => (u.ruleSlug ? [u.ruleSlug] : [])))],
       license: candidate.license,
@@ -229,8 +232,8 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   }
 
   const {
-    sentences, shortfall,
-  } = fillQuotas(passing, quota, failures);
+    sentences, shortfall, simpleSkipped,
+  } = fillQuotas(passing, quota, failures, simple);
 
   return {
     target: {
@@ -240,6 +243,8 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       search: resolved.search,
     },
     maxUnknown,
+    simple,
+    simpleSkipped,
     sentences,
     shortfall,
     examined,

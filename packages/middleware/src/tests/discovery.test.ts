@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { DiscoverySentence } from "@sentence-bank/types";
+import type { DiscoverySentence, DiscoverySource } from "@sentence-bank/types";
 
-import { parseQuota } from "@sentence-bank/types";
+import { isOverlySimple, parseQuota } from "@sentence-bank/types";
 import { buildApp } from "@/app";
 import { DiscoveryError, discoverIPlusOne, type DiscoverDeps } from "@/services/discovery";
 import { applyOverride, parseProfileOverride } from "@/services/discovery/profile";
@@ -198,7 +198,7 @@ describe("i+1 discovery: what is new in a sentence", () => {
   });
 });
 
-function found(text: string, score: number, plusN = 1): DiscoverySentence {
+function found(text: string, score: number, plusN = 1, simple = false): DiscoverySentence {
   return {
     ref: {
       source: "bank",
@@ -211,12 +211,72 @@ function found(text: string, score: number, plusN = 1): DiscoverySentence {
     plusN,
     coverage: 1,
     score,
+    simple,
     grammar: [],
     unvettedRules: [],
     license: null,
     fallback: false,
   };
 }
+
+describe("i+1 discovery: overly simple sentences", () => {
+  it("is short, or has almost nothing around the target", () => {
+    assert.equal(isOverlySimple({
+      text: "パンを食べる。",
+      contextWords: 1,
+      otherGrammar: 1,
+    }), true, "7 characters or fewer, punctuation not counted");
+    assert.equal(isOverlySimple({
+      text: "昨日の夜にパンを食べた",
+      contextWords: 1,
+      otherGrammar: 0,
+    }), true, "one other word and no other grammar");
+    assert.equal(isOverlySimple({
+      text: "昨日の夜にパンを食べた",
+      contextWords: 2,
+      otherGrammar: 0,
+    }), false);
+    assert.equal(isOverlySimple({
+      text: "昨日の夜にパンを食べた",
+      contextWords: 1,
+      otherGrammar: 1,
+    }), false);
+  });
+
+  it("is judged from the analysis, whatever the learner knows", async () => {
+    const bare = assessCandidate(await analyze("宿題を忘れてしまった"), grammarTarget, profileOf());
+    assert.equal(bare?.simple, false, "宿題 and 忘れる are two words of context");
+    const short = assessCandidate(await analyze("本を読む"), vocabTarget("読む"), profileOf());
+    assert.equal(short?.simple, true);
+    const rich = assessCandidate(await analyze("毎朝、駅の近くの喫茶店で新聞を読む"), vocabTarget("読む"), profileOf());
+    assert.equal(rich?.simple, false);
+  });
+
+  it("keeps at most one with limit-one and none with exclude, filling from the next in line", () => {
+    const passing = new Map<DiscoverySource, DiscoverySentence[]>([
+      ["renshuu", [found("a", 0.9, 1, true), found("b", 0.8, 1, true), found("c", 0.5)]],
+      ["tatoeba", [found("d", 0.95, 1, true), found("e", 0.4)]],
+      ["ai-lesson", [found("f", 0.3, 1, true)]],
+    ]);
+    const quota = {
+      renshuu: 2,
+      tatoeba: 2,
+    };
+
+    const all = fillQuotas(passing, quota);
+    assert.deepEqual(all.sentences.map(s => s.text), ["d", "a", "b", "e"]);
+    assert.equal(all.simpleSkipped, 0);
+
+    const one = fillQuotas(passing, quota, undefined, "limit-one");
+    assert.deepEqual(one.sentences.map(s => s.text), ["a", "c", "e"]);
+    assert.equal(one.simpleSkipped, 3, "b, d and the fallback f");
+    assert.deepEqual(one.shortfall.map(s => [s.source, s.got]), [["tatoeba", 1]]);
+
+    const none = fillQuotas(passing, quota, undefined, "exclude");
+    assert.deepEqual(none.sentences.map(s => s.text), ["c", "e"]);
+    assert.equal(none.simpleSkipped, 4, "the fallback's simple sentence is left out too");
+  });
+});
 
 describe("i+1 discovery: filling quotas", () => {
   it("takes the best per source, reports gaps and fills them from AI lessons last", () => {
@@ -352,6 +412,30 @@ describe("i+1 discovery: the whole call", () => {
     assert.equal(known.profile.overridden, true);
   });
 
+  it("drops overly simple sentences on request", async () => {
+    const withShort = deps({
+      pools: {
+        ...deps().pools,
+        renshuu: pool("宿題を忘れてしまった", "忘れてしまった"),
+      },
+    });
+    const all = await discoverIPlusOne({
+      target: "te-shimau",
+    }, withShort);
+    assert.deepEqual(all.sentences.map(s => [s.text, s.simple]), [
+      ["宿題を忘れてしまった", false],
+      ["忘れてしまった", true],
+    ]);
+    assert.equal(all.simple, "include");
+
+    const excluded = await discoverIPlusOne({
+      target: "te-shimau",
+      simple: "exclude",
+    }, withShort);
+    assert.deepEqual(excluded.sentences.map(s => s.text), ["宿題を忘れてしまった"]);
+    assert.equal(excluded.simpleSkipped, 1);
+  });
+
   it("treats anything that isn't a grammar point as a word, by dictionary form", async () => {
     const result = await discoverIPlusOne({
       target: "忘れた",
@@ -395,6 +479,7 @@ describe("i+1 discovery: route", () => {
       "/api/discovery/i-plus-one?target=x&maxUnknown=5",
       "/api/discovery/i-plus-one?target=x&quota=renshuu:20",
       "/api/discovery/i-plus-one?target=x&profileOverride=nope",
+      "/api/discovery/i-plus-one?target=x&simple=some",
     ]) {
       const res = await app.inject({
         method: "GET",
