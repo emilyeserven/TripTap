@@ -48,8 +48,8 @@ const sentence = obj("One discovered sentence.", {
   coverage: num("Share of the sentence's content words already known, 0–1."),
   score: num("Ranking score, higher first; only meaningful within one response."),
   simple: bool("True when the sentence is overly simple: 7 characters or shorter (punctuation and spaces not "
-    + "counted), or at most one content word besides the target and no other grammar point. The `simple` query "
-    + "parameter limits or drops these."),
+    + "counted), or at most one content word besides the target and no other grammar point outside the "
+    + "`simpleGrammar` baseline (default N5). The `simple` query parameter limits or drops these."),
   grammar: arr(
     "Vetted grammar found in the sentence (the analyzer's `matches`; spans index `text`, `tokenRange` "
     + "indexes the analyzer's tokens, which are not included here: call GET /api/grammar/analyze-sentence for them).",
@@ -74,6 +74,12 @@ export const iPlusOneDocs: DocResponsesConfig = {
       }),
       maxUnknown: int("New parts allowed per sentence, the target included."),
       simple: str("How overly simple sentences were treated: `include`, `limit-one` or `exclude`."),
+      simpleGrammar: obj("The simple-grammar baseline the `simple` flags were judged with.", {
+        level: nullableStr("JLPT level (`N5`…`N1`): grammar at or below it is simple. Null for none."),
+        points: arr("Grammar point ids or rule slugs named as simple outright.", {
+          type: "string",
+        }),
+      }),
       simpleSkipped: int("Sentences that passed the filter but were left out for being overly simple. When a "
         + "quota falls short because of this, say so."),
       sentences: arr("Best first, then any AI-lesson fallback sentences.", sentence),

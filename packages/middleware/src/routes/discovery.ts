@@ -56,7 +56,16 @@ const querySchema = {
         + `simple when it is ${SIMPLE_MAX_CHARS} characters or shorter (punctuation and spaces not counted), or when `
         + "besides the target it has at most one other content word and no other grammar point, i.e. too little "
         + "context to learn the target from. Use `limit-one` or `exclude` when the learner asks for richer "
-        + "examples. Left-out sentences are replaced by the next best, and counted in `simpleSkipped`.",
+        + "examples. Left-out sentences are replaced by the next best, and counted in `simpleSkipped`. Grammar "
+        + "inside `simpleGrammar` doesn't count as \"other grammar\".",
+    },
+    simpleGrammar: {
+      type: "string",
+      maxLength: 500,
+      description: "The learner's baseline of **simple grammar**, which doesn't make a sentence less simple. A JLPT "
+        + "level (`n5`…`n1`: that level and everything easier) and/or grammar point ids or rule slugs (`te-shimau`), "
+        + "comma-separated, e.g. `n5,te-shimau`; `none` for no baseline. Default `n5`. Only changes the results when "
+        + "`simple` isn't `include`. Raise it (`n4`) when the learner says N4 grammar feels basic to them.",
     },
   },
   additionalProperties: false,
@@ -83,7 +92,8 @@ const DESCRIPTION = [
   "- A Tatoeba sentence's `license` must be shown with it.",
   "- `simple: true` marks a sentence with too little around the target to learn from (very short, or no other "
   + "word or grammar to speak of). Pass `simple=limit-one` to keep at most one such sentence, or `simple=exclude` "
-  + "to drop them; `simpleSkipped` says how many were left out, and a quota they leave unmet shows in `shortfall`.",
+  + "to drop them; `simpleSkipped` says how many were left out, and a quota they leave unmet shows in `shortfall`. "
+  + "Grammar in the learner's simple baseline (`simpleGrammar`, default N5) doesn't count as \"other grammar\".",
   "",
   "Writes nothing but TripTap's cache of Renshuu lookups. **400**: bad `quota` or `profileOverride` (the message says which part). "
   + "**404**/**422**: the grammar target doesn't exist, isn't settled, or isn't linked to an analyzer rule. "

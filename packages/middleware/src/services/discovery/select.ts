@@ -11,6 +11,7 @@ import type {
   DiscoverySentence,
   DiscoveryShortfall,
   DiscoverySource,
+  GrammarReading,
   NewPart,
   SentenceRef,
   SimpleMode,
@@ -190,6 +191,8 @@ export function assessCandidate(
   analysis: AnalyzeSentenceResult,
   target: DiscoveryTarget,
   profile: MasteryProfile,
+  /** Grammar too basic to count as context for `simple` (the `simpleGrammar` baseline). */
+  isBaseline: (reading: GrammarReading) => boolean = () => false,
 ): Assessment | null {
   const located = locateTarget(analysis, target);
   if (!located) return null;
@@ -262,11 +265,13 @@ export function assessCandidate(
   });
 
   const seenPoints = new Set<string>();
+  const contextPoints = new Set<string>();
   for (const match of matches) {
     const top = match.readings[0];
     if (!top || seenPoints.has(top.grammarPointId)) continue;
     if (target.kind === "grammar" && match.readings.some(r => r.grammarPointId === target.grammarPointId)) continue;
     seenPoints.add(top.grammarPointId);
+    if (!isBaseline(top)) contextPoints.add(top.grammarPointId);
     const mastery = profile.grammar.get(top.grammarPointId) ?? DEFAULT_VETTED_GRAMMAR_MASTERY;
     if (mastery >= KNOWN_THRESHOLD) continue;
     extras.push({
@@ -292,7 +297,7 @@ export function assessCandidate(
     simple: isOverlySimple({
       text: sentence,
       contextWords: seenLemmas.size,
-      otherGrammar: seenPoints.size,
+      otherGrammar: contextPoints.size,
     }),
   };
 }

@@ -12,6 +12,7 @@ import type {
   DiscoveryShortfall,
   DiscoverySource,
   GrammarPoint,
+  GrammarReading,
   IPlusOneQuery,
 } from "@sentence-bank/types";
 import type { Candidate, DiscoveryTarget, MasteryProfile } from "@/services/discovery/select";
@@ -21,9 +22,12 @@ import {
   ANALYZE_SENTENCE_MAX_LENGTH,
   DEFAULT_DISCOVERY_QUOTA,
   DEFAULT_MAX_UNKNOWN,
+  DEFAULT_SIMPLE_GRAMMAR,
   DEFAULT_SIMPLE_MODE,
+  isBaselineGrammar,
   KNOWN_THRESHOLD,
   parseQuota,
+  parseSimpleGrammar,
 } from "@sentence-bank/types";
 import { applyOverride, loadMasteryProfile, lookUpUnknownRenshuuWords, parseProfileOverride } from "@/services/discovery/profile";
 import { assessCandidate, fillQuotas, isContentToken, lemmaOf, scoreCandidate } from "@/services/discovery/select";
@@ -31,6 +35,7 @@ import { DEFAULT_POOLS } from "@/services/discovery/sources";
 import { analyzeSentence } from "@/services/grammar-analysis";
 import { defaultVettedGrammarLookup } from "@/services/grammar-analysis/lookup";
 import { normalizePattern, ruleCores } from "@/services/grammar-analysis/rule-links";
+import { RULE_JLPT } from "@/services/grammar-analysis/rule-levels";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { listGrammarPoints } from "@/services/grammar-points";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
@@ -160,6 +165,14 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   const quota = parsedQuota.quota;
   const maxUnknown = query.maxUnknown ?? DEFAULT_MAX_UNKNOWN;
   const simple = query.simple ?? DEFAULT_SIMPLE_MODE;
+  const parsedBaseline = parseSimpleGrammar(query.simpleGrammar ?? DEFAULT_SIMPLE_GRAMMAR);
+  if ("error" in parsedBaseline) throw new DiscoveryError(parsedBaseline.error, 400);
+  const baseline = parsedBaseline.baseline;
+  const isBaseline = (reading: GrammarReading) => isBaselineGrammar(baseline, {
+    slug: reading.slug,
+    grammarPointId: reading.grammarPointId,
+    level: RULE_JLPT[reading.slug] ?? null,
+  });
 
   let override = null;
   if (query.profileOverride) {
@@ -211,7 +224,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   for (const {
     candidate, analysis,
   } of analyzed) {
-    const assessment = assessCandidate(analysis, resolved.target, profile);
+    const assessment = assessCandidate(analysis, resolved.target, profile, isBaseline);
     if (!assessment || assessment.plusN > maxUnknown) continue;
     const sentence: DiscoverySentence = {
       ref: candidate.ref,
@@ -244,6 +257,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
     },
     maxUnknown,
     simple,
+    simpleGrammar: baseline,
     simpleSkipped,
     sentences,
     shortfall,

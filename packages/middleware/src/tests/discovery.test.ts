@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import type { DiscoverySentence, DiscoverySource } from "@sentence-bank/types";
 
-import { isOverlySimple, parseQuota } from "@sentence-bank/types";
+import { isBaselineGrammar, isOverlySimple, parseQuota, parseSimpleGrammar } from "@sentence-bank/types";
 import { buildApp } from "@/app";
 import { DiscoveryError, discoverIPlusOne, type DiscoverDeps } from "@/services/discovery";
 import { applyOverride, parseProfileOverride } from "@/services/discovery/profile";
@@ -17,6 +17,8 @@ import {
 } from "@/services/discovery/select";
 import { likePattern, type PoolFetcher } from "@/services/discovery/sources";
 import { analyzeSentence } from "@/services/grammar-analysis";
+import { RULE_JLPT } from "@/services/grammar-analysis/rule-levels";
+import { RULES } from "@/services/grammar-analysis/rules";
 import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
 
 const TE_SHIMAU = "gp-te-shimau";
@@ -252,6 +254,69 @@ describe("i+1 discovery: overly simple sentences", () => {
     assert.equal(rich?.simple, false);
   });
 
+  it("doesn't count grammar in the simple baseline as context", async () => {
+    const analysis = await analyze("雑誌を読みたいです");
+    const strict = assessCandidate(analysis, vocabTarget("読む"), profileOf());
+    assert.equal(strict?.simple, false, "〜たい counts as other grammar with no baseline");
+    const n5 = assessCandidate(analysis, vocabTarget("読む"), profileOf(), r => RULE_JLPT[r.slug] === "N5");
+    assert.equal(n5?.simple, true, "〜たい is N5, so only 雑誌 is left around the target");
+  });
+
+  it("parses the simple-grammar baseline", () => {
+    assert.deepEqual(parseSimpleGrammar("n5"), {
+      baseline: {
+        level: "N5",
+        points: [],
+      },
+    });
+    assert.deepEqual(parseSimpleGrammar("N4, te-shimau"), {
+      baseline: {
+        level: "N4",
+        points: ["te-shimau"],
+      },
+    });
+    assert.deepEqual(parseSimpleGrammar("none"), {
+      baseline: {
+        level: null,
+        points: [],
+      },
+    });
+    assert.ok("error" in parseSimpleGrammar("n5,n4"));
+    assert.ok("error" in parseSimpleGrammar("none,n5"));
+    assert.ok("error" in parseSimpleGrammar(" , "));
+
+    const n4 = {
+      level: "N4" as const,
+      points: ["gp-x"],
+    };
+    assert.equal(isBaselineGrammar(n4, {
+      slug: "tai",
+      grammarPointId: "a",
+      level: "N5",
+    }), true, "easier than the baseline");
+    assert.equal(isBaselineGrammar(n4, {
+      slug: "beki",
+      grammarPointId: "b",
+      level: "N3",
+    }), false);
+    assert.equal(isBaselineGrammar(n4, {
+      slug: "beki",
+      grammarPointId: "gp-x",
+      level: "N3",
+    }), true, "named outright");
+    assert.equal(isBaselineGrammar(n4, {
+      slug: "new-rule",
+      grammarPointId: "c",
+      level: null,
+    }), false, "no level, not named");
+  });
+
+  it("gives a JLPT level only to rules that exist, and one to every rule", () => {
+    const slugs = new Set(RULES.map(r => r.slug));
+    assert.deepEqual(Object.keys(RULE_JLPT).filter(s => !slugs.has(s)), []);
+    assert.deepEqual([...slugs].filter(s => !(s in RULE_JLPT)), []);
+  });
+
   it("keeps at most one with limit-one and none with exclude, filling from the next in line", () => {
     const passing = new Map<DiscoverySource, DiscoverySentence[]>([
       ["renshuu", [found("a", 0.9, 1, true), found("b", 0.8, 1, true), found("c", 0.5)]],
@@ -434,6 +499,34 @@ describe("i+1 discovery: the whole call", () => {
     }, withShort);
     assert.deepEqual(excluded.sentences.map(s => s.text), ["宿題を忘れてしまった"]);
     assert.equal(excluded.simpleSkipped, 1);
+    assert.deepEqual(excluded.simpleGrammar, {
+      level: "N5",
+      points: [],
+    });
+  });
+
+  it("judges simplicity against the simpleGrammar baseline", async () => {
+    const reading = deps({
+      pools: {
+        ...deps().pools,
+        renshuu: pool("雑誌を読みたいです"),
+      },
+    });
+    const n5 = await discoverIPlusOne({
+      target: "読む",
+      simple: "exclude",
+    }, reading);
+    assert.equal(n5.sentences.length, 0, "〜たい is N5, so the sentence is simple by default");
+    const none = await discoverIPlusOne({
+      target: "読む",
+      simple: "exclude",
+      simpleGrammar: "none",
+    }, reading);
+    assert.equal(none.sentences.length, 1);
+    await assert.rejects(discoverIPlusOne({
+      target: "読む",
+      simpleGrammar: "n5,n3",
+    }, reading), (err: unknown) => err instanceof DiscoveryError && err.statusCode === 400);
   });
 
   it("treats anything that isn't a grammar point as a word, by dictionary form", async () => {
