@@ -1,4 +1,4 @@
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import {
   type ApplyCondenseResult,
   type CondenseDecision,
@@ -7,6 +7,7 @@ import {
   type GrammarCondenseExport,
   type GrammarPoint,
   type GrammarPointStatus,
+  type JlptLevel,
   grammarPointMatches,
   planCondense,
   parseRenshuuGrammarId,
@@ -15,6 +16,7 @@ import {
 } from "@sentence-bank/types";
 import { db } from "@/db";
 import { RULES } from "@/services/grammar-analysis/rules";
+import { fetchRenshuuGrammarJlpt } from "@/services/renshuu/grammar";
 import { aiLessons, grammarPoints, type GrammarPointRow } from "@/db/schema";
 import { toIso } from "@/services/rows";
 
@@ -45,6 +47,7 @@ function toGrammarPoint(row: GrammarPointRow): GrammarPoint {
     tagName: row.tagName,
     renshuuGrammarId: row.renshuuGrammarId,
     renshuuGrammarUrl: row.renshuuGrammarId ? renshuuGrammarUrl(row.renshuuGrammarId) : null,
+    jlpt: row.jlpt ?? null,
     ruleSlug: row.ruleSlug,
     origin: row.origin,
     status: row.status,
@@ -153,6 +156,98 @@ export class InvalidRenshuuGrammarIdError extends Error {
   }
 }
 
+/**
+ * Which Renshuu entry a write should read the JLPT tag of, or null for none. Only an entry the point
+ * hasn't been checked against yet (`jlptRenshuuId`) is asked about, so a level is looked up once and
+ * then kept in TripTap; a write that sets `jlpt` itself needs no lookup.
+ */
+export function renshuuJlptLookupFor(
+  input: { renshuuGrammarId?: string | null;
+    jlpt?: JlptLevel | null; },
+  existing: { jlptRenshuuId: string | null } | null,
+): string | null {
+  if (!input.renshuuGrammarId || input.jlpt !== undefined) return null;
+  return existing?.jlptRenshuuId === input.renshuuGrammarId ? null : input.renshuuGrammarId;
+}
+
+/**
+ * Add Renshuu's JLPT tag to a write that links an entry not looked up yet (best effort, never fails
+ * the write). Renshuu's level replaces the stored one; an answer without a level leaves it as is. An
+ * answer either way records the entry as checked, so it isn't asked about again.
+ */
+async function withRenshuuJlpt<T extends { renshuuGrammarId?: string | null;
+  jlpt?: JlptLevel | null; }>(
+  input: T,
+  existing: { jlptRenshuuId: string | null } | null,
+): Promise<T & { jlptRenshuuId?: string }> {
+  const lookup = renshuuJlptLookupFor(input, existing);
+  if (!lookup) return input;
+  const {
+    answered, jlpt,
+  } = await fetchRenshuuGrammarJlpt(lookup);
+  if (!answered) return input;
+  return {
+    ...input,
+    ...(jlpt
+      ? {
+        jlpt,
+      }
+      : {}),
+    jlptRenshuuId: lookup,
+  };
+}
+
+/** Most points one refresh asks Renshuu about, to stay well inside its rate limit. */
+const JLPT_REFRESH_BATCH = 20;
+
+/**
+ * Read the JLPT tag of every linked entry not checked yet (points linked before levels were read, or
+ * while Renshuu was unreachable). Asks about at most {@link JLPT_REFRESH_BATCH} per call. An entry is
+ * checked once: its level (or the lack of one) is kept in TripTap and never asked about again.
+ */
+export async function refreshRenshuuJlpt(): Promise<{ checked: number;
+  filled: number;
+  remaining: number; }> {
+  await syncGrammarPoints();
+  const unchecked = await db
+    .select({
+      id: grammarPoints.id,
+      renshuuGrammarId: grammarPoints.renshuuGrammarId,
+    })
+    .from(grammarPoints)
+    .where(and(
+      isNotNull(grammarPoints.renshuuGrammarId),
+      or(isNull(grammarPoints.jlptRenshuuId), ne(grammarPoints.jlptRenshuuId, grammarPoints.renshuuGrammarId)),
+    ))
+    .orderBy(asc(grammarPoints.title));
+  const batch = unchecked.slice(0, JLPT_REFRESH_BATCH);
+  let checked = 0;
+  let filled = 0;
+  for (const point of batch) {
+    const id = point.renshuuGrammarId!;
+    const {
+      answered, jlpt,
+    } = await fetchRenshuuGrammarJlpt(id);
+    if (!answered) continue;
+    checked++;
+    if (jlpt) filled++;
+    await db.update(grammarPoints).set({
+      ...(jlpt
+        ? {
+          jlpt,
+        }
+        : {}),
+      jlptRenshuuId: id,
+      updatedAt: new Date(),
+    }).where(eq(grammarPoints.id, point.id));
+  }
+  return {
+    checked,
+    filled,
+    remaining: unchecked.length - checked,
+  };
+}
+
 /** Reduce a pasted Renshuu id or link to the id; `undefined`/null pass through. */
 function normalizeRenshuuGrammarId<T extends { renshuuGrammarId?: string | null }>(input: T): T {
   const value = input.renshuuGrammarId;
@@ -174,18 +269,19 @@ function normalizeRenshuuGrammarId<T extends { renshuuGrammarId?: string | null 
  * analyzer rule has, and {@link InvalidRenshuuGrammarIdError} for an unreadable `renshuuGrammarId`.
  */
 export async function createGrammarPoint(raw: CreateGrammarPointInput): Promise<GrammarPoint> {
-  const input = normalizeRenshuuGrammarId(raw);
-  if (input.ruleSlug && !RULES.some(rule => rule.slug === input.ruleSlug)) {
-    throw new UnknownRuleSlugError(input.ruleSlug);
+  const normalized = normalizeRenshuuGrammarId(raw);
+  if (normalized.ruleSlug && !RULES.some(rule => rule.slug === normalized.ruleSlug)) {
+    throw new UnknownRuleSlugError(normalized.ruleSlug);
   }
   await syncGrammarPoints();
   const live = await db
     .select()
     .from(grammarPoints)
     .where(inArray(grammarPoints.status, ["settled", "new"]));
-  const duplicate = findDuplicateGrammarPoint(live, input);
+  const duplicate = findDuplicateGrammarPoint(live, normalized);
   if (duplicate) throw new GrammarPointExistsError(toGrammarPoint(duplicate));
 
+  const input = await withRenshuuJlpt(normalized, null);
   const [row] = await db
     .insert(grammarPoints)
     .values({
@@ -206,8 +302,16 @@ export async function updateGrammarPoint(
   id: string,
   raw: UpdateGrammarPointInput,
 ): Promise<GrammarPoint | null> {
-  const input = normalizeRenshuuGrammarId(raw);
+  const normalized = normalizeRenshuuGrammarId(raw);
   await syncGrammarPoints();
+  const [existing] = await db
+    .select({
+      jlptRenshuuId: grammarPoints.jlptRenshuuId,
+    })
+    .from(grammarPoints)
+    .where(eq(grammarPoints.id, id));
+  if (!existing) return null;
+  const input = await withRenshuuJlpt(normalized, existing);
   const [row] = await db
     .update(grammarPoints)
     .set({

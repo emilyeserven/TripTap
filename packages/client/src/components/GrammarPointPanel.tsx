@@ -16,7 +16,8 @@ import { useRenshuuGrammarSearch } from "@/hooks/useRenshuu";
  * The fields only the master grammar type carries, editable on any grammar point's page: the link
  * to the matching renshuu.org grammar entry. The field takes Renshuu's id or a pasted page link
  * (only the id is stored), and "Find on Renshuu" searches by the point's title so an entry can be
- * linked in one click.
+ * linked in one click. The point's JLPT level (read from Renshuu once, when the link is saved) shows
+ * under the link.
  */
 export function GrammarPointPanel({
   point,
@@ -94,6 +95,9 @@ export function GrammarPointPanel({
               <ExternalLink className="size-3.5" />
             </a>
           )
+          : null}
+        {point.jlpt
+          ? <p className="text-sm text-muted-foreground">{`JLPT ${point.jlpt}`}</p>
           : null}
       </div>
 

@@ -42,6 +42,7 @@ const point: GrammarPoint = {
   tagName: null,
   renshuuGrammarId: null,
   renshuuGrammarUrl: null,
+  jlpt: null,
   ruleSlug: null,
   origin: "note",
   status: "settled",
@@ -57,6 +58,24 @@ describe("GrammarPointPanel", () => {
     mutateAsync.mockResolvedValue(point);
     searchState.mutate.mockReset();
     searchState.data = undefined;
+  });
+
+  it("shows the stored JLPT level only when there is one", () => {
+    const {
+      rerender,
+    } = render(<GrammarPointPanel point={point} />);
+    expect(screen.queryByText(/^JLPT /)).toBeNull();
+    rerender(
+      <GrammarPointPanel
+        point={{
+          ...point,
+          renshuuGrammarId: "184",
+          renshuuGrammarUrl: "https://www.renshuu.org/grammar/184/",
+          jlpt: "N4",
+        }}
+      />,
+    );
+    expect(screen.getByText("JLPT N4")).toBeInTheDocument();
   });
 
   it("keeps Save disabled until the id changes, then saves the trimmed value", async () => {

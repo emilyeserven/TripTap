@@ -6,6 +6,7 @@ import {
   createGrammarPointDocs,
   getGrammarPointDocs,
   listGrammarPointsDocs,
+  refreshRenshuuJlptDocs,
   updateGrammarPointDocs,
 } from "@/routes/schemas/grammar-docs";
 import { idParams } from "@/routes/schemas/params";
@@ -28,6 +29,7 @@ import {
   getGrammarPoint,
   GrammarPointExistsError,
   InvalidRenshuuGrammarIdError,
+  refreshRenshuuJlpt,
   listGrammarPoints,
   UnknownRuleSlugError,
   updateGrammarPoint,
@@ -148,6 +150,19 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
     config: condenseApplyDocs,
   }, async req => applyCondensing((req.body as ApplyCondenseInput).decisions));
 
+  app.post("/api/grammar-points/renshuu-jlpt", {
+    schema: {
+      tags: ["grammar-points"],
+      summary: "Read JLPT levels from Renshuu for linked points not checked yet",
+      description: "Writes `jlpt` only. Asks Renshuu about up to 20 linked grammar entries TripTap hasn't checked yet "
+        + "and stores the JLPT level Renshuu tags each with, when it sends one. Each entry is asked about once: the "
+        + "answer (or the lack of a level) is kept in TripTap, so repeat calls cost Renshuu nothing once `remaining` "
+        + "is 0. A point linked from now on is checked when the link is saved. Set a level by hand with PATCH "
+        + "`{ \"jlpt\": \"N4\" }`.",
+    },
+    config: refreshRenshuuJlptDocs,
+  }, async () => refreshRenshuuJlpt());
+
   app.get("/api/grammar-points/:id", {
     schema: {
       tags: ["grammar-points"],
@@ -176,7 +191,10 @@ export async function grammarPointRoutes(app: FastifyInstance): Promise<void> {
         + "**and** linked.\n"
         + "- `{ \"renshuuGrammarId\": \"184\" }` links the point to that renshuu.org grammar entry; a link "
         + "(`https://www.renshuu.org/grammar/184/…`) works too, and only the id is stored. Find the id with GET "
-        + "/api/renshuu/grammar/search. `null` unlinks. The point's `renshuuGrammarUrl` is its Renshuu page.\n"
+        + "/api/renshuu/grammar/search. `null` unlinks. The point's `renshuuGrammarUrl` is its Renshuu page. Linking "
+        + "an entry TripTap hasn't checked before also reads Renshuu's JLPT tag for it into `jlpt` (once; the "
+        + "level is then kept in TripTap).\n"
+        + "- `{ \"jlpt\": \"N4\" }` sets the JLPT level by hand (`N5`…`N1`, or `null`); it wins over Renshuu's.\n"
         + "- `id`, `origin` and `aiLessonId` are fixed. Unknown fields are silently dropped, not rejected, so check the "
         + "returned point to confirm the change. 404 when the point does not exist.",
       params: idParams,

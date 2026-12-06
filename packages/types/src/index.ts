@@ -24,6 +24,7 @@ export * from "./furigana.js";
 export * from "./grammar-analysis.js";
 export * from "./grammar-note.js";
 export * from "./grammar-point.js";
+export * from "./jlpt.js";
 export * from "./vocab-queue.js";
 export * from "./handwriting.js";
 export * from "./kanji.js";

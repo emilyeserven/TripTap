@@ -56,7 +56,10 @@ const DEFAULT_RULES_FINGERPRINT = rulesFingerprint(RULES);
 
 function rulesVersion(rules: GrammarRule[], vetted: VettedGrammarPoint[]): string {
   const fingerprint = rules === RULES ? DEFAULT_RULES_FINGERPRINT : rulesFingerprint(rules);
-  const points = vetted.map(p => `${p.slug}:${p.id}`).sort().join(",");
+  // Everything a reading copies from the point, so an edited title or JLPT level isn't served stale.
+  const points = vetted.map(p => JSON.stringify([p.slug, p.id, p.title, p.jlpt ?? null, p.renshuuGrammarId ?? null]))
+    .sort()
+    .join(",");
   return createHash("sha1").update(fingerprint).update("|").update(points).digest("hex").slice(0, 12);
 }
 

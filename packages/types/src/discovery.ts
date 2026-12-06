@@ -13,6 +13,9 @@
 
 import type { GrammarMatch } from "./grammar-analysis.js";
 import type { FuriToken } from "./index.js";
+import type { JlptLevel } from "./jlpt.js";
+
+import { JLPT_LEVELS } from "./jlpt.js";
 
 /** Where a candidate sentence came from. `ai-lesson` only ever fills a shortfall. */
 export const DISCOVERY_SOURCES = ["renshuu", "tatoeba", "bank", "ai-lesson"] as const;
@@ -45,10 +48,6 @@ export const DEFAULT_SIMPLE_MODE: SimpleMode = "include";
 export const SIMPLE_MAX_CHARS = 7;
 /** At most this many content words besides the target, and no other grammar point, is overly simple. */
 export const SIMPLE_MAX_CONTEXT_WORDS = 1;
-
-/** JLPT levels, easiest first. */
-export const JLPT_LEVELS = ["N5", "N4", "N3", "N2", "N1"] as const;
-export type JlptLevel = (typeof JLPT_LEVELS)[number];
 
 /** Default "simple grammar" baseline: N5 grammar doesn't make a sentence less simple. */
 export const DEFAULT_SIMPLE_GRAMMAR = "n5";

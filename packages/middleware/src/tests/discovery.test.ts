@@ -523,6 +523,23 @@ describe("i+1 discovery: the whole call", () => {
       simpleGrammar: "none",
     }, reading);
     assert.equal(none.sentences.length, 1);
+    const taggedN3 = await discoverIPlusOne({
+      target: "読む",
+      simple: "exclude",
+    }, {
+      ...reading,
+      analyze: (sentence: string) => analyzeSentence({
+        sentence,
+      }, {
+        lookup: async () => (await vetted()).map(p => (p.slug === "tai"
+          ? {
+            ...p,
+            jlpt: "N3",
+          }
+          : p)),
+      }),
+    });
+    assert.equal(taggedN3.sentences.length, 1, "the point's own level (Renshuu's tag) wins over the rule table");
     await assert.rejects(discoverIPlusOne({
       target: "読む",
       simpleGrammar: "n5,n3",
