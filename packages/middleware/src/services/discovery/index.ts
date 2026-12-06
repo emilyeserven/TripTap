@@ -12,6 +12,7 @@ import type {
   DiscoveryShortfall,
   DiscoverySource,
   GrammarPoint,
+  GrammarReading,
   IPlusOneQuery,
 } from "@sentence-bank/types";
 import type { Candidate, DiscoveryTarget, MasteryProfile } from "@/services/discovery/select";
@@ -21,8 +22,12 @@ import {
   ANALYZE_SENTENCE_MAX_LENGTH,
   DEFAULT_DISCOVERY_QUOTA,
   DEFAULT_MAX_UNKNOWN,
+  DEFAULT_SIMPLE_GRAMMAR,
+  DEFAULT_SIMPLE_MODE,
+  isBaselineGrammar,
   KNOWN_THRESHOLD,
   parseQuota,
+  parseSimpleGrammar,
 } from "@sentence-bank/types";
 import { applyOverride, loadMasteryProfile, lookUpUnknownRenshuuWords, parseProfileOverride } from "@/services/discovery/profile";
 import { assessCandidate, fillQuotas, isContentToken, lemmaOf, scoreCandidate } from "@/services/discovery/select";
@@ -30,6 +35,7 @@ import { DEFAULT_POOLS } from "@/services/discovery/sources";
 import { analyzeSentence } from "@/services/grammar-analysis";
 import { defaultVettedGrammarLookup } from "@/services/grammar-analysis/lookup";
 import { normalizePattern, ruleCores } from "@/services/grammar-analysis/rule-links";
+import { RULE_JLPT } from "@/services/grammar-analysis/rule-levels";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { listGrammarPoints } from "@/services/grammar-points";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
@@ -158,6 +164,15 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   if ("error" in parsedQuota) throw new DiscoveryError(parsedQuota.error, 400);
   const quota = parsedQuota.quota;
   const maxUnknown = query.maxUnknown ?? DEFAULT_MAX_UNKNOWN;
+  const simple = query.simple ?? DEFAULT_SIMPLE_MODE;
+  const parsedBaseline = parseSimpleGrammar(query.simpleGrammar ?? DEFAULT_SIMPLE_GRAMMAR);
+  if ("error" in parsedBaseline) throw new DiscoveryError(parsedBaseline.error, 400);
+  const baseline = parsedBaseline.baseline;
+  const isBaseline = (reading: GrammarReading) => isBaselineGrammar(baseline, {
+    slug: reading.slug,
+    grammarPointId: reading.grammarPointId,
+    level: RULE_JLPT[reading.slug] ?? null,
+  });
 
   let override = null;
   if (query.profileOverride) {
@@ -188,7 +203,11 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       const key = normalizeText(candidate.text);
       if (!key || key.length > ANALYZE_SENTENCE_MAX_LENGTH || seen.has(key)) continue;
       seen.add(key);
-      unique.push(candidate);
+      // The pool it came from is the source, whatever the fetcher stamped on it.
+      unique.push({
+        ...candidate,
+        source,
+      });
     }
   }
 
@@ -209,9 +228,10 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   for (const {
     candidate, analysis,
   } of analyzed) {
-    const assessment = assessCandidate(analysis, resolved.target, profile);
+    const assessment = assessCandidate(analysis, resolved.target, profile, isBaseline);
     if (!assessment || assessment.plusN > maxUnknown) continue;
     const sentence: DiscoverySentence = {
+      source: candidate.source,
       ref: candidate.ref,
       text: analysis.sentence,
       reading: candidate.reading,
@@ -220,6 +240,7 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       plusN: assessment.plusN,
       coverage: assessment.coverage,
       score: scoreCandidate(assessment, analysis.sentence),
+      simple: assessment.simple,
       grammar: analysis.matches,
       unvettedRules: [...new Set(analysis.unrecognized.flatMap(u => (u.ruleSlug ? [u.ruleSlug] : [])))],
       license: candidate.license,
@@ -229,8 +250,8 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   }
 
   const {
-    sentences, shortfall,
-  } = fillQuotas(passing, quota, failures);
+    sentences, shortfall, simpleSkipped,
+  } = fillQuotas(passing, quota, failures, simple);
 
   return {
     target: {
@@ -240,6 +261,9 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       search: resolved.search,
     },
     maxUnknown,
+    simple,
+    simpleGrammar: baseline,
+    simpleSkipped,
     sentences,
     shortfall,
     examined,
