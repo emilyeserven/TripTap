@@ -44,6 +44,11 @@ RUN pnpm --filter @sentence-bank/middleware exec tsc -p tsconfig.build.json --no
 
 FROM build-types AS build-client
 
+# Sub-path the app is served under (e.g. "/triptap"); "/" serves it at the root. Vite bakes it into
+# every asset and API URL, so it is a build arg — the gateway reads the same value at runtime (below).
+ARG BASE_URL=/
+ENV BASE_URL=${BASE_URL}
+
 COPY packages/client/ ./packages/client/
 RUN pnpm --filter @sentence-bank/client build
 
@@ -74,7 +79,11 @@ COPY --from=build-types /app/packages/types/src/ ./packages/types/src/
 COPY --from=build-middleware /app/packages/middleware/dist/ ./packages/middleware/dist/
 COPY --from=build-middleware /app/packages/middleware/drizzle/ ./packages/middleware/drizzle/
 COPY --from=build-client /app/packages/client/dist/ ./packages/client/dist/
-COPY packages/gateway/server.js ./packages/gateway/server.js
+COPY packages/gateway/server.js packages/gateway/app.js packages/gateway/base-path.js ./packages/gateway/
+
+# Must match the value the client was built with; the gateway strips this prefix from requests.
+ARG BASE_URL=/
+ENV BASE_URL=${BASE_URL}
 
 WORKDIR /app/packages/gateway
 

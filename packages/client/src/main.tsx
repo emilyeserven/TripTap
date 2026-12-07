@@ -5,20 +5,24 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
 
+import { stripBasePath, withBasePath } from "./lib/base-path";
 import { queryClient } from "./lib/queryClient";
 import { routeTree } from "./routeTree.gen";
 import "./index.css";
 
-/** The current address when the browser is showing an old one, else null. */
+/**
+ * The current browser address when it shows an old one, else null. The legacy table holds app paths
+ * (`/practice`), so the base path (`/triptap`) is taken off before the lookup and put back after.
+ */
 function currentHrefForLegacyLocation(): string | null {
   const url = new URL(globalThis.location.href);
   const current = resolveLegacyRoute({
-    pathname: url.pathname,
+    pathname: stripBasePath(url.pathname),
     search: Object.fromEntries(url.searchParams),
   });
   if (!current) return null;
   const query = new URLSearchParams(current.search).toString();
-  return `${current.pathname}${query ? `?${query}` : ""}${url.hash}`;
+  return `${withBasePath(current.pathname)}${query ? `?${query}` : ""}${url.hash}`;
 }
 
 // A bookmark or installed-app shortcut to an old address: fix the address bar before the router
@@ -28,6 +32,9 @@ if (initialHref) globalThis.history.replaceState(globalThis.history.state, "", i
 
 const router = createRouter({
   routeTree,
+  // Serve under the build's sub-path (`BASE_URL`, e.g. `/triptap/`); `/` at the root. The router
+  // strips it before `rewrite.input` runs and adds it back to every link and navigation.
+  basepath: import.meta.env.BASE_URL,
   // Old page addresses (bookmarks, stored plan items, links handed to the LLM) are mapped to the
   // current ones before a route is matched, so no redirect stub routes are needed.
   rewrite: {

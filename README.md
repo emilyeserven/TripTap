@@ -92,7 +92,8 @@ sentence-bank is built to self-deploy. In production a single Docker image (the 
 runs the **gateway** on port **3000**: it serves the client's static build, proxies `/api/*` to the
 middleware (spawned as a child process), and on boot applies the committed database migrations
 against `DATABASE_URL` — waiting for the database with backoff and aborting (so the container
-restarts) if a migration fails. The only configuration it needs is `DATABASE_URL`.
+restarts) if a migration fails. The only configuration it needs is `DATABASE_URL` (plus `BASE_URL`
+to serve under a sub-path; see [Serving under a sub-path](#serving-under-a-sub-path-base_url)).
 
 1. **Provision PostgreSQL.** In your Coolify project, add a PostgreSQL database (or use any external
    Postgres) and copy its connection string.
@@ -136,6 +137,46 @@ mapping changes:
 ```
 POSTGRES_HOST_PORT=5433
 GATEWAY_HOST_PORT=3000
+```
+
+### Serving under a sub-path (`BASE_URL`)
+
+To serve TripTap under a path on a shared host, e.g. `https://eserve-raspi.seahorse-butterfly.ts.net/triptap/`
+behind a reverse proxy (Traefik) that forwards `/triptap/*` to the container **without stripping the
+prefix**, set `BASE_URL`. It does two jobs, so it must reach both:
+
+- **Build arg** — Vite bakes it into every asset, icon, manifest and API URL in the client.
+- **Runtime env var** — the gateway strips the prefix from incoming requests, then routes exactly as at
+  the root (`/api`, `/docs`, `/healthz`, static files, SPA fallback). Requests *without* the prefix
+  keep working, so direct access on the container port and existing API clients are unaffected.
+
+Leading/trailing slashes don't matter (`triptap`, `/triptap`, `/triptap/` are the same). Unset or `/`
+serves at the root exactly as before.
+
+**In Coolify:**
+
+1. Open the application → **Environment Variables** and add `BASE_URL=/triptap`. Tick **Build
+   Variable** (Dockerfile build pack) so it is passed as a build arg *and* kept as a runtime variable.
+   With the Docker Compose build pack, the same variable is interpolated into `docker-compose.yml`,
+   which already passes it as both `build.args` and `environment`.
+2. **Redeploy** (a rebuild, not just a restart): the client must be rebuilt for a new value to take
+   effect. Changing `BASE_URL` without rebuilding leaves the client pointing at the old path.
+3. Health check: `/healthz` keeps working unprefixed; `/triptap/healthz` works too.
+4. If an LLM client uses the study API, set **Settings → Study → public base URL** to the full
+   prefixed address (`https://…/triptap`). Left unset, links fall back to the proxy's forwarded host
+   plus the prefix the gateway stripped.
+
+Swagger is then at `/triptap/docs/`, and its "Try it out" calls `/triptap/api/...`.
+
+**Check a sub-path build locally:**
+
+```bash
+BASE_URL=/triptap docker compose up --build
+curl -i http://localhost:3000/triptap                  # 301 → /triptap/
+curl -s http://localhost:3000/triptap/ | grep assets   # every URL starts with /triptap/
+curl -s http://localhost:3000/triptap/healthz          # {"status":"ok"}
+curl -s http://localhost:3000/triptap/api/tutors       # same JSON as /api/tutors
+curl -i http://localhost:3000/triptap/api/nope         # 404 JSON, not index.html
 ```
 
 ## Agent skill (calling the API from an LLM agent)

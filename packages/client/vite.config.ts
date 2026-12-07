@@ -7,7 +7,23 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+/**
+ * The sub-path the app is served under, from the `BASE_URL` build setting (Docker build arg), in the
+ * form Vite wants: `"/"` for the root, otherwise `"/triptap/"` whatever slashes were given. Vite bakes
+ * it into every asset URL and exposes it as `import.meta.env.BASE_URL` (see `src/lib/base-path.ts`).
+ * Mirrors `normalizeBasePath` in `packages/gateway/base-path.js`, which reads the same variable.
+ */
+function viteBase(raw: string | undefined): string {
+  const trimmed = (raw ?? "").trim().replace(/^\/+|\/+$/g, "");
+  return trimmed ? `/${trimmed}/` : "/";
+}
+
+const base = viteBase(process.env.BASE_URL);
+/** `base` as a RegExp source, for the service worker's navigation denylist. */
+const baseRe = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export default defineConfig({
+  base,
   plugins: [
     // The router plugin must run before the React plugin.
     tanstackRouter({
@@ -24,7 +40,8 @@ export default defineConfig({
         name: "TripTap",
         short_name: "TripTap",
         description: "Japanese language-learning workspace",
-        start_url: "/",
+        start_url: base,
+        scope: base,
         display: "standalone",
         background_color: "#ffffff",
         theme_color: "#171717",
@@ -58,10 +75,10 @@ export default defineConfig({
         // open pages or `controllerchange` never fires and the update-triggered reload never runs.
         clientsClaim: true,
         skipWaiting: false,
-        navigateFallback: "/index.html",
+        navigateFallback: `${base}index.html`,
         // The service worker must never serve the SPA shell for API or Swagger
         // routes — these are proxied to the middleware by the gateway.
-        navigateFallbackDenylist: [/^\/api/, /^\/docs/],
+        navigateFallbackDenylist: [new RegExp(`^${baseRe}api`), new RegExp(`^${baseRe}docs`)],
         cleanupOutdatedCaches: true,
       },
     }),
@@ -74,7 +91,11 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": "http://localhost:3001",
+      // Under a sub-path the client calls `<base>api/...`; the middleware itself always lives at /api.
+      [`${base}api`]: {
+        target: "http://localhost:3001",
+        rewrite: (path: string) => (base === "/" ? path : path.slice(base.length - 1)),
+      },
     },
   },
   test: {

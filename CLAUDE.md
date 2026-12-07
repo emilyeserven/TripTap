@@ -224,13 +224,20 @@ The **gateway pattern** uses `packages/gateway` as the single production entrypo
 server that spawns the middleware as a child process, proxies `/api/*` to it, serves the client's
 static build, applies versioned migrations on boot (failing hard so the container restarts on error),
 and respawns the middleware with backoff. The root `Dockerfile` builds everything for production.
-Deploy via Coolify using only `DATABASE_URL` (see `README.md`).
+Deploy via Coolify using only `DATABASE_URL` (see `README.md`). To serve under a sub-path (e.g.
+`https://host/triptap/` behind Traefik, prefix not stripped), set `BASE_URL`: it is a Docker build arg
+(Vite bakes it into the client; the router's `basepath` is `import.meta.env.BASE_URL`) **and** a
+runtime env var (the gateway strips the prefix in `rewriteUrl`, see `packages/gateway/base-path.js`,
+and forwards it as `X-Forwarded-Prefix` for Swagger's `servers` and LLM links). Client code builds
+every non-router URL with `withBasePath` (`client/src/lib/base-path.ts`) or the API `BASE` in
+`lib/api/request.ts` — never a literal `"/api"`.
 
 ## Environment variables
 
 | Variable | Where | Purpose |
 |---|---|---|
 | `DATABASE_URL` | middleware / gateway | PostgreSQL connection string |
+| `BASE_URL` | client build + gateway | Sub-path to serve under (e.g. `/triptap`); unset or `/` = the root. A Docker build arg **and** a runtime env var — rebuild after changing it. |
 | `POSTGRES_USER` | docker-compose | DB user (default: `postgres`) |
 | `POSTGRES_PASSWORD` | docker-compose | DB password (default: `password`) |
 | `POSTGRES_DB` | docker-compose | DB name (default: `sentence_bank`) |
