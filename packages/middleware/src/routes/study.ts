@@ -9,6 +9,7 @@ import type {
 
 import { calendarDateAt, StudyPlanError } from "@sentence-bank/types";
 
+import { forwardedPrefix } from "@/routes/forwarded-prefix";
 import { goalResourceSchema, lineupExclusionsSchema } from "@/routes/settings";
 import {
   advanceGoalDocs,
@@ -329,7 +330,7 @@ const updateStudySettingsBody = {
   properties: {
     publicBaseUrl: {
       type: ["string", "null"],
-      description: "TripTap's public origin, e.g. `http://host.tailnet.ts.net:3002` (no trailing slash needed). Null or \"\" clears it.",
+      description: "TripTap's public origin, e.g. `http://host.tailnet.ts.net:3002`, including the sub-path when it is served under one (`https://host/triptap`); no trailing slash needed. Null or \"\" clears it.",
     },
   },
 } as const;
@@ -337,13 +338,14 @@ const updateStudySettingsBody = {
 /**
  * The origin the caller reached TripTap at, from a reverse proxy's `X-Forwarded-Host` — a link
  * fallback when no public base URL is configured. The plain `Host` is not used: behind the gateway it
- * is the internal middleware address. Empty (relative links) when no proxy reported one.
+ * is the internal middleware address. Empty (relative links) when no proxy reported one. Under a
+ * sub-path deployment the gateway's `X-Forwarded-Prefix` (e.g. `/triptap`) is appended.
  */
 function requestOrigin(req: FastifyRequest): string {
   const host = String(req.headers["x-forwarded-host"] ?? "").split(",")[0].trim();
   if (!host) return "";
   const proto = String(req.headers["x-forwarded-proto"] ?? "https").split(",")[0].trim();
-  return `${proto}://${host}`;
+  return `${proto}://${host}${forwardedPrefix(req)}`;
 }
 
 /**

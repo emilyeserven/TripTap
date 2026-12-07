@@ -11033,7 +11033,7 @@
                       "string",
                       "null"
                     ],
-                    "description": "TripTap's public origin, e.g. `http://host.tailnet.ts.net:3002` (no trailing slash needed). Null or \"\" clears it."
+                    "description": "TripTap's public origin, e.g. `http://host.tailnet.ts.net:3002`, including the sub-path when it is served under one (`https://host/triptap`); no trailing slash needed. Null or \"\" clears it."
                   }
                 }
               }

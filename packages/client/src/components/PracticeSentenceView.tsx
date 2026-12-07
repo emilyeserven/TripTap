@@ -15,6 +15,7 @@ import {
   useSentenceVocab,
   useUpdateSentence,
 } from "@/hooks/useSentences";
+import { sentencesApi } from "@/lib/api";
 
 const COMPREHENSION_LABEL = {
   ready: "Ready to card",
@@ -147,7 +148,7 @@ export function PracticeSentenceView({
         {ps.hasImage
           ? (
             <img
-              src={`/api/sentences/${ps.id}/image`}
+              src={sentencesApi.imageUrl(ps.id)}
               alt="Context screenshot"
               className="max-h-80 rounded-md border"
             />

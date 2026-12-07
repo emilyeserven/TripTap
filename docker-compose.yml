@@ -18,9 +18,14 @@ services:
     build:
       context: ./
       dockerfile: Dockerfile
+      args:
+        # Sub-path to serve under, e.g. "/triptap" behind a reverse proxy; "/" = the root.
+        # Baked into the client at build time, so change it here and rebuild.
+        - BASE_URL=${BASE_URL:-/}
     ports:
       - "${GATEWAY_HOST_PORT:-3000}:3000"
     environment:
+      - BASE_URL=${BASE_URL:-/}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-sentence_bank}
     depends_on:
       db:

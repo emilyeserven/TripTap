@@ -1,5 +1,13 @@
+import { withBasePath } from "@/lib/base-path";
+
+/**
+ * The API root every client call is built from: `/api` at the root, `/triptap/api` under a sub-path
+ * deployment (`BASE_URL`). Never write a literal `"/api"` URL elsewhere — use this (or the helpers
+ * built on it) so the app keeps working under a base path.
+ */
+export const BASE = withBasePath("/api");
+
 /** Shared JSON request helper for all API modules. Throws on non-2xx with the server message. */
-export const BASE = "/api";
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {

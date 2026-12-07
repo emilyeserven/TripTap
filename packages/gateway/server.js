@@ -5,17 +5,17 @@
 //   2. spawns the middleware API as a child process and respawns it with backoff,
 //   3. proxies `/api/*` and `/docs/*` (OpenAPI UI + spec) to the middleware,
 //   4. serves the client's static build (with SPA fallback),
-//   5. exposes `/healthz` for orchestrators.
+//   5. exposes `/healthz` for orchestrators,
+//   6. optionally serves all of the above under a sub-path (`BASE_URL`, e.g. `/triptap`) as well as
+//      at the root — see `base-path.js`.
 //
-// The only configuration it needs in production is `DATABASE_URL`.
+// The only configuration it needs in production is `DATABASE_URL` (plus `BASE_URL` for a sub-path).
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import fastifyHttpProxy from "@fastify/http-proxy";
-import fastifyStatic from "@fastify/static";
-import Fastify from "fastify";
+import { buildGateway } from "./app.js";
+import { normalizeBasePath } from "./base-path.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(here, "..", "..");
@@ -113,53 +113,18 @@ async function waitForMiddleware(timeoutMs = 30_000) {
 }
 
 async function startGateway() {
-  const app = Fastify({
-    logger: false,
+  const app = await buildGateway({
+    middlewareUrl: MIDDLEWARE_URL,
+    clientDist,
+    baseUrl: process.env.BASE_URL,
   });
-
-  await app.register(fastifyHttpProxy, {
-    upstream: MIDDLEWARE_URL,
-    prefix: "/api",
-    rewritePrefix: "/api",
-  });
-
-  // Expose the middleware's Swagger UI + OpenAPI spec (served at /docs, /docs/json) in production so
-  // other apps can discover and call this API. Registered as a separate prefix since it isn't /api.
-  await app.register(fastifyHttpProxy, {
-    upstream: MIDDLEWARE_URL,
-    prefix: "/docs",
-    rewritePrefix: "/docs",
-  });
-
-  app.get("/healthz", async () => ({
-    status: "ok",
-  }));
-
-  if (existsSync(clientDist)) {
-    await app.register(fastifyStatic, {
-      root: clientDist,
-      wildcard: false,
-    });
-    // SPA fallback: serve index.html for client-side routes. `/api` and `/docs` are proxied above and
-    // must never fall through to the SPA shell.
-    app.setNotFoundHandler((req, reply) => {
-      if (req.method === "GET" && !req.url.startsWith("/api") && !req.url.startsWith("/docs")) {
-        return reply.sendFile("index.html");
-      }
-      return reply.code(404).send({
-        message: "Not found",
-      });
-    });
-  }
-  else {
-    console.warn(`[gateway] client build not found at ${clientDist} — serving API only.`);
-  }
 
   await app.listen({
     port: GATEWAY_PORT,
     host: "0.0.0.0",
   });
-  console.log(`[gateway] listening on http://0.0.0.0:${GATEWAY_PORT}`);
+  const basePath = normalizeBasePath(process.env.BASE_URL);
+  console.log(`[gateway] listening on http://0.0.0.0:${GATEWAY_PORT}${basePath ? ` (base path ${basePath}/)` : ""}`);
 }
 
 function shutdown(signal) {

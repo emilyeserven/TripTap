@@ -27,6 +27,7 @@ import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
 import { grammarNoteRoutes } from "@/routes/grammar-notes";
 import { grammarPointRoutes } from "@/routes/grammar-points";
 import { handwritingRoutes } from "@/routes/handwriting";
+import { forwardedPrefix } from "@/routes/forwarded-prefix";
 import { healthRoutes } from "@/routes/health";
 import { kanjiRoutes } from "@/routes/kanji";
 import { lessonRoutes } from "@/routes/lessons";
@@ -311,6 +312,21 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
   await app.register(swaggerUi, {
     routePrefix: "/docs",
+    // Under a sub-path deployment (BASE_URL) the gateway forwards the prefix it stripped; point
+    // "Try it out" at `<prefix>/api` instead of the host root. At the root the document is unchanged.
+    transformSpecification: (spec, req) => {
+      const prefix = forwardedPrefix(req);
+      return prefix
+        ? {
+          ...spec,
+          servers: [
+            {
+              url: prefix,
+            },
+          ],
+        }
+        : spec;
+    },
   });
 
   registerStudyCallLog(app);

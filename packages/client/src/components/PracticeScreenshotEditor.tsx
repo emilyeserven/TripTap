@@ -10,6 +10,7 @@ import {
   useRemoveSentenceImage,
   useUploadSentenceImage,
 } from "@/hooks/useSentences";
+import { sentencesApi } from "@/lib/api";
 
 /** Attach / replace / remove a practice sentence's context screenshot on its edit page. */
 export function PracticeScreenshotEditor({
@@ -50,7 +51,7 @@ export function PracticeScreenshotEditor({
         ? (
           <div className="flex items-start gap-3">
             <img
-              src={`/api/sentences/${ps.id}/image?v=${version}`}
+              src={`${sentencesApi.imageUrl(ps.id)}?v=${version}`}
               alt="Context screenshot"
               className="max-h-40 rounded-md border"
             />
