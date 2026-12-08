@@ -9,10 +9,16 @@
     "packages/client/src/test-utils/**/*.ts",
     "**/vite.config.ts",
     "**/drizzle.config.ts",
-    "scripts/*.mjs"
+    "scripts/*.mjs",
+    "scripts/oxlint/*.js"
   ],
   "ignorePatterns": ["**/*.gen.ts", "**/dist/**", ".claude/**", "references/**"],
-  "ignoreDependencies": ["pg"],
+  "ignoreDependencies": [
+    "pg",
+    "@tanstack/eslint-plugin-query",
+    "@tanstack/eslint-plugin-router",
+    "eslint-plugin-better-tailwindcss"
+  ],
   "rules": {
     "unused-files": "error",
     "unused-exports": "warn",
