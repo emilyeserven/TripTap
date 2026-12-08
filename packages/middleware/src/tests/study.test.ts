@@ -261,6 +261,106 @@ test("buildDailyStudyOptions leaves a due sheet out of the due list once it has 
   );
 });
 
+test("directUrl links each item in its own app, most specific first, or null when it lives in TripTap", () => {
+  const lesson = "https://app.renshuu.org/lesson/c/abc";
+  const day = buildDailyStudyOptions(
+    input({
+      questionSheets: [
+        {
+          ...dueSheet("qs-bunpro", "Bunpro worksheet"),
+          bookmarkUrl: "https://bunpro.jp/decks/n4",
+        },
+        dueSheet("qs-plain", "Plain sheet"),
+      ],
+      startSettings: {
+        ...emptySettings,
+        dailyTasks: [
+          {
+            id: "task-1",
+            resourceId: "bk1",
+            resourceTitle: "Genki II",
+            label: null,
+            area: "Reading",
+          },
+        ],
+        scheduledTasks: [
+          {
+            id: "sched-1",
+            date: "2026-12-03",
+            label: null,
+            target: {
+              kind: "question-sheet",
+              questionSheetId: "qs-plain",
+              title: "Plain sheet",
+              partId: null,
+            },
+            done: false,
+          },
+        ],
+      },
+    }),
+    NOW,
+  );
+  // A section with no link of its own falls back to the bookmark's.
+  assert.equal(
+    day.options.find(o => o.id === "section-ch15")?.directUrl,
+    "https://example.com/genki",
+  );
+  assert.equal(day.fixed.dailyTasks[0].directUrl, "https://example.com/genki");
+  assert.equal(
+    day.fixed.dueSheets.find(o => o.id === "due-qs-bunpro")?.directUrl,
+    "https://bunpro.jp/decks/n4",
+  );
+  assert.equal(day.fixed.dueSheets.find(o => o.id === "due-qs-plain")?.directUrl, null);
+  assert.equal(
+    day.fixed.scheduledToday[0].directUrl,
+    null,
+    "an exercise with no textbook bookmark",
+  );
+
+  // A section's own link wins over the bookmark's.
+  const withLesson = buildDailyStudyOptions(
+    input({
+      sections: [
+        {
+          ...chapter,
+          section: {
+            ...chapter.section,
+            url: lesson,
+          },
+        },
+      ],
+    }),
+    NOW,
+  );
+  const option = withLesson.options.find(o => o.id === "section-ch15");
+  assert.equal(option?.directUrl, lesson);
+  assert.equal(
+    studyItemFollowUp(
+      input({
+        sections: [
+          {
+            ...chapter,
+            section: {
+              ...chapter.section,
+              url: lesson,
+            },
+          },
+        ],
+      }),
+      "section-ch15",
+    )?.directUrl,
+    lesson,
+  );
+
+  // The compact shape shortens `url` but never `directUrl`.
+  const go = (id: string) => `https://triptap.example/api/study/go/${id}`;
+  const compact = compactDailyStudyOptions(withLesson, go);
+  const compactOption = compact.options.find(o => o.id === "section-ch15");
+  assert.equal(compactOption?.url, go("section-ch15"));
+  assert.equal(compactOption?.directUrl, lesson);
+});
+
 test("buildDailyStudyOptions resolves goals with grammar points, resource sections and the 5-day streak", () => {
   const main = {
     id: "g1",

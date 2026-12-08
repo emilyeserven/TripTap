@@ -78,6 +78,12 @@ them as is. Plan writes return the refreshed daily options, so you don't need to
 Long `url`s in options are shortened to `/api/study/go/{id}` (a 302 to the page in TripTap's UI); give
 those to the learner as links.
 
+Every option, due sheet, daily/scheduled/carried-over task, plan item, goal resource and Renshuu schedule
+also has a `directUrl`: the item's own link in the app it comes from (the Renshuu or Bunpro lesson, the
+video, the book's page), never shortened or sent through TripTap. Use it for "open directly" links in
+reports. It is `null` when the item has no outside link (a grammar note, an exercise without a textbook
+bookmark, a session started in TripTap): link `url` instead. Logging and ticking still go through TripTap.
+
 ## Workflow 2: exercises and the question of the day
 
 - Question of the day: `fixed.questionOfTheDay` carries `questionSheetId`, `slotId` and pre-filled

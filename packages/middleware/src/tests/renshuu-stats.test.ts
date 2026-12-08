@@ -218,6 +218,10 @@ test("buildRenshuuDailyStats reports every unfrozen schedule when none are confi
     ["7236420", "1641802"],
   );
   assert.equal(stats.vocabRemaining, 0);
+  for (const schedule of stats.schedules) {
+    assert.ok(schedule.url.startsWith("https://www.renshuu.org/lesson/c/"));
+    assert.equal(schedule.directUrl, schedule.url, "the renshuu.org link is already direct");
+  }
 });
 
 test("loadIsStuck needs three day-to-day comparisons that didn't go down, on consecutive days", () => {

@@ -34,6 +34,12 @@ const action = obj("A ready-made API call. Fill in `<placeholders>` in `body` an
 });
 const actions = arr("Ready-made calls to act on this item from the chat.", action);
 
+const directUrl = nullableStr(
+  "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, " +
+    'the book\'s page), never a TripTap redirect: use it for "open directly" links. Null when the item has no ' +
+    "outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then.",
+);
+
 const reason = obj("Why the engine proposed an option.", {
   code: str(
     "One of `due`, `lowest-area`, `area`, `basket`, `favorite`, `started`, `content-status`, `goal`, `drill`.",
@@ -53,6 +59,7 @@ const option = obj("One proposed thing to do today.", {
   url: str(
     "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect.",
   ),
+  directUrl: directUrl,
   estMinutes: int("Rough time it takes; a per-kind guess."),
   rank: int("1-based position in the ranked pool; lower is the engine's stronger pick."),
   reasons: arr("Why it was proposed.", reason),
@@ -89,6 +96,7 @@ const fixedItem = obj(
     title: str("What it is."),
     done: bool("Whether it is already done today."),
     url: str("Link to it in TripTap."),
+    directUrl: directUrl,
   },
 );
 
@@ -145,6 +153,10 @@ const goal = obj("A learner goal, resolved.", {
       itemId: str("Pass to `followUp` (`GET /api/study/items/{id}`) for its sections and calls."),
       resourceId: str("Bookmark id."),
       title: nullableStr("Title, or null when the bookmarks app is unreachable."),
+      directUrl: nullableStr(
+        "Where to continue in the resource's own app: the next unfinished attached section's link, " +
+          "else the bookmark's link; null when neither has one.",
+      ),
       contentStatus: nullableStr("Content Status in the bookmarks app."),
       progress: {
         ...obj("Progress, or null.", {
@@ -256,6 +268,7 @@ const dailyOptions = obj(
           title: str("Title."),
           done: bool("Whether it is done."),
           url: str("Link to do it in TripTap."),
+          directUrl: directUrl,
         }),
       ),
       exclusions: obj("What the learner excluded from today's suggestions.", {
@@ -291,7 +304,10 @@ const dailyOptions = obj(
             dueToday: int("Terms due for review today."),
             newToday: int("New terms scheduled for today."),
             isLoadSchedule: bool("True for the schedule the `renshuu-load` signal watches."),
-            url: str("Where to study it on renshuu.org."),
+            url: str(
+              "Where to study it on renshuu.org (already direct, never a TripTap redirect).",
+            ),
+            directUrl: str("The same renshuu.org link, so every study item has a `directUrl`."),
           }),
         ),
       },
@@ -315,6 +331,7 @@ const studyItem = obj("One item with its full detail and pre-filled calls.", {
   ),
   title: str("Title."),
   url: nullableStr("The full TripTap link (a goal resource's own link)."),
+  directUrl: directUrl,
   done: {
     ...bool("Done today, or null for options and goal resources."),
     nullable: true,

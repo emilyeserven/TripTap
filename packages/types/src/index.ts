@@ -648,6 +648,11 @@ export interface BookmarkSectionRef {
    * ({@link BookmarkSectionMatch}); absent (undefined) on stored references made by the section picker.
    */
   completed?: boolean;
+  /**
+   * The section's own link in the bookmarks app (e.g. a Renshuu or Bunpro lesson page). Populated on
+   * tag-match results ({@link BookmarkSectionMatch}); absent (undefined) on stored references.
+   */
+  url?: string | null;
 }
 
 /**
