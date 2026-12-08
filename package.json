@@ -2,19 +2,17 @@
   "name": "sentence-bank",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "packageManager": "pnpm@10.13.1",
-  "engines": {
-    "node": ">=22"
-  },
   "description": "Self-deploy app for building a personal bank of example sentences",
+  "type": "module",
   "scripts": {
     "build": "pnpm -r run clean && pnpm --filter=@sentence-bank/types build && pnpm --filter=@sentence-bank/middleware --filter=@sentence-bank/client -r build",
     "start": "pnpm --filter=@sentence-bank/gateway start",
     "test": "pnpm run -r test",
     "dev": "docker compose up --wait db && pnpm --filter=@sentence-bank/middleware run db:migrate && concurrently -n \"models,server,ui\" -c \"yellow,blue,green\" \"pnpm --filter=@sentence-bank/types --stream run dev\" \"pnpm --filter=@sentence-bank/middleware --stream run dev\" \"pnpm --filter=@sentence-bank/client --stream run dev\"",
-    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content",
-    "lint:fix": "eslint . --fix --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "verify:changed": "node scripts/verify-changed.mjs",
     "fallow": "fallow",
     "fallow:sync-skill": "rm -rf .claude/skills/fallow && cp -R node_modules/fallow/skills/fallow .claude/skills/fallow",
@@ -30,29 +28,26 @@
   "devDependencies": {
     "@commitlint/cli": "19.6.1",
     "@commitlint/config-conventional": "19.6.0",
-    "@emilyeserven/eslint-config": "^1.1.4",
-    "@eslint/js": "9.39.4",
-    "@stylistic/eslint-plugin": "~5.10.0",
     "@tanstack/eslint-plugin-query": "~5.95.2",
     "@tanstack/eslint-plugin-router": "~1.161.6",
-    "@tanstack/router-plugin": "~1.167.9",
-    "@typescript-eslint/parser": "~8.57.2",
-    "eslint": "9.39.4",
-    "eslint-import-resolver-typescript": "~4.4.4",
     "eslint-plugin-better-tailwindcss": "~4.3.2",
-    "eslint-plugin-import": "~2.32.0",
-    "eslint-plugin-react": "~7.37.5",
-    "eslint-plugin-react-hooks": "~5.2.0",
-    "eslint-plugin-react-refresh": "~0.5.2",
     "fallow": "^2.96.0",
-    "globals": "~17.4.0",
     "husky": "9.1.7",
     "lint-staged": "15.2.10",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "tailwindcss": "~4.2.2",
-    "typescript": "5.9.3",
-    "typescript-eslint": "~8.57.2"
+    "typescript": "5.9.3"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs}": "eslint --fix --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content"
-  }
+    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,jsonc,css,yml,yaml,html}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.13.1"
 }

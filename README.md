@@ -23,8 +23,9 @@ tooling and architecture of [course-tracker](https://github.com/emilyeserven/cou
 
 **Build order:** types → middleware → client (the gateway has no build step).
 
-**Tech stack:** Node 22, pnpm 10, TypeScript 5.9 (strict, ES2022). Quality gates via ESLint
-(`@emilyeserven/eslint-config`), Husky + commitlint (Conventional Commits), and
+**Tech stack:** Node 22, pnpm 10, TypeScript 5.9 (strict, ES2022). Quality gates via
+[oxlint](https://oxc.rs/docs/guide/usage/linter) and [oxfmt](https://oxc.rs/docs/guide/usage/formatter),
+Husky + lint-staged + commitlint (Conventional Commits), and
 [Fallow](https://github.com/fallow-rs/fallow) for dead-code / duplication / complexity audits.
 
 ## Local development
@@ -51,8 +52,9 @@ the next `pnpm dev` / deploy.
 pnpm build            # build types → middleware → client
 pnpm test             # run all package tests
 pnpm typecheck        # strict type checking across packages
-pnpm lint / lint:fix  # ESLint (run from the repo root)
-pnpm verify:changed   # lint + typecheck + test only the changed packages
+pnpm lint / lint:fix  # oxlint (run from the repo root)
+pnpm format           # oxfmt: format in place (format:check only reports)
+pnpm verify:changed   # lint + format check + typecheck + test only the changed packages
 pnpm fallow           # dead-code / duplication / complexity audit
 pnpm studio           # Drizzle Studio (database GUI)
 pnpm db:generate      # generate a versioned SQL migration from the schema (commit the result)

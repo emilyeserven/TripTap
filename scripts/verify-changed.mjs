@@ -24,12 +24,14 @@ function run(cmd) {
 let mergeBase = "HEAD";
 try {
   mergeBase = sh(`git merge-base ${BASE} HEAD`);
-}
-catch {
+} catch {
   console.warn(`Could not resolve merge-base with ${BASE}; comparing against HEAD only.`);
 }
 
-const diff = sh(`git diff --name-only ${mergeBase} -- packages`) + "\n" + sh("git diff --name-only -- packages");
+const diff =
+  sh(`git diff --name-only ${mergeBase} -- packages`) +
+  "\n" +
+  sh("git diff --name-only -- packages");
 const changed = new Set(
   diff
     .split("\n")
@@ -50,4 +52,5 @@ console.log(`Verifying changed packages: ${[...changed].join(", ")}`);
 run("pnpm --filter=@sentence-bank/types build");
 run(`pnpm -r ${filters} run typecheck`);
 run("pnpm lint");
+run("pnpm format:check");
 run(`pnpm -r ${filters} run test`);
