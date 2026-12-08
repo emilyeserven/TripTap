@@ -11,7 +11,8 @@ import type {
 } from "@sentence-bank/types";
 import { DEFAULT_RECURRENCE_GATE } from "@sentence-bank/types";
 import { db } from "@/db";
-import { corrections, type CorrectionRow, ruleTags } from "@/db/schema";
+import { corrections, ruleTags } from '@/db/schema';
+import type { CorrectionRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { upsertRuleTag } from "@/services/rule-tags";
 import { toIso } from "@/services/rows";

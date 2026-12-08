@@ -18,20 +18,8 @@ import {
   triageCorrectionJsonSchema,
 } from "@sentence-bank/types";
 
-import {
-  arr,
-  bool,
-  crudDocs,
-  describeProps,
-  type DocResponsesConfig,
-  errorResponse,
-  int,
-  nullableStr,
-  obj,
-  type Schema,
-  str,
-  validationError,
-} from "@/routes/schemas/docs";
+import { arr, bool, crudDocs, describeProps, errorResponse, int, nullableStr, obj, str, validationError } from '@/routes/schemas/docs';
+import type { DocResponsesConfig, Schema } from '@/routes/schemas/docs';
 
 const strings = (description: string) => arr(description, {
   type: "string",

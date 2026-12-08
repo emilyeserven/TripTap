@@ -1,10 +1,12 @@
 import { asc, desc, eq } from "drizzle-orm";
 import type { CreateVocabInput, Sentence, Vocab } from "@sentence-bank/types";
 import { db } from "@/db";
-import { sentences, sentenceVocab, vocab, type VocabRow } from "@/db/schema";
+import { sentences, sentenceVocab, vocab } from '@/db/schema';
+import type { VocabRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toSentence } from "@/services/sentences";
-import { deleteMedia, getMedia, type StoredMedia } from "@/services/media";
+import { deleteMedia, getMedia } from '@/services/media';
+import type { StoredMedia } from '@/services/media';
 import { toIso } from "@/services/rows";
 
 /** Map a DB row to the shared `Vocab` wire type. */

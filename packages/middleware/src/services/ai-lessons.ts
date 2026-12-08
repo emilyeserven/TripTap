@@ -15,20 +15,8 @@ import type {
 } from "@sentence-bank/types";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import {
-  aiLessonCategories,
-  aiLessonCulture,
-  aiLessonGrammar,
-  aiLessons,
-  aiLessonSourceSentences,
-  aiLessonVocab,
-  type AiLessonCategoryRow,
-  type AiLessonCultureRow,
-  type AiLessonGrammarRow,
-  type AiLessonRow,
-  type AiLessonSourceSentenceRow,
-  type AiLessonVocabRow,
-} from "@/db/schema";
+import { aiLessonCategories, aiLessonCulture, aiLessonGrammar, aiLessons, aiLessonSourceSentences, aiLessonVocab } from '@/db/schema';
+import type { AiLessonCategoryRow, AiLessonCultureRow, AiLessonGrammarRow, AiLessonRow, AiLessonSourceSentenceRow, AiLessonVocabRow } from '@/db/schema';
 import { toIso } from "@/services/rows";
 
 /** Thrown when an imported AI Lesson reuses an existing slug. Routes map this to HTTP 409. */

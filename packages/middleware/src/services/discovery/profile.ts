@@ -24,7 +24,8 @@ import { KNOWN_THRESHOLD } from "@sentence-bank/types";
 import { sentences, studyFeedback, vocab, vocabBlocklist } from "@/db/schema";
 import { isContentToken, lemmaOf, vocabMastery } from "@/services/discovery/select";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
-import { type CachedRenshuuWord, loadRenshuuWordCache, lookUpUncachedRenshuuWords } from "@/services/renshuu/word-cache";
+import { loadRenshuuWordCache, lookUpUncachedRenshuuWords } from '@/services/renshuu/word-cache';
+import type { CachedRenshuuWord } from '@/services/renshuu/word-cache';
 import { getLearnerProfile } from "@/services/settings";
 import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 

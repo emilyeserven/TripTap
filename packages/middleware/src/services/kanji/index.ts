@@ -31,7 +31,8 @@ import {
   writings,
 } from "@/db/schema";
 import { toIso } from "@/services/rows";
-import { indexKanji, type KanjiAggregate, type KanjiSourceItem } from "@/services/kanji/extract";
+import { indexKanji } from '@/services/kanji/extract';
+import type { KanjiAggregate, KanjiSourceItem } from '@/services/kanji/extract';
 
 /** How long a built index is reused before the corpus is re-scanned. See the caching note above. */
 const INDEX_TTL_MS = 5_000;

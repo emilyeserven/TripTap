@@ -3,7 +3,8 @@ import type {
   CreateThemeInput,
   Theme,
 } from "@sentence-bank/types";
-import { themes, type ThemeRow } from "@/db/schema";
+import { themes } from '@/db/schema';
+import type { ThemeRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

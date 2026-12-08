@@ -6,7 +6,8 @@ import type {
 } from "@sentence-bank/types";
 import { BATCH_CARD_CAP } from "@sentence-bank/types";
 import { db } from "@/db";
-import { chunkCards, type ChunkCardRow } from "@/db/schema";
+import { chunkCards } from '@/db/schema';
+import type { ChunkCardRow } from '@/db/schema';
 import { linkProducedCards } from "@/services/corrections";
 import { crudService } from "@/services/crud";
 import { toIsoOrNull } from "@/services/rows";

@@ -1,21 +1,10 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
-import {
-  type ApplyCondenseResult,
-  type CondenseDecision,
-  type CreateGrammarPointInput,
-  findDuplicateGrammarPoint,
-  type GrammarCondenseExport,
-  type GrammarPoint,
-  type GrammarPointStatus,
-  grammarPointMatches,
-  planCondense,
-  parseRenshuuGrammarId,
-  renshuuGrammarUrl,
-  type UpdateGrammarPointInput,
-} from "@sentence-bank/types";
+import { findDuplicateGrammarPoint, grammarPointMatches, planCondense, parseRenshuuGrammarId, renshuuGrammarUrl } from '@sentence-bank/types';
+import type { ApplyCondenseResult, CondenseDecision, CreateGrammarPointInput, GrammarCondenseExport, GrammarPoint, GrammarPointStatus, UpdateGrammarPointInput } from '@sentence-bank/types';
 import { db } from "@/db";
 import { RULES } from "@/services/grammar-analysis/rules";
-import { aiLessons, grammarPoints, type GrammarPointRow } from "@/db/schema";
+import { aiLessons, grammarPoints } from '@/db/schema';
+import type { GrammarPointRow } from '@/db/schema';
 import { toIso } from "@/services/rows";
 
 /**

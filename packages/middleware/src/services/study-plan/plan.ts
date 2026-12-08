@@ -6,7 +6,8 @@ import type {
 import { commitPlan, planPool, updatePlanItem } from "@sentence-bank/types";
 
 import { getStartSettings, updateStartSettings } from "@/services/settings";
-import { type DailyOptionsQuery, type DailyStudyResponse, gatherStudyInput, getDailyStudyOptions } from "@/services/study-plan";
+import { gatherStudyInput, getDailyStudyOptions } from '@/services/study-plan';
+import type { DailyOptionsQuery, DailyStudyResponse } from '@/services/study-plan';
 
 /**
  * Plan writes for the LLM: commit chosen options to today's plan, tick or defer one item. The rules

@@ -8,12 +8,10 @@ import type {
 } from "@sentence-bank/types";
 import { createHash } from "node:crypto";
 
-import { findHits, resolveOverlaps, type GrammarRule, type RuleHit } from "@/services/grammar-analysis/dsl";
-import {
-  defaultVettedGrammarLookup,
-  type VettedGrammarLookup,
-  type VettedGrammarPoint,
-} from "@/services/grammar-analysis/lookup";
+import { findHits, resolveOverlaps } from '@/services/grammar-analysis/dsl';
+import type { GrammarRule, RuleHit } from '@/services/grammar-analysis/dsl';
+import { defaultVettedGrammarLookup } from '@/services/grammar-analysis/lookup';
+import type { VettedGrammarLookup, VettedGrammarPoint } from '@/services/grammar-analysis/lookup';
 import { RULES } from "@/services/grammar-analysis/rules";
 import { normalizeText, tokenize, TOKENIZER_NAME } from "@/services/nlp/tokenize";
 

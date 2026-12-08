@@ -1,14 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import {
-  blockWordJsonSchema,
-  ejectVocabJsonSchema,
-  offerWordsJsonSchema,
-  setRenshuuStatusJsonSchema,
-  vocabIdsJsonSchema,
-  type BlockWordInput,
-  type OfferWordInput,
-  type RenshuuWordStatus,
-} from "@sentence-bank/types";
+import { blockWordJsonSchema, ejectVocabJsonSchema, offerWordsJsonSchema, setRenshuuStatusJsonSchema, vocabIdsJsonSchema } from '@sentence-bank/types';
+import type { BlockWordInput, OfferWordInput, RenshuuWordStatus } from '@sentence-bank/types';
 import { idOf, notFound } from "@/routes/handlers";
 import { describeProps } from "@/routes/schemas/docs";
 import { queueDocs as docs } from "@/routes/schemas/lookup-docs";

@@ -7,7 +7,8 @@
  * rather than a wrong "no results".
  */
 
-import { readRenshuuGrammarSearch, type RenshuuGrammarEntry } from "@sentence-bank/types";
+import { readRenshuuGrammarSearch } from '@sentence-bank/types';
+import type { RenshuuGrammarEntry } from '@sentence-bank/types';
 import { fetchJsonWithTimeout } from "@/services/http";
 import { RenshuuUnavailableError } from "@/services/renshuu/errors";
 import { requireRenshuuApiKey } from "@/services/renshuu/words";

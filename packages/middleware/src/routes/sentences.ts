@@ -18,21 +18,8 @@ import {
   vocabLinksSchema,
 } from "@/routes/schemas/sentence-docs";
 import { getVocabForSentence, setVocabForSentence } from "@/services/vocab-links";
-import {
-  backfillFurigana,
-  createSentence,
-  createSentencesMany,
-  deleteSentence,
-  deleteSentenceImage,
-  getSentence,
-  getSentenceImage,
-  getSentenceMedia,
-  listSentences,
-  regenerateSentenceFurigana,
-  type SentenceFilters,
-  setSentenceImage,
-  updateSentence,
-} from "@/services/sentences";
+import { backfillFurigana, createSentence, createSentencesMany, deleteSentence, deleteSentenceImage, getSentence, getSentenceImage, getSentenceMedia, listSentences, regenerateSentenceFurigana, setSentenceImage, updateSentence } from '@/services/sentences';
+import type { SentenceFilters } from '@/services/sentences';
 import { handleUpstreamError } from "@/routes/upstream-errors";
 import { SENTENCE_AUTHORSHIPS, SENTENCE_KINDS, SENTENCE_SORT_STATES, SHADOWABLE_STATES, createSentenceJsonSchema, sentenceImportJsonSchema, sentenceReadingJsonSchema } from "@sentence-bank/types";
 

@@ -1,5 +1,6 @@
 import type { ActivityDay, ActivityItem } from "@sentence-bank/types";
-import { loadXpGrants, localDateString, roundXp, type XpGrant } from "@/services/xp";
+import { loadXpGrants, localDateString, roundXp } from '@/services/xp';
+import type { XpGrant } from '@/services/xp';
 import { getLearnerProfile } from "@/services/settings";
 
 /**

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexKanji, type KanjiSourceItem } from "@/services/kanji/extract";
+import { indexKanji } from '@/services/kanji/extract';
+import type { KanjiSourceItem } from '@/services/kanji/extract';
 
 // `indexKanji` is the pure core of the kanji feature — the counting rules are the part worth
 // testing, and they need no database.

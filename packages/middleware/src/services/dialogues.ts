@@ -7,7 +7,8 @@ import type {
 } from "@sentence-bank/types";
 import { reconcileDialogueLines } from "@sentence-bank/types";
 import { db } from "@/db";
-import { type DialogueRow, dialogues } from "@/db/schema";
+import { dialogues } from '@/db/schema';
+import type { DialogueRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { generateFurigana, getFuriganaOverrides } from "@/services/furigana";
 import { toIso } from "@/services/rows";

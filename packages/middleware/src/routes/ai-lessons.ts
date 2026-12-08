@@ -3,8 +3,8 @@ import { idOf, notFound } from "@/routes/handlers";
 import { aiLessonDocs } from "@/routes/schemas/ai-lesson-docs";
 import { describeProps } from "@/routes/schemas/docs";
 import { idParams } from "@/routes/schemas/params";
-import { aiLessonImportJsonSchema, type AiLessonImportInput } from "@sentence-bank/types";
-import type { CultureTopicsUpdate, GrammarTermsUpdate, VocabRenshuuUpdate } from "@sentence-bank/types";
+import { aiLessonImportJsonSchema } from '@sentence-bank/types';
+import type { AiLessonImportInput,CultureTopicsUpdate,GrammarTermsUpdate,VocabRenshuuUpdate } from '@sentence-bank/types';
 import {
   AiLessonSlugConflictError,
   createAiLessonFromImport,

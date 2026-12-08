@@ -4,7 +4,8 @@ import type {
   WritingPrompt,
   WritingPromptDifficulty,
 } from "@sentence-bank/types";
-import { writingPrompts, type WritingPromptRow } from "@/db/schema";
+import { writingPrompts } from '@/db/schema';
+import type { WritingPromptRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

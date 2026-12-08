@@ -1,4 +1,5 @@
-import { eq, type SQL } from "drizzle-orm";
+import { eq } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 

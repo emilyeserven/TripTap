@@ -5,7 +5,8 @@ import type {
   UpdateGrammarNoteInput,
 } from "@sentence-bank/types";
 import { db } from "@/db";
-import { grammarNotes, type GrammarNoteRow } from "@/db/schema";
+import { grammarNotes } from '@/db/schema';
+import type { GrammarNoteRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

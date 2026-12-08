@@ -7,7 +7,8 @@ import type {
   CreateCaptureInput,
 } from "@sentence-bank/types";
 import { db } from "@/db";
-import { captures, type CaptureRow } from "@/db/schema";
+import { captures } from '@/db/schema';
+import type { CaptureRow } from '@/db/schema';
 import { toIso } from "@/services/rows";
 
 /** The image-carrying details of a stored capture, for the dedicated image endpoint. */

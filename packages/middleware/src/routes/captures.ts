@@ -2,15 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { idOf, notFound } from "@/routes/handlers";
 import type { CreateCaptureInput } from "@sentence-bank/types";
 import { Jimp } from "jimp";
-import {
-  createCapture,
-  deleteCapture,
-  getCapture,
-  getCaptureImage,
-  listCaptures,
-  updateCapture,
-  type UpdateCaptureInput,
-} from "@/services/captures";
+import { createCapture, deleteCapture, getCapture, getCaptureImage, listCaptures, updateCapture } from '@/services/captures';
+import type { UpdateCaptureInput } from '@/services/captures';
 import { captureDocs as docs } from "@/routes/schemas/content-docs";
 import { idParams } from "@/routes/schemas/params";
 import { listSentencesByCapture, reorderCaptureSentences } from "@/services/sentences";

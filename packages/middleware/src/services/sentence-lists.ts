@@ -3,7 +3,8 @@ import type {
   CreateSentenceListInput,
   SentenceList,
 } from "@sentence-bank/types";
-import { sentenceLists, type SentenceListRow } from "@/db/schema";
+import { sentenceLists } from '@/db/schema';
+import type { SentenceListRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

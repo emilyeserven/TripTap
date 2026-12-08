@@ -5,7 +5,8 @@ import type {
   ParseTarget,
   ParseTemplate,
 } from "@sentence-bank/types";
-import { parseTemplates, type ParseTemplateRow } from "@/db/schema";
+import { parseTemplates } from '@/db/schema';
+import type { ParseTemplateRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

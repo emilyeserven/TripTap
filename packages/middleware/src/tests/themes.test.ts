@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveThemes, type Theme } from "@sentence-bank/types";
+import { resolveThemes } from '@sentence-bank/types';
+import type { Theme } from '@sentence-bank/types';
 import { buildApp } from "@/app";
 
 // Route tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.

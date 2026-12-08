@@ -3,7 +3,8 @@ import type { StudyApiLogEntry } from "@sentence-bank/types";
 import { and, desc, gte, like, lt } from "drizzle-orm";
 
 import { db } from "@/db";
-import { studyApiLog, type StudyApiLogRow } from "@/db/schema";
+import { studyApiLog } from '@/db/schema';
+import type { StudyApiLogRow } from '@/db/schema';
 
 /** How long call logs are kept. */
 const RETENTION_DAYS = 30;

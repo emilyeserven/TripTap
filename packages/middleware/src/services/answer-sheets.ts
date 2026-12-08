@@ -6,7 +6,8 @@ import type {
   UpdateAnswerSheetInput,
 } from "@sentence-bank/types";
 import { db } from "@/db";
-import { answerSheets, type AnswerSheetRow } from "@/db/schema";
+import { answerSheets } from '@/db/schema';
+import type { AnswerSheetRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso, toIsoOrNull } from "@/services/rows";
 

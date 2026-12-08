@@ -3,7 +3,8 @@ import type {
   CreateCultureTopicInput,
   CultureTopic,
 } from "@sentence-bank/types";
-import { cultureTopics, type CultureTopicRow } from "@/db/schema";
+import { cultureTopics } from '@/db/schema';
+import type { CultureTopicRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

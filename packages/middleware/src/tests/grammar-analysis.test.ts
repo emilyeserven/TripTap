@@ -5,7 +5,8 @@ import type { AnalyzedToken } from "@sentence-bank/types";
 
 import { buildApp } from "@/app";
 import { analyzeSentence, ruleSlugsIn, TokenizerUnavailable } from "@/services/grammar-analysis";
-import { findHits, resolveOverlaps, type GrammarRule } from "@/services/grammar-analysis/dsl";
+import { findHits, resolveOverlaps } from '@/services/grammar-analysis/dsl';
+import type { GrammarRule } from '@/services/grammar-analysis/dsl';
 import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
 import { normalizePattern, ruleCores, scoreRules } from "@/services/grammar-analysis/rule-links";
 import { RULES } from "@/services/grammar-analysis/rules";

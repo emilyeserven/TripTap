@@ -3,7 +3,8 @@ import type {
   CreateTutorInput,
   Tutor,
 } from "@sentence-bank/types";
-import { tutors, type TutorRow } from "@/db/schema";
+import { tutors } from '@/db/schema';
+import type { TutorRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

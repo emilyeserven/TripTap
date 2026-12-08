@@ -3,7 +3,8 @@ import type {
   CreateLessonInput,
   Lesson,
 } from "@sentence-bank/types";
-import { lessons, type LessonRow } from "@/db/schema";
+import { lessons } from '@/db/schema';
+import type { LessonRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

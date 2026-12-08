@@ -5,17 +5,13 @@ import type { DiscoverySentence, DiscoverySource } from "@sentence-bank/types";
 
 import { isBaselineGrammar, isOverlySimple, parseQuota, parseSimpleGrammar } from "@sentence-bank/types";
 import { buildApp } from "@/app";
-import { DiscoveryError, discoverIPlusOne, type DiscoverDeps } from "@/services/discovery";
+import { DiscoveryError, discoverIPlusOne } from '@/services/discovery';
+import type { DiscoverDeps } from '@/services/discovery';
 import { applyOverride, parseProfileOverride } from "@/services/discovery/profile";
-import {
-  assessCandidate,
-  fillQuotas,
-  lengthFit,
-  type Candidate,
-  type DiscoveryTarget,
-  type MasteryProfile,
-} from "@/services/discovery/select";
-import { likePattern, type PoolFetcher } from "@/services/discovery/sources";
+import { assessCandidate, fillQuotas, lengthFit } from '@/services/discovery/select';
+import type { Candidate, DiscoveryTarget, MasteryProfile } from '@/services/discovery/select';
+import { likePattern } from '@/services/discovery/sources';
+import type { PoolFetcher } from '@/services/discovery/sources';
 import { analyzeSentence } from "@/services/grammar-analysis";
 import { RULE_JLPT } from "@/services/grammar-analysis/rule-levels";
 import { RULES } from "@/services/grammar-analysis/rules";

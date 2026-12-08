@@ -5,17 +5,11 @@
  */
 
 import { and, asc, eq, inArray } from "drizzle-orm";
-import {
-  isBlockedWord,
-  isSameWord,
-  type CreateVocabInput,
-  type OfferSkipReason,
-  type OfferWordInput,
-  type Vocab,
-  type VocabBlocklistEntry,
-} from "@sentence-bank/types";
+import { isBlockedWord, isSameWord } from '@sentence-bank/types';
+import type { CreateVocabInput, OfferSkipReason, OfferWordInput, Vocab, VocabBlocklistEntry } from '@sentence-bank/types';
 import { db } from "@/db";
-import { vocab, vocabBlocklist, type VocabBlocklistRow } from "@/db/schema";
+import { vocab, vocabBlocklist } from '@/db/schema';
+import type { VocabBlocklistRow } from '@/db/schema';
 import { invalidateMasteryProfile } from "@/services/discovery/profile";
 import { lookupRenshuuWord, requireRenshuuApiKey } from "@/services/renshuu/words";
 import { toIso } from "@/services/rows";

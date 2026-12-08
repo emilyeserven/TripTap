@@ -10,7 +10,8 @@ import { analyzeSentence } from "@/services/grammar-analysis";
 import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
 import { RenshuuUnavailableError } from "@/services/renshuu/errors";
 import { lookUpUncachedRenshuuWords, resetRenshuuLookupPause } from "@/services/renshuu/word-cache";
-import { recordStudyFeedback, StudyFeedbackError, unitsOf, type FeedbackDeps } from "@/services/study-feedback";
+import { recordStudyFeedback, StudyFeedbackError, unitsOf } from '@/services/study-feedback';
+import type { FeedbackDeps } from '@/services/study-feedback';
 import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
 const TE_SHIMAU = "00000000-0000-4000-8000-000000000001";

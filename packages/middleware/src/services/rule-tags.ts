@@ -1,7 +1,8 @@
 import { asc, eq } from "drizzle-orm";
 import type { RuleTag, UpsertRuleTagInput } from "@sentence-bank/types";
 import { db } from "@/db";
-import { ruleTags, type RuleTagRow } from "@/db/schema";
+import { ruleTags } from '@/db/schema';
+import type { RuleTagRow } from '@/db/schema';
 import { toIso } from "@/services/rows";
 
 /** Map a DB row to the shared `RuleTag` wire type. */

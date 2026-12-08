@@ -13,7 +13,8 @@ import type { RenshuuWordLookup, WordRef } from "@sentence-bank/types";
 
 import { inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { renshuuWordCache, type RenshuuWordCacheRow } from "@/db/schema";
+import { renshuuWordCache } from '@/db/schema';
+import type { RenshuuWordCacheRow } from '@/db/schema';
 import { lookupRenshuuWord } from "@/services/renshuu/words";
 import { getRenshuuApiKey } from "@/services/settings";
 

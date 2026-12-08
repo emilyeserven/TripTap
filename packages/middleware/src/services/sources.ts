@@ -1,7 +1,8 @@
 import { asc } from "drizzle-orm";
 import type { CreateSourceInput, Source, UpdateSourceInput } from "@sentence-bank/types";
 import { wouldCreateSourceCycle } from "@sentence-bank/types";
-import { sources, type SourceRow } from "@/db/schema";
+import { sources } from '@/db/schema';
+import type { SourceRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

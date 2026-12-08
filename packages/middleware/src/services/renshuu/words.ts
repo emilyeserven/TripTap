@@ -7,7 +7,8 @@
  * is defensive and an unrecognisable body yields null rather than a wrong "not found".
  */
 
-import { readRenshuuWordSearch, type RenshuuWordLookup, type WordRef } from "@sentence-bank/types";
+import { readRenshuuWordSearch } from '@sentence-bank/types';
+import type { RenshuuWordLookup, WordRef } from '@sentence-bank/types';
 import { fetchJsonWithTimeout } from "@/services/http";
 import { RenshuuNotConfiguredError, RenshuuUnavailableError } from "@/services/renshuu/errors";
 import { getRenshuuApiKey } from "@/services/settings";

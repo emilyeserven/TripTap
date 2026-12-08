@@ -10,7 +10,8 @@ import {
   MIN_GROUP_PAIRS,
 } from "@sentence-bank/types";
 import { db } from "@/db";
-import { ruleGroups, type RuleGroupRow } from "@/db/schema";
+import { ruleGroups } from '@/db/schema';
+import type { RuleGroupRow } from '@/db/schema';
 import { linkProducedCards, ruleTagOccurrenceCount } from "@/services/corrections";
 import { crudService } from "@/services/crud";
 import { toIsoOrNull } from "@/services/rows";

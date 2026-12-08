@@ -3,9 +3,8 @@ import { test } from "node:test";
 import {
   isCorrectionBucket,
   resolveTriagePath,
-  TRIAGE_TREE,
+  TRIAGE_TREE,CORRECTION_IMPORT_KINDS
 } from "@sentence-bank/types";
-import { CORRECTION_IMPORT_KINDS } from "@sentence-bank/types";
 import { buildApp } from "@/app";
 import { offerMySentence } from "@/services/correction-import";
 

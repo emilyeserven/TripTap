@@ -4,25 +4,8 @@ import type { DialogueLine, ReadingLine } from "@sentence-bank/types";
 import { DEFAULT_XP_RATES } from "@sentence-bank/types";
 import { buildApp } from "@/app";
 import { parseXpRateOverrides } from "@/services/settings";
-import {
-  applyGoalBonus,
-  bookExercisesXp,
-  ceilToQuarter,
-  correctionTriageXp,
-  countSentences,
-  dialoguesXp,
-  drillXp,
-  isFilledWordNote,
-  lessonXp,
-  listeningXp,
-  practicePassXp,
-  readingXp,
-  shadowingXp,
-  summarizeGrants,
-  theoryStudyXp,
-  writingXp,
-  type XpGrant,
-} from "@/services/xp";
+import { applyGoalBonus, bookExercisesXp, ceilToQuarter, correctionTriageXp, countSentences, dialoguesXp, drillXp, isFilledWordNote, lessonXp, listeningXp, practicePassXp, readingXp, shadowingXp, summarizeGrants, theoryStudyXp, writingXp } from '@/services/xp';
+import type { XpGrant } from '@/services/xp';
 
 const NOW = new Date("2026-07-20T12:00:00Z");
 const RECENT = new Date("2026-07-19T12:00:00Z");

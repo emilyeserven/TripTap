@@ -4,7 +4,8 @@ import type {
   ReadingSession,
   ReadingTranslationMode,
 } from "@sentence-bank/types";
-import { readingSessions, type ReadingSessionRow } from "@/db/schema";
+import { readingSessions } from '@/db/schema';
+import type { ReadingSessionRow } from '@/db/schema';
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 
