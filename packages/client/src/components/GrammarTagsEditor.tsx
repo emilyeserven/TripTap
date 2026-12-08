@@ -47,34 +47,30 @@ export function GrammarTagsEditor({
           <>
             <span className="text-xs text-muted-foreground">{label}:</span>
             {current.map(term =>
-              onTagClick
-                ? (
-                  <button
-                    key={`${term.sourceId}:${term.id}`}
-                    type="button"
-                    onClick={() => onTagClick(term.id)}
-                    title={`Filter by ${term.name}`}
-                  >
-                    <Badge
-                      variant="outline"
-                      className="
-                        cursor-pointer
-                        hover:bg-muted
-                      "
-                    >
-                      {term.name}
-                    </Badge>
-                  </button>
-                )
-                : (
+              onTagClick ? (
+                <button
+                  key={`${term.sourceId}:${term.id}`}
+                  type="button"
+                  onClick={() => onTagClick(term.id)}
+                  title={`Filter by ${term.name}`}
+                >
                   <Badge
-                    key={`${term.sourceId}:${term.id}`}
                     variant="outline"
-                    title={term.sourceLabel ? `${term.sourceLabel} (${term.kind})` : undefined}
+                    className="cursor-pointer hover:bg-muted"
                   >
                     {term.name}
                   </Badge>
-                ))}
+                </button>
+              ) : (
+                <Badge
+                  key={`${term.sourceId}:${term.id}`}
+                  variant="outline"
+                  title={term.sourceLabel ? `${term.sourceLabel} (${term.kind})` : undefined}
+                >
+                  {term.name}
+                </Badge>
+              ),
+            )}
           </>
         )}
         <Button
@@ -91,42 +87,40 @@ export function GrammarTagsEditor({
           {editing ? "Close" : current.length > 0 ? "Edit tags" : addLabel}
         </Button>
       </div>
-      {editing
-        ? (
-          <div className="space-y-2 rounded-md border p-3">
-            <TermPicker
-              category="grammar"
-              label={label}
-              value={draft}
-              onChange={setDraft}
-            />
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                disabled={!dirty || isPending}
-                onClick={() => {
-                  onSave(draft.length > 0 ? draft : null);
-                  setEditing(false);
-                }}
-              >
-                {isPending ? "Saving…" : "Save"}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setDraft(current);
-                  setEditing(false);
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
+      {editing ? (
+        <div className="space-y-2 rounded-md border p-3">
+          <TermPicker
+            category="grammar"
+            label={label}
+            value={draft}
+            onChange={setDraft}
+          />
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={!dirty || isPending}
+              onClick={() => {
+                onSave(draft.length > 0 ? draft : null);
+                setEditing(false);
+              }}
+            >
+              {isPending ? "Saving…" : "Save"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDraft(current);
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </Button>
           </div>
-        )
-        : null}
+        </div>
+      ) : null}
     </div>
   );
 }

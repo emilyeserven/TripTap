@@ -11,12 +11,8 @@ export const Route = createFileRoute("/exercises/$id/")({
 });
 
 function ViewQuestionSheetPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useQuestionSheet(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useQuestionSheet(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

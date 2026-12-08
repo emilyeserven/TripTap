@@ -21,7 +21,7 @@ import { DRILL_TAGS, MATERIAL_TYPES } from "./index.js";
 
 /** The learning areas a resource carries: the mapped areas whose tag is on the resource. */
 export function resourceLearningAreas(tagIds: string[], map: LearningAreaTagMap): LearningArea[] {
-  return LEARNING_AREAS.filter((area) => {
+  return LEARNING_AREAS.filter(area => {
     const tag = map[area];
     return tag ? tagIds.includes(tag.id) : false;
   });
@@ -29,7 +29,7 @@ export function resourceLearningAreas(tagIds: string[], map: LearningAreaTagMap)
 
 /** The material types a resource carries: the mapped types whose tag is on the resource. */
 export function resourceMaterialTypes(tagIds: string[], map: MaterialTypeTagMap): MaterialType[] {
-  return MATERIAL_TYPES.filter((type) => {
+  return MATERIAL_TYPES.filter(type => {
     const tag = map[type];
     return tag ? tagIds.includes(tag.id) : false;
   });
@@ -37,7 +37,7 @@ export function resourceMaterialTypes(tagIds: string[], map: MaterialTypeTagMap)
 
 /** The drill tags a resource carries: the mapped drill tags whose tag is on the resource. */
 export function resourceDrillTags(tagIds: string[], map: DrillTagMap): DrillTag[] {
-  return DRILL_TAGS.filter((tag) => {
+  return DRILL_TAGS.filter(tag => {
     const mapped = map[tag];
     return mapped ? tagIds.includes(mapped.id) : false;
   });

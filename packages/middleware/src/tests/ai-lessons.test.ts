@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+
 import { aiLessonImportSchema } from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 
 // Schema-level tests use Fastify's `inject` + JSON-schema validation and run without a database.
@@ -20,27 +22,30 @@ test("the hagi fixture satisfies the AI Lesson contract", () => {
 const dualLevelFixture = {
   ...hagiFixture,
   vocab: hagiFixture.vocab.map((v: object, i: number) =>
-    (i === 0
+    i === 0
       ? {
-        ...v,
-        easyJp: "とまるところ。",
-      }
-      : v)),
+          ...v,
+          easyJp: "とまるところ。",
+        }
+      : v,
+  ),
   source: hagiFixture.source.map((s: object, i: number) =>
-    (i === 0
+    i === 0
       ? {
-        ...s,
-        easyJp: "やどにとまりました。",
-      }
-      : s)),
+          ...s,
+          easyJp: "やどにとまりました。",
+        }
+      : s,
+  ),
   culture: hagiFixture.culture.map((c: object, i: number) =>
-    (i === 0
+    i === 0
       ? {
-        ...c,
-        summaryEasy: "かんたんなせつめい。",
-        summaryFull: "詳しい説明。",
-      }
-      : c)),
+          ...c,
+          summaryEasy: "かんたんなせつめい。",
+          summaryFull: "詳しい説明。",
+        }
+      : c,
+  ),
 };
 
 test("the AI Lesson contract accepts the optional dual-level fields", () => {
@@ -84,12 +89,14 @@ test("POST /api/ai-lessons/import rejects a malformed nested item (generated nes
     url: "/api/ai-lessons/import",
     payload: {
       ...hagiFixture,
-      vocab: [{
-        jp: "宿",
-        en: "inn",
-        lvl: "N5",
-        cat: "lodging",
-      }],
+      vocab: [
+        {
+          jp: "宿",
+          en: "inn",
+          lvl: "N5",
+          cat: "lodging",
+        },
+      ],
     },
   });
   assert.equal(res.statusCode, 400);
@@ -156,10 +163,12 @@ test("PATCH /api/ai-lesson-grammar/:id rejects a malformed grammar term", async 
     url: "/api/ai-lesson-grammar/00000000-0000-0000-0000-000000000000",
     // Missing the required kind/sourceId/sourceLabel — proves body validation is active.
     payload: {
-      grammarTerms: [{
-        id: "x",
-        name: "y",
-      }],
+      grammarTerms: [
+        {
+          id: "x",
+          name: "y",
+        },
+      ],
     },
   });
   assert.equal(res.statusCode, 400);
@@ -275,10 +284,12 @@ test(
     assert.equal(sPatched.json().grammarTerms[0].name, "〜ています");
 
     // Both come back on the AI Lesson detail.
-    const withTags = (await app.inject({
-      method: "GET",
-      url: `/api/ai-lessons/${slug}`,
-    })).json();
+    const withTags = (
+      await app.inject({
+        method: "GET",
+        url: `/api/ai-lessons/${slug}`,
+      })
+    ).json();
     assert.equal(
       withTags.grammar.find((g: { id: string }) => g.id === grammarId).grammarTerms[0].id,
       "gt-1",

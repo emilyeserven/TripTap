@@ -45,7 +45,11 @@ describe("detectFromSamples", () => {
   });
 
   it("keeps one continuous utterance as a single segment", () => {
-    const samples = buildSamples([[100, 0], [2000, 0.5], [100, 0]]);
+    const samples = buildSamples([
+      [100, 0],
+      [2000, 0.5],
+      [100, 0],
+    ]);
     const ranges = detectFromSamples(samples, SAMPLE_RATE, {
       silenceThreshold: 0.05,
     });
@@ -53,9 +57,11 @@ describe("detectFromSamples", () => {
   });
 
   it("returns nothing for pure silence or empty input", () => {
-    expect(detectFromSamples(buildSamples([[2000, 0]]), SAMPLE_RATE, {
-      silenceThreshold: 0.05,
-    })).toEqual([]);
+    expect(
+      detectFromSamples(buildSamples([[2000, 0]]), SAMPLE_RATE, {
+        silenceThreshold: 0.05,
+      }),
+    ).toEqual([]);
     expect(detectFromSamples(new Float32Array(0), SAMPLE_RATE)).toEqual([]);
   });
 

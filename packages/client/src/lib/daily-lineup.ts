@@ -95,24 +95,28 @@ export function customLineupItem(fields: CustomLineupItemFields): LineupItem {
 
 /** Flip one item's done state. */
 export function toggleItemDone(items: LineupItem[], id: string): LineupItem[] {
-  return items.map(item => (item.id === id
-    ? {
-      ...item,
-      done: !item.done,
-    }
-    : item));
+  return items.map(item =>
+    item.id === id
+      ? {
+          ...item,
+          done: !item.done,
+        }
+      : item,
+  );
 }
 
 /** Set one item's title (the lineup editor's rename control); empty/blank titles are ignored. */
 export function renameItem(items: LineupItem[], id: string, title: string): LineupItem[] {
   const trimmed = title.trim();
   if (!trimmed) return items;
-  return items.map(item => (item.id === id
-    ? {
-      ...item,
-      title: trimmed,
-    }
-    : item));
+  return items.map(item =>
+    item.id === id
+      ? {
+          ...item,
+          title: trimmed,
+        }
+      : item,
+  );
 }
 
 /** Move the item at `index` one step up (-1) or down (+1), clamped to the list. */

@@ -37,9 +37,9 @@ export function SentenceListForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: list.id,
-        input,
-      })
+          id: list.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -47,7 +47,7 @@ export function SentenceListForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
@@ -78,11 +78,7 @@ export function SentenceListForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create list"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create list"}
         </Button>
       </div>
     </form>

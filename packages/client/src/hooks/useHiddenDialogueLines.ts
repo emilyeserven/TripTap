@@ -25,9 +25,7 @@ export function useHiddenDialogueLines(hiddenSpeakers: string[]): {
 
   return {
     isHidden: line =>
-      line.speaker !== null
-      && hiddenSpeakers.includes(line.speaker)
-      && !revealed.includes(line.id),
+      line.speaker !== null && hiddenSpeakers.includes(line.speaker) && !revealed.includes(line.id),
     reveal: id => setRevealed(prev => [...prev, id]),
   };
 }

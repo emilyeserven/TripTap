@@ -36,35 +36,31 @@ export function ExplanationBody({
   return (
     <div className={cn("space-y-1 text-sm", className)}>
       {blocks.map((block, i) =>
-        (block.kind === "prose"
-          ? (
+        block.kind === "prose" ? (
+          <Markdown
+            key={i}
+            content={block.text}
+          />
+        ) : (
+          <div
+            key={i}
+            className="flex flex-wrap items-baseline gap-x-1.5"
+            onMouseEnter={() => onHoverSnippet?.(block.ref.snippet)}
+            onMouseLeave={() => onHoverSnippet?.(null)}
+            onFocus={() => onHoverSnippet?.(block.ref.snippet)}
+            onBlur={() => onHoverSnippet?.(null)}
+          >
+            <span className={cn("shrink-0 font-medium", REFERENCE_UNDERLINE)}>
+              {block.ref.snippet}
+            </span>
+            {/* Drop the paragraph margins so the note sits on the phrase's baseline. */}
             <Markdown
-              key={i}
-              content={block.text}
+              content={block.ref.body}
+              className="min-w-0 [&>p]:my-0"
             />
-          )
-          : (
-            <div
-              key={i}
-              className="flex flex-wrap items-baseline gap-x-1.5"
-              onMouseEnter={() => onHoverSnippet?.(block.ref.snippet)}
-              onMouseLeave={() => onHoverSnippet?.(null)}
-              onFocus={() => onHoverSnippet?.(block.ref.snippet)}
-              onBlur={() => onHoverSnippet?.(null)}
-            >
-              <span className={cn("shrink-0 font-medium", REFERENCE_UNDERLINE)}>
-                {block.ref.snippet}
-              </span>
-              {/* Drop the paragraph margins so the note sits on the phrase's baseline. */}
-              <Markdown
-                content={block.ref.body}
-                className="
-                  min-w-0
-                  [&>p]:my-0
-                "
-              />
-            </div>
-          )))}
+          </div>
+        ),
+      )}
     </div>
   );
 }

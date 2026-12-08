@@ -7,11 +7,7 @@ import { Badge } from "@/components/ui/badge";
  * drops straight into an existing `flex flex-wrap gap-2` badge row. Answer sheets pass the areas they
  * inherit from their parent question sheet.
  */
-export function LearningAreaBadges({
-  areas,
-}: {
-  areas: LearningArea[];
-}) {
+export function LearningAreaBadges({ areas }: { areas: LearningArea[] }) {
   if (areas.length === 0) return null;
   return (
     <>

@@ -19,26 +19,30 @@ function isParent(item: NavEntry): item is NavParent {
 const allEntries: NavEntry[] = [...navSections.flatMap(s => s.items), ...navFooterItems];
 const allParents = allEntries.filter(isParent);
 /** Every place you can actually navigate to, parents with a page included. */
-const allDestinations: { title: string;
-  to: string;
-  description?: string; }[] = allEntries.flatMap(item => (
-  isParent(item)
-    ? [...(item.to
-      ? [{
-        title: item.title,
-        to: item.to,
-        description: item.description,
-      }]
-      : []), ...item.children]
-    : [item]
-));
+const allDestinations: { title: string; to: string; description?: string }[] = allEntries.flatMap(
+  item =>
+    isParent(item)
+      ? [
+          ...(item.to
+            ? [
+                {
+                  title: item.title,
+                  to: item.to,
+                  description: item.description,
+                },
+              ]
+            : []),
+          ...item.children,
+        ]
+      : [item],
+);
 
 describe("nav data", () => {
   it("never points two entries at the same page", () => {
     // /sentences used to have three entries (bank, ?view=mine, ?view=practice) which all lit up at
     // once, because the sidebar's active check ignores search params. Views belong on the page.
     const byTo = new Map<string, string[]>();
-    for (const d of allDestinations) byTo.set(d.to, [...byTo.get(d.to) ?? [], d.title]);
+    for (const d of allDestinations) byTo.set(d.to, [...(byTo.get(d.to) ?? []), d.title]);
     const duplicated = [...byTo].filter(([, titles]) => titles.length > 1);
     expect(duplicated).toEqual([]);
   });
@@ -51,8 +55,9 @@ describe("nav data", () => {
   it("keeps `to` and `description` together on parents", () => {
     // A grouping-only parent has neither, so it contributes no tile; a page-backed one has both.
     for (const parent of allParents) {
-      expect(Boolean(parent.to), `${parent.title} to/description mismatch`)
-        .toBe(Boolean(parent.description));
+      expect(Boolean(parent.to), `${parent.title} to/description mismatch`).toBe(
+        Boolean(parent.description),
+      );
     }
   });
 
@@ -91,7 +96,9 @@ describe("nav routes", () => {
   });
 
   it("only links to routes that exist", () => {
-    const dangling = allDestinations.filter(d => !routePaths.has(d.to)).map(d => `${d.title} → ${d.to}`);
+    const dangling = allDestinations
+      .filter(d => !routePaths.has(d.to))
+      .map(d => `${d.title} → ${d.to}`);
     expect(dangling).toEqual([]);
   });
 });
@@ -103,32 +110,35 @@ describe("hub pages own their children", () => {
    * parent's route file links to every child it claims. Without it, adding a child to a hub would
    * silently strand it in the sidebar.
    */
-  const pageBackedParents = allParents.filter((p): p is NavParent & { to: string } => Boolean(p.to));
+  const pageBackedParents = allParents.filter((p): p is NavParent & { to: string } =>
+    Boolean(p.to),
+  );
 
   it("covers the parents that have a page", () => {
     expect(pageBackedParents.length).toBeGreaterThan(0);
   });
 
-  it.each(pageBackedParents.map(p => [p.title, p] as const))("%s links to each child", (_title, parent) => {
-    // `/reading-writing` → routes/reading-writing.index.tsx, `/exercises` → routes/exercises.tsx.
-    const base = resolve(SRC_DIR, "routes", parent.to.replace(/^\//, "").replaceAll("/", "."));
-    const source = [`${base}.index.tsx`, `${base}.tsx`]
-      .reduce<string | null>((found, path) => {
+  it.each(pageBackedParents.map(p => [p.title, p] as const))(
+    "%s links to each child",
+    (_title, parent) => {
+      // `/reading-writing` → routes/reading-writing.index.tsx, `/exercises` → routes/exercises.tsx.
+      const base = resolve(SRC_DIR, "routes", parent.to.replace(/^\//, "").replaceAll("/", "."));
+      const source = [`${base}.index.tsx`, `${base}.tsx`].reduce<string | null>((found, path) => {
         if (found !== null) return found;
         try {
           return readFileSync(path, "utf8");
-        }
-        catch {
+        } catch {
           return null;
         }
       }, null);
-    expect(source, `no route file for ${parent.to}`).not.toBeNull();
+      expect(source, `no route file for ${parent.to}`).not.toBeNull();
 
-    const unlinked = parent.children
-      .filter(child => !source!.includes(`to="${child.to}"`))
-      .map(child => child.to);
-    expect(unlinked).toEqual([]);
-  });
+      const unlinked = parent.children
+        .filter(child => !source!.includes(`to="${child.to}"`))
+        .map(child => child.to);
+      expect(unlinked).toEqual([]);
+    },
+  );
 });
 
 describe("nav sections", () => {
@@ -151,8 +161,14 @@ describe("nav sections", () => {
   });
 
   it("groups the sidebar into the six sections", () => {
-    expect(sections.map(s => s.label))
-      .toEqual(["Today", "Practice", "Review", "Knowledge", "Material", "Setup"]);
+    expect(sections.map(s => s.label)).toEqual([
+      "Today",
+      "Practice",
+      "Review",
+      "Knowledge",
+      "Material",
+      "Setup",
+    ]);
   });
 
   it("keeps looking back at mistakes out of Today and Practice", () => {
@@ -182,12 +198,13 @@ describe("nav sections", () => {
   // case in nav-search.test.ts went stale).
   it.each(allNavSections.map(s => [s.label] as const))(
     "searching the %s heading returns that section whole",
-    (label) => {
+    label => {
       const shown = filterNavSections(allNavSections, label);
       const match = shown.find(s => s.section.label === label);
       expect(match, `searching "${label}" did not return its own section`).toBeDefined();
-      expect(match?.tiles.map(t => t.to))
-        .toEqual(sectionTiles(allNavSections.find(s => s.label === label)!).map(t => t.to));
+      expect(match?.tiles.map(t => t.to)).toEqual(
+        sectionTiles(allNavSections.find(s => s.label === label)!).map(t => t.to),
+      );
     },
   );
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { parseTranscription, pickReading, toExampleSentence } from "@/services/tatoeba";
 
 describe("toExampleSentence", () => {
@@ -13,14 +14,18 @@ describe("toExampleSentence", () => {
       },
       // api_v0 nests as [direct[], indirect[]]; the direct group wins.
       translations: [
-        [{
-          text: "The cat eats fish.",
-          lang: "eng",
-        }],
-        [{
-          text: "The cat eats fish (pivoted).",
-          lang: "eng",
-        }],
+        [
+          {
+            text: "The cat eats fish.",
+            lang: "eng",
+          },
+        ],
+        [
+          {
+            text: "The cat eats fish (pivoted).",
+            lang: "eng",
+          },
+        ],
       ],
     });
     assert.deepEqual(result, {
@@ -41,10 +46,12 @@ describe("toExampleSentence", () => {
       user: null,
       translations: [
         [],
-        [{
-          text: "I eat bread every morning.",
-          lang: "eng",
-        }],
+        [
+          {
+            text: "I eat bread every morning.",
+            lang: "eng",
+          },
+        ],
       ],
     });
     assert.equal(result?.translation, "I eat bread every morning.");
@@ -57,23 +64,31 @@ describe("toExampleSentence", () => {
       text: "テスト。",
       license: "CC BY 2.0 FR",
       translations: [
-        [{
-          text: "Test.",
-          lang: "fra",
-        }],
+        [
+          {
+            text: "Test.",
+            lang: "fra",
+          },
+        ],
       ],
     });
     assert.equal(result?.translation, null);
   });
 
   it("drops an item missing id or text", () => {
-    assert.equal(toExampleSentence({
-      text: "no id",
-    }), null);
-    assert.equal(toExampleSentence({
-      id: 4,
-      text: "   ",
-    }), null);
+    assert.equal(
+      toExampleSentence({
+        text: "no id",
+      }),
+      null,
+    );
+    assert.equal(
+      toExampleSentence({
+        id: 4,
+        text: "   ",
+      }),
+      null,
+    );
   });
 
   it("defaults the license when absent", () => {
@@ -89,10 +104,12 @@ describe("toExampleSentence", () => {
     const result = toExampleSentence({
       id: 6,
       text: "犬が好きです。",
-      transcriptions: [{
-        script: "Hrkt",
-        text: "[犬|いぬ]が[好|す]きです。",
-      }],
+      transcriptions: [
+        {
+          script: "Hrkt",
+          text: "[犬|いぬ]が[好|す]きです。",
+        },
+      ],
     });
     assert.deepEqual(result?.reading, [
       {
@@ -186,10 +203,15 @@ describe("pickReading", () => {
   });
 
   it("returns null when no transcription carries bracket furigana", () => {
-    assert.equal(pickReading([{
-      script: "Latn",
-      text: "inu ga suki desu.",
-    }]), null);
+    assert.equal(
+      pickReading([
+        {
+          script: "Latn",
+          text: "inu ga suki desu.",
+        },
+      ]),
+      null,
+    );
     assert.equal(pickReading([]), null);
     assert.equal(pickReading(undefined), null);
   });

@@ -15,9 +15,7 @@ vi.mock("@/components/SentenceCorrector", () => ({
 }));
 // ExplainedSentence renders markdown/ruby we don't need here.
 vi.mock("@/components/ExplainedSentence", () => ({
-  ExplainedSentence: ({
-    text,
-  }: { text: string }) => <p>{text}</p>,
+  ExplainedSentence: ({ text }: { text: string }) => <p>{text}</p>,
 }));
 
 function entry(over: Partial<AnswerSheetEntry> = {}): AnswerSheetEntry {
@@ -57,33 +55,43 @@ describe("AnswerEntry", () => {
 
   it("shows the correction controls in a row under the answer, corrector hidden", () => {
     renderEntry();
-    expect(screen.getByRole("button", {
-      name: /Correct/,
-    })).toBeTruthy();
-    expect(screen.getByRole("button", {
-      name: /Wrong/,
-    })).toBeTruthy();
-    expect(screen.getByRole("button", {
-      name: /Note/,
-    })).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /Correct/,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /Wrong/,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /Note/,
+      }),
+    ).toBeTruthy();
     // Not opened yet.
     expect(screen.queryByTestId("corrector")).toBeNull();
   });
 
   it("marks correct without revealing the corrector", () => {
     const h = renderEntry();
-    fireEvent.click(screen.getByRole("button", {
-      name: /Correct/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Correct/,
+      }),
+    );
     expect(h.markCorrect).toHaveBeenCalledWith("s1");
     expect(screen.queryByTestId("corrector")).toBeNull();
   });
 
   it("marks wrong and reveals the corrector (correction mode)", () => {
     const h = renderEntry();
-    fireEvent.click(screen.getByRole("button", {
-      name: /Wrong/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Wrong/,
+      }),
+    );
     expect(h.markIncorrect).toHaveBeenCalledWith("s1");
     expect(screen.getByTestId("corrector")).toBeTruthy();
     expect(correctorProps).toHaveBeenLastCalledWith(
@@ -95,9 +103,11 @@ describe("AnswerEntry", () => {
 
   it("opens the corrector straight into note mode from ＋ Note", () => {
     renderEntry();
-    fireEvent.click(screen.getByRole("button", {
-      name: /Note/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Note/,
+      }),
+    );
     expect(screen.getByTestId("corrector")).toBeTruthy();
     expect(correctorProps).toHaveBeenLastCalledWith(
       expect.objectContaining({

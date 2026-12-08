@@ -101,9 +101,7 @@ export function ConstructionNoteEditor({
         return false;
       },
     },
-    onUpdate: ({
-      editor,
-    }) => {
+    onUpdate: ({ editor }) => {
       onChange(docToNote(editor.getJSON()));
       refreshMenu();
     },
@@ -175,72 +173,50 @@ export function ConstructionNoteEditor({
 
   return (
     <div className="space-y-1.5">
-      {tokens.length > 0
-        ? (
-          <div
-            className="
-              flex flex-wrap items-center gap-1 text-xs text-muted-foreground
-            "
-          >
-            <span>Insert block (or type /):</span>
-            {tokens.map(token => (
-              <button
-                key={token}
-                type="button"
-                className="
-                  rounded-md border bg-muted px-1.5 text-sm font-medium
-                  hover:bg-accent
-                "
-                onClick={() => insertChip(token)}
-              >
-                {token}
-              </button>
-            ))}
-          </div>
-        )
-        : null}
+      {tokens.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+          <span>Insert block (or type /):</span>
+          {tokens.map(token => (
+            <button
+              key={token}
+              type="button"
+              className="rounded-md border bg-muted px-1.5 text-sm font-medium hover:bg-accent"
+              onClick={() => insertChip(token)}
+            >
+              {token}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div
         ref={containerRef}
         className="relative"
       >
         <EditorContent
           editor={editor}
-          className="
-            min-h-16 rounded-md border bg-background px-3 py-2 text-sm
-            focus-within:ring-2 focus-within:ring-ring
-            [&_.tiptap]:outline-none
-            [&_p]:my-0.5
-          "
+          className="min-h-16 rounded-md border bg-background px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-ring [&_.tiptap]:outline-none [&_p]:my-0.5"
         />
-        {menu
-          ? (
-            <div
-              className="
-                absolute z-10 min-w-32 rounded-md border bg-popover p-1
-                shadow-md
-              "
-              style={{
-                top: menu.top,
-                left: menu.left,
-              }}
-            >
-              {filteredTokens(menu.query).map((token, i) => (
-                <button
-                  key={token}
-                  type="button"
-                  className={`
-                    block w-full rounded-sm px-2 py-1 text-left text-sm
-                    ${i === menu.index ? "bg-accent text-accent-foreground" : ""}
-                  `}
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() => commit(menu, token)}
-                >
-                  {token}
-                </button>
-              ))}
-            </div>
-          )
-          : null}
+        {menu ? (
+          <div
+            className="absolute z-10 min-w-32 rounded-md border bg-popover p-1 shadow-md"
+            style={{
+              top: menu.top,
+              left: menu.left,
+            }}
+          >
+            {filteredTokens(menu.query).map((token, i) => (
+              <button
+                key={token}
+                type="button"
+                className={`block w-full rounded-sm px-2 py-1 text-left text-sm ${i === menu.index ? "bg-accent text-accent-foreground" : ""} `}
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => commit(menu, token)}
+              >
+                {token}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

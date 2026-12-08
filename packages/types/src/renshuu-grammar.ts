@@ -24,8 +24,7 @@ export function parseRenshuuGrammarId(input: string): string | null {
   let url: URL;
   try {
     url = new URL(value);
-  }
-  catch {
+  } catch {
     return null;
   }
   if (!/(^|\.)renshuu\.org$/i.test(url.hostname)) return null;
@@ -67,7 +66,8 @@ function textOf(value: unknown): string | null {
 
 function readEntry(raw: Record<string, unknown>): RenshuuGrammarEntry | null {
   const rawId = raw.id;
-  const id = typeof rawId === "number" ? String(rawId) : typeof rawId === "string" ? rawId.trim() : "";
+  const id =
+    typeof rawId === "number" ? String(rawId) : typeof rawId === "string" ? rawId.trim() : "";
   if (!/^\d+$/.test(id)) return null;
   return {
     id,
@@ -92,7 +92,7 @@ export function readRenshuuGrammarSearch(body: unknown): RenshuuGrammarEntry[] |
 }
 
 function readList(list: unknown[]): RenshuuGrammarEntry[] {
-  return list.filter(isRecord).flatMap((raw) => {
+  return list.filter(isRecord).flatMap(raw => {
     const entry = readEntry(raw);
     return entry ? [entry] : [];
   });

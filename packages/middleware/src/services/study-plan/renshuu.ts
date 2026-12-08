@@ -7,6 +7,7 @@ import type { RenshuuDailyStats, StudyDailySnapshot, StudySignal } from "@senten
 
 import { buildRenshuuDailyStats, loadScheduleDue } from "@sentence-bank/types";
 import { desc, gte, sql } from "drizzle-orm";
+
 import { db } from "@/db";
 import { studyDailySnapshots } from "@/db/schema";
 import { fetchRenshuuStudyStats } from "@/services/renshuu/stats";
@@ -35,40 +36,47 @@ function daysBefore(day: string, n: number): string {
  */
 export async function recordStudySnapshot(row: StudyDailySnapshot): Promise<void> {
   const whole = (n: number | null) => (n === null ? null : Math.round(n));
-  await db.insert(studyDailySnapshots).values({
-    ...row,
-    loadDue: whole(row.loadDue),
-    renshuuDue: whole(row.renshuuDue),
-    todayVocab: whole(row.todayVocab),
-    totalVocab: whole(row.totalVocab),
-    updatedAt: new Date(),
-  }).onConflictDoUpdate({
-    target: studyDailySnapshots.day,
-    set: {
-      loadDue: sql`coalesce(${studyDailySnapshots.loadDue}, excluded.load_due)`,
-      renshuuDue: sql`coalesce(${studyDailySnapshots.renshuuDue}, excluded.renshuu_due)`,
-      todayVocab: sql`coalesce(excluded.today_vocab, ${studyDailySnapshots.todayVocab})`,
-      totalVocab: sql`coalesce(excluded.total_vocab, ${studyDailySnapshots.totalVocab})`,
-      xp: sql`excluded.xp`,
-      updatedAt: sql`excluded.updated_at`,
-    },
-  });
+  await db
+    .insert(studyDailySnapshots)
+    .values({
+      ...row,
+      loadDue: whole(row.loadDue),
+      renshuuDue: whole(row.renshuuDue),
+      todayVocab: whole(row.todayVocab),
+      totalVocab: whole(row.totalVocab),
+      updatedAt: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: studyDailySnapshots.day,
+      set: {
+        loadDue: sql`coalesce(${studyDailySnapshots.loadDue}, excluded.load_due)`,
+        renshuuDue: sql`coalesce(${studyDailySnapshots.renshuuDue}, excluded.renshuu_due)`,
+        todayVocab: sql`coalesce(excluded.today_vocab, ${studyDailySnapshots.todayVocab})`,
+        totalVocab: sql`coalesce(excluded.total_vocab, ${studyDailySnapshots.totalVocab})`,
+        xp: sql`excluded.xp`,
+        updatedAt: sql`excluded.updated_at`,
+      },
+    });
 }
 
 export async function listStudySnapshots(since: string): Promise<StudyDailySnapshot[]> {
-  const rows = await db.select().from(studyDailySnapshots)
+  const rows = await db
+    .select()
+    .from(studyDailySnapshots)
     .where(gte(studyDailySnapshots.day, since))
     .orderBy(desc(studyDailySnapshots.day));
-  return rows.map(({
-    updatedAt: _updatedAt, ...row
-  }) => row);
+  return rows.map(({ updatedAt: _updatedAt, ...row }) => row);
 }
 
 /**
  * Read Renshuu for `day` and, when `record`, save the snapshot (XP always, Renshuu numbers when they
  * came back). Renshuu failing never fails the caller: `stats` is null and a signal says why.
  */
-export async function loadRenshuuDay(day: string, todayXp: number, record = true): Promise<RenshuuDay> {
+export async function loadRenshuuDay(
+  day: string,
+  todayXp: number,
+  record = true,
+): Promise<RenshuuDay> {
   const signals: StudySignal[] = [];
   let stats: RenshuuDailyStats | null = null;
   let loadDue: number | null = null;
@@ -80,16 +88,12 @@ export async function loadRenshuuDay(day: string, todayXp: number, record = true
       severity: "info",
       message: "No Renshuu API key is set in TripTap Settings, so there are no Renshuu numbers.",
     });
-  }
-  else {
+  } else {
     try {
-      const {
-        profile, schedules,
-      } = await fetchRenshuuStudyStats(apiKey);
+      const { profile, schedules } = await fetchRenshuuStudyStats(apiKey);
       stats = buildRenshuuDailyStats(profile, schedules, settings);
       loadDue = loadScheduleDue(schedules, settings);
-    }
-    catch (err) {
+    } catch (err) {
       signals.push({
         code: "renshuu-unavailable",
         severity: "warn",
@@ -101,17 +105,17 @@ export async function loadRenshuuDay(day: string, todayXp: number, record = true
   // The history only feeds signals, so a database hiccup here mustn't sink the whole day.
   let snapshots: StudyDailySnapshot[] = [];
   try {
-    if (record) await recordStudySnapshot({
-      day,
-      loadDue,
-      renshuuDue: stats?.dueToday ?? null,
-      todayVocab: stats?.todayVocab ?? null,
-      totalVocab: stats?.totalVocab ?? null,
-      xp: todayXp,
-    });
+    if (record)
+      await recordStudySnapshot({
+        day,
+        loadDue,
+        renshuuDue: stats?.dueToday ?? null,
+        todayVocab: stats?.todayVocab ?? null,
+        totalVocab: stats?.totalVocab ?? null,
+        xp: todayXp,
+      });
     snapshots = await listStudySnapshots(daysBefore(day, SNAPSHOT_LOOKBACK_DAYS));
-  }
-  catch (err) {
+  } catch (err) {
     signals.push({
       code: "snapshot-failed",
       severity: "info",

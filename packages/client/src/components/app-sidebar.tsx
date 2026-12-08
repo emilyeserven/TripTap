@@ -1,15 +1,12 @@
 import type { NavDestination, NavEntry, NavParent } from "@/lib/nav";
+
 import type * as React from "react";
 
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDownIcon, ChevronRightIcon, LibraryIcon } from "lucide-react";
 
 import { PwaUpdateItem } from "@/components/PwaUpdateItem";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
@@ -64,13 +61,7 @@ function NavItem({
  * A grouping-only parent (no page of its own), which is the only kind the sidebar expands — a
  * parent that has a page lists its children there instead. See the rule in `lib/nav.ts`.
  */
-function NavNestedItem({
-  item,
-  pathname,
-}: {
-  item: NavParent;
-  pathname: string;
-}) {
+function NavNestedItem({ item, pathname }: { item: NavParent; pathname: string }) {
   const isChildActive = item.children.some(child => isItemActive(pathname, child.to));
 
   return (
@@ -83,12 +74,7 @@ function NavNestedItem({
           <SidebarMenuButton tooltip={item.title}>
             <item.icon />
             <span>{item.title}</span>
-            <ChevronRightIcon
-              className="
-                ml-auto transition-transform
-                group-data-[state=open]/collapsible:rotate-90
-              "
-            />
+            <ChevronRightIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent>
@@ -114,13 +100,7 @@ function NavNestedItem({
 }
 
 /** A labeled sidebar section whose contents collapse when its header is clicked. */
-function NavSection({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function NavSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Collapsible
       defaultOpen
@@ -130,17 +110,10 @@ function NavSection({
         <SidebarGroupLabel asChild>
           <CollapsibleTrigger className="w-full">
             {label}
-            <ChevronDownIcon
-              className="
-                ml-auto transition-transform
-                group-data-[state=closed]/section:-rotate-90
-              "
-            />
+            <ChevronDownIcon className="ml-auto transition-transform group-data-[state=closed]/section:-rotate-90" />
           </CollapsibleTrigger>
         </SidebarGroupLabel>
-        <CollapsibleContent>
-          {children}
-        </CollapsibleContent>
+        <CollapsibleContent>{children}</CollapsibleContent>
       </SidebarGroup>
     </Collapsible>
   );
@@ -150,16 +123,10 @@ function NavSection({
  * One row per entry. A parent with its own page is one plain row: its hub page is where the
  * children live. Only grouping-only parents, which have no page to link from, expand here.
  */
-function NavRows({
-  items,
-  pathname,
-}: {
-  items: readonly NavEntry[];
-  pathname: string;
-}) {
+function NavRows({ items, pathname }: { items: readonly NavEntry[]; pathname: string }) {
   return (
     <>
-      {items.map((item) => {
+      {items.map(item => {
         if (!("children" in item)) {
           return (
             <NavItem
@@ -169,25 +136,23 @@ function NavRows({
             />
           );
         }
-        return item.to
-          ? (
-            <NavItem
-              key={item.to}
-              item={{
-                title: item.title,
-                to: item.to,
-                icon: item.icon,
-              }}
-              pathname={pathname}
-            />
-          )
-          : (
-            <NavNestedItem
-              key={item.title}
-              item={item}
-              pathname={pathname}
-            />
-          );
+        return item.to ? (
+          <NavItem
+            key={item.to}
+            item={{
+              title: item.title,
+              to: item.to,
+              icon: item.icon,
+            }}
+            pathname={pathname}
+          />
+        ) : (
+          <NavNestedItem
+            key={item.title}
+            item={item}
+            pathname={pathname}
+          />
+        );
       })}
     </>
   );
@@ -225,13 +190,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               asChild
             >
               <Link to="/">
-                <div
-                  className="
-                    flex aspect-square size-8 items-center justify-center
-                    rounded-lg bg-sidebar-primary
-                    text-sidebar-primary-foreground
-                  "
-                >
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <LibraryIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm/tight">
@@ -257,15 +216,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   // Solid primary with its own foreground — the readable pairing in both themes.
                   // Progress rides as a slim bar along the bottom edge, clear of the label so the
                   // text contrast never depends on the fill width.
-                  `
-                    relative h-10 overflow-hidden border border-primary/60
-                    bg-primary font-medium text-primary-foreground
-                    hover:bg-primary hover:text-primary-foreground
-                  `,
-                  goalMet && `
-                    animate-pulse border-primary shadow-[0_0_12px_2px] ring-1
-                    shadow-primary/50 ring-primary
-                  `,
+                  `relative h-10 overflow-hidden border border-primary/60 bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground`,
+                  goalMet &&
+                    `animate-pulse border-primary shadow-[0_0_12px_2px] ring-1 shadow-primary/50 ring-primary`,
                 )}
               >
                 <Link to={startSomething.to}>
@@ -274,17 +227,11 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   {/* Progress bar: today's XP toward the daily goal, along the bottom edge. */}
                   <span
                     aria-hidden
-                    className="
-                      absolute inset-x-0 bottom-0 z-0 h-1.5
-                      bg-primary-foreground/25
-                    "
+                    className="absolute inset-x-0 bottom-0 z-0 h-1.5 bg-primary-foreground/25"
                   />
                   <span
                     aria-hidden
-                    className="
-                      absolute bottom-0 left-0 z-0 h-1.5 bg-primary-foreground
-                      transition-[width] duration-500
-                    "
+                    className="absolute bottom-0 left-0 z-0 h-1.5 bg-primary-foreground transition-[width] duration-500"
                     style={{
                       width: `${fillPercent}%`,
                     }}

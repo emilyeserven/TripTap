@@ -11,12 +11,8 @@ export const Route = createFileRoute("/shadowing-sessions/$id/")({
 });
 
 function ViewShadowingSessionPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useShadowingSession(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useShadowingSession(id);
 
   usePageTitle(data?.title ?? "");
 

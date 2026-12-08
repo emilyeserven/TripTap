@@ -41,14 +41,14 @@ export function DrillReasonsManager() {
     <section className="space-y-6">
       <div>
         <p className="text-sm text-muted-foreground">
-          Define the reasons you tag mistakes with, grouped into categories and subcategories. These are
-          shared across every drill session, so your statistics stay consistent over time.
+          Define the reasons you tag mistakes with, grouped into categories and subcategories. These
+          are shared across every drill session, so your statistics stay consistent over time.
         </p>
       </div>
 
       <form
         className="flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           void addCategory();
         }}
@@ -72,13 +72,11 @@ export function DrillReasonsManager() {
         </Button>
       </form>
 
-      {categoriesQuery.error
-        ? <p className="text-destructive">{categoriesQuery.error.message}</p>
-        : null}
+      {categoriesQuery.error ? (
+        <p className="text-destructive">{categoriesQuery.error.message}</p>
+      ) : null}
       {categoriesQuery.isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? <p className="text-muted-foreground">No categories yet. Add one above.</p>
-        : null}
+      {nothing ? <p className="text-muted-foreground">No categories yet. Add one above.</p> : null}
 
       <div className="space-y-4">
         {categories.map(category => (
@@ -93,11 +91,7 @@ export function DrillReasonsManager() {
 }
 
 /** One category card with editable name, subcategories, and reasons. Remounts fresh after each save. */
-function CategoryEditor({
-  category,
-}: {
-  category: DrillReasonCategory;
-}) {
+function CategoryEditor({ category }: { category: DrillReasonCategory }) {
   const update = useUpdateDrillReasonCategory();
   const remove = useDeleteDrillReasonCategory();
 
@@ -108,33 +102,47 @@ function CategoryEditor({
   const [catReasons, setCatReasons] = useState<DrillReason[]>(category.reasons ?? []);
 
   const addCatReason = () =>
-    setCatReasons([...catReasons, {
-      id: newId(),
-      name: "",
-    }]);
+    setCatReasons([
+      ...catReasons,
+      {
+        id: newId(),
+        name: "",
+      },
+    ]);
   const patchCatReason = (reasonId: string, reasonName: string) =>
-    setCatReasons(catReasons.map(r => (r.id === reasonId
-      ? {
-        ...r,
-        name: reasonName,
-      }
-      : r)));
+    setCatReasons(
+      catReasons.map(r =>
+        r.id === reasonId
+          ? {
+              ...r,
+              name: reasonName,
+            }
+          : r,
+      ),
+    );
   const removeCatReason = (reasonId: string) =>
     setCatReasons(catReasons.filter(r => r.id !== reasonId));
 
   const addSubcategory = () =>
-    setSubcategories([...subcategories, {
-      id: newId(),
-      name: "",
-      reasons: [],
-    }]);
+    setSubcategories([
+      ...subcategories,
+      {
+        id: newId(),
+        name: "",
+        reasons: [],
+      },
+    ]);
   const patchSubcategory = (id: string, part: Partial<DrillSubcategory>) =>
-    setSubcategories(subcategories.map(s => (s.id === id
-      ? {
-        ...s,
-        ...part,
-      }
-      : s)));
+    setSubcategories(
+      subcategories.map(s =>
+        s.id === id
+          ? {
+              ...s,
+              ...part,
+            }
+          : s,
+      ),
+    );
   const removeSubcategory = (id: string) =>
     setSubcategories(subcategories.filter(s => s.id !== id));
 
@@ -142,22 +150,27 @@ function CategoryEditor({
     const sub = subcategories.find(s => s.id === subId);
     if (!sub) return;
     patchSubcategory(subId, {
-      reasons: [...sub.reasons, {
-        id: newId(),
-        name: "",
-      }],
+      reasons: [
+        ...sub.reasons,
+        {
+          id: newId(),
+          name: "",
+        },
+      ],
     });
   };
   const patchReason = (subId: string, reasonId: string, reasonName: string) => {
     const sub = subcategories.find(s => s.id === subId);
     if (!sub) return;
     patchSubcategory(subId, {
-      reasons: sub.reasons.map(r => (r.id === reasonId
-        ? {
-          ...r,
-          name: reasonName,
-        }
-        : r)),
+      reasons: sub.reasons.map(r =>
+        r.id === reasonId
+          ? {
+              ...r,
+              name: reasonName,
+            }
+          : r,
+      ),
     });
   };
   const removeReason = (subId: string, reasonId: string) => {
@@ -174,10 +187,12 @@ function CategoryEditor({
       .map(s => ({
         ...s,
         name: s.name.trim(),
-        reasons: s.reasons.filter(r => r.name.trim().length > 0).map(r => ({
-          ...r,
-          name: r.name.trim(),
-        })),
+        reasons: s.reasons
+          .filter(r => r.name.trim().length > 0)
+          .map(r => ({
+            ...r,
+            name: r.name.trim(),
+          })),
       }))
       .filter(s => s.name.length > 0);
     const cleanedReasons = catReasons
@@ -230,9 +245,11 @@ function CategoryEditor({
               <div className="flex items-center gap-2">
                 <Input
                   value={sub.name}
-                  onChange={e => patchSubcategory(sub.id, {
-                    name: e.target.value,
-                  })}
+                  onChange={e =>
+                    patchSubcategory(sub.id, {
+                      name: e.target.value,
+                    })
+                  }
                   placeholder="Subcategory (e.g. Verb conjugation)"
                   aria-label="Subcategory name"
                 />

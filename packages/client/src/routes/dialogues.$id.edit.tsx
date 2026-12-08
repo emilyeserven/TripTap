@@ -11,9 +11,7 @@ export const Route = createFileRoute("/dialogues/$id/edit")({
 
 function EditDialoguePage() {
   usePageTitle("Edit dialogue");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteDialogue();
 
@@ -21,7 +19,7 @@ function EditDialoguePage() {
     <EntityEditPage
       query={useDialogue(id)}
       noun="Dialogue"
-      backLink={(
+      backLink={
         <Link
           to="/dialogues/$id"
           params={{
@@ -31,14 +29,16 @@ function EditDialoguePage() {
           <BackIcon className="size-4" />
           Back to dialogue
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/dialogues",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/dialogues",
+            }),
+        })
+      }
     >
       {entity => (
         <DialogueForm
@@ -49,7 +49,8 @@ function EditDialoguePage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

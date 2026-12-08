@@ -148,7 +148,9 @@
  * element selectors; shadcn primitives via their stable data-slot hooks. Modals/popovers are portaled
  * to <body>, outside this wrapper, so they're untouched.
  */
-:is([data-super-focus="on"], [data-slide-mode="on"]) form :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]),
+:is([data-super-focus="on"], [data-slide-mode="on"])
+  form
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]),
 :is([data-super-focus="on"], [data-slide-mode="on"]) form :is(input, textarea, select) {
   width: 100% !important;
   max-width: none !important;

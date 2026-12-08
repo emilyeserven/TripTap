@@ -1,10 +1,10 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { MySentenceView } from "./MySentenceView";
-
 import { renderWithQuery } from "@/test-utils/renderWithQuery";
 import { makeSentence } from "@/test-utils/sentence";
+
+import { MySentenceView } from "./MySentenceView";
 
 // The real corrector is a TipTap editor, which needs a layout engine jsdom doesn't have. The branch
 // under test is only *whether* it is offered, so a marker stands in for it.
@@ -67,9 +67,7 @@ describe("MySentenceView", () => {
   it("leaves the explanation to the corrector while correcting, and shows it once corrected", () => {
     const explanation = "だ is too blunt here.";
 
-    const {
-      unmount,
-    } = renderWithQuery(
+    const { unmount } = renderWithQuery(
       <MySentenceView
         mySentence={mine({
           explanation,

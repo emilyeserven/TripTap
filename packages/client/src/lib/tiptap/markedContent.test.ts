@@ -13,11 +13,13 @@ function segments(doc: JSONContent): [string, boolean][] {
 describe("markedContent", () => {
   it("wraps the marked spans in a correct mark and leaves the rest plain", () => {
     // "電気が消える" with 消える (index 3–6) affirmed correct.
-    const doc = markedContent("電気が消える", [{
-      start: 3,
-      end: 6,
-      correct: true,
-    }]);
+    const doc = markedContent("電気が消える", [
+      {
+        start: 3,
+        end: 6,
+        correct: true,
+      },
+    ]);
     expect(segments(doc)).toEqual([
       ["電気が", false],
       ["消える", true],

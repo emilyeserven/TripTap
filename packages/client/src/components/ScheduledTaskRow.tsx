@@ -1,4 +1,5 @@
 import type { ScheduledTask } from "@sentence-bank/types";
+
 import type * as React from "react";
 
 import { Link } from "@tanstack/react-router";
@@ -9,7 +10,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { scheduledTaskOpen, scheduledTaskTitle } from "@/lib/scheduled-tasks";
 
 /** Cast a dynamic router link to the Link's prop shape (same trick the lineup uses for snapshots). */
-function linkProps(open: NonNullable<ReturnType<typeof scheduledTaskOpen>["internal"]>): React.ComponentProps<typeof Link> {
+function linkProps(
+  open: NonNullable<ReturnType<typeof scheduledTaskOpen>["internal"]>,
+): React.ComponentProps<typeof Link> {
   return open as unknown as React.ComponentProps<typeof Link>;
 }
 
@@ -52,28 +55,26 @@ export function ScheduledTaskRow({
         onCheckedChange={onToggle}
       />
       <Icon className="size-4 shrink-0 text-muted-foreground" />
-      {open.internal
-        ? (
-          <Link
-            {...linkProps(open.internal)}
-            className={linkClass}
-          >
+      {open.internal ? (
+        <Link
+          {...linkProps(open.internal)}
+          className={linkClass}
+        >
+          {body}
+        </Link>
+      ) : (
+        <a
+          href={open.external}
+          target="_blank"
+          rel="noreferrer"
+          className={linkClass}
+        >
+          <span className="flex items-center gap-1">
             {body}
-          </Link>
-        )
-        : (
-          <a
-            href={open.external}
-            target="_blank"
-            rel="noreferrer"
-            className={linkClass}
-          >
-            <span className="flex items-center gap-1">
-              {body}
-              <ExternalLink className="size-3 shrink-0" />
-            </span>
-          </a>
-        )}
+            <ExternalLink className="size-3 shrink-0" />
+          </span>
+        </a>
+      )}
       <Button
         type="button"
         size="icon"

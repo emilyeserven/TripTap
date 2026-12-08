@@ -39,9 +39,16 @@ export function buildStrip(
     const at = new Date(now.getTime() - dayStartHour * 3_600_000 - i * 86_400_000);
     const dateKey = todayDateString(at);
     const totalXp = totals.get(dateKey) ?? 0;
-    const status: DayStatus = dailyXpGoal && dailyXpGoal > 0
-      ? (totalXp >= dailyXpGoal ? "met" : totalXp > 0 ? "partial" : "none")
-      : (totalXp > 0 ? "active" : "none");
+    const status: DayStatus =
+      dailyXpGoal && dailyXpGoal > 0
+        ? totalXp >= dailyXpGoal
+          ? "met"
+          : totalXp > 0
+            ? "partial"
+            : "none"
+        : totalXp > 0
+          ? "active"
+          : "none";
     days.push({
       dateKey,
       dow: DOW[at.getDay()],

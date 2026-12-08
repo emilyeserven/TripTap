@@ -85,9 +85,10 @@ export const settingsApi = {
       body: JSON.stringify(input),
     }),
   getMedia: () => request<MediaStorageStatus>("/settings/media"),
-  testMedia: () => request<MediaConnectionTestResult>("/settings/media/test", {
-    method: "POST",
-  }),
+  testMedia: () =>
+    request<MediaConnectionTestResult>("/settings/media/test", {
+      method: "POST",
+    }),
 };
 
 /** Read-only proxy to the external bookmarks tag/taxonomy API (all calls go server-side). */
@@ -98,8 +99,7 @@ export const bookmarksApi = {
     request<TagTermOption[]>(`/bookmarks/taxonomies/${taxonomyId}/terms`),
   vocabulary: (category?: SentenceTermCategory) =>
     request<TagTermOption[]>(`/bookmarks/vocabulary${category ? `?category=${category}` : ""}`),
-  createTerm: (input: { name: string;
-    category: SentenceTermCategory; }) =>
+  createTerm: (input: { name: string; category: SentenceTermCategory }) =>
     request<TagTermOption>("/bookmarks/terms", {
       method: "POST",
       body: JSON.stringify(input),
@@ -110,7 +110,8 @@ export const bookmarksApi = {
   /** A single bookmark with its flattened timestamp sections. */
   record: (id: string) => request<BookmarkRecord>(`/bookmarks/records/${encodeURIComponent(id)}`),
   /** All bookmarks (with thumbnail + website) carrying a specific tag id (e.g. a grammar note's tag). */
-  byTag: (tagId: string) => request<BookmarkResource[]>(`/bookmarks/by-tag/${encodeURIComponent(tagId)}`),
+  byTag: (tagId: string) =>
+    request<BookmarkResource[]>(`/bookmarks/by-tag/${encodeURIComponent(tagId)}`),
   /** Every bookmark section whose upstream tags include a specific tag id (e.g. a grammar note's tag). */
   sectionsByTag: (tagId: string) =>
     request<BookmarkSectionMatch[]>(`/bookmarks/sections-by-tag/${encodeURIComponent(tagId)}`),
@@ -141,9 +142,7 @@ export const handwritingApi = {
 /** Proxy to Tatoeba example-sentence search (server-side; CC-BY 2.0 FR — attribute Tatoeba). */
 export const tatoebaApi = {
   search: (query: string, limit = 5) =>
-    request<ExampleSentence[]>(
-      `/tatoeba/search?query=${encodeURIComponent(query)}&limit=${limit}`,
-    ),
+    request<ExampleSentence[]>(`/tatoeba/search?query=${encodeURIComponent(query)}&limit=${limit}`),
 };
 
 /** Proxy to Renshuu example-sentence search (server-side, using the learner's stored API key). */

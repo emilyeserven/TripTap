@@ -1,18 +1,19 @@
 import type { PracticeDraft, SetPracticeDraft } from "@/lib/practiceEditor";
 import type { Sentence } from "@sentence-bank/types";
+
 import type { ReactNode } from "react";
 
 import { Volume2 } from "lucide-react";
-
-import { speak } from "./ai-lesson/speak";
-import { PracticeField } from "./PracticeField";
-import { PracticeReadAloudVocab } from "./PracticeReadAloudVocab";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { COMPREHENSION_OPTIONS, speakSlow } from "@/lib/practiceEditor";
+
+import { speak } from "./ai-lesson/speak";
+import { PracticeField } from "./PracticeField";
+import { PracticeReadAloudVocab } from "./PracticeReadAloudVocab";
 
 /** Step 1 — Read Aloud: hear/shadow the sentence, fix its text/reading, gate comprehension. */
 export function PracticeReadTab({
@@ -40,11 +41,7 @@ export function PracticeReadTab({
         </Button>
         <p className="text-2xl font-semibold">{draft.text || "—"}</p>
       </div>
-      <div
-        className="
-          flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-        "
-      >
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Button
           type="button"
           variant="outline"
@@ -66,12 +63,7 @@ export function PracticeReadTab({
           rows={2}
         />
       </PracticeField>
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <PracticeField
           label="Reading"
           hint="only the parts you weren't sure of"
@@ -104,8 +96,7 @@ export function PracticeReadTab({
               type="button"
               size="sm"
               variant={draft.comprehension === o.value ? "default" : "outline"}
-              onClick={() =>
-                set("comprehension", draft.comprehension === o.value ? null : o.value)}
+              onClick={() => set("comprehension", draft.comprehension === o.value ? null : o.value)}
             >
               {o.label}
               <span className="ml-1 text-xs opacity-70">{o.hint}</span>

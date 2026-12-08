@@ -42,7 +42,7 @@ export function AddSentenceFromWordNoteDialog({
     <div className="flex items-center gap-2">
       <Dialog
         open={open}
-        onOpenChange={(next) => {
+        onOpenChange={next => {
           setOpen(next);
           if (next) setFormKey(k => k + 1);
         }}
@@ -68,8 +68,12 @@ export function AddSentenceFromWordNoteDialog({
 
           <div className="rounded-md border bg-muted/40 p-3 text-sm">
             <span className="text-base font-medium">{note.word}</span>
-            {note.reading ? <span className="ml-2 text-muted-foreground">{note.reading}</span> : null}
-            {note.meaning ? <span className="ml-2 text-muted-foreground">— {note.meaning}</span> : null}
+            {note.reading ? (
+              <span className="ml-2 text-muted-foreground">{note.reading}</span>
+            ) : null}
+            {note.meaning ? (
+              <span className="ml-2 text-muted-foreground">— {note.meaning}</span>
+            ) : null}
           </div>
 
           <MySentenceForm
@@ -79,7 +83,7 @@ export function AddSentenceFromWordNoteDialog({
               needsCorrection: true,
             }}
             embedded
-            onSuccess={(id) => {
+            onSuccess={id => {
               onLinked(id);
               setOpen(false);
             }}
@@ -87,26 +91,24 @@ export function AddSentenceFromWordNoteDialog({
         </DialogContent>
       </Dialog>
 
-      {note.mySentenceId
-        ? (
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground"
+      {note.mySentenceId ? (
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground"
+        >
+          <Link
+            to="/sentences/$id"
+            params={{
+              id: note.mySentenceId,
+            }}
           >
-            <Link
-              to="/sentences/$id"
-              params={{
-                id: note.mySentenceId,
-              }}
-            >
-              <Check className="size-4 text-primary" />
-              Sentence made
-            </Link>
-          </Button>
-        )
-        : null}
+            <Check className="size-4 text-primary" />
+            Sentence made
+          </Link>
+        </Button>
+      ) : null}
     </div>
   );
 }

@@ -6,11 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PinnablePlayer } from "./PinnablePlayer";
 
 /** A child that reports each mount so tests can assert it is never remounted across a pin toggle. */
-function MountProbe({
-  onMount,
-}: {
-  onMount: () => void;
-}) {
+function MountProbe({ onMount }: { onMount: () => void }) {
   useEffect(() => {
     onMount();
   }, [onMount]);
@@ -33,19 +29,25 @@ describe("PinnablePlayer", () => {
     // Not sticky until pinned.
     expect(player.closest(".sticky")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Pin video",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Pin video",
+      }),
+    );
 
     // Now docked (sticky) and the button flips to "Unpin video".
     expect(player.closest(".sticky")).not.toBeNull();
-    expect(screen.getByRole("button", {
-      name: "Unpin video",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Unpin video",
+      }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Unpin video",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Unpin video",
+      }),
+    );
     expect(player.closest(".sticky")).toBeNull();
 
     // The player element survived both toggles — never torn down and rebuilt.

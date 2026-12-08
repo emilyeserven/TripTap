@@ -32,7 +32,8 @@ function NewCultureNotePage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

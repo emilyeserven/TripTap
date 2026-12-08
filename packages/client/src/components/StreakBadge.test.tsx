@@ -5,9 +5,7 @@ import { StreakBadge } from "./StreakBadge";
 
 describe("StreakBadge", () => {
   it("renders nothing without a streak (no daily goal set)", () => {
-    const {
-      container,
-    } = render(<StreakBadge streak={null} />);
+    const { container } = render(<StreakBadge streak={null} />);
     expect(container).toBeEmptyDOMElement();
   });
 

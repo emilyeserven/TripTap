@@ -1,3 +1,5 @@
+import type { GrammarRule, RuleHit } from "@/services/grammar-analysis/dsl";
+import type { VettedGrammarLookup, VettedGrammarPoint } from "@/services/grammar-analysis/lookup";
 import type {
   AnalyzedToken,
   AnalyzeSentenceInput,
@@ -6,12 +8,11 @@ import type {
   TextSpan,
   UnrecognizedSpan,
 } from "@sentence-bank/types";
+
 import { createHash } from "node:crypto";
 
-import { findHits, resolveOverlaps } from '@/services/grammar-analysis/dsl';
-import type { GrammarRule, RuleHit } from '@/services/grammar-analysis/dsl';
-import { defaultVettedGrammarLookup } from '@/services/grammar-analysis/lookup';
-import type { VettedGrammarLookup, VettedGrammarPoint } from '@/services/grammar-analysis/lookup';
+import { findHits, resolveOverlaps } from "@/services/grammar-analysis/dsl";
+import { defaultVettedGrammarLookup } from "@/services/grammar-analysis/lookup";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { normalizeText, tokenize, TOKENIZER_NAME } from "@/services/nlp/tokenize";
 
@@ -47,15 +48,24 @@ const BASIC_AUXILIARIES = new Set(["た", "だ", "です", "ない", "ぬ", "ん
 
 function rulesFingerprint(rules: GrammarRule[]): string {
   return JSON.stringify(rules, (_key, value: unknown) =>
-    value instanceof RegExp ? `/${value.source}/${value.flags}` : value);
+    value instanceof RegExp ? `/${value.source}/${value.flags}` : value,
+  );
 }
 
 const DEFAULT_RULES_FINGERPRINT = rulesFingerprint(RULES);
 
 function rulesVersion(rules: GrammarRule[], vetted: VettedGrammarPoint[]): string {
   const fingerprint = rules === RULES ? DEFAULT_RULES_FINGERPRINT : rulesFingerprint(rules);
-  const points = vetted.map(p => `${p.slug}:${p.id}`).sort().join(",");
-  return createHash("sha1").update(fingerprint).update("|").update(points).digest("hex").slice(0, 12);
+  const points = vetted
+    .map(p => `${p.slug}:${p.id}`)
+    .sort()
+    .join(",");
+  return createHash("sha1")
+    .update(fingerprint)
+    .update("|")
+    .update(points)
+    .digest("hex")
+    .slice(0, 12);
 }
 
 function spanOf(sentence: string, tokens: AnalyzedToken[], start: number, end: number): TextSpan {
@@ -79,7 +89,11 @@ function looksGrammatical(token: AnalyzedToken): boolean {
 }
 
 /** Runs of grammatical-looking tokens that no rule (vetted or not) covered. */
-function uncoveredSpans(sentence: string, tokens: AnalyzedToken[], hits: RuleHit[]): UnrecognizedSpan[] {
+function uncoveredSpans(
+  sentence: string,
+  tokens: AnalyzedToken[],
+  hits: RuleHit[],
+): UnrecognizedSpan[] {
   const covered = new Set<number>();
   for (const hit of hits) {
     for (let i = hit.start; i < hit.end; i += 1) covered.add(i);
@@ -99,8 +113,7 @@ function uncoveredSpans(sentence: string, tokens: AnalyzedToken[], hits: RuleHit
   tokens.forEach((token, i) => {
     if (!covered.has(i) && looksGrammatical(token)) {
       if (runStart < 0) runStart = i;
-    }
-    else {
+    } else {
       close(i);
     }
   });
@@ -117,19 +130,21 @@ function toMatch(
   return {
     span: spanOf(sentence, tokens, hit.start, hit.end),
     tokenRange: [hit.start, hit.end],
-    readings: [{
-      grammarPointId: point.id,
-      slug: hit.rule.slug,
-      title: point.title,
-      confidence: 1,
-      evidence: hit.evidence.map(e => ({
-        feature: e.feature,
-        weight: 1,
-        tokens: e.tokens,
-      })),
-      jlpt: point.jlpt ?? null,
-      renshuuGrammarId: point.renshuuGrammarId ?? null,
-    }],
+    readings: [
+      {
+        grammarPointId: point.id,
+        slug: hit.rule.slug,
+        title: point.title,
+        confidence: 1,
+        evidence: hit.evidence.map(e => ({
+          feature: e.feature,
+          weight: 1,
+          tokens: e.tokens,
+        })),
+        jlpt: point.jlpt ?? null,
+        renshuuGrammarId: point.renshuuGrammarId ?? null,
+      },
+    ],
     ambiguous: false,
   };
 }
@@ -143,9 +158,9 @@ function linkParents(matches: GrammarMatch[]): void {
       if (!outer) continue;
       const [os, oe] = outer.tokenRange;
       const [is, ie] = match.tokenRange;
-      if (os <= is && ie <= oe && (oe - os) > (ie - is)) {
+      if (os <= is && ie <= oe && oe - os > ie - is) {
         const current = best >= 0 ? matches.at(best) : undefined;
-        if (!current || (oe - os) <= (current.tokenRange[1] - current.tokenRange[0])) best = j;
+        if (!current || oe - os <= current.tokenRange[1] - current.tokenRange[0]) best = j;
       }
     }
     if (best >= 0) match.parentMatchIndex = best;
@@ -186,8 +201,7 @@ export async function analyzeSentence(
   let tokens: AnalyzedToken[];
   try {
     tokens = await tokenizeFn(sentence);
-  }
-  catch (err) {
+  } catch (err) {
     throw new TokenizerUnavailable(err);
   }
 
@@ -202,8 +216,7 @@ export async function analyzeSentence(
       const match = toMatch(sentence, tokens, hit, point);
       match.readings = match.readings.filter(r => r.confidence >= minConfidence);
       if (match.readings.length > 0) matches.push(match);
-    }
-    else {
+    } else {
       unrecognized.push({
         span: spanOf(sentence, tokens, hit.start, hit.end),
         tokenRange: [hit.start, hit.end],

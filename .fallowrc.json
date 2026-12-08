@@ -24,11 +24,7 @@
     "minTokens": 50,
     "minLines": 5,
     "threshold": 5,
-    "ignore": [
-      "**/routeTree.gen.ts",
-      "**/*.test.ts",
-      "**/*.test.tsx"
-    ]
+    "ignore": ["**/routeTree.gen.ts", "**/*.test.ts", "**/*.test.tsx"]
   },
   "health": {
     "maxCyclomatic": 30,

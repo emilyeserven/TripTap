@@ -6,19 +6,19 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { NONE, toDraft, toInput } from "@/lib/practiceEditor";
+
+import { useSentences, useUpdateSentence } from "../hooks/useSentences";
 import { PracticeAnalyzeTab } from "./PracticeAnalyzeTab";
 import { PracticeCategorizeTab } from "./PracticeCategorizeTab";
 import { PracticeField } from "./PracticeField";
 import { PracticeOutput } from "./PracticeOutput";
 import { PracticeReadTab } from "./PracticeReadTab";
 import { PracticeTargetTab } from "./PracticeTargetTab";
-import { useSentences, useUpdateSentence } from "../hooks/useSentences";
-
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
-import { NONE, toDraft, toInput } from "@/lib/practiceEditor";
 
 /** The guided steps, in order. The index drives the number prefix shown on each tab. */
 const TABS = [
@@ -56,20 +56,14 @@ const TAB_VALUES = TABS.map(t => t.value) as TabValue[];
  * and PATCHed automatically (a "Saving…/Saved" header indicator), across every tab. The six tabs walk
  * the study arc — read aloud, guess, target, analyze, categorize, output.
  */
-export function PracticeSentenceEditor({
-  practiceSentence,
-}: {
-  practiceSentence: Sentence;
-}) {
+export function PracticeSentenceEditor({ practiceSentence }: { practiceSentence: Sentence }) {
   const update = useUpdateSentence();
   const [draft, setDraft] = useState<PracticeDraft>(() => toDraft(practiceSentence));
   const [status, setStatus] = useState("");
   const dirty = useRef(false);
 
   // The origin bank sentence (if this was created from the bank), for "fill from bank" translation.
-  const {
-    data: bankSentences,
-  } = useSentences({
+  const { data: bankSentences } = useSentences({
     kind: "bank",
   });
   const origin = practiceSentence.derivedFromId
@@ -123,34 +117,33 @@ export function PracticeSentenceEditor({
     if (i < TAB_VALUES.length - 1) setTab(TAB_VALUES[i + 1]);
   };
   const stepFooter = (value: TabValue) =>
-    (value === TAB_VALUES[TAB_VALUES.length - 1]
-      ? (
-        <div className="flex justify-end pt-2">
-          <Button
-            asChild
-            variant="outline"
+    value === TAB_VALUES[TAB_VALUES.length - 1] ? (
+      <div className="flex justify-end pt-2">
+        <Button
+          asChild
+          variant="outline"
+        >
+          <Link
+            to="/sentences/$id"
+            params={{
+              id: practiceSentence.id,
+            }}
           >
-            <Link
-              to="/sentences/$id"
-              params={{
-                id: practiceSentence.id,
-              }}
-            >Finish
-            </Link>
-          </Button>
-        </div>
-      )
-      : (
-        <div className="flex justify-end pt-2">
-          <Button
-            disabled={!complete[value]}
-            onClick={() => goNextFrom(value)}
-          >
-            Next
-            <ArrowRight className="size-4" />
-          </Button>
-        </div>
-      ));
+            Finish
+          </Link>
+        </Button>
+      </div>
+    ) : (
+      <div className="flex justify-end pt-2">
+        <Button
+          disabled={!complete[value]}
+          onClick={() => goNextFrom(value)}
+        >
+          Next
+          <ArrowRight className="size-4" />
+        </Button>
+      </div>
+    );
 
   return (
     <section className="space-y-5">
@@ -171,9 +164,7 @@ export function PracticeSentenceEditor({
           </Link>
         </Button>
         <div className="flex items-center gap-4">
-          <label
-            className="flex items-center gap-2 text-sm text-muted-foreground"
-          >
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <Checkbox
               checked={draft.needsCorrection}
               onCheckedChange={checked => set("needsCorrection", checked === true)}

@@ -1,13 +1,15 @@
-import { asc, desc, eq } from "drizzle-orm";
+import type { VocabRow } from "@/db/schema";
+import type { StoredMedia } from "@/services/media";
 import type { CreateVocabInput, Sentence, Vocab } from "@sentence-bank/types";
+
+import { asc, desc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { sentences, sentenceVocab, vocab } from '@/db/schema';
-import type { VocabRow } from '@/db/schema';
+import { sentences, sentenceVocab, vocab } from "@/db/schema";
 import { crudService } from "@/services/crud";
-import { toSentence } from "@/services/sentences";
-import { deleteMedia, getMedia } from '@/services/media';
-import type { StoredMedia } from '@/services/media';
+import { deleteMedia, getMedia } from "@/services/media";
 import { toIso } from "@/services/rows";
+import { toSentence } from "@/services/sentences";
 
 /** Map a DB row to the shared `Vocab` wire type. */
 export function toVocab(row: VocabRow): Vocab {
@@ -92,9 +94,9 @@ export async function getVocabMedia(
   const media = await getMedia(key);
   return media
     ? {
-      body: media.body,
-      contentType: mime ?? media.contentType,
-    }
+        body: media.body,
+        contentType: mime ?? media.contentType,
+      }
     : null;
 }
 
@@ -120,7 +122,5 @@ export async function getSentencesForVocab(id: string): Promise<Sentence[]> {
     .innerJoin(sentences, eq(sentenceVocab.sentenceId, sentences.id))
     .where(eq(sentenceVocab.vocabId, id))
     .orderBy(asc(sentences.createdAt));
-  return rows.map(({
-    s,
-  }) => toSentence(s));
+  return rows.map(({ s }) => toSentence(s));
 }

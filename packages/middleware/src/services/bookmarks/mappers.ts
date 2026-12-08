@@ -23,9 +23,12 @@ import { BookmarksUnavailableError } from "@/services/bookmarks/errors";
  */
 function pickTitle(o: Record<string, unknown>): string | null {
   if (Array.isArray(o.names)) {
-    const names = o.names.filter((n): n is Record<string, unknown> => Boolean(n) && typeof n === "object");
-    const named = names.find(n => n.isPrimary && typeof n.value === "string" && n.value !== "")
-      ?? names.find(n => typeof n.value === "string" && n.value !== "");
+    const names = o.names.filter(
+      (n): n is Record<string, unknown> => Boolean(n) && typeof n === "object",
+    );
+    const named =
+      names.find(n => n.isPrimary && typeof n.value === "string" && n.value !== "") ??
+      names.find(n => typeof n.value === "string" && n.value !== "");
     if (named && typeof named.value === "string") return named.value;
   }
   return typeof o.title === "string" ? o.title : null;
@@ -77,11 +80,11 @@ export function flattenTimestampSections(raw: unknown): BookmarkSection[] {
       if (!s || typeof s !== "object") continue;
       const o = s as Record<string, unknown>;
       if (
-        o.type === "timestamp"
-        && typeof o.startValue === "string"
-        && o.startValue !== ""
-        && typeof o.endValue === "string"
-        && o.endValue !== ""
+        o.type === "timestamp" &&
+        typeof o.startValue === "string" &&
+        o.startValue !== "" &&
+        typeof o.endValue === "string" &&
+        o.endValue !== ""
       ) {
         out.push({
           id: typeof o.id === "string" ? o.id : `${out.length}`,
@@ -133,7 +136,9 @@ export function toSectionNodes(raw: unknown): BookmarkSectionNode[] {
         startValue: strOrNull(o.startValue),
         endValue: strOrNull(o.endValue),
         url: strOrNull(o.url),
-        tagIds: Array.isArray(o.tagIds) ? o.tagIds.filter((t): t is string => typeof t === "string") : [],
+        tagIds: Array.isArray(o.tagIds)
+          ? o.tagIds.filter((t): t is string => typeof t === "string")
+          : [],
         completed: o.completed === true,
       });
       if (Array.isArray(o.children)) walk(o.children, o.id);
@@ -141,7 +146,8 @@ export function toSectionNodes(raw: unknown): BookmarkSectionNode[] {
   };
   if (Array.isArray(raw)) {
     for (const group of raw) {
-      if (group && typeof group === "object") walk((group as Record<string, unknown>).sections, null);
+      if (group && typeof group === "object")
+        walk((group as Record<string, unknown>).sections, null);
     }
   }
   return out;
@@ -177,18 +183,16 @@ function buildSectionRefs(
     }
     return parts.join(" › ");
   };
-  return nodes
-    .filter(keep)
-    .map(n => ({
-      id: n.id,
-      label: breadcrumb(n),
-      type: n.type,
-      startValue: n.startValue,
-      endValue: n.endValue,
-      name: n.name,
-      parentId: n.parentId,
-      completed: n.completed,
-    }));
+  return nodes.filter(keep).map(n => ({
+    id: n.id,
+    label: breadcrumb(n),
+    type: n.type,
+    startValue: n.startValue,
+    endValue: n.endValue,
+    name: n.name,
+    parentId: n.parentId,
+    completed: n.completed,
+  }));
 }
 
 export function matchSectionsByTag(raw: unknown, tagId: string): BookmarkSectionRef[] {
@@ -259,7 +263,10 @@ export interface ResourcePropertyIds {
 }
 
 /** The first chosen value of a `choices` property for `propertyId`, or null. */
-function readChoiceValue(choicesValues: unknown, propertyId: string | null | undefined): string | null {
+function readChoiceValue(
+  choicesValues: unknown,
+  propertyId: string | null | undefined,
+): string | null {
   if (!propertyId || !Array.isArray(choicesValues)) return null;
   for (const cv of choicesValues) {
     if (cv && typeof cv === "object") {
@@ -325,16 +332,25 @@ function joinProgressDisplay(
 }
 
 /** Extract a bookmark's progress for the resolved Progress property, composing its label like the app. */
-function readProgress(o: Record<string, unknown>, format: ProgressPropertyFormat): BookmarkResource["progress"] {
+function readProgress(
+  o: Record<string, unknown>,
+  format: ProgressPropertyFormat,
+): BookmarkResource["progress"] {
   if (!Array.isArray(o.progressValues)) return null;
   for (const v of o.progressValues) {
     if (!v || typeof v !== "object") continue;
     const pv = v as Record<string, unknown>;
-    if (pv.propertyId !== format.id || typeof pv.current !== "number" || typeof pv.total !== "number") continue;
+    if (
+      pv.propertyId !== format.id ||
+      typeof pv.current !== "number" ||
+      typeof pv.total !== "number"
+    )
+      continue;
     // A per-bookmark text override wins over the property defaults (mirrors resolveItemInItemsTexts).
-    const ov = pv.textOverride && typeof pv.textOverride === "object"
-      ? pv.textOverride as Record<string, unknown>
-      : null;
+    const ov =
+      pv.textOverride && typeof pv.textOverride === "object"
+        ? (pv.textOverride as Record<string, unknown>)
+        : null;
     const before = typeof ov?.beforeText === "string" ? ov.beforeText : format.before;
     const between = typeof ov?.betweenText === "string" ? ov.betweenText : format.between;
     const after = typeof ov?.afterText === "string" ? ov.afterText : format.after;
@@ -361,7 +377,10 @@ function readProgress(o: Record<string, unknown>, format: ProgressPropertyFormat
  * normalized to a `{ min, max }` band), and its media-type name. Pure — the property ids are resolved once
  * by the caller. Null when unreadable.
  */
-export function toBookmarkResource(raw: unknown, propIds: ResourcePropertyIds): BookmarkResource | null {
+export function toBookmarkResource(
+  raw: unknown,
+  propIds: ResourcePropertyIds,
+): BookmarkResource | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const title = pickTitle(o);
@@ -381,7 +400,8 @@ export function toBookmarkResource(raw: unknown, propIds: ResourcePropertyIds): 
   }
 
   const runtimeVal = findNumberValue(o.numberValues, propIds.runtimePropId);
-  const runtimeSeconds = runtimeVal && typeof runtimeVal.value === "number" ? runtimeVal.value : null;
+  const runtimeSeconds =
+    runtimeVal && typeof runtimeVal.value === "number" ? runtimeVal.value : null;
 
   // Complexity is a rating property, optionally range-valued (`value`..`valueEnd`). Normalize to a band.
   let complexity: BookmarkResource["complexity"] = null;
@@ -410,9 +430,9 @@ export function toBookmarkResource(raw: unknown, propIds: ResourcePropertyIds): 
 
   const tagIds = Array.isArray(o.tags)
     ? o.tags
-      .filter((t): t is Record<string, unknown> => Boolean(t) && typeof t === "object")
-      .map(t => t.id)
-      .filter((id): id is string => typeof id === "string")
+        .filter((t): t is Record<string, unknown> => Boolean(t) && typeof t === "object")
+        .map(t => t.id)
+        .filter((id): id is string => typeof id === "string")
     : [];
 
   return {
@@ -446,9 +466,7 @@ function imageObjectUrl(raw: unknown): string | null {
 function resolveDisplayImageUrl(o: Record<string, unknown>): string | null {
   const image = imageObjectUrl(o.image);
   const screenshot = imageObjectUrl(o.screenshot);
-  return o.imageDisplayPreference === "screenshot"
-    ? (screenshot ?? image)
-    : (image ?? screenshot);
+  return o.imageDisplayPreference === "screenshot" ? (screenshot ?? image) : (image ?? screenshot);
 }
 
 /** Normalize an upstream create response into a {@link TagTermOption}, or fail if it can't be read. */

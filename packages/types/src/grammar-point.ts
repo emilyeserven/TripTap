@@ -87,24 +87,26 @@ export interface GrammarPoint {
 }
 
 /** PATCH body for a grammar point. Identity and provenance (`id`, `origin`, `aiLessonId`) are fixed. */
-export const updateGrammarPointSchema = z.object({
-  title: z.string().min(1),
-  nuance: z.string().nullable(),
-  summary: z.string().nullable(),
-  constructions: z.array(constructionSchema),
-  relations: z.array(relationSchema),
-  resources: z.array(resourceSchema),
-  examples: z.array(grammarExampleSchema),
-  easyExamples: z.array(grammarExampleSchema),
-  starred: z.boolean(),
-  tagId: z.string().min(1).nullable(),
-  tagName: z.string().min(1).nullable(),
-  // A bare id or a renshuu.org grammar link; the service stores just the id (`parseRenshuuGrammarId`).
-  renshuuGrammarId: z.string().min(1).nullable(),
-  ruleSlug: z.string().min(1).nullable(),
-  // "merged" is reachable only through the condensing pass, which also sets `mergedIntoId`.
-  status: z.enum(["settled", "new", "dropped"]),
-}).partial();
+export const updateGrammarPointSchema = z
+  .object({
+    title: z.string().min(1),
+    nuance: z.string().nullable(),
+    summary: z.string().nullable(),
+    constructions: z.array(constructionSchema),
+    relations: z.array(relationSchema),
+    resources: z.array(resourceSchema),
+    examples: z.array(grammarExampleSchema),
+    easyExamples: z.array(grammarExampleSchema),
+    starred: z.boolean(),
+    tagId: z.string().min(1).nullable(),
+    tagName: z.string().min(1).nullable(),
+    // A bare id or a renshuu.org grammar link; the service stores just the id (`parseRenshuuGrammarId`).
+    renshuuGrammarId: z.string().min(1).nullable(),
+    ruleSlug: z.string().min(1).nullable(),
+    // "merged" is reachable only through the condensing pass, which also sets `mergedIntoId`.
+    status: z.enum(["settled", "new", "dropped"]),
+  })
+  .partial();
 
 /** JSON Schema (draft-07) for the PATCH body, used verbatim as the route body. */
 export const updateGrammarPointJsonSchema = objectJsonSchema(updateGrammarPointSchema);
@@ -118,15 +120,18 @@ export const updateGrammarPointJsonSchema = objectJsonSchema(updateGrammarPointS
  * bookmark references, and the plain point view (`GrammarPointView`) doesn't show them, so a point
  * made here would hold data nobody sees.
  */
-export const createGrammarPointSchema = updateGrammarPointSchema.omit({
-  constructions: true,
-  relations: true,
-  resources: true,
-}).required({
-  title: true,
-}).extend({
-  status: z.enum(["settled", "new"]).optional(),
-});
+export const createGrammarPointSchema = updateGrammarPointSchema
+  .omit({
+    constructions: true,
+    relations: true,
+    resources: true,
+  })
+  .required({
+    title: true,
+  })
+  .extend({
+    status: z.enum(["settled", "new"]).optional(),
+  });
 
 /** JSON Schema (draft-07) for the POST body, used verbatim as the route body. */
 export const createGrammarPointJsonSchema = objectJsonSchema(createGrammarPointSchema);
@@ -220,11 +225,21 @@ export type CondensePlanPoint = Pick<
 /** The column changes one applied decision makes to one point. */
 export interface CondensePatch {
   id: string;
-  set: Partial<Pick<
-    GrammarPoint,
-    | "status" | "mergedIntoId" | "title" | "nuance" | "summary"
-    | "examples" | "easyExamples" | "tagId" | "tagName" | "renshuuGrammarId"
-  >>;
+  set: Partial<
+    Pick<
+      GrammarPoint,
+      | "status"
+      | "mergedIntoId"
+      | "title"
+      | "nuance"
+      | "summary"
+      | "examples"
+      | "easyExamples"
+      | "tagId"
+      | "tagName"
+      | "renshuuGrammarId"
+    >
+  >;
 }
 
 /** The outcome of planning a batch: what to write, the tallies, and what was skipped. */
@@ -256,7 +271,10 @@ function mergeExamples(base: GrammarExample[], extra: GrammarExample[]): Grammar
  *   target doesn't already have, and its tag / Renshuu id where the target has none;
  * - a bad decision is skipped with a message rather than failing the batch.
  */
-export function planCondense(points: CondensePlanPoint[], decisions: CondenseDecision[]): CondensePlan {
+export function planCondense(
+  points: CondensePlanPoint[],
+  decisions: CondenseDecision[],
+): CondensePlan {
   const byId = new Map(points.map(p => [p.id, p]));
   const keptInBatch = new Set(decisions.filter(d => d.action === "keep").map(d => d.id));
   const decided = new Set<string>();
@@ -269,10 +287,11 @@ export function planCondense(points: CondensePlanPoint[], decisions: CondenseDec
     skipped: [],
     patches: [],
   };
-  const skip = (id: string, message: string) => plan.skipped.push({
-    id,
-    message,
-  });
+  const skip = (id: string, message: string) =>
+    plan.skipped.push({
+      id,
+      message,
+    });
 
   for (const decision of decisions) {
     const point = byId.get(decision.id);
@@ -327,7 +346,10 @@ export function planCondense(points: CondensePlanPoint[], decisions: CondenseDec
       continue;
     }
     if (target.status !== "settled" && !(target.status === "new" && keptInBatch.has(target.id))) {
-      skip(decision.id, "The merge target must be a settled point, or a new point this batch keeps");
+      skip(
+        decision.id,
+        "The merge target must be a settled point, or a new point this batch keeps",
+      );
       continue;
     }
 
@@ -346,7 +368,10 @@ export function planCondense(points: CondensePlanPoint[], decisions: CondenseDec
       set: {},
     };
     targetPatches.set(target.id, targetPatch);
-    targetPatch.set.examples = mergeExamples(targetPatch.set.examples ?? target.examples, point.examples);
+    targetPatch.set.examples = mergeExamples(
+      targetPatch.set.examples ?? target.examples,
+      point.examples,
+    );
     targetPatch.set.easyExamples = mergeExamples(
       targetPatch.set.easyExamples ?? target.easyExamples,
       point.easyExamples,
@@ -378,12 +403,14 @@ function grammarSearchText(value: string): string {
 export function grammarPointMatches(point: GrammarPoint, q: string): boolean {
   const words = q.split(/\s+/).map(grammarSearchText).filter(Boolean);
   if (words.length === 0) return true;
-  const haystack = grammarSearchText([
-    point.title,
-    point.summary ?? "",
-    point.tagName ?? "",
-    ...point.constructions.flatMap(c => [c.pattern, c.meaning ?? ""]),
-  ].join("\u0000"));
+  const haystack = grammarSearchText(
+    [
+      point.title,
+      point.summary ?? "",
+      point.tagName ?? "",
+      ...point.constructions.flatMap(c => [c.pattern, c.meaning ?? ""]),
+    ].join("\u0000"),
+  );
   return words.every(word => haystack.includes(word));
 }
 
@@ -393,15 +420,15 @@ export function grammarPointMatches(point: GrammarPoint, q: string): boolean {
  * Two usages of one form, like は as topic and は as contrast, differ by nuance, so they don't clash.
  * Backs the 409 on `POST /api/grammar-points`.
  */
-export function findDuplicateGrammarPoint<P extends Pick<GrammarPoint, "title" | "nuance" | "status">>(
-  points: readonly P[],
-  candidate: { title: string;
-    nuance?: string | null; },
-): P | undefined {
+export function findDuplicateGrammarPoint<
+  P extends Pick<GrammarPoint, "title" | "nuance" | "status">,
+>(points: readonly P[], candidate: { title: string; nuance?: string | null }): P | undefined {
   const title = grammarSearchText(candidate.title);
   const nuance = (candidate.nuance ?? "").trim().toLowerCase();
-  return points.find(p =>
-    (p.status === "settled" || p.status === "new")
-    && grammarSearchText(p.title) === title
-    && (p.nuance ?? "").trim().toLowerCase() === nuance);
+  return points.find(
+    p =>
+      (p.status === "settled" || p.status === "new") &&
+      grammarSearchText(p.title) === title &&
+      (p.nuance ?? "").trim().toLowerCase() === nuance,
+  );
 }

@@ -21,21 +21,15 @@ export const Route = createFileRoute("/grammar/")({
 
 function GrammarNotesPage() {
   usePageTitle("Grammar");
-  const {
-    data: notes, isLoading, error,
-  } = useGrammarNotes();
+  const { data: notes, isLoading, error } = useGrammarNotes();
   const [search, setSearch] = useState("");
   // Grammar from AI lessons that hasn't been through the condensing pass yet.
-  const {
-    data: newPoints,
-  } = useGrammarPoints("new");
+  const { data: newPoints } = useGrammarPoints("new");
 
   // The tagging inbox: AI-lesson grammar items with no Grammar-source tag yet. Tagging one (via the
   // editor inside GrammarItemRow — the only tagging surface for AI-lesson grammar) makes it reachable
   // from a note and drops it from this inbox on refetch. This absorbed the retired /grammar page.
-  const {
-    data: aiContent,
-  } = useAiLessonContent();
+  const { data: aiContent } = useAiLessonContent();
   const untagged = useMemo(
     () => (aiContent?.grammar ?? []).filter(g => !g.grammarTerms || g.grammarTerms.length === 0),
     [aiContent],
@@ -43,7 +37,7 @@ function GrammarNotesPage() {
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (notes ?? []).filter((n) => {
+    return (notes ?? []).filter(n => {
       if (!q) return true;
       return usageLabel(n).toLowerCase().includes(q) || (n.summary ?? "").toLowerCase().includes(q);
     });
@@ -51,14 +45,16 @@ function GrammarNotesPage() {
 
   // Settled points with no note behind them: AI-lesson grammar the condensing pass kept, and points
   // created through POST /api/grammar-points. They list alongside the notes, so the page shows the whole curated set from the master grammar table.
-  const {
-    data: settledPoints,
-  } = useGrammarPoints("settled");
+  const { data: settledPoints } = useGrammarPoints("settled");
   const keptPoints = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (settledPoints ?? []).filter(p =>
-      p.origin !== "note"
-      && (!q || usageLabel(p).toLowerCase().includes(q) || (p.summary ?? "").toLowerCase().includes(q)));
+    return (settledPoints ?? []).filter(
+      p =>
+        p.origin !== "note" &&
+        (!q ||
+          usageLabel(p).toLowerCase().includes(q) ||
+          (p.summary ?? "").toLowerCase().includes(q)),
+    );
   }, [settledPoints, search]);
 
   const nothing = !isLoading && shown.length === 0 && keptPoints.length === 0;
@@ -73,18 +69,14 @@ function GrammarNotesPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {newPoints && newPoints.length > 0
-            ? (
-              <Button
-                asChild
-                variant="outline"
-              >
-                <Link to="/grammar/condense">
-                  {`Condense ${newPoints.length} new`}
-                </Link>
-              </Button>
-            )
-            : null}
+          {newPoints && newPoints.length > 0 ? (
+            <Button
+              asChild
+              variant="outline"
+            >
+              <Link to="/grammar/condense">{`Condense ${newPoints.length} new`}</Link>
+            </Button>
+          ) : null}
           <Button
             asChild
             variant="outline"
@@ -110,20 +102,11 @@ function GrammarNotesPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No grammar notes yet. Create one with “New note”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">No grammar notes yet. Create one with “New note”.</p>
+      ) : null}
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         {shown.map(note => (
           <GrammarNoteCard
             key={note.id}
@@ -138,35 +121,33 @@ function GrammarNotesPage() {
         ))}
       </div>
 
-      {untagged.length > 0
-        ? (
-          <div className="space-y-2">
-            <div>
-              <h2 className="text-lg font-semibold">Untagged from AI lessons</h2>
-              <p className="text-sm text-muted-foreground">
-                {`${untagged.length} grammar ${untagged.length === 1 ? "pattern" : "patterns"} without
+      {untagged.length > 0 ? (
+        <div className="space-y-2">
+          <div>
+            <h2 className="text-lg font-semibold">Untagged from AI lessons</h2>
+            <p className="text-sm text-muted-foreground">
+              {`${untagged.length} grammar ${untagged.length === 1 ? "pattern" : "patterns"} without
                 a Grammar-source tag yet — tag one to link it into a note.`}
-              </p>
-            </div>
-            <Accordion
-              type="single"
-              collapsible
-              className="w-full"
-            >
-              {untagged.map(g => (
-                <GrammarItemRow
-                  key={g.id}
-                  grammar={g}
-                  aiLesson={{
-                    slug: g.aiLessonSlug,
-                    title: g.aiLessonTitle,
-                  }}
-                />
-              ))}
-            </Accordion>
+            </p>
           </div>
-        )
-        : null}
+          <Accordion
+            type="single"
+            collapsible
+            className="w-full"
+          >
+            {untagged.map(g => (
+              <GrammarItemRow
+                key={g.id}
+                grammar={g}
+                aiLesson={{
+                  slug: g.aiLessonSlug,
+                  title: g.aiLessonTitle,
+                }}
+              />
+            ))}
+          </Accordion>
+        </div>
+      ) : null}
     </section>
   );
 }

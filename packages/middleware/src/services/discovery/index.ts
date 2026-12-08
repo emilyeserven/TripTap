@@ -5,6 +5,8 @@
  * `./select.ts`; the learner's profile in `./profile.ts`; the pools in `./sources.ts`.
  */
 
+import type { Candidate, DiscoveryTarget, MasteryProfile } from "@/services/discovery/select";
+import type { PoolFetcher } from "@/services/discovery/sources";
 import type {
   AnalyzeSentenceResult,
   DiscoverySentence,
@@ -15,8 +17,6 @@ import type {
   GrammarReading,
   IPlusOneQuery,
 } from "@sentence-bank/types";
-import type { Candidate, DiscoveryTarget, MasteryProfile } from "@/services/discovery/select";
-import type { PoolFetcher } from "@/services/discovery/sources";
 
 import {
   ANALYZE_SENTENCE_MAX_LENGTH,
@@ -29,20 +29,35 @@ import {
   parseQuota,
   parseSimpleGrammar,
 } from "@sentence-bank/types";
-import { applyOverride, loadMasteryProfile, lookUpUnknownRenshuuWords, parseProfileOverride } from "@/services/discovery/profile";
-import { assessCandidate, fillQuotas, isContentToken, lemmaOf, scoreCandidate } from "@/services/discovery/select";
+
+import {
+  applyOverride,
+  loadMasteryProfile,
+  lookUpUnknownRenshuuWords,
+  parseProfileOverride,
+} from "@/services/discovery/profile";
+import {
+  assessCandidate,
+  fillQuotas,
+  isContentToken,
+  lemmaOf,
+  scoreCandidate,
+} from "@/services/discovery/select";
 import { DEFAULT_POOLS } from "@/services/discovery/sources";
 import { analyzeSentence } from "@/services/grammar-analysis";
 import { defaultVettedGrammarLookup } from "@/services/grammar-analysis/lookup";
-import { normalizePattern, ruleCores } from "@/services/grammar-analysis/rule-links";
 import { RULE_JLPT } from "@/services/grammar-analysis/rule-levels";
+import { normalizePattern, ruleCores } from "@/services/grammar-analysis/rule-links";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { listGrammarPoints } from "@/services/grammar-points";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
 
 /** A request that can't be served as asked; `statusCode` is what the route answers with. */
 export class DiscoveryError extends Error {
-  constructor(message: string, readonly statusCode: 400 | 404 | 422) {
+  constructor(
+    message: string,
+    readonly statusCode: 400 | 404 | 422,
+  ) {
     super(message);
   }
 }
@@ -69,23 +84,36 @@ interface ResolvedTarget {
   tagId: string | null;
 }
 
-const UNLINKED = (title: string) => `Grammar point "${title}" isn't linked to an analyzer rule yet, so TripTap `
-  + "can't tell which sentences use it. Link it first (Grammar → Link rules in TripTap).";
+const UNLINKED = (title: string) =>
+  `Grammar point "${title}" isn't linked to an analyzer rule yet, so TripTap ` +
+  "can't tell which sentences use it. Link it first (Grammar → Link rules in TripTap).";
 
 function findPoint(points: PointRef[], target: string): PointRef | undefined {
   const pattern = normalizePattern(target);
-  return points.find(p => p.id === target)
-    ?? points.find(p => p.ruleSlug === target)
-    ?? (pattern ? points.find(p => normalizePattern(p.title) === pattern) : undefined);
+  return (
+    points.find(p => p.id === target) ??
+    points.find(p => p.ruleSlug === target) ??
+    (pattern ? points.find(p => normalizePattern(p.title) === pattern) : undefined)
+  );
 }
 
-async function resolveGrammar(query: IPlusOneQuery, points: PointRef[], target: string): Promise<ResolvedTarget | null> {
-  const point = findPoint(points.filter(p => p.status === "settled"), target);
+async function resolveGrammar(
+  query: IPlusOneQuery,
+  points: PointRef[],
+  target: string,
+): Promise<ResolvedTarget | null> {
+  const point = findPoint(
+    points.filter(p => p.status === "settled"),
+    target,
+  );
   if (!point) {
     const unsettled = findPoint(points, target);
     if (unsettled && query.targetKind === "grammar") {
-      throw new DiscoveryError(`Grammar point "${unsettled.title}" is ${unsettled.status}, not settled. Only `
-        + "settled points can be discovery targets.", 422);
+      throw new DiscoveryError(
+        `Grammar point "${unsettled.title}" is ${unsettled.status}, not settled. Only ` +
+          "settled points can be discovery targets.",
+        422,
+      );
     }
     return null;
   }
@@ -102,7 +130,10 @@ async function resolveGrammar(query: IPlusOneQuery, points: PointRef[], target: 
   };
 }
 
-async function resolveTarget(query: IPlusOneQuery, deps: Required<DiscoverDeps>): Promise<ResolvedTarget> {
+async function resolveTarget(
+  query: IPlusOneQuery,
+  deps: Required<DiscoverDeps>,
+): Promise<ResolvedTarget> {
   const target = normalizeText(query.target);
   if (!target) throw new DiscoveryError("target is empty", 400);
   const kind = query.targetKind ?? "auto";
@@ -111,8 +142,11 @@ async function resolveTarget(query: IPlusOneQuery, deps: Required<DiscoverDeps>)
     const grammar = await resolveGrammar(query, await deps.grammarPoints(), target);
     if (grammar) return grammar;
     if (kind === "grammar") {
-      throw new DiscoveryError(`No grammar point matches "${target}". Use a settled point's id, rule slug or `
-        + "title (GET /api/grammar-points?status=settled).", 404);
+      throw new DiscoveryError(
+        `No grammar point matches "${target}". Use a settled point's id, rule slug or ` +
+          "title (GET /api/grammar-points?status=settled).",
+        404,
+      );
     }
   }
 
@@ -120,8 +154,16 @@ async function resolveTarget(query: IPlusOneQuery, deps: Required<DiscoverDeps>)
   // Only an inflection trails the word (た, て, ない, ている); a compound like 日本語 stays whole.
   const tokens = await deps.tokenizeFn(target);
   const [head, ...rest] = tokens;
-  const inflected = head && isContentToken(head) && rest.every(t =>
-    t.pos === "auxiliary" || t.pos === "particle" || t.pos === "symbol" || (t.pos === "verb" && t.posDetail === "非自立"));
+  const inflected =
+    head &&
+    isContentToken(head) &&
+    rest.every(
+      t =>
+        t.pos === "auxiliary" ||
+        t.pos === "particle" ||
+        t.pos === "symbol" ||
+        (t.pos === "verb" && t.posDetail === "非自立"),
+    );
   const lemma = inflected ? lemmaOf(head) : target;
   return {
     target: {
@@ -143,22 +185,30 @@ function resolveDeps(deps: DiscoverDeps): Required<DiscoverDeps> {
     },
     loadProfile: deps.loadProfile ?? (() => loadMasteryProfile()),
     grammarPoints: deps.grammarPoints ?? (() => listGrammarPoints()),
-    analyze: deps.analyze ?? ((sentence: string) => {
-      vetted ??= defaultVettedGrammarLookup();
-      const once = vetted;
-      return analyzeSentence({
-        sentence,
-      }, {
-        lookup: () => once,
-      });
-    }),
+    analyze:
+      deps.analyze ??
+      ((sentence: string) => {
+        vetted ??= defaultVettedGrammarLookup();
+        const once = vetted;
+        return analyzeSentence(
+          {
+            sentence,
+          },
+          {
+            lookup: () => once,
+          },
+        );
+      }),
     tokenizeFn: deps.tokenizeFn ?? tokenize,
     lookUpWords: deps.lookUpWords ?? lookUpUnknownRenshuuWords,
   };
 }
 
 /** Find i+1 sentences for a word or grammar point. Throws {@link DiscoveryError} for a bad request. */
-export async function discoverIPlusOne(query: IPlusOneQuery, overrides: DiscoverDeps = {}): Promise<DiscoverySet> {
+export async function discoverIPlusOne(
+  query: IPlusOneQuery,
+  overrides: DiscoverDeps = {},
+): Promise<DiscoverySet> {
   const deps = resolveDeps(overrides);
   const parsedQuota = parseQuota(query.quota ?? DEFAULT_DISCOVERY_QUOTA);
   if ("error" in parsedQuota) throw new DiscoveryError(parsedQuota.error, 400);
@@ -168,11 +218,12 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   const parsedBaseline = parseSimpleGrammar(query.simpleGrammar ?? DEFAULT_SIMPLE_GRAMMAR);
   if ("error" in parsedBaseline) throw new DiscoveryError(parsedBaseline.error, 400);
   const baseline = parsedBaseline.baseline;
-  const isBaseline = (reading: GrammarReading) => isBaselineGrammar(baseline, {
-    slug: reading.slug,
-    grammarPointId: reading.grammarPointId,
-    level: RULE_JLPT[reading.slug] ?? null,
-  });
+  const isBaseline = (reading: GrammarReading) =>
+    isBaselineGrammar(baseline, {
+      slug: reading.slug,
+      grammarPointId: reading.grammarPointId,
+      level: RULE_JLPT[reading.slug] ?? null,
+    });
 
   let override = null;
   if (query.profileOverride) {
@@ -184,10 +235,18 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
   const resolved = await resolveTarget(query, deps);
 
   const wanted = POOL_ORDER.filter(s => s === "ai-lesson" || s in quota);
-  const results = await Promise.all(wanted.map(async source => [source, await deps.pools[source]!({
-    search: resolved.search,
-    tagId: resolved.tagId,
-  })] as const));
+  const results = await Promise.all(
+    wanted.map(
+      async source =>
+        [
+          source,
+          await deps.pools[source]!({
+            search: resolved.search,
+            tagId: resolved.tagId,
+          }),
+        ] as const,
+    ),
+  );
 
   const failures = new Map<DiscoverySource, DiscoveryShortfall["reason"]>();
   const examined: DiscoverySet["examined"] = {};
@@ -211,23 +270,21 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
     }
   }
 
-  const analyzed: { candidate: Candidate;
-    analysis: AnalyzeSentenceResult; }[] = [];
-  for (const candidate of unique) analyzed.push({
-    candidate,
-    analysis: await deps.analyze(candidate.text),
-  });
+  const analyzed: { candidate: Candidate; analysis: AnalyzeSentenceResult }[] = [];
+  for (const candidate of unique)
+    analyzed.push({
+      candidate,
+      analysis: await deps.analyze(candidate.text),
+    });
   // Words met here that the profile doesn't know yet are looked up in Renshuu (a few per call, cached).
-  const lemmas = analyzed.flatMap(({
-    analysis,
-  }) => analysis.tokens.filter(isContentToken).map(lemmaOf));
+  const lemmas = analyzed.flatMap(({ analysis }) =>
+    analysis.tokens.filter(isContentToken).map(lemmaOf),
+  );
   const baseProfile = await deps.lookUpWords(lemmas, await deps.loadProfile());
   const profile = override ? applyOverride(baseProfile, override) : baseProfile;
 
   const passing = new Map<DiscoverySource, DiscoverySentence[]>();
-  for (const {
-    candidate, analysis,
-  } of analyzed) {
+  for (const { candidate, analysis } of analyzed) {
     const assessment = assessCandidate(analysis, resolved.target, profile, isBaseline);
     if (!assessment || assessment.plusN > maxUnknown) continue;
     const sentence: DiscoverySentence = {
@@ -242,16 +299,16 @@ export async function discoverIPlusOne(query: IPlusOneQuery, overrides: Discover
       score: scoreCandidate(assessment, analysis.sentence),
       simple: assessment.simple,
       grammar: analysis.matches,
-      unvettedRules: [...new Set(analysis.unrecognized.flatMap(u => (u.ruleSlug ? [u.ruleSlug] : [])))],
+      unvettedRules: [
+        ...new Set(analysis.unrecognized.flatMap(u => (u.ruleSlug ? [u.ruleSlug] : []))),
+      ],
       license: candidate.license,
       fallback: false,
     };
     passing.set(candidate.source, [...(passing.get(candidate.source) ?? []), sentence]);
   }
 
-  const {
-    sentences, shortfall, simpleSkipped,
-  } = fillQuotas(passing, quota, failures, simple);
+  const { sentences, shortfall, simpleSkipped } = fillQuotas(passing, quota, failures, simple);
 
   return {
     target: {

@@ -16,37 +16,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
  * several recent sessions, each with the two ways to act on it — write a My Sentence using it, or look
  * up real examples/collocations (Tatoeba/Renshuu). Renders nothing when there's nothing recurring.
  */
-export function DrillRecurringCallout({
-  items,
-}: {
-  items: RecurringQuestion[];
-}) {
+export function DrillRecurringCallout({ items }: { items: RecurringQuestion[] }) {
   if (items.length === 0) return null;
   return (
     <Card className="border-amber-500/60">
       <CardHeader>
-        <CardTitle
-          className="
-            flex items-center gap-2 text-base text-amber-600
-            dark:text-amber-500
-          "
-        >
+        <CardTitle className="flex items-center gap-2 text-base text-amber-600 dark:text-amber-500">
           <TriangleAlert className="size-4" />
           Recurring this week
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          You keep missing these. Practise each one — write a sentence using it, or look up how it&apos;s
-          really used.
+          You keep missing these. Practise each one — write a sentence using it, or look up how
+          it&apos;s really used.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
         {items.map(item => (
           <div
             key={item.key}
-            className="
-              flex flex-wrap items-center justify-between gap-2 rounded-md
-              border p-3
-            "
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
           >
             <div className="flex min-w-0 items-center gap-2">
               <span className="truncate font-medium">{item.question}</span>

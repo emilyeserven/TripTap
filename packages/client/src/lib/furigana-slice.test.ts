@@ -34,10 +34,12 @@ describe("sliceFuriTokens", () => {
 
   it("keeps a reading when the slice lands on token boundaries", () => {
     // "毎朝" exactly.
-    expect(sliceFuriTokens(TOKENS, 0, 2)).toEqual([{
-      t: "毎朝",
-      r: "まいあさ",
-    }]);
+    expect(sliceFuriTokens(TOKENS, 0, 2)).toEqual([
+      {
+        t: "毎朝",
+        r: "まいあさ",
+      },
+    ]);
     // "飲みます。" — the kanji keeps its reading, the okurigana stays plain.
     expect(sliceFuriTokens(TOKENS, 7, TEXT.length)).toEqual([
       {
@@ -53,14 +55,18 @@ describe("sliceFuriTokens", () => {
 
   it("drops the reading of a token split mid-run rather than mis-aligning it", () => {
     // Cutting "毎朝" in half can't split まいあさ meaningfully, so that run renders plain.
-    expect(sliceFuriTokens(TOKENS, 0, 1)).toEqual([{
-      t: "毎",
-      r: null,
-    }]);
-    expect(sliceFuriTokens(TOKENS, 1, 2)).toEqual([{
-      t: "朝",
-      r: null,
-    }]);
+    expect(sliceFuriTokens(TOKENS, 0, 1)).toEqual([
+      {
+        t: "毎",
+        r: null,
+      },
+    ]);
+    expect(sliceFuriTokens(TOKENS, 1, 2)).toEqual([
+      {
+        t: "朝",
+        r: null,
+      },
+    ]);
   });
 
   it("slices across several tokens, trimming only the straddling ends", () => {

@@ -21,7 +21,7 @@ export function ReadingDifficultyPicker({
       role="group"
       aria-label="Reading difficulty"
     >
-      {READING_DIFFICULTIES.map((opt) => {
+      {READING_DIFFICULTIES.map(opt => {
         const active = value === opt.value;
         return (
           <Button

@@ -23,9 +23,7 @@ export const Route = createFileRoute("/exercises/new")({
 function NewQuestionSheetPage() {
   usePageTitle("New exercise");
   const navigate = useNavigate();
-  const {
-    bookmarkId, bookmarkTitle, bookmarkUrl,
-  } = Route.useSearch();
+  const { bookmarkId, bookmarkTitle, bookmarkUrl } = Route.useSearch();
 
   return (
     <section className="max-w-3xl space-y-6">
@@ -51,20 +49,23 @@ function NewQuestionSheetPage() {
         </p>
       </div>
       <QuestionSheetForm
-        initialResource={bookmarkId
-          ? {
-            bookmarkId,
-            bookmarkTitle: bookmarkTitle ?? null,
-            bookmarkUrl: bookmarkUrl ?? null,
-          }
-          : undefined}
+        initialResource={
+          bookmarkId
+            ? {
+                bookmarkId,
+                bookmarkTitle: bookmarkTitle ?? null,
+                bookmarkUrl: bookmarkUrl ?? null,
+              }
+            : undefined
+        }
         onSuccess={id =>
           navigate({
             to: "/exercises/$id",
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

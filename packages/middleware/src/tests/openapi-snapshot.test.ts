@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
 import { buildApp } from "@/app";
 
 /**
@@ -43,7 +44,7 @@ test("the generated OpenAPI document matches the committed snapshot", async () =
   assert.equal(
     actual,
     expected,
-    "The API surface changed. Read the diff; if it's intended, regenerate with "
-    + "UPDATE_OPENAPI_SNAPSHOT=1 and commit the snapshot.",
+    "The API surface changed. Read the diff; if it's intended, regenerate with " +
+      "UPDATE_OPENAPI_SNAPSHOT=1 and commit the snapshot.",
   );
 });

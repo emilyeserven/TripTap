@@ -14,8 +14,8 @@
 
 import type { HandwritingStroke, RecognizeHandwritingInput } from "@sentence-bank/types";
 
-import { fetchJsonWithTimeout } from "@/services/http";
 import { HandwritingUnavailableError } from "@/services/handwriting/errors";
+import { fetchJsonWithTimeout } from "@/services/http";
 
 const DEFAULT_BASE_URL = "https://inputtools.google.com";
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -58,7 +58,9 @@ export function parseCandidates(body: unknown, limit: number): string[] {
   if (!Array.isArray(candidates)) return [];
 
   return candidates
-    .filter((candidate): candidate is string => typeof candidate === "string" && candidate.length > 0)
+    .filter(
+      (candidate): candidate is string => typeof candidate === "string" && candidate.length > 0,
+    )
     .slice(0, limit);
 }
 

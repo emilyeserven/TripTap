@@ -3,10 +3,10 @@ import type { BasketItem } from "@/stores/basketStore";
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useBasketItems, useBasketToggle } from "./useBasket";
-
 import { useBasketStore } from "@/stores/basketStore";
 import { renderWithQuery } from "@/test-utils/renderWithQuery";
+
+import { useBasketItems, useBasketToggle } from "./useBasket";
 
 const updateVocab = vi.fn();
 const updateLessonVocab = vi.fn();
@@ -64,24 +64,20 @@ vi.mock("@/hooks/useSettings", () => ({
 vi.mock("@/hooks/useBookmarks", () => ({
   useBookmarkResources: () => ({
     data: {
-      resources: [{
-        id: "r1",
-        title: "Genki I",
-        imageUrl: null,
-      }],
+      resources: [
+        {
+          id: "r1",
+          title: "Genki I",
+          imageUrl: null,
+        },
+      ],
     },
   }),
 }));
 
 /** A probe that exposes one item's toggle plus the merged basket contents. */
-function Probe({
-  item,
-}: {
-  item: BasketItem;
-}) {
-  const {
-    inBasket, toggle,
-  } = useBasketToggle(item);
+function Probe({ item }: { item: BasketItem }) {
+  const { inBasket, toggle } = useBasketToggle(item);
   const items = useBasketItems();
   return (
     <div>
@@ -203,9 +199,7 @@ describe("useBasketToggle", () => {
       title: "Genki I",
       imageUrl: null,
     };
-    const {
-      unmount,
-    } = renderWithQuery(<Probe item={item} />);
+    const { unmount } = renderWithQuery(<Probe item={item} />);
     fireEvent.click(screen.getByText("toggle"));
     expect(updateStartSettings).toHaveBeenCalledWith({
       favoriteResourceIds: ["other", "r1"],
@@ -222,13 +216,15 @@ describe("useBasketToggle", () => {
   });
 
   it("reads membership from the server for a durable kind", () => {
-    starredVocab.mockReturnValue([{
-      id: "v1",
-      term: "毎朝",
-      reading: null,
-      meaning: null,
-      starred: true,
-    }]);
+    starredVocab.mockReturnValue([
+      {
+        id: "v1",
+        term: "毎朝",
+        reading: null,
+        meaning: null,
+        starred: true,
+      },
+    ]);
     renderWithQuery(
       <Probe
         item={{
@@ -257,28 +253,34 @@ describe("useBasketItems", () => {
 
   it("merges the local snapshots with every server-backed kind", () => {
     useBasketStore.setState({
-      items: [{
-        kind: "sentence",
-        id: "s1",
-        text: "毎朝コーヒーを飲みます。",
-        translation: null,
-        reading: null,
-        source: "bank",
-      }],
+      items: [
+        {
+          kind: "sentence",
+          id: "s1",
+          text: "毎朝コーヒーを飲みます。",
+          translation: null,
+          reading: null,
+          source: "bank",
+        },
+      ],
     });
-    starredVocab.mockReturnValue([{
-      id: "v1",
-      term: "毎朝",
-      reading: null,
-      meaning: null,
-      starred: true,
-    }]);
-    starredNotes.mockReturnValue([{
-      id: "n1",
-      title: "は",
-      nuance: null,
-      starred: true,
-    }]);
+    starredVocab.mockReturnValue([
+      {
+        id: "v1",
+        term: "毎朝",
+        reading: null,
+        meaning: null,
+        starred: true,
+      },
+    ]);
+    starredNotes.mockReturnValue([
+      {
+        id: "n1",
+        title: "は",
+        nuance: null,
+        starred: true,
+      },
+    ]);
     favoriteResourceIds.mockReturnValue(["r1"]);
 
     renderWithQuery(
@@ -298,13 +300,15 @@ describe("useBasketItems", () => {
   });
 
   it("omits an unstarred row", () => {
-    starredVocab.mockReturnValue([{
-      id: "v1",
-      term: "毎朝",
-      reading: null,
-      meaning: null,
-      starred: false,
-    }]);
+    starredVocab.mockReturnValue([
+      {
+        id: "v1",
+        term: "毎朝",
+        reading: null,
+        meaning: null,
+        starred: false,
+      },
+    ]);
     renderWithQuery(
       <Probe
         item={{

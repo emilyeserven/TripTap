@@ -1,5 +1,6 @@
-import type { OcrBlock, OcrResult } from "@sentence-bank/types";
 import type { OcrProvider } from "@/services/ocr/types";
+import type { OcrBlock, OcrResult } from "@sentence-bank/types";
+
 import { OcrUnavailableError } from "@/services/ocr/errors";
 import { fitImageToBytes, OCR_SPACE_MAX_BYTES } from "@/services/ocr/image";
 import { detectLang, fetchOcr, normalizeNewlines } from "@/services/ocr/util";
@@ -39,7 +40,12 @@ function lineBbox(words: OcrSpaceWord[]): [number, number][] {
     right = Math.max(right, w.Left + w.Width);
     bottom = Math.max(bottom, w.Top + w.Height);
   }
-  return [[left, top], [right, top], [right, bottom], [left, bottom]];
+  return [
+    [left, top],
+    [right, top],
+    [right, bottom],
+    [left, bottom],
+  ];
 }
 
 /**
@@ -57,9 +63,7 @@ export const ocrSpaceProvider: OcrProvider = {
   },
 
   async recognize(config, buffer, filename, mimetype): Promise<OcrResult> {
-    const {
-      apiKey, engine, language, url,
-    } = config.ocrSpace;
+    const { apiKey, engine, language, url } = config.ocrSpace;
 
     // OCR.space's free API rejects images over 1 MB (HTTP 413); shrink the upload to fit.
     const image = await fitImageToBytes(buffer, mimetype, filename, OCR_SPACE_MAX_BYTES);
@@ -69,9 +73,13 @@ export const ocrSpaceProvider: OcrProvider = {
     form.append("language", language);
     form.append("OCREngine", engine);
     form.append("isOverlayRequired", "true");
-    form.append("file", new Blob([new Uint8Array(image.buffer)], {
-      type: image.mimetype,
-    }), image.filename);
+    form.append(
+      "file",
+      new Blob([new Uint8Array(image.buffer)], {
+        type: image.mimetype,
+      }),
+      image.filename,
+    );
 
     const res = await fetchOcr("OCR.space", url, {
       method: "POST",
@@ -83,7 +91,7 @@ export const ocrSpaceProvider: OcrProvider = {
     if (data.IsErroredOnProcessing) {
       const msg = Array.isArray(data.ErrorMessage)
         ? data.ErrorMessage.join("; ")
-        : data.ErrorMessage ?? "unknown error";
+        : (data.ErrorMessage ?? "unknown error");
       throw new OcrUnavailableError(`OCR.space failed: ${msg}`);
     }
 
@@ -103,13 +111,15 @@ export const ocrSpaceProvider: OcrProvider = {
 
     // No overlay (e.g. some engines/inputs) — still return the recognized text as one block.
     if (blocks.length === 0 && fullText.length > 0) {
-      blocks = [{
-        text: fullText,
-        bbox: [],
-        confidence: 1,
-        lang: detectLang(fullText),
-        engine: "ocr-space",
-      }];
+      blocks = [
+        {
+          text: fullText,
+          bbox: [],
+          confidence: 1,
+          lang: detectLang(fullText),
+          engine: "ocr-space",
+        },
+      ];
     }
 
     return {

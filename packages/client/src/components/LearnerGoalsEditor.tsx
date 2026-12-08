@@ -54,12 +54,16 @@ export function LearnerGoalsEditor() {
   }, [profile.data, loadedFor]);
 
   const patchGoal = (id: string, patch: Partial<LearnerGoal>) => {
-    setGoals(prev => prev.map(goal => (goal.id === id
-      ? {
-        ...goal,
-        ...patch,
-      }
-      : goal)));
+    setGoals(prev =>
+      prev.map(goal =>
+        goal.id === id
+          ? {
+              ...goal,
+              ...patch,
+            }
+          : goal,
+      ),
+    );
   };
 
   const save = () => {
@@ -71,14 +75,18 @@ export function LearnerGoalsEditor() {
         resources: goal.resources.filter(r => r.resourceId),
       }))
       .filter(goal => goal.title.length > 0);
-    update.mutate({
-      goals: cleaned.length > 0 ? cleaned : null,
-    }, {
-      onSuccess: () => toast.success("Goals saved"),
-      onError: err => toast.error("Couldn't save the goals", {
-        description: err instanceof Error ? err.message : undefined,
-      }),
-    });
+    update.mutate(
+      {
+        goals: cleaned.length > 0 ? cleaned : null,
+      },
+      {
+        onSuccess: () => toast.success("Goals saved"),
+        onError: err =>
+          toast.error("Couldn't save the goals", {
+            description: err instanceof Error ? err.message : undefined,
+          }),
+      },
+    );
   };
 
   if (profile.isLoading) {
@@ -89,8 +97,8 @@ export function LearnerGoalsEditor() {
     <div className="space-y-4">
       {goals.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          No goals yet. Set a main goal and up to {MAX_LEARNER_GOALS - 1} sub goals queued behind it.
-          Each can cover grammar points, resources and their sections, and learning areas.
+          No goals yet. Set a main goal and up to {MAX_LEARNER_GOALS - 1} sub goals queued behind
+          it. Each can cover grammar points, resources and their sections, and learning areas.
         </p>
       )}
 
@@ -127,9 +135,11 @@ export function LearnerGoalsEditor() {
               <Input
                 id={`goal-title-${goal.id}`}
                 value={goal.title}
-                onChange={e => patchGoal(goal.id, {
-                  title: e.target.value,
-                })}
+                onChange={e =>
+                  patchGoal(goal.id, {
+                    title: e.target.value,
+                  })
+                }
                 placeholder="e.g. Finish Genki II chapter 15"
               />
             </div>
@@ -138,9 +148,11 @@ export function LearnerGoalsEditor() {
               <Textarea
                 id={`goal-notes-${goal.id}`}
                 value={goal.notes ?? ""}
-                onChange={e => patchGoal(goal.id, {
-                  notes: e.target.value || null,
-                })}
+                onChange={e =>
+                  patchGoal(goal.id, {
+                    notes: e.target.value || null,
+                  })
+                }
                 rows={2}
               />
             </div>
@@ -148,23 +160,29 @@ export function LearnerGoalsEditor() {
               <Label>Learning areas</Label>
               <LearningAreaMultiSelect
                 value={goal.learningAreas}
-                onChange={learningAreas => patchGoal(goal.id, {
-                  learningAreas,
-                })}
+                onChange={learningAreas =>
+                  patchGoal(goal.id, {
+                    learningAreas,
+                  })
+                }
               />
             </div>
             <GoalGrammarPointsField
               goalId={goal.id}
               value={goal.grammarPointIds}
-              onChange={grammarPointIds => patchGoal(goal.id, {
-                grammarPointIds,
-              })}
+              onChange={grammarPointIds =>
+                patchGoal(goal.id, {
+                  grammarPointIds,
+                })
+              }
             />
             <GoalResourcesField
               value={goal.resources}
-              onChange={resources => patchGoal(goal.id, {
-                resources,
-              })}
+              onChange={resources =>
+                patchGoal(goal.id, {
+                  resources,
+                })
+              }
             />
           </CardContent>
         </Card>

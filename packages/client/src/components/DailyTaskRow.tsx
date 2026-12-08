@@ -39,9 +39,7 @@ export function DailyTaskRow({
   onRemove: () => void;
 }) {
   const record = useBookmarkRecord(task.resourceId);
-  const {
-    data: bookmarksSettings,
-  } = useBookmarksSettings();
+  const { data: bookmarksSettings } = useBookmarksSettings();
   const drillTags = bookmarksSettings?.drillTags ?? {};
   const materialTags = bookmarksSettings?.materialTypeTags ?? {};
 
@@ -53,7 +51,9 @@ export function DailyTaskRow({
     tagIds: live?.tagIds ?? [],
   };
   const sectionTree = record.data?.sectionTree ?? [];
-  const sequential = resourceMaterialTypes(resource.tagIds, materialTags).includes("Sequential Material");
+  const sequential = resourceMaterialTypes(resource.tagIds, materialTags).includes(
+    "Sequential Material",
+  );
   const action = resolveDailyTaskAction({
     resource,
     sectionTree,
@@ -68,21 +68,19 @@ export function DailyTaskRow({
         aria-label={done ? `Mark "${resource.title}" not done` : `Mark "${resource.title}" done`}
         onCheckedChange={onToggle}
       />
-      {action.kind === "drill"
-        ? <Dumbbell className="size-4 shrink-0 text-muted-foreground" />
-        : <BookOpen className="size-4 shrink-0 text-muted-foreground" />}
+      {action.kind === "drill" ? (
+        <Dumbbell className="size-4 shrink-0 text-muted-foreground" />
+      ) : (
+        <BookOpen className="size-4 shrink-0 text-muted-foreground" />
+      )}
       <Link
         {...linkProps(action.to, action.search)}
-        className={`
-          flex min-w-0 flex-1 flex-col
-          hover:underline
-          ${done ? "text-muted-foreground line-through" : ""}
-        `}
+        className={`flex min-w-0 flex-1 flex-col hover:underline ${done ? "text-muted-foreground line-through" : ""} `}
       >
         <span className="truncate font-medium">{task.label ?? resource.title}</span>
-        {!task.label && action.kind === "reading-section"
-          ? <span className="truncate text-xs text-muted-foreground">{action.label}</span>
-          : null}
+        {!task.label && action.kind === "reading-section" ? (
+          <span className="truncate text-xs text-muted-foreground">{action.label}</span>
+        ) : null}
       </Link>
       {task.area && <LearningAreaBadges areas={[task.area]} />}
       <Button

@@ -1,8 +1,4 @@
-import type {
-  AnswerSheet,
-  AnswerSheetEntry,
-  QuestionSheet,
-} from "@sentence-bank/types";
+import type { AnswerSheet, AnswerSheetEntry, QuestionSheet } from "@sentence-bank/types";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -42,13 +38,15 @@ function emptyEntry(slotId: string): AnswerSheetEntry {
 
 /** True once the user has put anything into a slot (an answer, a correction, or a review verdict). */
 function isTouched(e: AnswerSheetEntry): boolean {
-  return e.value.trim().length > 0
-    || e.correct != null
-    || Boolean(e.correction?.trim())
-    || Boolean(e.reasoning?.trim())
-    || Boolean(e.intendedMeaning?.trim())
-    || Boolean(e.actualMeaning?.trim())
-    || (e.marks?.length ?? 0) > 0;
+  return (
+    e.value.trim().length > 0 ||
+    e.correct != null ||
+    Boolean(e.correction?.trim()) ||
+    Boolean(e.reasoning?.trim()) ||
+    Boolean(e.intendedMeaning?.trim()) ||
+    Boolean(e.actualMeaning?.trim()) ||
+    (e.marks?.length ?? 0) > 0
+  );
 }
 
 const SAVE_LABEL: Record<string, string> = {
@@ -86,8 +84,9 @@ export function AnswerSheetForm({
     return seed;
   });
 
-  const selected: QuestionSheet | undefined = (sheets.data ?? [])
-    .find(s => s.id === answerSheet.questionSheetId);
+  const selected: QuestionSheet | undefined = (sheets.data ?? []).find(
+    s => s.id === answerSheet.questionSheetId,
+  );
   // Every slot (for entry preservation), plus the subset still in play (hidden parts filtered out).
   const slots = selected ? questionSheetSlots(selected) : [];
   const hiddenSet = new Set(hiddenPartIds);
@@ -103,7 +102,8 @@ export function AnswerSheetForm({
 
   function togglePart(partId: string) {
     setHiddenPartIds(prev =>
-      prev.includes(partId) ? prev.filter(id => id !== partId) : [...prev, partId]);
+      prev.includes(partId) ? prev.filter(id => id !== partId) : [...prev, partId],
+    );
   }
 
   function getEntry(slotId: string): AnswerSheetEntry {
@@ -145,14 +145,22 @@ export function AnswerSheetForm({
     };
     // getEntry closes over `entries`; slots derive from the loaded sheet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, date, entries, hiddenPartIds, slots.length, answerSheet.questionSheetId, answerSheet.title]);
+  }, [
+    title,
+    date,
+    entries,
+    hiddenPartIds,
+    slots.length,
+    answerSheet.questionSheetId,
+    answerSheet.title,
+  ]);
 
-  const {
-    status, flush,
-  } = useAutosave(input, i => update.mutateAsync({
-    id: answerSheet.id,
-    input: i,
-  }));
+  const { status, flush } = useAutosave(input, i =>
+    update.mutateAsync({
+      id: answerSheet.id,
+      input: i,
+    }),
+  );
 
   const isGrid = selected?.layout === "grid" && Boolean(selected.grid);
 
@@ -192,12 +200,7 @@ export function AnswerSheetForm({
         </p>
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-[1fr_auto]
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
         <div className="space-y-1.5">
           <Label htmlFor="as-title">Title</Label>
           <div className="flex gap-2">
@@ -213,7 +216,9 @@ export function AnswerSheetForm({
               variant="outline"
               disabled={!selected}
               // Regenerate from the sheet name + which parts are in play; the change autosaves.
-              onClick={() => selected && setTitle(generateAnswerSheetTitle(selected, hiddenPartIds))}
+              onClick={() =>
+                selected && setTitle(generateAnswerSheetTitle(selected, hiddenPartIds))
+              }
             >
               Auto
             </Button>
@@ -232,85 +237,73 @@ export function AnswerSheetForm({
         </div>
       </div>
 
-      {!selected
-        ? <p className="text-sm text-muted-foreground">Loading the exercise…</p>
-        : slots.length === 0
-          ? <p className="text-sm text-muted-foreground">This sheet has no questions yet.</p>
-          : (
-            <>
-              <AnswerSheetPartsProgress
-                questionSheet={selected}
-                answerSheet={{
-                  ...answerSheet,
-                  entries: Object.values(entries),
-                  hiddenPartIds,
-                }}
-                activePart={activePart}
-              />
+      {!selected ? (
+        <p className="text-sm text-muted-foreground">Loading the exercise…</p>
+      ) : slots.length === 0 ? (
+        <p className="text-sm text-muted-foreground">This sheet has no questions yet.</p>
+      ) : (
+        <>
+          <AnswerSheetPartsProgress
+            questionSheet={selected}
+            answerSheet={{
+              ...answerSheet,
+              entries: Object.values(entries),
+              hiddenPartIds,
+            }}
+            activePart={activePart}
+          />
 
-              {togglableParts.length > 1
-                ? (
-                  <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">
-                      Parts to include
-                    </Label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {togglableParts.map((part, i) => {
-                        const hidden = hiddenSet.has(part.id);
-                        return (
-                          <button
-                            key={part.id}
-                            type="button"
-                            onClick={() => togglePart(part.id)}
-                            aria-pressed={!hidden}
-                            className={cn(
-                              `
-                                inline-flex items-center gap-1 rounded-full
-                                border px-2.5 py-1 text-xs
-                                hover:bg-muted
-                              `,
-                              hidden && `
-                                text-muted-foreground line-through opacity-60
-                              `,
-                            )}
-                            title={hidden ? `Include ${part.label}` : `Hide ${part.label}`}
-                          >
-                            <span className="font-medium">Part {i + 1}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )
-                : null}
+          {togglableParts.length > 1 ? (
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">Parts to include</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {togglableParts.map((part, i) => {
+                  const hidden = hiddenSet.has(part.id);
+                  return (
+                    <button
+                      key={part.id}
+                      type="button"
+                      onClick={() => togglePart(part.id)}
+                      aria-pressed={!hidden}
+                      className={cn(
+                        `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs hover:bg-muted`,
+                        hidden && `text-muted-foreground line-through opacity-60`,
+                      )}
+                      title={hidden ? `Include ${part.label}` : `Hide ${part.label}`}
+                    >
+                      <span className="font-medium">Part {i + 1}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
-              {isGrid && selected.grid
-                ? (
-                  <GridAnswers
-                    grid={selected.grid}
-                    getEntry={getEntry}
-                    setField={setField}
-                    flush={flush}
-                  />
-                )
-                : null}
+          {isGrid && selected.grid ? (
+            <GridAnswers
+              grid={selected.grid}
+              getEntry={getEntry}
+              setField={setField}
+              flush={flush}
+            />
+          ) : null}
 
-              {shownSlots.map(slot => (
-                <SlotBlock
-                  key={slot.id}
-                  anchorId={`slot-${slot.id}`}
-                  label={slot.label}
-                  text={slot.text}
-                  choices={slot.choices}
-                  entry={getEntry(slot.id)}
-                  answerMode={isGrid ? "preview" : "edit"}
-                  showDetails={showDetails}
-                  onField={(field, value) => setField(slot.id, field, value)}
-                  flush={flush}
-                />
-              ))}
-            </>
-          )}
+          {shownSlots.map(slot => (
+            <SlotBlock
+              key={slot.id}
+              anchorId={`slot-${slot.id}`}
+              label={slot.label}
+              text={slot.text}
+              choices={slot.choices}
+              entry={getEntry(slot.id)}
+              answerMode={isGrid ? "preview" : "edit"}
+              showDetails={showDetails}
+              onField={(field, value) => setField(slot.id, field, value)}
+              flush={flush}
+            />
+          ))}
+        </>
+      )}
     </form>
   );
 }
@@ -346,48 +339,42 @@ function SlotBlock({
       id={anchorId}
       className="space-y-3 rounded-md border p-4"
     >
-      {answerMode === "edit"
-        ? (
-          <div className="space-y-1.5">
-            <Label>{label}</Label>
-            {text ? <p className="text-base whitespace-pre-wrap">{text}</p> : null}
-            {choices && choices.length > 0
-              ? (
-                <AnswerChoiceGroup
-                  value={entry.value}
-                  choices={choices}
-                  ariaLabel={label}
-                  // Autosave (debounced on `entries`) persists the pick, like a typed answer would.
-                  onSelect={value => onField("value", value)}
-                />
-              )
-              : (
-                <Textarea
-                  value={entry.value}
-                  onChange={e => onField("value", e.target.value)}
-                  onBlur={flush}
-                  placeholder="Your answer"
-                  rows={2}
-                  aria-label={label}
-                />
-              )}
-          </div>
-        )
-        : (
-          <div className="space-y-0.5">
-            <p className="text-xs text-muted-foreground">{label}</p>
-            {text ? <p className="text-sm whitespace-pre-wrap">{text}</p> : null}
-            <p className="text-lg font-semibold">
-              {entry.value.trim() || (
-                <span
-                  className="text-base font-normal text-muted-foreground italic"
-                >
-                  No answer yet
-                </span>
-              )}
-            </p>
-          </div>
-        )}
+      {answerMode === "edit" ? (
+        <div className="space-y-1.5">
+          <Label>{label}</Label>
+          {text ? <p className="text-base whitespace-pre-wrap">{text}</p> : null}
+          {choices && choices.length > 0 ? (
+            <AnswerChoiceGroup
+              value={entry.value}
+              choices={choices}
+              ariaLabel={label}
+              // Autosave (debounced on `entries`) persists the pick, like a typed answer would.
+              onSelect={value => onField("value", value)}
+            />
+          ) : (
+            <Textarea
+              value={entry.value}
+              onChange={e => onField("value", e.target.value)}
+              onBlur={flush}
+              placeholder="Your answer"
+              rows={2}
+              aria-label={label}
+            />
+          )}
+        </div>
+      ) : (
+        <div className="space-y-0.5">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          {text ? <p className="text-sm whitespace-pre-wrap">{text}</p> : null}
+          <p className="text-lg font-semibold">
+            {entry.value.trim() || (
+              <span className="text-base font-normal text-muted-foreground italic">
+                No answer yet
+              </span>
+            )}
+          </p>
+        </div>
+      )}
 
       {showDetails && (
         <>
@@ -411,12 +398,7 @@ function SlotBlock({
               rows={4}
             />
           </div>
-          <div
-            className="
-              grid gap-4
-              sm:grid-cols-2
-            "
-          >
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Intended meaning</Label>
               <Textarea

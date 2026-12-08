@@ -16,20 +16,20 @@ import { useSentences } from "@/hooks/useSentences";
  * tooling.
  */
 export function AllSentencesView() {
-  const {
-    data: sentences, isLoading, error,
-  } = useSentences();
+  const { data: sentences, isLoading, error } = useSentences();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return sentences ?? [];
-    return (sentences ?? []).filter(s =>
-      s.text.toLowerCase().includes(q)
-      || (s.translation ?? "").toLowerCase().includes(q)
-      || (s.correction ?? "").toLowerCase().includes(q)
-      || (s.notes ?? "").toLowerCase().includes(q)
-      || (s.tags ?? "").toLowerCase().includes(q));
+    return (sentences ?? []).filter(
+      s =>
+        s.text.toLowerCase().includes(q) ||
+        (s.translation ?? "").toLowerCase().includes(q) ||
+        (s.correction ?? "").toLowerCase().includes(q) ||
+        (s.notes ?? "").toLowerCase().includes(q) ||
+        (s.tags ?? "").toLowerCase().includes(q),
+    );
   }, [sentences, search]);
 
   const nothing = !isLoading && shown.length === 0;
@@ -53,24 +53,19 @@ export function AllSentencesView() {
 
       <FuriganaScope>
         <div className="space-y-2">
-          {shown.map((s) => {
+          {shown.map(s => {
             // For a corrected mine-kind sentence, lead with the fix (matching the mine view).
             const corrected = s.kind === "mine" && s.correction?.trim() ? s.correction : null;
             return (
               <Card key={s.id}>
-                <CardContent
-                  className="flex items-start justify-between gap-3 p-3"
-                >
+                <CardContent className="flex items-start justify-between gap-3 p-3">
                   <div className="min-w-0 space-y-0.5">
                     <Link
                       to="/sentences/$id"
                       params={{
                         id: s.id,
                       }}
-                      className="
-                        block text-base font-medium
-                        hover:underline
-                      "
+                      className="block text-base font-medium hover:underline"
                       lang="ja"
                     >
                       {corrected ?? (
@@ -80,9 +75,9 @@ export function AllSentencesView() {
                         />
                       )}
                     </Link>
-                    {s.translation
-                      ? <p className="truncate text-sm text-muted-foreground">{s.translation}</p>
-                      : null}
+                    {s.translation ? (
+                      <p className="truncate text-sm text-muted-foreground">{s.translation}</p>
+                    ) : null}
                   </div>
                   <Badge
                     variant="outline"

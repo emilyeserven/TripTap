@@ -28,16 +28,8 @@ const KIND_LABEL: Record<BasketItem["kind"], string> = {
  * the star wrote to, so a basketed item still survives a reload and still ranks in Start Something;
  * see `useBasketToggle`.
  */
-export function AddToBasketButton({
-  item,
-  className,
-}: {
-  item: BasketItem;
-  className?: string;
-}) {
-  const {
-    inBasket, toggle, pending,
-  } = useBasketToggle(item);
+export function AddToBasketButton({ item, className }: { item: BasketItem; className?: string }) {
+  const { inBasket, toggle, pending } = useBasketToggle(item);
 
   const onClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,8 +37,7 @@ export function AddToBasketButton({
     toggle();
     if (inBasket) {
       toast(`${KIND_LABEL[item.kind]} removed from basket`);
-    }
-    else {
+    } else {
       toast.success(`${KIND_LABEL[item.kind]} added to basket`);
     }
   };
@@ -63,13 +54,7 @@ export function AddToBasketButton({
       disabled={pending}
       onClick={onClick}
     >
-      {inBasket
-        ? <Check className="size-4" />
-        : (
-          <ShoppingBasket
-            className="size-4"
-          />
-        )}
+      {inBasket ? <Check className="size-4" /> : <ShoppingBasket className="size-4" />}
     </Button>
   );
 }

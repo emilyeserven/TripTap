@@ -17,11 +17,7 @@ export function AnswerSheetScoreBadge({
 }) {
   if (!isAnswerSheetComplete(questionSheet, answerSheet)) return null;
 
-  const {
-    correct,
-    graded,
-    total,
-  } = answerSheetScore(questionSheet, answerSheet);
+  const { correct, graded, total } = answerSheetScore(questionSheet, answerSheet);
 
   if (graded === 0) {
     return <Badge variant="outline">Ungraded</Badge>;

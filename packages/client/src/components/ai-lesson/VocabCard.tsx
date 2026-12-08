@@ -5,13 +5,6 @@ import { useState } from "react";
 
 import { Volume2 } from "lucide-react";
 
-import { AddToBasketButton } from "../AddToBasketButton";
-import { AiLessonBadge } from "./AiLessonBadge";
-import { Furi } from "./Furi";
-import { LevelBadge } from "./LevelBadge";
-import { useReadingLevel } from "./reading-level-context";
-import { speak } from "./speak";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +12,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+import { AddToBasketButton } from "../AddToBasketButton";
+import { AiLessonBadge } from "./AiLessonBadge";
+import { Furi } from "./Furi";
+import { LevelBadge } from "./LevelBadge";
+import { useReadingLevel } from "./reading-level-context";
+import { speak } from "./speak";
 
 /** A single tap-to-flip vocabulary card. Owns its own flip state so it's reusable standalone. */
 export function VocabCard({
@@ -62,55 +62,47 @@ export function VocabCard({
         role="button"
         tabIndex={0}
         onClick={() => setFlipped(f => !f)}
-        onKeyDown={(e) => {
+        onKeyDown={e => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             setFlipped(f => !f);
           }
         }}
-        className="
-          flex min-h-28 cursor-pointer flex-col items-center justify-center
-          gap-2 py-4 text-center transition-colors select-none
-          hover:bg-accent/40
-        "
+        className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 py-4 text-center transition-colors select-none hover:bg-accent/40"
       >
-        {flipped
-          ? (
-            <>
-              <div className="text-sm text-muted-foreground">{v.yomi}</div>
-              {showEasyJp && (
-                <div className="text-sm/relaxed text-foreground">{v.easyJp}</div>
-              )}
-              <div className="text-base font-medium">{v.en}</div>
-              <div className="flex items-center gap-2">
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="size-7"
-                  aria-label={`Hear ${v.jp}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    speak(v.jp);
-                  }}
-                >
-                  <Volume2 className="size-4" />
-                </Button>
-                <LevelBadge lvl={v.lvl} />
-              </div>
-            </>
-          )
-          : (
-            <>
-              {topLabel ? <div className="text-xs text-muted-foreground">{topLabel}</div> : null}
-              <div className="text-2xl">
-                <Furi
-                  kanji={v.jp}
-                  yomi={v.yomi}
-                />
-              </div>
+        {flipped ? (
+          <>
+            <div className="text-sm text-muted-foreground">{v.yomi}</div>
+            {showEasyJp && <div className="text-sm/relaxed text-foreground">{v.easyJp}</div>}
+            <div className="text-base font-medium">{v.en}</div>
+            <div className="flex items-center gap-2">
+              <Button
+                size="icon"
+                variant="secondary"
+                className="size-7"
+                aria-label={`Hear ${v.jp}`}
+                onClick={e => {
+                  e.stopPropagation();
+                  speak(v.jp);
+                }}
+              >
+                <Volume2 className="size-4" />
+              </Button>
               <LevelBadge lvl={v.lvl} />
-            </>
-          )}
+            </div>
+          </>
+        ) : (
+          <>
+            {topLabel ? <div className="text-xs text-muted-foreground">{topLabel}</div> : null}
+            <div className="text-2xl">
+              <Furi
+                kanji={v.jp}
+                yomi={v.yomi}
+              />
+            </div>
+            <LevelBadge lvl={v.lvl} />
+          </>
+        )}
         {aiLesson ? <AiLessonBadge {...aiLesson} /> : null}
       </CardContent>
 
@@ -138,7 +130,9 @@ function RenshuuFooter({
     if (!v.renshuuAdded) return null;
     return (
       <div className="flex items-center gap-2 border-t px-4 py-2">
-        <Badge variant="secondary">{v.renshuuList ? `Renshuu · ${v.renshuuList}` : "Renshuu"}</Badge>
+        <Badge variant="secondary">
+          {v.renshuuList ? `Renshuu · ${v.renshuuList}` : "Renshuu"}
+        </Badge>
       </div>
     );
   }
@@ -152,9 +146,11 @@ function RenshuuFooter({
       <Label className="flex items-center gap-2 text-xs font-normal">
         <Checkbox
           checked={v.renshuuAdded}
-          onCheckedChange={checked => onRenshuuChange({
-            renshuuAdded: checked === true,
-          })}
+          onCheckedChange={checked =>
+            onRenshuuChange({
+              renshuuAdded: checked === true,
+            })
+          }
         />
         In Renshuu
       </Label>
@@ -180,7 +176,8 @@ function RenshuuFooter({
             <Label
               htmlFor={`renshuu-${v.id}`}
               className="text-xs"
-            >Renshuu list
+            >
+              Renshuu list
             </Label>
             <Input
               id={`renshuu-${v.id}`}

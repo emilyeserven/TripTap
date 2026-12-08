@@ -16,18 +16,17 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
   validateSearch: (search: Record<string, unknown>): { tab?: string } => ({
-    tab: search.tab === "tagging" || search.tab === "tools" || search.tab === "xp"
-      ? search.tab
-      : "integrations",
+    tab:
+      search.tab === "tagging" || search.tab === "tools" || search.tab === "xp"
+        ? search.tab
+        : "integrations",
   }),
 });
 
 function SettingsPage() {
   usePageTitle("Settings");
   const navigate = useNavigate();
-  const {
-    tab,
-  } = Route.useSearch();
+  const { tab } = Route.useSearch();
   return (
     <section className="space-y-6">
       <div>
@@ -38,12 +37,14 @@ function SettingsPage() {
       </div>
       <Tabs
         value={tab}
-        onValueChange={next => void navigate({
-          to: "/settings",
-          search: {
-            tab: next,
-          },
-        })}
+        onValueChange={next =>
+          void navigate({
+            to: "/settings",
+            search: {
+              tab: next,
+            },
+          })
+        }
       >
         <TabsList>
           <TabsTrigger value="integrations">Integrations</TabsTrigger>

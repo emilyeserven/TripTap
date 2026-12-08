@@ -15,9 +15,7 @@ export function CultureTopicPicker({
   onChange: (topicIds: string[]) => void;
   ariaLabel?: string;
 }) {
-  const {
-    data: topics, isLoading,
-  } = useCultureTopics();
+  const { data: topics, isLoading } = useCultureTopics();
   const createTopic = useCreateCultureTopic();
 
   const options = (topics ?? []).map(t => ({
@@ -31,8 +29,7 @@ export function CultureTopicPicker({
         name,
       });
       onChange([...value, created.id]);
-    }
-    catch {
+    } catch {
       // The hook already toasts; the typed name is preserved for a retry.
     }
   }

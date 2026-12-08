@@ -1,5 +1,6 @@
 import type { AttentionItem, AttentionKind } from "@/lib/attention";
 import type { LucideIcon } from "lucide-react";
+
 import type * as React from "react";
 
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -39,7 +40,9 @@ const ATTENTION_KIND_ICONS: Record<AttentionKind, LucideIcon> = {
 };
 
 /** Route an item's or group's untyped link data into a typed `Link` (the Start-suggestions idiom). */
-function itemLinkProps(item: Partial<Pick<AttentionItem, "to" | "params" | "search">>): React.ComponentProps<typeof Link> {
+function itemLinkProps(
+  item: Partial<Pick<AttentionItem, "to" | "params" | "search">>,
+): React.ComponentProps<typeof Link> {
   return {
     to: item.to,
     params: item.params,
@@ -72,17 +75,15 @@ function AttentionPage() {
       </p>
 
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {!isLoading && groups.length === 0
-        ? (
-          <p className="text-muted-foreground">
-            {hasHidden
-              ? "Nothing needs your attention (everything else is hidden). Nice work!"
-              : "Nothing needs your attention. Nice work!"}
-          </p>
-        )
-        : null}
+      {!isLoading && groups.length === 0 ? (
+        <p className="text-muted-foreground">
+          {hasHidden
+            ? "Nothing needs your attention (everything else is hidden). Nice work!"
+            : "Nothing needs your attention. Nice work!"}
+        </p>
+      ) : null}
 
-      {groups.map((group) => {
+      {groups.map(group => {
         const Icon = ATTENTION_KIND_ICONS[group.kind];
         return (
           <Card key={group.kind}>
@@ -95,10 +96,7 @@ function AttentionPage() {
                   {group.to && (
                     <Link
                       {...itemLinkProps(group)}
-                      className="
-                        text-sm font-normal text-primary
-                        hover:underline
-                      "
+                      className="text-sm font-normal text-primary hover:underline"
                     >
                       See all
                     </Link>
@@ -121,18 +119,11 @@ function AttentionPage() {
               {group.items.map(item => (
                 <div
                   key={item.id}
-                  className="
-                    flex items-center gap-1 rounded-md border pr-1
-                    transition-colors
-                    hover:bg-accent
-                  "
+                  className="flex items-center gap-1 rounded-md border pr-1 transition-colors hover:bg-accent"
                 >
                   <Link
                     {...itemLinkProps(item)}
-                    className="
-                      flex min-w-0 flex-1 items-center justify-between gap-2 p-2
-                      text-sm
-                    "
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 p-2 text-sm"
                   >
                     <span className="min-w-0 truncate font-medium">{item.title}</span>
                     {item.detail && (
@@ -218,7 +209,10 @@ function AttentionPage() {
 
 /** One row of the Hidden list: what was hidden, where it came from, and a way back. */
 function HiddenRow({
-  label, note, disabled, onShow,
+  label,
+  note,
+  disabled,
+  onShow,
 }: {
   label: string;
   note: string;

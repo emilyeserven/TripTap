@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { ruleTagKeyFromLabel } from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 
 // Schema validation + the pure slug helper run without a database.
 
 test("ruleTagKeyFromLabel slugifies labels and never yields an empty key", () => {
-  assert.equal(ruleTagKeyFromLabel("Transitive / intransitive pairs"), "transitive-intransitive-pairs");
+  assert.equal(
+    ruleTagKeyFromLabel("Transitive / intransitive pairs"),
+    "transitive-intransitive-pairs",
+  );
   // Unicode-aware: Japanese letters are kept so distinct Japanese labels don't collide.
   assert.equal(ruleTagKeyFromLabel("に vs で (location)"), "に-vs-で-location");
   assert.equal(ruleTagKeyFromLabel("  てform  "), "てform");

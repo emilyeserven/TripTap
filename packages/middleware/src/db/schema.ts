@@ -48,8 +48,23 @@ import type {
   WritingCorrection,
   UnitRef,
 } from "@sentence-bank/types";
-import { boolean, customType, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+
+import {
+  boolean,
+  customType,
+  date,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 /** Postgres `bytea` column mapped to a Node {@link Buffer}. */
 const bytea = customType<{ data: Buffer }>({
@@ -87,7 +102,9 @@ export const sources = pgTable("sources", {
   }),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type SourceRow = typeof sources.$inferSelect;
@@ -100,139 +117,149 @@ export type NewSourceRow = typeof sources.$inferInsert;
  * apply. `kind` says what the row is *for* — "bank" reference example, "mine" learner-written,
  * "practice" study card — and defaults to `bank` so pre-merge inserts stay correct.
  */
-export const sentences = pgTable("sentences", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  // What role this sentence plays. Free-text with the set constrained at the route layer, matching
-  // the house style for enums (`target_kind`, `comprehension`).
-  kind: text("kind", {
-    enum: ["bank", "mine", "practice"],
-  }).notNull().default("bank"),
-  text: text("text").notNull(),
-  // Nullable: a sentence can be mined text-only and translated later. For mine-kind rows this is the
-  // *intended* meaning — what the learner meant to say (see `actual_meaning`).
-  translation: text("translation"),
-  // Auto-generated furigana segmentation of `text` (ruby readings). Null until generated / for
-  // non-Japanese text.
-  reading: jsonb("reading").$type<FuriToken[]>(),
-  // Error message from the last failed furigana generation, so the user knows it didn't run.
-  readingError: text("reading_error"),
-  language: text("language").notNull(),
-  // Legacy free-text origin, kept for rows created before the `sources` taxonomy existed. New
-  // sentences should reference `sourceId` instead; `source` remains a fallback label.
-  source: text("source"),
-  sourceId: uuid("source_id").references(() => sources.id, {
-    onDelete: "set null",
-  }),
-  /* Trust — who produced the Japanese and whether the learner has sorted it. Separate from `kind`
+export const sentences = pgTable(
+  "sentences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // What role this sentence plays. Free-text with the set constrained at the route layer, matching
+    // the house style for enums (`target_kind`, `comprehension`).
+    kind: text("kind", {
+      enum: ["bank", "mine", "practice"],
+    })
+      .notNull()
+      .default("bank"),
+    text: text("text").notNull(),
+    // Nullable: a sentence can be mined text-only and translated later. For mine-kind rows this is the
+    // *intended* meaning — what the learner meant to say (see `actual_meaning`).
+    translation: text("translation"),
+    // Auto-generated furigana segmentation of `text` (ruby readings). Null until generated / for
+    // non-Japanese text.
+    reading: jsonb("reading").$type<FuriToken[]>(),
+    // Error message from the last failed furigana generation, so the user knows it didn't run.
+    readingError: text("reading_error"),
+    language: text("language").notNull(),
+    // Legacy free-text origin, kept for rows created before the `sources` taxonomy existed. New
+    // sentences should reference `sourceId` instead; `source` remains a fallback label.
+    source: text("source"),
+    sourceId: uuid("source_id").references(() => sources.id, {
+      onDelete: "set null",
+    }),
+    /* Trust — who produced the Japanese and whether the learner has sorted it. Separate from `kind`
      (the role); rules in `types/src/sentence-provenance.ts`. */
-  // Who produced the Japanese. Null = nobody has said (never guessed).
-  authorship: text("authorship", {
-    enum: ["me", "published", "sentence_bank", "ai"],
-  }),
-  // Graded/native override for this sentence; null inherits the source's.
-  textLevel: text("text_level", {
-    enum: ["graded", "native"],
-  }),
-  // Whether the learner has looked at it: unsorted until kept or set aside.
-  sortState: text("sort_state", {
-    enum: ["unsorted", "kept", "set_aside"],
-  }).notNull().default("unsorted"),
-  // The community sentence bank this was imported from, and the entry's id there.
-  externalProvider: text("external_provider", {
-    enum: ["tatoeba", "renshuu"],
-  }),
-  externalId: text("external_id"),
-  // Per-sentence location within the source, e.g. "42", "p. 12–13", "ch. 3". Free-text on purpose.
-  page: text("page"),
-  notes: text("notes"),
-  tags: text("tags"),
-  // Structured taxonomy tags borrowed from the external bookmarks app (distinct from free-text
-  // `tags`). Denormalized so display never needs a live bookmarks call. Null until any are attached.
-  terms: jsonb("terms").$type<SentenceTermRef[]>(),
-  // Ids into `themes` (TripTap's own taxonomy). jsonb with no FK, like culture `topic_ids`.
-  themeIds: jsonb("theme_ids").$type<string[]>(),
-  // The capture this was mined from, for traceability. Nulled (not deleted) if the capture is removed.
-  captureId: uuid("capture_id").references((): AnyPgColumn => captures.id, {
-    onDelete: "set null",
-  }),
-  // The Migaku/Anki import that created this row, so "Delete cards" removes only that import's rows
-  // (never another import's that shared a deck name). Null for rows not created by an import, and for
-  // legacy imported rows the backfill couldn't attribute; nulled if the import record is removed.
-  migakuImportId: uuid("migaku_import_id").references((): AnyPgColumn => migakuImports.id, {
-    onDelete: "set null",
-  }),
-  // The sentence this one was derived from: a practice card points at the bank sentence it was mined
-  // from; a mine-kind row points at the practice card whose "Output" step produced it; a bank row
-  // promoted from My Sentences points back at the original. The target row's `kind` disambiguates.
-  derivedFromId: uuid("derived_from_id").references((): AnyPgColumn => sentences.id, {
-    onDelete: "set null",
-  }),
-  // Manual ordering within a capture's created items. Null until the user reorders; rows then sort by
-  // this ascending (nulls last, i.e. never-ordered/new sentences trail) with createdAt as tiebreaker.
-  sortOrder: integer("sort_order"),
-  // Media imported from a Migaku/Anki card, stored as object-storage keys (not blobs). Null when none.
-  // Distinct from `sentence_images`, the inline-bytea screenshot side table.
-  audioKey: text("audio_key"),
-  audioMime: text("audio_mime"),
-  imageKey: text("image_key"),
-  imageMime: text("image_mime"),
-  // Whether the learner judged this a good sentence to shadow (practise aloud): true = shadowable,
-  // false = not (e.g. unnatural phrasing), null = not decided yet. See `effectiveShadowable` in
-  // `types/src/shadowable.ts` for how an unset mine-kind row is read.
-  shadowable: boolean("shadowable"),
-  // Learner-produced text starts as "needs review". The DB default is false (safe for bank rows and
-  // raw inserts); the service flips the default to true when creating mine/practice rows.
-  needsCorrection: boolean("needs_correction").notNull().default(false),
-  correction: text("correction"),
-  /* Mine facet — sentences the learner wrote. */
-  // The writing this sentence was promoted from (via a correction), or null.
-  writingId: uuid("writing_id").references((): AnyPgColumn => writings.id, {
-    onDelete: "set null",
-  }),
-  // The tutoring lesson this sentence was added from, or null.
-  lessonId: uuid("lesson_id").references((): AnyPgColumn => lessons.id, {
-    onDelete: "set null",
-  }),
-  // What the sentence, as written, actually says — the mismatch with `translation`.
-  actualMeaning: text("actual_meaning"),
-  // A prose note explaining the correction (e.g. from a tutoring lesson).
-  explanation: text("explanation"),
-  // Grammar-source tags this sentence used *incorrectly* (distinct from the neutral grammar tags in
-  // `terms`); surfaced on the grammar note under "Used incorrectly here". Null until any are tagged.
-  incorrectGrammarTerms: jsonb("incorrect_grammar_terms").$type<SentenceTermRef[]>(),
-  // Why it was wrong — references into the shared Drill reason taxonomy. Null until any are tagged.
-  reasons: jsonb("reasons").$type<DrillMistakeReasonRef[]>(),
-  // Learner-marked correct/incorrect spans of `text` (offsets into the original). Null until any are made.
-  marks: jsonb("marks").$type<SentenceMark[]>(),
-  /* Practice facet — the study-card worksheet. */
-  // The learner's own note on how to read the tricky parts (worksheet-style prose, not furigana).
-  readingNote: text("reading_note"),
-  // The single thing this sentence teaches (the "one target") and what kind it is. Free-text on
-  // purpose; `target_kind` is constrained to a set at the route layer, not the DB.
-  target: text("target"),
-  targetKind: text("target_kind"),
-  // How well the learner understands the sentence (Tofugu curation gate): "ready" | "studying" | "skip".
-  // Free-text on purpose; the allowed set is validated at the route layer, not the DB. Null until assessed.
-  comprehension: text("comprehension"),
-  // The learner's pre-lookup guess at the meaning.
-  guess: text("guess"),
-  // Literal/structural gloss, recorded only when the structure surprised the learner.
-  literal: text("literal"),
-  // Politeness/register label, free-text (e.g. "casual (タメ口)").
-  register: text("register"),
-  nuance: text("nuance"),
-  // Study breakdowns, embedded (never queried on their own). Null until the learner adds any.
-  words: jsonb("words").$type<PracticeWord[]>(),
-  grammar: jsonb("grammar").$type<PracticeGrammar[]>(),
-  passes: jsonb("passes").$type<PracticePasses>(),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, t => [
-  index("sentences_terms_gin").using("gin", t.terms),
-  index("sentences_incorrect_grammar_terms_gin").using("gin", t.incorrectGrammarTerms),
-  index("sentences_kind_idx").on(t.kind),
-]);
+    // Who produced the Japanese. Null = nobody has said (never guessed).
+    authorship: text("authorship", {
+      enum: ["me", "published", "sentence_bank", "ai"],
+    }),
+    // Graded/native override for this sentence; null inherits the source's.
+    textLevel: text("text_level", {
+      enum: ["graded", "native"],
+    }),
+    // Whether the learner has looked at it: unsorted until kept or set aside.
+    sortState: text("sort_state", {
+      enum: ["unsorted", "kept", "set_aside"],
+    })
+      .notNull()
+      .default("unsorted"),
+    // The community sentence bank this was imported from, and the entry's id there.
+    externalProvider: text("external_provider", {
+      enum: ["tatoeba", "renshuu"],
+    }),
+    externalId: text("external_id"),
+    // Per-sentence location within the source, e.g. "42", "p. 12–13", "ch. 3". Free-text on purpose.
+    page: text("page"),
+    notes: text("notes"),
+    tags: text("tags"),
+    // Structured taxonomy tags borrowed from the external bookmarks app (distinct from free-text
+    // `tags`). Denormalized so display never needs a live bookmarks call. Null until any are attached.
+    terms: jsonb("terms").$type<SentenceTermRef[]>(),
+    // Ids into `themes` (TripTap's own taxonomy). jsonb with no FK, like culture `topic_ids`.
+    themeIds: jsonb("theme_ids").$type<string[]>(),
+    // The capture this was mined from, for traceability. Nulled (not deleted) if the capture is removed.
+    captureId: uuid("capture_id").references((): AnyPgColumn => captures.id, {
+      onDelete: "set null",
+    }),
+    // The Migaku/Anki import that created this row, so "Delete cards" removes only that import's rows
+    // (never another import's that shared a deck name). Null for rows not created by an import, and for
+    // legacy imported rows the backfill couldn't attribute; nulled if the import record is removed.
+    migakuImportId: uuid("migaku_import_id").references((): AnyPgColumn => migakuImports.id, {
+      onDelete: "set null",
+    }),
+    // The sentence this one was derived from: a practice card points at the bank sentence it was mined
+    // from; a mine-kind row points at the practice card whose "Output" step produced it; a bank row
+    // promoted from My Sentences points back at the original. The target row's `kind` disambiguates.
+    derivedFromId: uuid("derived_from_id").references((): AnyPgColumn => sentences.id, {
+      onDelete: "set null",
+    }),
+    // Manual ordering within a capture's created items. Null until the user reorders; rows then sort by
+    // this ascending (nulls last, i.e. never-ordered/new sentences trail) with createdAt as tiebreaker.
+    sortOrder: integer("sort_order"),
+    // Media imported from a Migaku/Anki card, stored as object-storage keys (not blobs). Null when none.
+    // Distinct from `sentence_images`, the inline-bytea screenshot side table.
+    audioKey: text("audio_key"),
+    audioMime: text("audio_mime"),
+    imageKey: text("image_key"),
+    imageMime: text("image_mime"),
+    // Whether the learner judged this a good sentence to shadow (practise aloud): true = shadowable,
+    // false = not (e.g. unnatural phrasing), null = not decided yet. See `effectiveShadowable` in
+    // `types/src/shadowable.ts` for how an unset mine-kind row is read.
+    shadowable: boolean("shadowable"),
+    // Learner-produced text starts as "needs review". The DB default is false (safe for bank rows and
+    // raw inserts); the service flips the default to true when creating mine/practice rows.
+    needsCorrection: boolean("needs_correction").notNull().default(false),
+    correction: text("correction"),
+    /* Mine facet — sentences the learner wrote. */
+    // The writing this sentence was promoted from (via a correction), or null.
+    writingId: uuid("writing_id").references((): AnyPgColumn => writings.id, {
+      onDelete: "set null",
+    }),
+    // The tutoring lesson this sentence was added from, or null.
+    lessonId: uuid("lesson_id").references((): AnyPgColumn => lessons.id, {
+      onDelete: "set null",
+    }),
+    // What the sentence, as written, actually says — the mismatch with `translation`.
+    actualMeaning: text("actual_meaning"),
+    // A prose note explaining the correction (e.g. from a tutoring lesson).
+    explanation: text("explanation"),
+    // Grammar-source tags this sentence used *incorrectly* (distinct from the neutral grammar tags in
+    // `terms`); surfaced on the grammar note under "Used incorrectly here". Null until any are tagged.
+    incorrectGrammarTerms: jsonb("incorrect_grammar_terms").$type<SentenceTermRef[]>(),
+    // Why it was wrong — references into the shared Drill reason taxonomy. Null until any are tagged.
+    reasons: jsonb("reasons").$type<DrillMistakeReasonRef[]>(),
+    // Learner-marked correct/incorrect spans of `text` (offsets into the original). Null until any are made.
+    marks: jsonb("marks").$type<SentenceMark[]>(),
+    /* Practice facet — the study-card worksheet. */
+    // The learner's own note on how to read the tricky parts (worksheet-style prose, not furigana).
+    readingNote: text("reading_note"),
+    // The single thing this sentence teaches (the "one target") and what kind it is. Free-text on
+    // purpose; `target_kind` is constrained to a set at the route layer, not the DB.
+    target: text("target"),
+    targetKind: text("target_kind"),
+    // How well the learner understands the sentence (Tofugu curation gate): "ready" | "studying" | "skip".
+    // Free-text on purpose; the allowed set is validated at the route layer, not the DB. Null until assessed.
+    comprehension: text("comprehension"),
+    // The learner's pre-lookup guess at the meaning.
+    guess: text("guess"),
+    // Literal/structural gloss, recorded only when the structure surprised the learner.
+    literal: text("literal"),
+    // Politeness/register label, free-text (e.g. "casual (タメ口)").
+    register: text("register"),
+    nuance: text("nuance"),
+    // Study breakdowns, embedded (never queried on their own). Null until the learner adds any.
+    words: jsonb("words").$type<PracticeWord[]>(),
+    grammar: jsonb("grammar").$type<PracticeGrammar[]>(),
+    passes: jsonb("passes").$type<PracticePasses>(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  t => [
+    index("sentences_terms_gin").using("gin", t.terms),
+    index("sentences_incorrect_grammar_terms_gin").using("gin", t.incorrectGrammarTerms),
+    index("sentences_kind_idx").on(t.kind),
+  ],
+);
 
 export type SentenceRow = typeof sentences.$inferSelect;
 export type NewSentenceRow = typeof sentences.$inferInsert;
@@ -276,7 +303,9 @@ export const vocab = pgTable("vocab", {
   }),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type VocabRow = typeof vocab.$inferSelect;
@@ -296,7 +325,9 @@ export const vocabBlocklist = pgTable(
     reason: text("reason"),
     createdAt: timestamp("created_at", {
       withTimezone: true,
-    }).notNull().defaultNow(),
+    })
+      .notNull()
+      .defaultNow(),
   },
   t => [uniqueIndex("vocab_blocklist_term_reading_unique").on(t.term, t.reading)],
 );
@@ -318,9 +349,11 @@ export const sentenceVocab = pgTable(
         onDelete: "cascade",
       }),
   },
-  t => [primaryKey({
-    columns: [t.sentenceId, t.vocabId],
-  })],
+  t => [
+    primaryKey({
+      columns: [t.sentenceId, t.vocabId],
+    }),
+  ],
 );
 
 export type SentenceVocabRow = typeof sentenceVocab.$inferSelect;
@@ -341,7 +374,9 @@ export const sentenceImages = pgTable("sentence_images", {
   imageMime: text("image_mime"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type SentenceImageRow = typeof sentenceImages.$inferSelect;
@@ -352,33 +387,41 @@ export type SentenceImageRow = typeof sentenceImages.$inferSelect;
  * were targeting, a `ready_to_review` flag, and inline `corrections`. Each correction can be
  * "officially added" to My Sentences (see `my_sentences.writing_id`).
  */
-export const writings = pgTable("writings", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  /** The calendar day (YYYY-MM-DD) this writing was worked on, for grouping activity by day. */
-  date: date("date", {
-    mode: "string",
-  }).notNull(),
-  /** Optional learner-given name; null falls back to the date as the entry's label. */
-  title: text("title"),
-  text: text("text").notNull(),
-  /** What the learner intended to say; null if none. */
-  meaning: text("meaning"),
-  /** Additional comments/notes; null if none. */
-  comments: text("comments"),
-  language: text("language").notNull(),
-  readyToReview: boolean("ready_to_review").notNull().default(false),
-  terms: jsonb("terms").$type<SentenceTermRef[]>(),
-  corrections: jsonb("corrections").$type<WritingCorrection[]>(),
-  /** Snapshot of the writing prompt this entry was started from; null if freeform. */
-  promptTitle: text("prompt_title"),
-  promptText: text("prompt_text"),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, t => [index("writings_terms_gin").using("gin", t.terms)]);
+export const writings = pgTable(
+  "writings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The calendar day (YYYY-MM-DD) this writing was worked on, for grouping activity by day. */
+    date: date("date", {
+      mode: "string",
+    }).notNull(),
+    /** Optional learner-given name; null falls back to the date as the entry's label. */
+    title: text("title"),
+    text: text("text").notNull(),
+    /** What the learner intended to say; null if none. */
+    meaning: text("meaning"),
+    /** Additional comments/notes; null if none. */
+    comments: text("comments"),
+    language: text("language").notNull(),
+    readyToReview: boolean("ready_to_review").notNull().default(false),
+    terms: jsonb("terms").$type<SentenceTermRef[]>(),
+    corrections: jsonb("corrections").$type<WritingCorrection[]>(),
+    /** Snapshot of the writing prompt this entry was started from; null if freeform. */
+    promptTitle: text("prompt_title"),
+    promptText: text("prompt_text"),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  t => [index("writings_terms_gin").using("gin", t.terms)],
+);
 
 export type WritingRow = typeof writings.$inferSelect;
 export type NewWritingRow = typeof writings.$inferInsert;
@@ -390,39 +433,47 @@ export type NewWritingRow = typeof writings.$inferInsert;
  * links the sheet to a specific bookmark from the Textbooks & Worksheets bookmarks channel;
  * `due_date` optionally surfaces the sheet on the homepage when it's coming up or overdue.
  */
-export const questionSheets = pgTable("question_sheets", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  title: text("title").notNull(),
-  notes: text("notes"),
-  page: text("page"),
-  bookmarkId: text("bookmark_id"),
-  bookmarkTitle: text("bookmark_title"),
-  bookmarkUrl: text("bookmark_url"),
-  // Specific sections of the linked bookmark (narrower references than the whole bookmark). Null until
-  // any. The column keeps its legacy singular name "section" but now holds an array (backfilled from the
-  // former single object by migration).
-  sections: jsonb("section").$type<BookmarkSectionRef[]>(),
-  dueDate: timestamp("due_date", {
-    withTimezone: true,
-  }),
-  // The number the first list question is labelled with (default 1) — offsets positional slot numbering.
-  firstQuestionNumber: integer("first_question_number").notNull().default(1),
-  learningAreas: jsonb("learning_areas").$type<LearningArea[]>(),
-  // Grammar-channel bookmark tags this sheet drills (same SentenceTermRef shape as sentences.terms),
-  // so tagged sheets surface on the Grammar page. Null until any are attached.
-  grammarTerms: jsonb("grammar_terms").$type<SentenceTermRef[]>(),
-  // Opt-in for the Daily question: only sheets the learner has marked OK are served (default off).
-  dailyQuestionEnabled: boolean("daily_question_enabled").notNull().default(false),
-  layout: text("layout").notNull().default("list"),
-  questions: jsonb("questions").$type<QuestionSheetQuestion[]>(),
-  grid: jsonb("grid").$type<QuestionSheetGrid>(),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, t => [index("question_sheets_grammar_terms_gin").using("gin", t.grammarTerms)]);
+export const questionSheets = pgTable(
+  "question_sheets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    page: text("page"),
+    bookmarkId: text("bookmark_id"),
+    bookmarkTitle: text("bookmark_title"),
+    bookmarkUrl: text("bookmark_url"),
+    // Specific sections of the linked bookmark (narrower references than the whole bookmark). Null until
+    // any. The column keeps its legacy singular name "section" but now holds an array (backfilled from the
+    // former single object by migration).
+    sections: jsonb("section").$type<BookmarkSectionRef[]>(),
+    dueDate: timestamp("due_date", {
+      withTimezone: true,
+    }),
+    // The number the first list question is labelled with (default 1) — offsets positional slot numbering.
+    firstQuestionNumber: integer("first_question_number").notNull().default(1),
+    learningAreas: jsonb("learning_areas").$type<LearningArea[]>(),
+    // Grammar-channel bookmark tags this sheet drills (same SentenceTermRef shape as sentences.terms),
+    // so tagged sheets surface on the Grammar page. Null until any are attached.
+    grammarTerms: jsonb("grammar_terms").$type<SentenceTermRef[]>(),
+    // Opt-in for the Daily question: only sheets the learner has marked OK are served (default off).
+    dailyQuestionEnabled: boolean("daily_question_enabled").notNull().default(false),
+    layout: text("layout").notNull().default("list"),
+    questions: jsonb("questions").$type<QuestionSheetQuestion[]>(),
+    grid: jsonb("grid").$type<QuestionSheetGrid>(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  t => [index("question_sheets_grammar_terms_gin").using("gin", t.grammarTerms)],
+);
 
 export type QuestionSheetRow = typeof questionSheets.$inferSelect;
 export type NewQuestionSheetRow = typeof questionSheets.$inferInsert;
@@ -435,9 +486,11 @@ export type NewQuestionSheetRow = typeof questionSheets.$inferInsert;
  */
 export const answerSheets = pgTable("answer_sheets", {
   id: uuid("id").primaryKey().defaultRandom(),
-  questionSheetId: uuid("question_sheet_id").notNull().references((): AnyPgColumn => questionSheets.id, {
-    onDelete: "restrict",
-  }),
+  questionSheetId: uuid("question_sheet_id")
+    .notNull()
+    .references((): AnyPgColumn => questionSheets.id, {
+      onDelete: "restrict",
+    }),
   title: text("title"),
   date: timestamp("date", {
     withTimezone: true,
@@ -447,10 +500,14 @@ export const answerSheets = pgTable("answer_sheets", {
   hiddenPartIds: jsonb("hidden_part_ids").$type<string[]>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type AnswerSheetRow = typeof answerSheets.$inferSelect;
@@ -461,36 +518,44 @@ export type NewAnswerSheetRow = typeof answerSheets.$inferInsert;
  * bookmarks) plus a running log of timestamped `entries` typed while it plays. The associated bookmark
  * is denormalized (id/title/url) so the view can render and deep-link without a live bookmarks call.
  */
-export const listeningSessions = pgTable("listening_sessions", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  /** The calendar day (YYYY-MM-DD) this session happened, for grouping activity by day. */
-  date: date("date", {
-    mode: "string",
-  }).notNull(),
-  title: text("title").notNull(),
-  videoUrl: text("video_url"),
-  language: text("language").notNull(),
-  bookmarkId: text("bookmark_id"),
-  bookmarkTitle: text("bookmark_title"),
-  bookmarkUrl: text("bookmark_url"),
-  // A specific section of the linked bookmark (carries the timestamp so the player can scope to it).
-  section: jsonb("section").$type<BookmarkSectionRef>(),
-  entries: jsonb("entries").$type<ListeningEntry[]>(),
-  // Passive listening (no note-taking): XP is earned per minute of `duration_minutes` instead of per note.
-  passive: boolean("passive").notNull().default(false),
-  durationMinutes: integer("duration_minutes").notNull().default(0),
-  terms: jsonb("terms").$type<SentenceTermRef[]>(),
-  // Learner-chosen area this session's XP feeds; null falls back to the feature's default area.
-  learningArea: text("learning_area").$type<LearningArea>(),
-  // When false the session earns no XP — sourced rather than produced work.
-  countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, t => [index("listening_sessions_terms_gin").using("gin", t.terms)]);
+export const listeningSessions = pgTable(
+  "listening_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The calendar day (YYYY-MM-DD) this session happened, for grouping activity by day. */
+    date: date("date", {
+      mode: "string",
+    }).notNull(),
+    title: text("title").notNull(),
+    videoUrl: text("video_url"),
+    language: text("language").notNull(),
+    bookmarkId: text("bookmark_id"),
+    bookmarkTitle: text("bookmark_title"),
+    bookmarkUrl: text("bookmark_url"),
+    // A specific section of the linked bookmark (carries the timestamp so the player can scope to it).
+    section: jsonb("section").$type<BookmarkSectionRef>(),
+    entries: jsonb("entries").$type<ListeningEntry[]>(),
+    // Passive listening (no note-taking): XP is earned per minute of `duration_minutes` instead of per note.
+    passive: boolean("passive").notNull().default(false),
+    durationMinutes: integer("duration_minutes").notNull().default(0),
+    terms: jsonb("terms").$type<SentenceTermRef[]>(),
+    // Learner-chosen area this session's XP feeds; null falls back to the feature's default area.
+    learningArea: text("learning_area").$type<LearningArea>(),
+    // When false the session earns no XP — sourced rather than produced work.
+    countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  t => [index("listening_sessions_terms_gin").using("gin", t.terms)],
+);
 
 export type ListeningSessionRow = typeof listeningSessions.$inferSelect;
 export type NewListeningSessionRow = typeof listeningSessions.$inferInsert;
@@ -527,10 +592,14 @@ export const dialogues = pgTable("dialogues", {
   learningArea: text("learning_area").$type<LearningArea>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type DialogueRow = typeof dialogues.$inferSelect;
@@ -542,47 +611,55 @@ export type NewDialogueRow = typeof dialogues.$inferInsert;
  * each segment optionally overriding those). Also carries the same timestamped `entries` as a
  * listening session. The associated bookmark is denormalized like `listening_sessions`.
  */
-export const shadowingSessions = pgTable("shadowing_sessions", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  /** The calendar day (YYYY-MM-DD) this session happened, for grouping activity by day. */
-  date: date("date", {
-    mode: "string",
-  }).notNull(),
-  title: text("title").notNull(),
-  videoUrl: text("video_url"),
-  language: text("language").notNull(),
-  bookmarkId: text("bookmark_id"),
-  bookmarkTitle: text("bookmark_title"),
-  bookmarkUrl: text("bookmark_url"),
-  // A specific section of the linked bookmark (its timestamp can seed a segment / scope the player).
-  section: jsonb("section").$type<BookmarkSectionRef>(),
-  defaultMaxReplays: integer("default_max_replays").notNull().default(3),
-  defaultGapMs: integer("default_gap_ms").notNull().default(0),
-  // Total segment loops (playback passes) completed across all practice runs (XP: 0.25 each).
-  completedLoops: integer("completed_loops").notNull().default(0),
-  // Optional uploaded audio for the session, stored as an object-storage key (not a blob). Null when
-  // the session plays a YouTube video instead. Enables waveform-based auto-segmentation.
-  audioKey: text("audio_key"),
-  audioMime: text("audio_mime"),
-  segments: jsonb("segments").$type<ShadowingSegment[]>(),
-  entries: jsonb("entries").$type<ListeningEntry[]>(),
-  terms: jsonb("terms").$type<SentenceTermRef[]>(),
-  // Learner-chosen area this session's XP feeds; null falls back to the feature's default area.
-  learningArea: text("learning_area").$type<LearningArea>(),
-  // When false the session earns no XP — sourced rather than produced work.
-  countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
-  // The sentence list whose sentences serve as this session's practice script; null for ad-hoc
-  // sessions. (Lazy reference: sentenceLists is declared later in this file.)
-  sentenceListId: uuid("shadowing_list_id").references((): AnyPgColumn => sentenceLists.id, {
-    onDelete: "set null",
-  }),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, t => [index("shadowing_sessions_terms_gin").using("gin", t.terms)]);
+export const shadowingSessions = pgTable(
+  "shadowing_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The calendar day (YYYY-MM-DD) this session happened, for grouping activity by day. */
+    date: date("date", {
+      mode: "string",
+    }).notNull(),
+    title: text("title").notNull(),
+    videoUrl: text("video_url"),
+    language: text("language").notNull(),
+    bookmarkId: text("bookmark_id"),
+    bookmarkTitle: text("bookmark_title"),
+    bookmarkUrl: text("bookmark_url"),
+    // A specific section of the linked bookmark (its timestamp can seed a segment / scope the player).
+    section: jsonb("section").$type<BookmarkSectionRef>(),
+    defaultMaxReplays: integer("default_max_replays").notNull().default(3),
+    defaultGapMs: integer("default_gap_ms").notNull().default(0),
+    // Total segment loops (playback passes) completed across all practice runs (XP: 0.25 each).
+    completedLoops: integer("completed_loops").notNull().default(0),
+    // Optional uploaded audio for the session, stored as an object-storage key (not a blob). Null when
+    // the session plays a YouTube video instead. Enables waveform-based auto-segmentation.
+    audioKey: text("audio_key"),
+    audioMime: text("audio_mime"),
+    segments: jsonb("segments").$type<ShadowingSegment[]>(),
+    entries: jsonb("entries").$type<ListeningEntry[]>(),
+    terms: jsonb("terms").$type<SentenceTermRef[]>(),
+    // Learner-chosen area this session's XP feeds; null falls back to the feature's default area.
+    learningArea: text("learning_area").$type<LearningArea>(),
+    // When false the session earns no XP — sourced rather than produced work.
+    countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
+    // The sentence list whose sentences serve as this session's practice script; null for ad-hoc
+    // sessions. (Lazy reference: sentenceLists is declared later in this file.)
+    sentenceListId: uuid("shadowing_list_id").references((): AnyPgColumn => sentenceLists.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  t => [index("shadowing_sessions_terms_gin").using("gin", t.terms)],
+);
 
 export type ShadowingSessionRow = typeof shadowingSessions.$inferSelect;
 export type NewShadowingSessionRow = typeof shadowingSessions.$inferInsert;
@@ -630,10 +707,14 @@ export const readingSessions = pgTable("reading_sessions", {
   countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type ReadingSessionRow = typeof readingSessions.$inferSelect;
@@ -649,10 +730,14 @@ export const tutors = pgTable("tutors", {
   notes: text("notes"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type TutorRow = typeof tutors.$inferSelect;
@@ -670,10 +755,14 @@ export const sentenceLists = pgTable("shadowing_lists", {
   sentenceIds: jsonb("sentence_ids").$type<string[]>().notNull().default([]),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type SentenceListRow = typeof sentenceLists.$inferSelect;
@@ -701,10 +790,14 @@ export const grammarNotes = pgTable("grammar_notes", {
   starred: boolean("starred").notNull().default(false),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type GrammarNoteRow = typeof grammarNotes.$inferSelect;
@@ -724,42 +817,50 @@ export type NewGrammarNoteRow = typeof grammarNotes.$inferInsert;
  * with `merged_into_id`), promotes it, or marks it `dropped`. Unlike `grammar_notes`, `tag_id` is
  * **not** unique — several uncondensed points may share a Grammar Source tag.
  */
-export const grammarPoints = pgTable("grammar_points", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  title: text("title").notNull(),
-  nuance: text("nuance"),
-  summary: text("summary"),
-  constructions: jsonb("constructions").$type<GrammarConstruction[]>(),
-  relations: jsonb("relations").$type<GrammarRelation[]>(),
-  resources: jsonb("resources").$type<GrammarResourceRef[]>(),
-  examples: jsonb("examples").$type<GrammarExample[]>(),
-  easyExamples: jsonb("easy_examples").$type<GrammarExample[]>(),
-  starred: boolean("starred").notNull().default(false),
-  tagId: text("tag_id"),
-  tagName: text("tag_name"),
-  // The matching grammar entry on renshuu.org, stored so it never has to be looked up again.
-  renshuuGrammarId: text("renshuu_grammar_id"),
-  // The sentence analyzer's rule for this point, when one exists — the join between "the analyzer
-  // matched rule X" and the learner's write-up of it. Null for points no rule covers.
-  ruleSlug: text("rule_slug"),
-  origin: text("origin").$type<GrammarPointOrigin>().notNull(),
-  status: text("status").$type<GrammarPointStatus>().notNull().default("new"),
-  mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => grammarPoints.id, {
-    onDelete: "set null",
-  }),
-  // Deliberately not a foreign key: deleting an AI lesson cascades its `ai_lesson_grammar` rows
-  // away, but a point condensed out of it should outlive the lesson.
-  aiLessonId: uuid("ai_lesson_id"),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, t => [
-  index("grammar_points_tag_id_idx").on(t.tagId),
-  index("grammar_points_status_idx").on(t.status),
-]);
+export const grammarPoints = pgTable(
+  "grammar_points",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    nuance: text("nuance"),
+    summary: text("summary"),
+    constructions: jsonb("constructions").$type<GrammarConstruction[]>(),
+    relations: jsonb("relations").$type<GrammarRelation[]>(),
+    resources: jsonb("resources").$type<GrammarResourceRef[]>(),
+    examples: jsonb("examples").$type<GrammarExample[]>(),
+    easyExamples: jsonb("easy_examples").$type<GrammarExample[]>(),
+    starred: boolean("starred").notNull().default(false),
+    tagId: text("tag_id"),
+    tagName: text("tag_name"),
+    // The matching grammar entry on renshuu.org, stored so it never has to be looked up again.
+    renshuuGrammarId: text("renshuu_grammar_id"),
+    // The sentence analyzer's rule for this point, when one exists — the join between "the analyzer
+    // matched rule X" and the learner's write-up of it. Null for points no rule covers.
+    ruleSlug: text("rule_slug"),
+    origin: text("origin").$type<GrammarPointOrigin>().notNull(),
+    status: text("status").$type<GrammarPointStatus>().notNull().default("new"),
+    mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => grammarPoints.id, {
+      onDelete: "set null",
+    }),
+    // Deliberately not a foreign key: deleting an AI lesson cascades its `ai_lesson_grammar` rows
+    // away, but a point condensed out of it should outlive the lesson.
+    aiLessonId: uuid("ai_lesson_id"),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  t => [
+    index("grammar_points_tag_id_idx").on(t.tagId),
+    index("grammar_points_status_idx").on(t.status),
+  ],
+);
 
 export type GrammarPointRow = typeof grammarPoints.$inferSelect;
 
@@ -791,10 +892,14 @@ export const lessons = pgTable("lessons", {
   countsTowardXp: boolean("counts_toward_xp").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type LessonRow = typeof lessons.$inferSelect;
@@ -813,10 +918,14 @@ export const drillReasonCategories = pgTable("drill_reason_categories", {
   reasons: jsonb("reasons").$type<DrillReason[]>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type DrillReasonCategoryRow = typeof drillReasonCategories.$inferSelect;
@@ -850,10 +959,14 @@ export const drillSessions = pgTable("drill_sessions", {
   section: jsonb("section").$type<BookmarkSectionRef>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type DrillSessionRow = typeof drillSessions.$inferSelect;
@@ -883,10 +996,14 @@ export const theorySessions = pgTable("theory_sessions", {
   learningArea: text("learning_area").$type<LearningArea>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type TheorySessionRow = typeof theorySessions.$inferSelect;
@@ -908,10 +1025,14 @@ export const writingPrompts = pgTable("writing_prompts", {
   difficulty: text("difficulty").notNull().default("Other"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type WritingPromptRow = typeof writingPrompts.$inferSelect;
@@ -930,7 +1051,9 @@ export const parseTemplates = pgTable("parse_templates", {
   ignoreBlankLines: boolean("ignore_blank_lines").notNull().default(true),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type ParseTemplateRow = typeof parseTemplates.$inferSelect;
@@ -967,7 +1090,9 @@ export const captures = pgTable("captures", {
   imageHeight: integer("image_height"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type CaptureRow = typeof captures.$inferSelect;
@@ -983,7 +1108,9 @@ export const settings = pgTable("settings", {
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type SettingRow = typeof settings.$inferSelect;
@@ -1012,7 +1139,9 @@ export const aiLessons = pgTable("ai_lessons", {
   sections: jsonb("sections").$type<AiLessonSection[]>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 /** `ai_lesson_categories` — the vocab filter chips for an AI Lesson. */
@@ -1058,45 +1187,53 @@ export const aiLessonVocab = pgTable("ai_lesson_vocab", {
 });
 
 /** `ai_lesson_grammar` — grammar patterns; examples embedded as JSONB. */
-export const aiLessonGrammar = pgTable("ai_lesson_grammar", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  aiLessonId: uuid("ai_lesson_id")
-    .notNull()
-    .references(() => aiLessons.id, {
-      onDelete: "cascade",
-    }),
-  pat: text("pat").notNull(),
-  gloss: text("gloss").notNull(),
-  note: text("note").notNull(),
-  examples: jsonb("examples").$type<GrammarExample[]>().notNull(),
-  // Optional simpler (N4) examples shown when the reading-level toggle is easy; null when single-level.
-  easyExamples: jsonb("easy_examples").$type<GrammarExample[]>(),
-  sortOrder: integer("sort_order").notNull(),
-  // App-set annotation (not part of the import contract): associated Grammar source tags.
-  grammarTerms: jsonb("grammar_terms").$type<SentenceTermRef[]>(),
-}, t => [index("ai_lesson_grammar_terms_gin").using("gin", t.grammarTerms)]);
+export const aiLessonGrammar = pgTable(
+  "ai_lesson_grammar",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    aiLessonId: uuid("ai_lesson_id")
+      .notNull()
+      .references(() => aiLessons.id, {
+        onDelete: "cascade",
+      }),
+    pat: text("pat").notNull(),
+    gloss: text("gloss").notNull(),
+    note: text("note").notNull(),
+    examples: jsonb("examples").$type<GrammarExample[]>().notNull(),
+    // Optional simpler (N4) examples shown when the reading-level toggle is easy; null when single-level.
+    easyExamples: jsonb("easy_examples").$type<GrammarExample[]>(),
+    sortOrder: integer("sort_order").notNull(),
+    // App-set annotation (not part of the import contract): associated Grammar source tags.
+    grammarTerms: jsonb("grammar_terms").$type<SentenceTermRef[]>(),
+  },
+  t => [index("ai_lesson_grammar_terms_gin").using("gin", t.grammarTerms)],
+);
 
 /** `ai_lesson_source_sentences` — real sentences with per-sentence breakdown (JSONB). */
-export const aiLessonSourceSentences = pgTable("ai_lesson_source_sentences", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  aiLessonId: uuid("ai_lesson_id")
-    .notNull()
-    .references(() => aiLessons.id, {
-      onDelete: "cascade",
-    }),
-  jp: text("jp").notNull(),
-  en: text("en").notNull(),
-  // `where` is a SQL reserved word — column is quoted, drizzle field is `whereText`.
-  whereText: text("where").notNull(),
-  url: text("url"),
-  // Optional simplified (yasashii) restatement in easier Japanese, shown in easy mode.
-  easyJp: text("easy_jp"),
-  grammar: jsonb("grammar").$type<SourceGrammar[]>().notNull(),
-  vocab: jsonb("vocab").$type<SourceVocab[]>().notNull(),
-  sortOrder: integer("sort_order").notNull(),
-  // App-set annotation (not part of the import contract): associated Grammar source tags.
-  grammarTerms: jsonb("grammar_terms").$type<SentenceTermRef[]>(),
-}, t => [index("ai_lesson_source_sentences_grammar_terms_gin").using("gin", t.grammarTerms)]);
+export const aiLessonSourceSentences = pgTable(
+  "ai_lesson_source_sentences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    aiLessonId: uuid("ai_lesson_id")
+      .notNull()
+      .references(() => aiLessons.id, {
+        onDelete: "cascade",
+      }),
+    jp: text("jp").notNull(),
+    en: text("en").notNull(),
+    // `where` is a SQL reserved word — column is quoted, drizzle field is `whereText`.
+    whereText: text("where").notNull(),
+    url: text("url"),
+    // Optional simplified (yasashii) restatement in easier Japanese, shown in easy mode.
+    easyJp: text("easy_jp"),
+    grammar: jsonb("grammar").$type<SourceGrammar[]>().notNull(),
+    vocab: jsonb("vocab").$type<SourceVocab[]>().notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    // App-set annotation (not part of the import contract): associated Grammar source tags.
+    grammarTerms: jsonb("grammar_terms").$type<SentenceTermRef[]>(),
+  },
+  t => [index("ai_lesson_source_sentences_grammar_terms_gin").using("gin", t.grammarTerms)],
+);
 
 /** `ai_lesson_culture` — short cultural-context cards; terms embedded as JSONB. */
 export const aiLessonCulture = pgTable("ai_lesson_culture", {
@@ -1138,10 +1275,14 @@ export const cultureTopics = pgTable("culture_topics", {
   name: text("name").notNull(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 /**
@@ -1154,10 +1295,14 @@ export const themes = pgTable("themes", {
   name: text("name").notNull(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type ThemeRow = typeof themes.$inferSelect;
@@ -1182,10 +1327,14 @@ export const cultureNotes = pgTable("culture_notes", {
   topicIds: jsonb("topic_ids").$type<string[]>().notNull(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type CultureNoteRow = typeof cultureNotes.$inferSelect;
@@ -1212,7 +1361,9 @@ export const migakuImports = pgTable("migaku_imports", {
   skipped: integer("skipped"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type MigakuImportRow = typeof migakuImports.$inferSelect;
@@ -1245,7 +1396,9 @@ export const corrections = pgTable("corrections", {
   triage: jsonb("triage").$type<Triage>(),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type CorrectionRow = typeof corrections.$inferSelect;
@@ -1264,7 +1417,9 @@ export const ruleTags = pgTable("rule_tags", {
   grammarTagName: text("grammar_tag_name"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type RuleTagRow = typeof ruleTags.$inferSelect;
@@ -1278,16 +1433,21 @@ export type NewRuleTagRow = typeof ruleTags.$inferInsert;
  */
 export const ruleGroups = pgTable("rule_groups", {
   id: uuid("id").primaryKey().defaultRandom(),
-  ruleTagKey: text("rule_tag_key").notNull().unique().references((): AnyPgColumn => ruleTags.key, {
-    onDelete: "cascade",
-  }),
+  ruleTagKey: text("rule_tag_key")
+    .notNull()
+    .unique()
+    .references((): AnyPgColumn => ruleTags.key, {
+      onDelete: "cascade",
+    }),
   axis: text("axis").notNull(),
   status: text("status").$type<RuleGroupStatus>().notNull().default("proposed"),
   items: jsonb("items").$type<ContrastPair[]>().notNull(),
   seedCorrectionIds: jsonb("seed_correction_ids").$type<string[]>().notNull().default([]),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   exportedAt: timestamp("exported_at", {
     withTimezone: true,
   }),
@@ -1319,7 +1479,9 @@ export const chunkCards = pgTable("chunk_cards", {
   wrongForm: text("wrong_form"),
   createdAt: timestamp("created_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
   exportedAt: timestamp("exported_at", {
     withTimezone: true,
   }),
@@ -1348,7 +1510,9 @@ export const kanjiStatus = pgTable("kanji_status", {
   note: text("note"),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type KanjiStatusRow = typeof kanjiStatus.$inferSelect;
@@ -1358,21 +1522,25 @@ export type NewKanjiStatusRow = typeof kanjiStatus.$inferInsert;
  * One row per call the LLM makes to the study API (`/api/study/*` and the bookmark reading-state
  * proxy), so the LLM log page can show exactly what was sent and returned. Pruned after 30 days.
  */
-export const studyApiLog = pgTable("study_api_log", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-  method: text("method").notNull(),
-  path: text("path").notNull(),
-  query: text("query"),
-  requestBody: jsonb("request_body"),
-  responseBody: jsonb("response_body"),
-  statusCode: integer("status_code").notNull(),
-  durationMs: integer("duration_ms").notNull(),
-}, table => [
-  index("study_api_log_created_at_idx").on(table.createdAt),
-]);
+export const studyApiLog = pgTable(
+  "study_api_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+    method: text("method").notNull(),
+    path: text("path").notNull(),
+    query: text("query"),
+    requestBody: jsonb("request_body"),
+    responseBody: jsonb("response_body"),
+    statusCode: integer("status_code").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+  },
+  table => [index("study_api_log_created_at_idx").on(table.createdAt)],
+);
 
 export type StudyApiLogRow = typeof studyApiLog.$inferSelect;
 
@@ -1393,7 +1561,9 @@ export const studyDailySnapshots = pgTable("study_daily_snapshots", {
   xp: doublePrecision("xp").notNull().default(0),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type StudyDailySnapshotRow = typeof studyDailySnapshots.$inferSelect;
@@ -1405,27 +1575,31 @@ export type StudyDailySnapshotRow = typeof studyDailySnapshots.$inferSelect;
  * the formula never needs a data migration. `units` records what the analyzer found in the sentence
  * at the time, so an event means the same thing even after the rules change.
  */
-export const studyFeedback = pgTable("study_feedback", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  /** `renshuu`, `tatoeba`, `bank`, `ai-lesson`, or `text` for a sentence with no stored home. */
-  sentenceSource: text("sentence_source").notNull(),
-  /** The external id or TripTap id, when there is one. */
-  sentenceRef: text("sentence_ref"),
-  sentenceText: text("sentence_text").notNull(),
-  difficulty: text("difficulty", {
-    enum: ["easy", "i+1", "hard"],
-  }).notNull(),
-  target: jsonb("target").$type<UnitRef | null>(),
-  grammarPointId: uuid("grammar_point_id").references(() => grammarPoints.id, {
-    onDelete: "set null",
-  }),
-  units: jsonb("units").$type<UnitRef[]>().notNull(),
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-  }).notNull().defaultNow(),
-}, table => [
-  index("study_feedback_created_at_idx").on(table.createdAt),
-]);
+export const studyFeedback = pgTable(
+  "study_feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** `renshuu`, `tatoeba`, `bank`, `ai-lesson`, or `text` for a sentence with no stored home. */
+    sentenceSource: text("sentence_source").notNull(),
+    /** The external id or TripTap id, when there is one. */
+    sentenceRef: text("sentence_ref"),
+    sentenceText: text("sentence_text").notNull(),
+    difficulty: text("difficulty", {
+      enum: ["easy", "i+1", "hard"],
+    }).notNull(),
+    target: jsonb("target").$type<UnitRef | null>(),
+    grammarPointId: uuid("grammar_point_id").references(() => grammarPoints.id, {
+      onDelete: "set null",
+    }),
+    units: jsonb("units").$type<UnitRef[]>().notNull(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  table => [index("study_feedback_created_at_idx").on(table.createdAt)],
+);
 
 export type StudyFeedbackRow = typeof studyFeedback.$inferSelect;
 
@@ -1446,7 +1620,9 @@ export const renshuuWordCache = pgTable("renshuu_word_cache", {
   wordId: text("word_id"),
   checkedAt: timestamp("checked_at", {
     withTimezone: true,
-  }).notNull().defaultNow(),
+  })
+    .notNull()
+    .defaultNow(),
 });
 
 export type RenshuuWordCacheRow = typeof renshuuWordCache.$inferSelect;

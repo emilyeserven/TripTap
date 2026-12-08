@@ -1,8 +1,18 @@
-import type { BookmarkSectionRef, Dialogue, DialogueLine, LearningArea } from "@sentence-bank/types";
+import type {
+  BookmarkSectionRef,
+  Dialogue,
+  DialogueLine,
+  LearningArea,
+} from "@sentence-bank/types";
 
 import { useState } from "react";
 
-import { dialogueSpeakers, isSelfSpeaker, LEARNING_AREAS, reconcileDialogueLines } from "@sentence-bank/types";
+import {
+  dialogueSpeakers,
+  isSelfSpeaker,
+  LEARNING_AREAS,
+  reconcileDialogueLines,
+} from "@sentence-bank/types";
 
 import { BookmarkPicker } from "@/components/BookmarkPicker";
 import { DialogueTranscript } from "@/components/DialogueTranscript";
@@ -48,7 +58,9 @@ export function DialogueForm({
   const [language, setLanguage] = useState(dialogue?.language ?? "Japanese");
   const [script, setScript] = useState(dialogue?.script ?? "");
   const [bookmarkId, setBookmarkId] = useState<string | null>(dialogue?.bookmarkId ?? null);
-  const [bookmarkTitle, setBookmarkTitle] = useState<string | null>(dialogue?.bookmarkTitle ?? null);
+  const [bookmarkTitle, setBookmarkTitle] = useState<string | null>(
+    dialogue?.bookmarkTitle ?? null,
+  );
   const [bookmarkUrl, setBookmarkUrl] = useState<string | null>(dialogue?.bookmarkUrl ?? null);
   const [section, setSection] = useState<BookmarkSectionRef | null>(dialogue?.section ?? null);
   const [selfSpeakers, setSelfSpeakers] = useState<string[]>(dialogue?.selfSpeakers ?? []);
@@ -68,27 +80,34 @@ export function DialogueForm({
 
   /** Patch one line's annotations; a field blanked out is stored as null rather than "". */
   const editLine = (id: string, patch: Partial<Pick<DialogueLine, "translation" | "hint">>) => {
-    setLines(prev => prev.map(line => (line.id === id
-      ? {
-        ...line,
-        ...patch,
-      }
-      : line)));
+    setLines(prev =>
+      prev.map(line =>
+        line.id === id
+          ? {
+              ...line,
+              ...patch,
+            }
+          : line,
+      ),
+    );
   };
   const blankToNull = (value: string) => (value.trim().length > 0 ? value : null);
-  const editTranslation = (id: string, value: string) => editLine(id, {
-    translation: blankToNull(value),
-  });
-  const editHint = (id: string, value: string) => editLine(id, {
-    hint: blankToNull(value),
-  });
+  const editTranslation = (id: string, value: string) =>
+    editLine(id, {
+      translation: blankToNull(value),
+    });
+  const editHint = (id: string, value: string) =>
+    editLine(id, {
+      hint: blankToNull(value),
+    });
 
   const pending = create.isPending || update.isPending;
   const canSubmit = title.trim().length > 0 && script.trim().length > 0 && !pending;
 
   const toggleSelf = (speaker: string) => {
     setSelfSpeakers(prev =>
-      prev.includes(speaker) ? prev.filter(s => s !== speaker) : [...prev, speaker]);
+      prev.includes(speaker) ? prev.filter(s => s !== speaker) : [...prev, speaker],
+    );
   };
 
   const submit = async () => {
@@ -109,9 +128,9 @@ export function DialogueForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: dialogue.id,
-        input,
-      })
+          id: dialogue.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -119,17 +138,12 @@ export function DialogueForm({
   return (
     <form
       className="space-y-4"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="dlg-date">Date</Label>
         <Input
           id="dlg-date"
@@ -153,7 +167,7 @@ export function DialogueForm({
         label="Resource (optional)"
         selectedBookmarkId={bookmarkId}
         selectedBookmarkTitle={bookmarkTitle}
-        onPick={(record) => {
+        onPick={record => {
           setBookmarkId(record?.id ?? null);
           setBookmarkTitle(record?.title ?? null);
           setBookmarkUrl(record?.url ?? null);
@@ -174,18 +188,11 @@ export function DialogueForm({
           placeholder={"田中さん：こんにちは、元気ですか？\n私：はい、元気です。"}
         />
         <p className="text-xs text-muted-foreground">
-          One line per utterance, as
-          {" "}
-          <code className="rounded-sm bg-muted px-1 py-0.5">speaker：line</code>
-          . Both
-          {" "}
-          <code className="rounded-sm bg-muted px-1 py-0.5">：</code>
-          {" "}
-          and
-          {" "}
-          <code className="rounded-sm bg-muted px-1 py-0.5">:</code>
-          {" "}
-          work. A line with no speaker continues the one above it.
+          One line per utterance, as{" "}
+          <code className="rounded-sm bg-muted px-1 py-0.5">speaker：line</code>. Both{" "}
+          <code className="rounded-sm bg-muted px-1 py-0.5">：</code> and{" "}
+          <code className="rounded-sm bg-muted px-1 py-0.5">:</code> work. A line with no speaker
+          continues the one above it.
         </p>
       </div>
 
@@ -193,11 +200,11 @@ export function DialogueForm({
         <div className="space-y-2 rounded-md border p-3">
           <p className="text-sm font-medium">Speakers</p>
           <p className="text-xs text-muted-foreground">
-            &ldquo;私&rdquo; and &ldquo;Me&rdquo; always appear on the right. Tick anyone else who is
-            also you.
+            &ldquo;私&rdquo; and &ldquo;Me&rdquo; always appear on the right. Tick anyone else who
+            is also you.
           </p>
           <div className="flex flex-wrap gap-2">
-            {speakers.map((speaker) => {
+            {speakers.map(speaker => {
               const always = isSelfSpeaker(speaker);
               const self = isSelfSpeaker(speaker, selfSpeakers);
               return (
@@ -208,13 +215,7 @@ export function DialogueForm({
                   aria-pressed={self}
                   onClick={() => toggleSelf(speaker)}
                   className={cn(
-                    `
-                      inline-flex items-center gap-1.5 rounded-full border
-                      px-2.5 py-1 text-xs font-medium transition-colors
-                      focus-visible:ring-2 focus-visible:ring-ring
-                      focus-visible:outline-none
-                      disabled:cursor-default
-                    `,
+                    `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default`,
                     self
                       ? "border-transparent bg-primary text-primary-foreground"
                       : "border-border",
@@ -244,7 +245,9 @@ export function DialogueForm({
             aria-label="This dialogue counts toward XP"
           />
           <span className="space-y-0.5">
-            <span className="block text-sm font-medium">I wrote this myself — counts toward XP</span>
+            <span className="block text-sm font-medium">
+              I wrote this myself — counts toward XP
+            </span>
             <span className="block text-xs text-muted-foreground">
               Leave off for a dialogue you sourced from a textbook or a lesson: it&rsquo;s worth
               studying, but you didn&rsquo;t produce it, so it shouldn&rsquo;t earn anything.
@@ -252,12 +255,7 @@ export function DialogueForm({
           </span>
         </label>
         {countsTowardXp && (
-          <div
-            className="
-              space-y-1.5 pl-6
-              sm:max-w-xs
-            "
-          >
+          <div className="space-y-1.5 pl-6 sm:max-w-xs">
             <Label htmlFor="dlg-area">Learning area</Label>
             <Select
               value={learningArea}
@@ -281,12 +279,7 @@ export function DialogueForm({
         )}
       </div>
 
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="dlg-language">Language</Label>
         <Input
           id="dlg-language"
@@ -320,20 +313,10 @@ export function DialogueForm({
               {lines.map(line => (
                 <div
                   key={line.id}
-                  className="
-                    grid gap-1
-                    sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3
-                  "
+                  className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3"
                 >
-                  <span
-                    className="
-                      truncate text-sm
-                      sm:row-span-2 sm:self-center
-                    "
-                  >
-                    <span className="text-muted-foreground">{line.speaker ?? "—"}</span>
-                    {" "}
-                    {line.text}
+                  <span className="truncate text-sm sm:row-span-2 sm:self-center">
+                    <span className="text-muted-foreground">{line.speaker ?? "—"}</span> {line.text}
                   </span>
                   <Input
                     value={line.translation ?? ""}
@@ -359,11 +342,7 @@ export function DialogueForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create dialogue"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create dialogue"}
         </Button>
       </div>
     </form>

@@ -1,5 +1,6 @@
-import type { OcrResult } from "@sentence-bank/types";
 import type { OcrProvider } from "@/services/ocr/types";
+import type { OcrResult } from "@sentence-bank/types";
+
 import { fetchOcr } from "@/services/ocr/util";
 
 /**
@@ -19,18 +20,18 @@ export const selfHostedProvider: OcrProvider = {
     const baseUrl = config.selfHostedUrl as string;
 
     const form = new FormData();
-    form.append("file", new Blob([new Uint8Array(buffer)], {
-      type: mimetype,
-    }), filename);
-
-    const res = await fetchOcr(
-      "OCR service",
-      `${baseUrl.replace(/\/$/, "")}/ocr`,
-      {
-        method: "POST",
-        body: form,
-      },
+    form.append(
+      "file",
+      new Blob([new Uint8Array(buffer)], {
+        type: mimetype,
+      }),
+      filename,
     );
+
+    const res = await fetchOcr("OCR service", `${baseUrl.replace(/\/$/, "")}/ocr`, {
+      method: "POST",
+      body: form,
+    });
     return (await res.json()) as OcrResult;
   },
 };

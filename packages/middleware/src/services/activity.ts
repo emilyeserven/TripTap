@@ -1,7 +1,8 @@
+import type { XpGrant } from "@/services/xp";
 import type { ActivityDay, ActivityItem } from "@sentence-bank/types";
-import { loadXpGrants, localDateString, roundXp } from '@/services/xp';
-import type { XpGrant } from '@/services/xp';
+
 import { getLearnerProfile } from "@/services/settings";
+import { loadXpGrants, localDateString, roundXp } from "@/services/xp";
 
 /**
  * Fold a flat grant list into a per-day activity feed, newest day first. A grant's day is its
@@ -36,8 +37,7 @@ export function groupActivityByDay(
     if (existing) {
       existing.xp += grant.xp;
       if (bonus > 0) existing.goalBonusXp = (existing.goalBonusXp ?? 0) + bonus;
-    }
-    else {
+    } else {
       items.set(key, {
         type: grant.feature,
         id: grant.sourceId ?? null,
@@ -47,8 +47,8 @@ export function groupActivityByDay(
         params: grant.params,
         ...(bonus > 0
           ? {
-            goalBonusXp: bonus,
-          }
+              goalBonusXp: bonus,
+            }
           : {}),
       });
     }
@@ -58,15 +58,15 @@ export function groupActivityByDay(
     .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
     .map(([date, items]) => {
       const list = [...items.values()]
-        .map((item) => {
+        .map(item => {
           const goalBonusXp = item.goalBonusXp ? roundXp(item.goalBonusXp) : undefined;
           return {
             ...item,
             xp: roundXp(item.xp),
             ...(goalBonusXp !== undefined
               ? {
-                goalBonusXp,
-              }
+                  goalBonusXp,
+                }
               : {}),
           };
         })
@@ -77,8 +77,8 @@ export function groupActivityByDay(
         totalXp: roundXp(list.reduce((sum, item) => sum + item.xp, 0)),
         ...(dayBonus > 0
           ? {
-            goalBonusXp: dayBonus,
-          }
+              goalBonusXp: dayBonus,
+            }
           : {}),
         items: list,
       };
@@ -93,9 +93,6 @@ export async function getActivity(days: number, tzOffsetMinutes = 0): Promise<Ac
   const [grants, profile] = await Promise.all([loadXpGrants(), getLearnerProfile()]);
   const dayOffset = tzOffsetMinutes + profile.dayStartHour * 60;
   const all = groupActivityByDay(grants, tzOffsetMinutes, profile.dayStartHour);
-  const cutoff = localDateString(
-    new Date(Date.now() - days * 24 * 60 * 60 * 1000),
-    dayOffset,
-  );
+  const cutoff = localDateString(new Date(Date.now() - days * 24 * 60 * 60 * 1000), dayOffset);
   return all.filter(day => day.date >= cutoff);
 }

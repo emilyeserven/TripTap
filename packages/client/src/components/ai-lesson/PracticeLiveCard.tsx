@@ -2,13 +2,13 @@ import type { VocabItem } from "@sentence-bank/types";
 
 import { Check, RotateCcw, Volume2 } from "lucide-react";
 
-import { Furi } from "./Furi";
-import { LevelBadge } from "./LevelBadge";
-import { speak } from "./speak";
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+
+import { Furi } from "./Furi";
+import { LevelBadge } from "./LevelBadge";
+import { speak } from "./speak";
 
 /** One live flashcard: the prompt (with audio for Japanese), the reveal, and the self-grade row. */
 export function PracticeLiveCard({
@@ -34,11 +34,7 @@ export function PracticeLiveCard({
   return (
     <div className="space-y-4">
       <Progress value={progress} />
-      <div
-        className="
-          flex items-center justify-between text-sm text-muted-foreground
-        "
-      >
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
           {index + 1}
           {" / "}
@@ -48,25 +44,21 @@ export function PracticeLiveCard({
           size="sm"
           variant="ghost"
           onClick={onQuit}
-        >Quit
+        >
+          Quit
         </Button>
       </div>
       <Card>
-        <CardContent
-          className="
-            flex min-h-40 flex-col items-center justify-center gap-3 py-6
-            text-center
-          "
-        >
+        <CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 py-6 text-center">
           <div className="text-2xl">
-            {promptIsJp
-              ? (
-                <Furi
-                  kanji={card.jp}
-                  yomi={card.yomi}
-                />
-              )
-              : card.en}
+            {promptIsJp ? (
+              <Furi
+                kanji={card.jp}
+                yomi={card.yomi}
+              />
+            ) : (
+              card.en
+            )}
           </div>
           {promptIsJp && (
             <Button
@@ -79,30 +71,29 @@ export function PracticeLiveCard({
               <Volume2 className="size-4" />
             </Button>
           )}
-          {reveal
-            ? (
-              <div className="space-y-1">
-                <div className="text-lg font-medium">
-                  {promptIsJp
-                    ? card.en
-                    : (
-                      <Furi
-                        kanji={card.jp}
-                        yomi={card.yomi}
-                      />
-                    )}
-                </div>
-                <div className="text-sm text-muted-foreground">{card.yomi}</div>
-                <LevelBadge lvl={card.lvl} />
+          {reveal ? (
+            <div className="space-y-1">
+              <div className="text-lg font-medium">
+                {promptIsJp ? (
+                  card.en
+                ) : (
+                  <Furi
+                    kanji={card.jp}
+                    yomi={card.yomi}
+                  />
+                )}
               </div>
-            )
-            : (
-              <Button
-                variant="outline"
-                onClick={onReveal}
-              >Show answer
-              </Button>
-            )}
+              <div className="text-sm text-muted-foreground">{card.yomi}</div>
+              <LevelBadge lvl={card.lvl} />
+            </div>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={onReveal}
+            >
+              Show answer
+            </Button>
+          )}
         </CardContent>
       </Card>
       {reveal && (

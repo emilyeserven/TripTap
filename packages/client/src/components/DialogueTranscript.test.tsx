@@ -9,8 +9,7 @@ function line(
   id: string,
   speaker: string | null,
   text: string,
-  extra: { translation?: string;
-    hint?: string; } = {},
+  extra: { translation?: string; hint?: string } = {},
 ): DialogueLine {
   return {
     id,
@@ -44,9 +43,7 @@ describe("DialogueTranscript", () => {
   });
 
   it("labels each bubble with its speaker, in order", () => {
-    const {
-      container,
-    } = render(<DialogueTranscript lines={LINES} />);
+    const { container } = render(<DialogueTranscript lines={LINES} />);
 
     const captions = [...container.querySelectorAll("[data-slot='chat-bubble-caption']")];
     expect(captions.map(el => el.textContent)).toEqual(["田中さん", "私", "中村さん"]);
@@ -76,9 +73,11 @@ describe("DialogueTranscript", () => {
     expect(screen.queryByText("はい。")).not.toBeInTheDocument();
     expect(screen.getByText("こんにちは、元気ですか？")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+    );
 
     expect(screen.getByText("はい、元気です。")).toBeInTheDocument();
     // Revealing one line leaves the other hidden speaker alone.
@@ -93,28 +92,31 @@ describe("DialogueTranscript", () => {
       />,
     );
 
-    fireEvent.keyDown(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }), {
-      key: "Enter",
-    });
+    fireEvent.keyDown(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+      {
+        key: "Enter",
+      },
+    );
 
     expect(screen.getByText("はい、元気です。")).toBeInTheDocument();
   });
 
   it("re-hides revealed lines when the hidden set changes", () => {
-    const {
-      rerender,
-    } = render(
+    const { rerender } = render(
       <DialogueTranscript
         lines={LINES}
         hiddenSpeakers={["私"]}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+    );
     expect(screen.getByText("はい、元気です。")).toBeInTheDocument();
 
     // Un-hide, then hide again — the answer should not still be showing.
@@ -138,17 +140,16 @@ describe("DialogueTranscript", () => {
     render(<DialogueTranscript lines={[line("1", null, "（電話が鳴る）")]} />);
 
     expect(screen.getByText("（電話が鳴る）")).toBeInTheDocument();
-    expect(screen.queryByText("（電話が鳴る）")
-      ?.closest("[data-slot='chat-bubble']")).toBeNull();
+    expect(screen.queryByText("（電話が鳴る）")?.closest("[data-slot='chat-bubble']")).toBeNull();
   });
 
   it("blurs translations until they are turned on", () => {
-    const withTranslation = [line("1", "田中さん", "こんにちは", {
-      translation: "Hello",
-    })];
-    const {
-      rerender,
-    } = render(<DialogueTranscript lines={withTranslation} />);
+    const withTranslation = [
+      line("1", "田中さん", "こんにちは", {
+        translation: "Hello",
+      }),
+    ];
+    const { rerender } = render(<DialogueTranscript lines={withTranslation} />);
 
     expect(screen.getByText("Hello").className).toContain("blur-[3px]");
 
@@ -194,39 +195,49 @@ describe("DialogueTranscript", () => {
       />,
     );
 
-    expect(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }).textContent).toBe("•••");
+    expect(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }).textContent,
+    ).toBe("•••");
   });
 
   it("names the hint in the reveal button's label, for screen readers", () => {
     render(
       <DialogueTranscript
-        lines={[line("1", "私", "はい。", {
-          hint: "agree",
-        })]}
+        lines={[
+          line("1", "私", "はい。", {
+            hint: "agree",
+          }),
+        ]}
         hiddenSpeakers={["私"]}
       />,
     );
 
-    expect(screen.getByRole("button", {
-      name: "Reveal 私's line — agree",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Reveal 私's line — agree",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("revealing a hinted line swaps the hint for the words", () => {
     render(
       <DialogueTranscript
-        lines={[line("1", "私", "はい、元気です。", {
-          hint: "say you're fine",
-        })]}
+        lines={[
+          line("1", "私", "はい、元気です。", {
+            hint: "say you're fine",
+          }),
+        ]}
         hiddenSpeakers={["私"]}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Reveal 私's line/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Reveal 私's line/,
+      }),
+    );
 
     expect(screen.getByText("はい、元気です。")).toBeInTheDocument();
     expect(screen.queryByText("say you're fine")).not.toBeInTheDocument();
@@ -235,9 +246,11 @@ describe("DialogueTranscript", () => {
   it("keeps a hint out of the way while the line is visible", () => {
     render(
       <DialogueTranscript
-        lines={[line("1", "私", "はい。", {
-          hint: "agree",
-        })]}
+        lines={[
+          line("1", "私", "はい。", {
+            hint: "agree",
+          }),
+        ]}
       />,
     );
 

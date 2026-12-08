@@ -23,10 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  useCreateReadingSession,
-  useUpdateReadingSession,
-} from "@/hooks/useReadingSessions";
+import { useCreateReadingSession, useUpdateReadingSession } from "@/hooks/useReadingSessions";
 import { todayDateString } from "@/lib/daily-lineup";
 import { blockEnterSubmit } from "@/lib/forms";
 
@@ -48,9 +45,7 @@ export function ReadingSessionForm({
   /** Prefill the title on a new session (e.g. started from a Collections item); ignored when editing. */
   initialTitle?: string;
   /** Seed a brand-new session from a bookmark resource (e.g. from Start Something); ignored when editing. */
-  initialBookmark?: { id: string;
-    title: string;
-    url: string | null; };
+  initialBookmark?: { id: string; title: string; url: string | null };
   /** Preselect a specific section of {@link initialBookmark}; ignored when editing. */
   initialSection?: BookmarkSectionRef | null;
   onSuccess?: (id: string) => void;
@@ -80,9 +75,7 @@ export function ReadingSessionForm({
   const [freeformTranslation, setFreeformTranslation] = useState(
     session?.freeformTranslation ?? "",
   );
-  const [freeformCorrection, setFreeformCorrection] = useState(
-    session?.freeformCorrection ?? "",
-  );
+  const [freeformCorrection, setFreeformCorrection] = useState(session?.freeformCorrection ?? "");
   const [freeformNote, setFreeformNote] = useState(session?.freeformNote ?? "");
   const [freeformVerdict, setFreeformVerdict] = useState<TranslationVerdict | null>(
     session?.freeformVerdict ?? null,
@@ -94,7 +87,9 @@ export function ReadingSessionForm({
   const [bookmarkTitle, setBookmarkTitle] = useState(
     session?.bookmarkTitle ?? initialBookmark?.title ?? null,
   );
-  const [bookmarkUrl, setBookmarkUrl] = useState(session?.bookmarkUrl ?? initialBookmark?.url ?? null);
+  const [bookmarkUrl, setBookmarkUrl] = useState(
+    session?.bookmarkUrl ?? initialBookmark?.url ?? null,
+  );
   const [section, setSection] = useState<BookmarkSectionRef | null>(
     session?.section ?? initialSection ?? null,
   );
@@ -151,9 +146,9 @@ export function ReadingSessionForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: session.id,
-        input,
-      })
+          id: session.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -161,17 +156,12 @@ export function ReadingSessionForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="rs-date">Date</Label>
         <Input
           id="rs-date"
@@ -182,12 +172,7 @@ export function ReadingSessionForm({
         />
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="rs-title">Title</Label>
           <Input
@@ -241,18 +226,13 @@ export function ReadingSessionForm({
           <span className="space-y-0.5">
             <span className="block text-sm font-medium">Passive session</span>
             <span className="block text-xs text-muted-foreground">
-              Just reading, no translation or flagged words. Earns XP by the minute (scaled by difficulty)
-              instead of per translation.
+              Just reading, no translation or flagged words. Earns XP by the minute (scaled by
+              difficulty) instead of per translation.
             </span>
           </span>
         </label>
         {passive && (
-          <div
-            className="
-              space-y-1.5 pl-6
-              sm:max-w-xs
-            "
-          >
+          <div className="space-y-1.5 pl-6 sm:max-w-xs">
             <Label htmlFor="rs-minutes">Minutes read</Label>
             <Input
               id="rs-minutes"
@@ -271,7 +251,7 @@ export function ReadingSessionForm({
         selectedBookmarkId={bookmarkId}
         selectedBookmarkTitle={bookmarkTitle}
         label="Resource (optional)"
-        onPick={(record) => {
+        onPick={record => {
           setBookmarkId(record?.id ?? null);
           setBookmarkTitle(record?.title ?? null);
           setBookmarkUrl(record?.url ?? null);
@@ -398,11 +378,7 @@ export function ReadingSessionForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create reading session"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create reading session"}
         </Button>
       </div>
     </form>

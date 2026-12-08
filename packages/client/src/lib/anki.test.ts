@@ -13,41 +13,51 @@ import {
 
 describe("isAnkiSentenceEligible", () => {
   it("requires both an expression and a meaning", () => {
-    expect(isAnkiSentenceEligible({
-      text: "犬",
-      translation: "dog",
-    })).toBe(true);
-    expect(isAnkiSentenceEligible({
-      text: "犬",
-      translation: null,
-    })).toBe(false);
-    expect(isAnkiSentenceEligible({
-      text: "犬",
-      translation: "   ",
-    })).toBe(false);
-    expect(isAnkiSentenceEligible({
-      text: "  ",
-      translation: "dog",
-    })).toBe(false);
+    expect(
+      isAnkiSentenceEligible({
+        text: "犬",
+        translation: "dog",
+      }),
+    ).toBe(true);
+    expect(
+      isAnkiSentenceEligible({
+        text: "犬",
+        translation: null,
+      }),
+    ).toBe(false);
+    expect(
+      isAnkiSentenceEligible({
+        text: "犬",
+        translation: "   ",
+      }),
+    ).toBe(false);
+    expect(
+      isAnkiSentenceEligible({
+        text: "  ",
+        translation: "dog",
+      }),
+    ).toBe(false);
   });
 });
 
 describe("furiganaReading", () => {
   it("uses the ruby reading for kanji runs and the base text otherwise", () => {
-    expect(furiganaReading([
-      {
-        t: "毎朝",
-        r: "まいあさ",
-      },
-      {
-        t: "コーヒー",
-        r: null,
-      },
-      {
-        t: "を",
-        r: null,
-      },
-    ])).toBe("まいあさコーヒーを");
+    expect(
+      furiganaReading([
+        {
+          t: "毎朝",
+          r: "まいあさ",
+        },
+        {
+          t: "コーヒー",
+          r: null,
+        },
+        {
+          t: "を",
+          r: null,
+        },
+      ]),
+    ).toBe("まいあさコーヒーを");
   });
 
   it("returns an empty string when there is no segmentation", () => {
@@ -78,17 +88,25 @@ describe("toAnkiSentenceText", () => {
   });
 
   it("collapses internal newlines so a field cannot split a note across rows", () => {
-    expect(toAnkiSentenceText([{
-      text: "line one\nline two",
-      translation: "a\tb",
-    }])).toBe("line one line two\ta b\t");
+    expect(
+      toAnkiSentenceText([
+        {
+          text: "line one\nline two",
+          translation: "a\tb",
+        },
+      ]),
+    ).toBe("line one line two\ta b\t");
   });
 
   it("returns an empty string when nothing is eligible", () => {
-    expect(toAnkiSentenceText([{
-      text: "犬",
-      translation: null,
-    }])).toBe("");
+    expect(
+      toAnkiSentenceText([
+        {
+          text: "犬",
+          translation: null,
+        },
+      ]),
+    ).toBe("");
   });
 });
 
@@ -170,12 +188,20 @@ describe("toAnkiChunkText", () => {
   });
 
   it("skips cards missing a prompt or answer", () => {
-    expect(toAnkiChunkText([chunkCard({
-      prompt: "",
-    })])).toBe("");
-    expect(toAnkiChunkText([chunkCard({
-      answer: "  ",
-    })])).toBe("");
+    expect(
+      toAnkiChunkText([
+        chunkCard({
+          prompt: "",
+        }),
+      ]),
+    ).toBe("");
+    expect(
+      toAnkiChunkText([
+        chunkCard({
+          answer: "  ",
+        }),
+      ]),
+    ).toBe("");
   });
 });
 

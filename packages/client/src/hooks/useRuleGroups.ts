@@ -8,8 +8,8 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { useEntityCacheSync } from "./useEntityCacheSync";
 import { chunkCardsApi, ruleGroupsApi } from "../lib/api";
+import { useEntityCacheSync } from "./useEntityCacheSync";
 
 const RULE_GROUPS_KEY = ["rule-groups"] as const;
 const CHUNK_CARDS_KEY = ["chunk-cards"] as const;
@@ -31,51 +31,46 @@ export function useRuleGroup(id: string) {
 }
 
 export function useCreateRuleGroup() {
-  const {
-    seed,
-  } = useEntityCacheSync(RULE_GROUPS_KEY);
+  const { seed } = useEntityCacheSync(RULE_GROUPS_KEY);
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateRuleGroupInput) => ruleGroupsApi.create(input),
-    onSuccess: (group) => {
+    onSuccess: group => {
       seed(group);
       // A new group links its seed corrections' producedCardIds, so the log's view of them changes.
       queryClient.invalidateQueries({
         queryKey: ["corrections", "log"],
       });
     },
-    onError: err => toast.error("Couldn't create the contrast set", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't create the contrast set", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useUpdateRuleGroup() {
-  const {
-    seed,
-  } = useEntityCacheSync(RULE_GROUPS_KEY);
+  const { seed } = useEntityCacheSync(RULE_GROUPS_KEY);
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateRuleGroupInput; }) => ruleGroupsApi.update(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateRuleGroupInput }) =>
+      ruleGroupsApi.update(id, input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't save the contrast set", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't save the contrast set", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useDeleteRuleGroup() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(RULE_GROUPS_KEY);
+  const { invalidate } = useEntityCacheSync(RULE_GROUPS_KEY);
   return useMutation({
     mutationFn: (id: string) => ruleGroupsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the contrast set", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't delete the contrast set", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -89,43 +84,38 @@ export function useChunkCards(batchId?: string) {
 }
 
 export function useCreateChunkCard() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CHUNK_CARDS_KEY);
+  const { invalidate } = useEntityCacheSync(CHUNK_CARDS_KEY);
   return useMutation({
     mutationFn: (input: CreateChunkCardInput) => chunkCardsApi.create(input),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't create the phrase card", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't create the phrase card", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useUpdateChunkCard() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CHUNK_CARDS_KEY);
+  const { invalidate } = useEntityCacheSync(CHUNK_CARDS_KEY);
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateChunkCardInput; }) => chunkCardsApi.update(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateChunkCardInput }) =>
+      chunkCardsApi.update(id, input),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't save the phrase card", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't save the phrase card", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useDeleteChunkCard() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CHUNK_CARDS_KEY);
+  const { invalidate } = useEntityCacheSync(CHUNK_CARDS_KEY);
   return useMutation({
     mutationFn: (id: string) => chunkCardsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the phrase card", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't delete the phrase card", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

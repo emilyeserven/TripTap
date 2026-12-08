@@ -8,7 +8,4 @@ export {
   sessionLinkFor,
   sessionSearch,
 } from "@sentence-bank/types";
-export type {
-  StartRecommendationInput,
-  StartSuggestion,
-} from "@sentence-bank/types";
+export type { StartRecommendationInput, StartSuggestion } from "@sentence-bank/types";

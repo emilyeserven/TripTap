@@ -13,16 +13,26 @@ describe("AnswerChoiceGroup", () => {
         onSelect={onSelect}
       />,
     );
-    expect(screen.getByRole("button", {
-      name: "True",
-    }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", {
-      name: "False",
-    }).getAttribute("aria-pressed")).toBe("false");
+    expect(
+      screen
+        .getByRole("button", {
+          name: "True",
+        })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", {
+          name: "False",
+        })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "False",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "False",
+      }),
+    );
     expect(onSelect).toHaveBeenCalledWith("False");
   });
 
@@ -35,9 +45,11 @@ describe("AnswerChoiceGroup", () => {
         onSelect={onSelect}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: "が",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "が",
+      }),
+    );
     expect(onSelect).toHaveBeenCalledWith("");
   });
 });

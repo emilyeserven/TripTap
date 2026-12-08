@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // Schema validation runs without a database. The recurrence-gate round-trip needs Postgres and is
@@ -21,9 +22,12 @@ function pair(i: number) {
 }
 
 function pairs(n: number) {
-  return Array.from({
-    length: n,
-  }, (_, i) => pair(i));
+  return Array.from(
+    {
+      length: n,
+    },
+    (_, i) => pair(i),
+  );
 }
 
 test("POST /api/rule-groups rejects fewer than 4 pairs (spec §6 inv.9)", async () => {
@@ -157,8 +161,7 @@ test(
         },
       });
       assert.equal(allowed.statusCode, 201);
-    }
-    finally {
+    } finally {
       await app.close();
     }
   },

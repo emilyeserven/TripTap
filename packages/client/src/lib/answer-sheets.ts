@@ -78,10 +78,8 @@ export interface AnswerSheetPartProgress {
 export function answerSheetParts(qs: QuestionSheet, as: AnswerSheet): AnswerSheetPartProgress[] {
   const byId = new Map(as.entries.map(e => [e.slotId, e] as const));
   const hidden = new Set(as.hiddenPartIds ?? []);
-  return questionSheetPartSlots(qs).map((part) => {
-    const filled = part.slotIds.filter(
-      id => (byId.get(id)?.value.trim().length ?? 0) > 0,
-    ).length;
+  return questionSheetPartSlots(qs).map(part => {
+    const filled = part.slotIds.filter(id => (byId.get(id)?.value.trim().length ?? 0) > 0).length;
     return {
       questionId: part.id,
       label: part.label,
@@ -112,7 +110,7 @@ export interface AnswerSheetPartScore {
 export function answerSheetPartScores(qs: QuestionSheet, as: AnswerSheet): AnswerSheetPartScore[] {
   const byId = new Map(as.entries.map(e => [e.slotId, e] as const));
   const hidden = new Set(as.hiddenPartIds ?? []);
-  return questionSheetPartSlots(qs).map((part) => {
+  return questionSheetPartSlots(qs).map(part => {
     let correct = 0;
     let graded = 0;
     for (const id of part.slotIds) {
@@ -120,8 +118,7 @@ export function answerSheetPartScores(qs: QuestionSheet, as: AnswerSheet): Answe
       if (verdict === true) {
         correct += 1;
         graded += 1;
-      }
-      else if (verdict === false) {
+      } else if (verdict === false) {
         graded += 1;
       }
     }
@@ -162,8 +159,7 @@ export function answerSheetScore(qs: QuestionSheet, as: AnswerSheet): AnswerShee
     if (verdict === true) {
       correct += 1;
       graded += 1;
-    }
-    else if (verdict === false) {
+    } else if (verdict === false) {
       graded += 1;
     }
   }
@@ -205,7 +201,10 @@ export function answerSheetTitleWithoutResource(
   const full = title ?? "Attempt";
   const prefix = resourceTitle?.trim();
   if (!prefix || !full.toLowerCase().startsWith(prefix.toLowerCase())) return full;
-  const rest = full.slice(prefix.length).replace(/^\s*[—–-]\s*/, "").trim();
+  const rest = full
+    .slice(prefix.length)
+    .replace(/^\s*[—–-]\s*/, "")
+    .trim();
   return rest.length > 0 ? rest : full;
 }
 
@@ -220,12 +219,13 @@ export function answerSheetSectionDateLabel(
   questionSheet: Pick<QuestionSheet, "title" | "bookmarkTitle" | "sections"> | undefined,
 ): string {
   const sections = questionSheet?.sections ?? [];
-  const name = sections.length > 0
-    ? sections.map(s => s.label).join(", ")
-    : answerSheetTitleWithoutResource(
-      questionSheet ? questionSheetDisplayTitle(questionSheet) : answerSheet.title,
-      questionSheet?.bookmarkTitle ?? null,
-    );
+  const name =
+    sections.length > 0
+      ? sections.map(s => s.label).join(", ")
+      : answerSheetTitleWithoutResource(
+          questionSheet ? questionSheetDisplayTitle(questionSheet) : answerSheet.title,
+          questionSheet?.bookmarkTitle ?? null,
+        );
   const date = answerSheet.date ? formatDueDate(answerSheet.date) : null;
   return date ? `${name} — ${date}` : name;
 }
@@ -250,9 +250,7 @@ export function generateAnswerSheetTitle(
       part,
       number: index + 1,
     }))
-    .filter(({
-      part,
-    }) => !hidden.has(part.id));
+    .filter(({ part }) => !hidden.has(part.id));
   // Only annotate when the attempt covers a strict, non-empty subset of the parts.
   if (parts.length > 1 && included.length > 0 && included.length < parts.length) {
     const numbers = included.map(i => i.number);
@@ -372,13 +370,15 @@ export function matchesLearningArea(qs: QuestionSheet | undefined, area: string)
 
 /** True once an entry holds anything worth saving (an answer, a review verdict, or a correction field). */
 export function isEntryTouched(e: AnswerSheetEntry): boolean {
-  return e.value.trim().length > 0
-    || e.correct != null
-    || Boolean(e.correction?.trim())
-    || Boolean(e.reasoning?.trim())
-    || Boolean(e.intendedMeaning?.trim())
-    || Boolean(e.actualMeaning?.trim())
-    || (e.marks?.length ?? 0) > 0;
+  return (
+    e.value.trim().length > 0 ||
+    e.correct != null ||
+    Boolean(e.correction?.trim()) ||
+    Boolean(e.reasoning?.trim()) ||
+    Boolean(e.intendedMeaning?.trim()) ||
+    Boolean(e.actualMeaning?.trim()) ||
+    (e.marks?.length ?? 0) > 0
+  );
 }
 
 /** True when an entry carries any correction detail worth showing beyond the raw answer. */
@@ -394,7 +394,5 @@ export function isEntryAnswered(e: AnswerSheetEntry): boolean {
 /** Persist an inline correction built from span marks + typed insertions for one slot. */
 export type SaveCorrection = (
   slotId: string,
-  result: { correction: string;
-    marks: AnswerSheetEntry["marks"];
-    reasoning: string | null; },
+  result: { correction: string; marks: AnswerSheetEntry["marks"]; reasoning: string | null },
 ) => void;

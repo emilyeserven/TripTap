@@ -40,10 +40,7 @@ const ICONS: Record<IconKey, LucideIcon> = {
   "map-pin": MapPin,
 };
 
-export function AiLessonIcon({
-  name, className,
-}: { name: IconKey;
-  className?: string; }) {
+export function AiLessonIcon({ name, className }: { name: IconKey; className?: string }) {
   const Icon = ICONS[name] ?? Sparkles;
   return <Icon className={className} />;
 }

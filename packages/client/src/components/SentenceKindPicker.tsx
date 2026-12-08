@@ -55,9 +55,7 @@ export function SentenceKindPicker({
           ))}
         </SelectContent>
       </Select>
-      <p className="text-xs text-muted-foreground">
-        {SENTENCE_KIND_INFO[value].description}
-      </p>
+      <p className="text-xs text-muted-foreground">{SENTENCE_KIND_INFO[value].description}</p>
     </div>
   );
 }

@@ -2,7 +2,16 @@ import type { ShadowingSegment } from "@sentence-bank/types";
 
 import { useState } from "react";
 
-import { ArrowDown, ArrowUp, AudioWaveform, Captions, Clock, Download, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  AudioWaveform,
+  Captions,
+  Clock,
+  Download,
+  Plus,
+  Trash2,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,17 +80,16 @@ export function SegmentEditor({
     setBusy("audio");
     setDetectError(null);
     try {
-      const input = typeof audioSource === "string"
-        ? await (await fetch(audioSource)).arrayBuffer()
-        : audioSource;
+      const input =
+        typeof audioSource === "string"
+          ? await (await fetch(audioSource)).arrayBuffer()
+          : audioSource;
       const detected = toShadowingSegments(detectSegments(await decodeAudioFile(input)));
       if (detected.length === 0) setDetectError("No speech segments were detected in the audio.");
       else onChange([...segments, ...detected]);
-    }
-    catch (err) {
+    } catch (err) {
       setDetectError(err instanceof Error ? err.message : "Could not analyze the audio.");
-    }
-    finally {
+    } finally {
       setBusy(null);
     }
   };
@@ -92,9 +100,10 @@ export function SegmentEditor({
     setBusy("captions");
     setDetectError(null);
     try {
-      const {
-        segments: caps,
-      } = await shadowingSessionsApi.fetchCaptionSegments(videoUrl, language);
+      const { segments: caps } = await shadowingSessionsApi.fetchCaptionSegments(
+        videoUrl,
+        language,
+      );
       const mapped: ShadowingSegment[] = caps.map(c => ({
         id: newId(),
         label: c.label,
@@ -105,22 +114,24 @@ export function SegmentEditor({
       }));
       if (mapped.length === 0) setDetectError("No captions were found for this video.");
       else onChange([...segments, ...mapped]);
-    }
-    catch (err) {
+    } catch (err) {
       setDetectError(err instanceof Error ? err.message : "Could not fetch captions.");
-    }
-    finally {
+    } finally {
       setBusy(null);
     }
   };
 
   const patch = (id: string, next: Partial<ShadowingSegment>) =>
-    onChange(segments.map(s => (s.id === id
-      ? {
-        ...s,
-        ...next,
-      }
-      : s)));
+    onChange(
+      segments.map(s =>
+        s.id === id
+          ? {
+              ...s,
+              ...next,
+            }
+          : s,
+      ),
+    );
 
   const move = (index: number, delta: number) => {
     const target = index + delta;
@@ -202,11 +213,13 @@ export function SegmentEditor({
               variant="outline"
               disabled={importable.length === 0}
               onClick={importSections}
-              title={bookmark.isLoading
-                ? "Loading sections…"
-                : importable.length === 0
-                  ? "This bookmark has no timestamp sections"
-                  : `Import ${importable.length} section(s)`}
+              title={
+                bookmark.isLoading
+                  ? "Loading sections…"
+                  : importable.length === 0
+                    ? "This bookmark has no timestamp sections"
+                    : `Import ${importable.length} section(s)`
+              }
             >
               <Download className="size-4" />
               Import sections
@@ -223,125 +236,134 @@ export function SegmentEditor({
         </div>
       </div>
 
-      {detectError && (
-        <p className="text-sm text-destructive">{detectError}</p>
-      )}
+      {detectError && <p className="text-sm text-destructive">{detectError}</p>}
 
-      {segments.length === 0
-        ? <p className="text-sm text-muted-foreground">No segments yet.</p>
-        : (
-          <ul className="space-y-3">
-            {segments.map((seg, index) => (
-              <li
-                key={seg.id}
-                className="space-y-2 rounded-md border p-3"
-              >
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={seg.label ?? ""}
-                    onChange={e => patch(seg.id, {
+      {segments.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No segments yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {segments.map((seg, index) => (
+            <li
+              key={seg.id}
+              className="space-y-2 rounded-md border p-3"
+            >
+              <div className="flex items-center gap-2">
+                <Input
+                  value={seg.label ?? ""}
+                  onChange={e =>
+                    patch(seg.id, {
                       label: e.target.value || null,
-                    })}
-                    placeholder={`Segment ${index + 1}`}
-                    className="flex-1"
-                    aria-label="Segment label"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => move(index, -1)}
-                    disabled={index === 0}
-                    aria-label="Move up"
-                  >
-                    <ArrowUp className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => move(index, 1)}
-                    disabled={index === segments.length - 1}
-                    aria-label="Move down"
-                  >
-                    <ArrowDown className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="text-destructive"
-                    onClick={() => onChange(segments.filter(s => s.id !== seg.id))}
-                    aria-label="Delete segment"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-
-                <div
-                  className="
-                    grid gap-3
-                    sm:grid-cols-2
-                  "
+                    })
+                  }
+                  placeholder={`Segment ${index + 1}`}
+                  className="flex-1"
+                  aria-label="Segment label"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => move(index, -1)}
+                  disabled={index === 0}
+                  aria-label="Move up"
                 >
-                  <TimeField
-                    label="Start"
-                    ms={seg.startMs}
-                    onChangeSeconds={v => patch(seg.id, {
+                  <ArrowUp className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => move(index, 1)}
+                  disabled={index === segments.length - 1}
+                  aria-label="Move down"
+                >
+                  <ArrowDown className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => onChange(segments.filter(s => s.id !== seg.id))}
+                  aria-label="Delete segment"
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TimeField
+                  label="Start"
+                  ms={seg.startMs}
+                  onChangeSeconds={v =>
+                    patch(seg.id, {
                       startMs: secondsToMs(v) ?? seg.startMs,
-                    })}
-                    onCapture={getCurrentTimeMs
-                      ? () => patch(seg.id, {
-                        startMs: getCurrentTimeMs(),
-                      })
-                      : undefined}
-                  />
-                  <TimeField
-                    label="End"
-                    ms={seg.endMs}
-                    onChangeSeconds={v => patch(seg.id, {
+                    })
+                  }
+                  onCapture={
+                    getCurrentTimeMs
+                      ? () =>
+                          patch(seg.id, {
+                            startMs: getCurrentTimeMs(),
+                          })
+                      : undefined
+                  }
+                />
+                <TimeField
+                  label="End"
+                  ms={seg.endMs}
+                  onChangeSeconds={v =>
+                    patch(seg.id, {
                       endMs: secondsToMs(v) ?? seg.endMs,
-                    })}
-                    onCapture={getCurrentTimeMs
-                      ? () => patch(seg.id, {
-                        endMs: getCurrentTimeMs(),
-                      })
-                      : undefined}
-                  />
-                  <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
-                      Replays (default {defaultMaxReplays})
-                    </Label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={seg.maxReplays ?? ""}
-                      onChange={e => patch(seg.id, {
+                    })
+                  }
+                  onCapture={
+                    getCurrentTimeMs
+                      ? () =>
+                          patch(seg.id, {
+                            endMs: getCurrentTimeMs(),
+                          })
+                      : undefined
+                  }
+                />
+                <div className="space-y-1">
+                  <Label className="text-xs text-muted-foreground">
+                    Replays (default {defaultMaxReplays})
+                  </Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={seg.maxReplays ?? ""}
+                    onChange={e =>
+                      patch(seg.id, {
                         maxReplays: optionalInt(e.target.value),
-                      })}
-                      placeholder={String(defaultMaxReplays)}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
-                      Gap seconds (default {(defaultGapMs / 1000).toFixed(1)})
-                    </Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      step={0.1}
-                      value={seg.gapMs === null ? "" : seg.gapMs / 1000}
-                      onChange={e => patch(seg.id, {
-                        gapMs: secondsToMs(e.target.value),
-                      })}
-                      placeholder={(defaultGapMs / 1000).toFixed(1)}
-                    />
-                  </div>
+                      })
+                    }
+                    placeholder={String(defaultMaxReplays)}
+                  />
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                <div className="space-y-1">
+                  <Label className="text-xs text-muted-foreground">
+                    Gap seconds (default {(defaultGapMs / 1000).toFixed(1)})
+                  </Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step={0.1}
+                    value={seg.gapMs === null ? "" : seg.gapMs / 1000}
+                    onChange={e =>
+                      patch(seg.id, {
+                        gapMs: secondsToMs(e.target.value),
+                      })
+                    }
+                    placeholder={(defaultGapMs / 1000).toFixed(1)}
+                  />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -360,10 +382,7 @@ function TimeField({
   return (
     <div className="space-y-1">
       <Label className="text-xs text-muted-foreground">
-        {label}
-        {" "}
-        —
-        <span className="font-mono">{formatTime(ms)}</span>
+        {label} —<span className="font-mono">{formatTime(ms)}</span>
       </Label>
       <div className="flex gap-1">
         <Input

@@ -32,7 +32,8 @@ function NewTheorySessionPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

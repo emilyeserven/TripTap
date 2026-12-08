@@ -26,100 +26,78 @@ export function PracticeSentenceCardMeta({
 }) {
   const pageLabel = ps.page ? `p. ${ps.page}` : null;
   return (
-    <div
-      className="
-        flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-      "
-    >
+    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
       <Badge variant="secondary">{ps.language}</Badge>
-      {ps.comprehension
-        ? (
-          <Badge
-            variant={ps.comprehension === "ready" ? "default" : "outline"}
-            title="How well you understand this sentence (Tofugu curation)"
-          >
-            {COMPREHENSION_LABEL[ps.comprehension]}
-          </Badge>
-        )
-        : null}
-      {ps.needsCorrection
-        ? (
-          <Badge
-            variant="outline"
-            className="gap-1 border-destructive/40 text-destructive"
-            title="Not professionally written — may need corrections"
-          >
-            <TriangleAlert className="size-3" />
-            Needs correction
-          </Badge>
-        )
-        : null}
-      {ps.target
-        ? (
-          <Badge
-            className="gap-1"
-            title={ps.targetKind ?? undefined}
-          >
-            {ps.target}
-          </Badge>
-        )
-        : null}
+      {ps.comprehension ? (
+        <Badge
+          variant={ps.comprehension === "ready" ? "default" : "outline"}
+          title="How well you understand this sentence (Tofugu curation)"
+        >
+          {COMPREHENSION_LABEL[ps.comprehension]}
+        </Badge>
+      ) : null}
+      {ps.needsCorrection ? (
+        <Badge
+          variant="outline"
+          className="gap-1 border-destructive/40 text-destructive"
+          title="Not professionally written — may need corrections"
+        >
+          <TriangleAlert className="size-3" />
+          Needs correction
+        </Badge>
+      ) : null}
+      {ps.target ? (
+        <Badge
+          className="gap-1"
+          title={ps.targetKind ?? undefined}
+        >
+          {ps.target}
+        </Badge>
+      ) : null}
       {ps.register ? <span>{ps.register}</span> : null}
-      {ps.sourceId && sourceName
-        ? (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-6 gap-1 px-2"
+      {ps.sourceId && sourceName ? (
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="h-6 gap-1 px-2"
+        >
+          <Link
+            to="/origins/$id"
+            params={{
+              id: ps.sourceId,
+            }}
           >
-            <Link
-              to="/origins/$id"
-              params={{
-                id: ps.sourceId,
-              }}
-            >
-              <Database className="size-3" />
-              {sourceName}
-            </Link>
-          </Button>
-        )
-        : null}
+            <Database className="size-3" />
+            {sourceName}
+          </Link>
+        </Button>
+      ) : null}
       {pageLabel ? <span>{pageLabel}</span> : null}
-      {ps.captureId
-        ? (
-          <Link
-            to="/captures/$id"
-            params={{
-              id: ps.captureId,
-            }}
-            className="
-              inline-flex items-center gap-1
-              hover:text-foreground
-            "
-          >
-            <Camera className="size-3" />
-            Capture
-          </Link>
-        )
-        : null}
-      {ps.derivedFromId
-        ? (
-          <Link
-            to="/sentences/$id"
-            params={{
-              id: ps.derivedFromId,
-            }}
-            className="
-              inline-flex items-center gap-1
-              hover:text-foreground
-            "
-          >
-            <ScrollText className="size-3" />
-            From a sentence
-          </Link>
-        )
-        : null}
+      {ps.captureId ? (
+        <Link
+          to="/captures/$id"
+          params={{
+            id: ps.captureId,
+          }}
+          className="inline-flex items-center gap-1 hover:text-foreground"
+        >
+          <Camera className="size-3" />
+          Capture
+        </Link>
+      ) : null}
+      {ps.derivedFromId ? (
+        <Link
+          to="/sentences/$id"
+          params={{
+            id: ps.derivedFromId,
+          }}
+          className="inline-flex items-center gap-1 hover:text-foreground"
+        >
+          <ScrollText className="size-3" />
+          From a sentence
+        </Link>
+      ) : null}
       {(ps.terms ?? []).map(term => (
         <Badge
           key={`${term.sourceId}:${term.id}`}

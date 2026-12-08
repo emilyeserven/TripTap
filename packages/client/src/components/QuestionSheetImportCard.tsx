@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
-import { buildQuestionSheetImportPrompt, parseQuestionSheetImport } from "@/lib/question-sheet-import";
+import {
+  buildQuestionSheetImportPrompt,
+  parseQuestionSheetImport,
+} from "@/lib/question-sheet-import";
 
 /**
  * "Fill from photos": copy a prompt, run it in an AI chat with photos/screenshots of the exercise
@@ -29,9 +32,7 @@ export function QuestionSheetImportCard({
   const [json, setJson] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [added, setAdded] = useState<string | null>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard({
+  const { copied, copy } = useCopyToClipboard({
     resetAfterMs: 1500,
   });
 
@@ -59,9 +60,9 @@ export function QuestionSheetImportCard({
       <div className="space-y-1">
         <p className="text-sm font-medium">Fill from photos</p>
         <p className="text-xs text-muted-foreground">
-          Copy the prompt, paste it into Claude (or another AI chat) with photos or screenshots of the
-          exercise attached, then paste the JSON it replies with below. The questions are added to this
-          form so you can check them before saving.
+          Copy the prompt, paste it into Claude (or another AI chat) with photos or screenshots of
+          the exercise attached, then paste the JSON it replies with below. The questions are added
+          to this form so you can check them before saving.
         </p>
       </div>
       <Textarea
@@ -87,13 +88,15 @@ export function QuestionSheetImportCard({
           value={json}
           onChange={e => setJson(e.target.value)}
           rows={5}
-          placeholder={"{ \"title\": \"…\", \"questions\": [ … ] }"}
+          placeholder={'{ "title": "…", "questions": [ … ] }'}
           className="font-mono text-xs"
         />
       </div>
       {errors.length > 0 && (
         <ul className="space-y-1 text-sm text-destructive">
-          {errors.map((e, i) => <li key={i}>{e}</li>)}
+          {errors.map((e, i) => (
+            <li key={i}>{e}</li>
+          ))}
         </ul>
       )}
       {added ? <p className="text-sm text-muted-foreground">{added}</p> : null}

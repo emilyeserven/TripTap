@@ -98,8 +98,7 @@ export const startSomething: NavDestination = {
   title: "Today",
   to: "/",
   icon: SparklesIcon,
-  description:
-    "See your XP per learning area and get a recommendation for what to practice next.",
+  description: "See your XP per learning area and get a recommendation for what to practice next.",
 };
 
 /**
@@ -181,7 +180,8 @@ const practiceSection: NavSection = {
       title: "Exercises",
       to: "/exercises",
       icon: BookMarkedIcon,
-      description: "Work through textbook and worksheet exercises, questions and answers in one place.",
+      description:
+        "Work through textbook and worksheet exercises, questions and answers in one place.",
     },
     {
       title: "Drill Log",
@@ -289,7 +289,8 @@ const knowledgeSection: NavSection = {
           title: "Sentence Lists",
           to: "/sentence-lists",
           icon: ListMusicIcon,
-          description: "Named collections of sentences of any kind, to shadow or just keep together.",
+          description:
+            "Named collections of sentences of any kind, to shadow or just keep together.",
         },
       ],
     },
@@ -466,16 +467,18 @@ export const allNavSections: readonly NavSection[] = [
 
 /** Flatten a section into All pages tiles: nested children sit alongside their parent. */
 export function sectionTiles(section: NavSection): NavDestination[] {
-  return section.items.flatMap((item) => {
+  return section.items.flatMap(item => {
     if (!("children" in item)) return [item];
-    const parent: NavDestination[]
-      = item.to && item.description
-        ? [{
-          title: item.title,
-          to: item.to,
-          icon: item.icon,
-          description: item.description,
-        }]
+    const parent: NavDestination[] =
+      item.to && item.description
+        ? [
+            {
+              title: item.title,
+              to: item.to,
+              icon: item.icon,
+              description: item.description,
+            },
+          ]
         : [];
     return [...parent, ...item.children];
   });

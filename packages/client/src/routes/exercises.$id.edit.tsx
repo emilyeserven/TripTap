@@ -11,9 +11,7 @@ export const Route = createFileRoute("/exercises/$id/edit")({
 
 function EditQuestionSheetPage() {
   usePageTitle("Edit exercise");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteQuestionSheet();
 
@@ -21,7 +19,7 @@ function EditQuestionSheetPage() {
     <EntityEditPage
       query={useQuestionSheet(id)}
       noun="Exercise"
-      backLink={(
+      backLink={
         <Link
           to="/exercises/$id"
           params={{
@@ -31,17 +29,19 @@ function EditQuestionSheetPage() {
           <BackIcon className="size-4" />
           Back to exercise
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/exercises",
-            search: {
-              tab: "questions",
-            },
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/exercises",
+              search: {
+                tab: "questions",
+              },
+            }),
+        })
+      }
     >
       {entity => (
         <QuestionSheetForm
@@ -52,7 +52,8 @@ function EditQuestionSheetPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

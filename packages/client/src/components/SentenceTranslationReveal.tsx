@@ -16,9 +16,5 @@ export function SentenceTranslationReveal({
   if (showTranslation) {
     return <p className="text-sm text-muted-foreground">{translation}</p>;
   }
-  return (
-    <BlurReveal className="text-sm text-muted-foreground">
-      {translation}
-    </BlurReveal>
-  );
+  return <BlurReveal className="text-sm text-muted-foreground">{translation}</BlurReveal>;
 }

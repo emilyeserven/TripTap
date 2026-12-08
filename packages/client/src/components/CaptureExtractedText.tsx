@@ -4,13 +4,7 @@ import { Check, Copy, Save, ScanText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
@@ -37,9 +31,7 @@ export function CaptureExtractedText({
   onSave: () => void;
 }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard({
+  const { copied, copy } = useCopyToClipboard({
     resetAfterMs: 1500,
   });
 
@@ -57,13 +49,9 @@ export function CaptureExtractedText({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {pending && (
-          <p className="text-sm text-muted-foreground">Extracting text…</p>
-        )}
+        {pending && <p className="text-sm text-muted-foreground">Extracting text…</p>}
 
-        {errorMessage && (
-          <p className="text-sm text-destructive">{errorMessage}</p>
-        )}
+        {errorMessage && <p className="text-sm text-destructive">{errorMessage}</p>}
 
         {text && (
           <>
@@ -79,13 +67,7 @@ export function CaptureExtractedText({
                 variant="outline"
                 onClick={() => void copy(text, textRef.current)}
               >
-                {copied
-                  ? <Check className="size-4" />
-                  : (
-                    <Copy
-                      className="size-4"
-                    />
-                  )}
+                {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
                 {copied ? "Copied" : "Copy text"}
               </Button>
               <Button

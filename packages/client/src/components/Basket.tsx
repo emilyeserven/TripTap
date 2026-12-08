@@ -13,8 +13,6 @@ import { useState } from "react";
 import { ImageOff, ListMusic, NotebookPen, ShoppingBasket, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { SentenceText } from "./SentenceText";
-
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -26,18 +24,14 @@ import { useCreateSentencesMany } from "@/hooks/useSentences";
 import { basketKey, useBasketStore } from "@/stores/basketStore";
 import { useDisplayStore } from "@/stores/displayStore";
 
+import { SentenceText } from "./SentenceText";
+
 /**
  * A per-row remove button (small ×), shared by every basket row. Routes through the toggle so removing
  * a server-backed item clears its durable flag rather than only the local copy.
  */
-function RemoveRow({
-  item,
-}: {
-  item: BasketItem;
-}) {
-  const {
-    toggle, pending,
-  } = useBasketToggle(item);
+function RemoveRow({ item }: { item: BasketItem }) {
+  const { toggle, pending } = useBasketToggle(item);
   return (
     <Button
       type="button"
@@ -53,11 +47,7 @@ function RemoveRow({
   );
 }
 
-function SentenceRow({
-  item,
-}: {
-  item: BasketSentence;
-}) {
+function SentenceRow({ item }: { item: BasketSentence }) {
   return (
     <li className="flex items-start justify-between gap-2">
       <div className="min-w-0 flex-1 space-y-0.5">
@@ -67,28 +57,24 @@ function SentenceRow({
             reading={item.reading}
           />
         </p>
-        {item.translation
-          ? <p className="text-xs text-muted-foreground">{item.translation}</p>
-          : null}
+        {item.translation ? (
+          <p className="text-xs text-muted-foreground">{item.translation}</p>
+        ) : null}
       </div>
       <RemoveRow item={item} />
     </li>
   );
 }
 
-function VocabRow({
-  item,
-}: {
-  item: BasketVocab;
-}) {
+function VocabRow({ item }: { item: BasketVocab }) {
   return (
     <li className="flex items-start justify-between gap-2">
       <div className="min-w-0 flex-1">
         <p className="text-sm">
           <span className="font-medium">{item.term}</span>
-          {item.reading
-            ? <span className="ml-2 text-xs text-muted-foreground">{item.reading}</span>
-            : null}
+          {item.reading ? (
+            <span className="ml-2 text-xs text-muted-foreground">{item.reading}</span>
+          ) : null}
         </p>
         {item.meaning ? <p className="text-xs text-muted-foreground">{item.meaning}</p> : null}
       </div>
@@ -97,11 +83,7 @@ function VocabRow({
   );
 }
 
-function GrammarNoteRow({
-  item,
-}: {
-  item: BasketGrammarNote;
-}) {
+function GrammarNoteRow({ item }: { item: BasketGrammarNote }) {
   return (
     <li className="flex items-start justify-between gap-2">
       <div className="min-w-0 flex-1">
@@ -113,33 +95,22 @@ function GrammarNoteRow({
   );
 }
 
-function ResourceRow({
-  item,
-}: {
-  item: BasketResource;
-}) {
+function ResourceRow({ item }: { item: BasketResource }) {
   return (
     <li className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {item.imageUrl
-          ? (
-            <img
-              src={item.imageUrl}
-              alt=""
-              loading="lazy"
-              className="h-8 w-12 shrink-0 rounded-sm object-cover"
-            />
-          )
-          : (
-            <span
-              className="
-                flex h-8 w-12 shrink-0 items-center justify-center rounded-sm
-                bg-muted
-              "
-            >
-              <ImageOff className="size-3.5 text-muted-foreground" />
-            </span>
-          )}
+        {item.imageUrl ? (
+          <img
+            src={item.imageUrl}
+            alt=""
+            loading="lazy"
+            className="h-8 w-12 shrink-0 rounded-sm object-cover"
+          />
+        ) : (
+          <span className="flex h-8 w-12 shrink-0 items-center justify-center rounded-sm bg-muted">
+            <ImageOff className="size-3.5 text-muted-foreground" />
+          </span>
+        )}
         <p className="min-w-0 flex-1 truncate text-sm">{item.title}</p>
       </div>
       <RemoveRow item={item} />
@@ -147,32 +118,17 @@ function ResourceRow({
   );
 }
 
-function GrammarRow({
-  item,
-}: {
-  item: BasketGrammar;
-}) {
+function GrammarRow({ item }: { item: BasketGrammar }) {
   const cue = item.examples[0];
   return (
     <li className="flex items-start justify-between gap-2">
       <div className="min-w-0 flex-1 space-y-1">
         {/* The construction itself, surfaced as a cue chip. */}
-        <span
-          className="
-            inline-block rounded-md border bg-muted px-2 py-0.5 text-sm
-            font-medium
-          "
-        >
+        <span className="inline-block rounded-md border bg-muted px-2 py-0.5 text-sm font-medium">
           {item.pattern}
         </span>
         {item.gloss ? <p className="text-xs text-muted-foreground">{item.gloss}</p> : null}
-        {cue
-          ? (
-            <p className="border-l-2 pl-2 text-xs text-muted-foreground">
-              {cue.jp}
-            </p>
-          )
-          : null}
+        {cue ? <p className="border-l-2 pl-2 text-xs text-muted-foreground">{cue.jp}</p> : null}
       </div>
       <RemoveRow item={item} />
     </li>
@@ -184,16 +140,10 @@ function GrammarRow({
  * creates practice sentences from the snapshots; "To list" appends them to a chosen sentence list.
  * Sent items leave the basket on success.
  */
-function SentenceSendActions({
-  sentences,
-}: {
-  sentences: BasketSentence[];
-}) {
+function SentenceSendActions({ sentences }: { sentences: BasketSentence[] }) {
   const remove = useBasketStore(s => s.remove);
   const createPractice = useCreateSentencesMany();
-  const {
-    data: lists,
-  } = useSentenceLists();
+  const { data: lists } = useSentenceLists();
   const updateList = useUpdateSentenceList();
   const [listOpen, setListOpen] = useState(false);
 
@@ -280,30 +230,28 @@ function SentenceSendActions({
           align="start"
           className="w-56 p-2"
         >
-          {(lists ?? []).length === 0
-            ? (
-              <p className="p-1 text-xs text-muted-foreground">
-                No sentence lists yet — create one from a sentence card first.
-              </p>
-            )
-            : (
-              <ul className="space-y-1">
-                {(lists ?? []).map(l => (
-                  <li key={l.id}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-full justify-start px-2 text-xs"
-                      disabled={pending}
-                      onClick={() => addToList(l)}
-                    >
-                      {l.name}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
+          {(lists ?? []).length === 0 ? (
+            <p className="p-1 text-xs text-muted-foreground">
+              No sentence lists yet — create one from a sentence card first.
+            </p>
+          ) : (
+            <ul className="space-y-1">
+              {(lists ?? []).map(l => (
+                <li key={l.id}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 w-full justify-start px-2 text-xs"
+                    disabled={pending}
+                    onClick={() => addToList(l)}
+                  >
+                    {l.name}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </PopoverContent>
       </Popover>
     </div>
@@ -325,11 +273,7 @@ function Section<T extends BasketItem>({
   }
   return (
     <div className="space-y-2">
-      <h3
-        className="
-          text-xs font-semibold tracking-wide text-muted-foreground uppercase
-        "
-      >
+      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {`${title} (${items.length})`}
       </h3>
       <ul className="space-y-2">{items.map(render)}</ul>
@@ -351,9 +295,7 @@ export function Basket() {
   const items = useBasketItems();
   const expanded = useBasketStore(s => s.expanded);
   const setExpanded = useBasketStore(s => s.setExpanded);
-  const {
-    clear, durableCount,
-  } = useClearBasket();
+  const { clear, durableCount } = useClearBasket();
   const slideMode = useDisplayStore(s => s.slideMode);
   const superFocus = useDisplayStore(s => s.superFocus);
 
@@ -374,12 +316,7 @@ export function Basket() {
         >
           <ShoppingBasket className="size-4" />
           Basket
-          <span
-            className="
-              ml-1 rounded-full bg-primary px-1.5 text-xs
-              text-primary-foreground
-            "
-          >
+          <span className="ml-1 rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
             {items.length}
           </span>
         </Button>
@@ -388,8 +325,9 @@ export function Basket() {
   }
 
   const sentences = items.filter((i): i is BasketSentence => i.kind === "sentence");
-  const vocab = items.filter((i): i is BasketVocab =>
-    i.kind === "vocab" || i.kind === "lesson-vocab");
+  const vocab = items.filter(
+    (i): i is BasketVocab => i.kind === "vocab" || i.kind === "lesson-vocab",
+  );
   const grammar = items.filter((i): i is BasketGrammar => i.kind === "grammar");
   const grammarNotes = items.filter((i): i is BasketGrammarNote => i.kind === "grammar-note");
   const resources = items.filter((i): i is BasketResource => i.kind === "resource");
@@ -399,9 +337,11 @@ export function Basket() {
     if (durableCount > 0) {
       const noun = durableCount === 1 ? "item is" : "items are";
       const saved = `${durableCount} ${noun}`;
-      if (!globalThis.confirm(
-        `Clear the basket? ${saved} saved to your account and will be removed there too.`,
-      )) {
+      if (
+        !globalThis.confirm(
+          `Clear the basket? ${saved} saved to your account and will be removed there too.`,
+        )
+      ) {
         return;
       }
     }
@@ -410,110 +350,102 @@ export function Basket() {
 
   // Each group renders its own block; separators only appear between two non-empty neighbours, so the
   // panel never opens on a stray rule.
-  const blocks: { key: string;
-    node: React.ReactNode; }[] = [
+  const blocks: { key: string; node: React.ReactNode }[] = [
     sentences.length > 0
       ? {
-        key: "sentences",
-        node: (
-          <>
+          key: "sentences",
+          node: (
+            <>
+              <Section
+                title="Sentences"
+                items={sentences}
+                render={item => (
+                  <SentenceRow
+                    key={basketKey("sentence", item.id)}
+                    item={item}
+                  />
+                )}
+              />
+              <SentenceSendActions sentences={sentences} />
+            </>
+          ),
+        }
+      : null,
+    vocab.length > 0
+      ? {
+          key: "vocab",
+          node: (
             <Section
-              title="Sentences"
-              items={sentences}
+              title="Vocabulary"
+              items={vocab}
               render={item => (
-                <SentenceRow
-                  key={basketKey("sentence", item.id)}
+                <VocabRow
+                  key={basketKey(item.kind, item.id)}
                   item={item}
                 />
               )}
             />
-            <SentenceSendActions sentences={sentences} />
-          </>
-        ),
-      }
-      : null,
-    vocab.length > 0
-      ? {
-        key: "vocab",
-        node: (
-          <Section
-            title="Vocabulary"
-            items={vocab}
-            render={item => (
-              <VocabRow
-                key={basketKey(item.kind, item.id)}
-                item={item}
-              />
-            )}
-          />
-        ),
-      }
+          ),
+        }
       : null,
     grammar.length > 0
       ? {
-        key: "grammar",
-        node: (
-          <Section
-            title="Grammar"
-            items={grammar}
-            render={item => (
-              <GrammarRow
-                key={basketKey("grammar", item.id)}
-                item={item}
-              />
-            )}
-          />
-        ),
-      }
+          key: "grammar",
+          node: (
+            <Section
+              title="Grammar"
+              items={grammar}
+              render={item => (
+                <GrammarRow
+                  key={basketKey("grammar", item.id)}
+                  item={item}
+                />
+              )}
+            />
+          ),
+        }
       : null,
     grammarNotes.length > 0
       ? {
-        key: "grammar-notes",
-        node: (
-          <Section
-            title="Grammar notes"
-            items={grammarNotes}
-            render={item => (
-              <GrammarNoteRow
-                key={basketKey("grammar-note", item.id)}
-                item={item}
-              />
-            )}
-          />
-        ),
-      }
+          key: "grammar-notes",
+          node: (
+            <Section
+              title="Grammar notes"
+              items={grammarNotes}
+              render={item => (
+                <GrammarNoteRow
+                  key={basketKey("grammar-note", item.id)}
+                  item={item}
+                />
+              )}
+            />
+          ),
+        }
       : null,
     resources.length > 0
       ? {
-        key: "resources",
-        node: (
-          <Section
-            title="Resources"
-            items={resources}
-            render={item => (
-              <ResourceRow
-                key={basketKey("resource", item.id)}
-                item={item}
-              />
-            )}
-          />
-        ),
-      }
+          key: "resources",
+          node: (
+            <Section
+              title="Resources"
+              items={resources}
+              render={item => (
+                <ResourceRow
+                  key={basketKey("resource", item.id)}
+                  item={item}
+                />
+              )}
+            />
+          ),
+        }
       : null,
   ].filter(b => b !== null);
 
   return (
-    <div
-      className="
-        fixed right-4 bottom-4 z-50 flex max-h-[70vh] w-80 flex-col rounded-xl
-        border bg-card text-card-foreground shadow-lg
-      "
-    >
+    <div className="fixed right-4 bottom-4 z-50 flex max-h-[70vh] w-80 flex-col rounded-xl border bg-card text-card-foreground shadow-lg">
       <div className="flex items-center gap-2 border-b p-3">
         <ShoppingBasket className="size-4" />
-        <span className="text-sm font-semibold">
-          {`Basket (${items.length})`}
-        </span>
+        <span className="text-sm font-semibold">{`Basket (${items.length})`}</span>
         <div className="ml-auto flex items-center gap-1">
           <Button
             type="button"

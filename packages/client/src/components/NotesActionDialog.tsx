@@ -55,7 +55,7 @@ export function NotesActionDialog({
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose();
       }}
     >
@@ -64,94 +64,90 @@ export function NotesActionDialog({
           <DialogTitle>{DIALOG_TITLES[action]}</DialogTitle>
         </DialogHeader>
 
-        {action === "word"
-          ? (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-sm">Word</Label>
-                <Input
-                  value={text}
-                  onChange={e => setText(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm">Reading</Label>
-                <Input
-                  value={reading}
-                  onChange={e => setReading(e.target.value)}
-                  placeholder="Kana reading (optional)…"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm">Meaning</Label>
-                <Input
-                  value={meaning}
-                  onChange={e => setMeaning(e.target.value)}
-                  placeholder="Meaning (optional)…"
-                />
-              </div>
+        {action === "word" ? (
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-sm">Word</Label>
+              <Input
+                value={text}
+                onChange={e => setText(e.target.value)}
+              />
             </div>
-          )
-          : null}
+            <div className="space-y-1.5">
+              <Label className="text-sm">Reading</Label>
+              <Input
+                value={reading}
+                onChange={e => setReading(e.target.value)}
+                placeholder="Kana reading (optional)…"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm">Meaning</Label>
+              <Input
+                value={meaning}
+                onChange={e => setMeaning(e.target.value)}
+                placeholder="Meaning (optional)…"
+              />
+            </div>
+          </div>
+        ) : null}
 
-        {action === "prompt"
-          ? (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-sm">Japanese</Label>
-                <Textarea
-                  value={text}
-                  onChange={e => setText(e.target.value)}
-                  rows={3}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm">English</Label>
-                <Textarea
-                  value={en}
-                  onChange={e => setEn(e.target.value)}
-                  placeholder="English version (optional)…"
-                  rows={3}
-                />
-              </div>
+        {action === "prompt" ? (
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-sm">Japanese</Label>
+              <Textarea
+                value={text}
+                onChange={e => setText(e.target.value)}
+                rows={3}
+              />
             </div>
-          )
-          : null}
+            <div className="space-y-1.5">
+              <Label className="text-sm">English</Label>
+              <Textarea
+                value={en}
+                onChange={e => setEn(e.target.value)}
+                placeholder="English version (optional)…"
+                rows={3}
+              />
+            </div>
+          </div>
+        ) : null}
 
-        {action === "sentence"
-          ? (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-sm">Sentence</Label>
-                <Textarea
-                  value={text}
-                  onChange={e => setText(e.target.value)}
-                  rows={3}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm">Translation</Label>
-                <Textarea
-                  value={translation}
-                  onChange={e => setTranslation(e.target.value)}
-                  placeholder="Translation (optional)…"
-                  rows={3}
-                />
-              </div>
+        {action === "sentence" ? (
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-sm">Sentence</Label>
+              <Textarea
+                value={text}
+                onChange={e => setText(e.target.value)}
+                rows={3}
+              />
             </div>
-          )
-          : null}
+            <div className="space-y-1.5">
+              <Label className="text-sm">Translation</Label>
+              <Textarea
+                value={translation}
+                onChange={e => setTranslation(e.target.value)}
+                placeholder="Translation (optional)…"
+                rows={3}
+              />
+            </div>
+          </div>
+        ) : null}
 
         <DialogFooter>
           <Button
             type="button"
-            onClick={() => onSubmit({
-              text,
-              reading,
-              meaning,
-              en,
-              translation,
-            })}
+            onClick={() =>
+              onSubmit({
+                text,
+                reading,
+                meaning,
+                en,
+                translation,
+              })
+            }
             disabled={!text.trim() || busy}
           >
             Add

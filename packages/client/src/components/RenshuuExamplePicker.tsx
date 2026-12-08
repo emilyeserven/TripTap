@@ -34,13 +34,9 @@ function ResultRow({
             reading={sentence.reading}
           />
         </p>
-        {sentence.translation
-          ? (
-            <BlurReveal className="text-sm text-muted-foreground">
-              {sentence.translation}
-            </BlurReveal>
-          )
-          : null}
+        {sentence.translation ? (
+          <BlurReveal className="text-sm text-muted-foreground">{sentence.translation}</BlurReveal>
+        ) : null}
       </div>
       <Button
         type="button"
@@ -50,9 +46,7 @@ function ResultRow({
         disabled={disabled || added}
         aria-label={added ? "Added to bank" : "Add to sentence bank"}
       >
-        {added
-          ? <Check className="size-4" />
-          : <Plus className="size-4" />}
+        {added ? <Check className="size-4" /> : <Plus className="size-4" />}
         {added ? "Added" : "Add to bank"}
       </Button>
     </li>
@@ -64,11 +58,7 @@ function ResultRow({
  * stored API key, and lets each result be imported into the sentence bank (text + English; the
  * server generates furigana). Seeds its search box from `defaultQuery` (the mistake's Japanese).
  */
-export function RenshuuExamplePicker({
-  defaultQuery,
-}: {
-  defaultQuery: string;
-}) {
+export function RenshuuExamplePicker({ defaultQuery }: { defaultQuery: string }) {
   const [query, setQuery] = useState(defaultQuery);
   const [added, setAdded] = useState<Set<number>>(new Set());
   const search = useRenshuuExamples();
@@ -91,7 +81,7 @@ export function RenshuuExamplePicker({
       externalProvider: "renshuu",
       externalId: String(sentence.id),
     });
-    setAdded((prev) => {
+    setAdded(prev => {
       const next = new Set(prev);
       next.add(sentence.id);
       return next;
@@ -105,7 +95,7 @@ export function RenshuuExamplePicker({
         <Input
           value={query}
           onChange={e => setQuery(e.target.value)}
-          onKeyDown={(e) => {
+          onKeyDown={e => {
             if (e.key === "Enter") {
               e.preventDefault();
               run();
@@ -125,31 +115,28 @@ export function RenshuuExamplePicker({
         </Button>
       </div>
 
-      {search.isSuccess && results.length === 0
-        ? <p className="text-sm text-muted-foreground">No examples found.</p>
-        : null}
+      {search.isSuccess && results.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No examples found.</p>
+      ) : null}
 
-      {results.length > 0
-        ? (
-          <FuriganaScope>
-            <ul className="max-h-56 space-y-1 overflow-y-auto">
-              {results.map(r => (
-                <ResultRow
-                  key={r.id}
-                  sentence={r}
-                  added={added.has(r.id)}
-                  onAdd={() => void add(r)}
-                  disabled={create.isPending}
-                />
-              ))}
-            </ul>
-          </FuriganaScope>
-        )
-        : null}
+      {results.length > 0 ? (
+        <FuriganaScope>
+          <ul className="max-h-56 space-y-1 overflow-y-auto">
+            {results.map(r => (
+              <ResultRow
+                key={r.id}
+                sentence={r}
+                added={added.has(r.id)}
+                onAdd={() => void add(r)}
+                disabled={create.isPending}
+              />
+            ))}
+          </ul>
+        </FuriganaScope>
+      ) : null}
 
       <p className="text-xs text-muted-foreground">
-        Examples from
-        {" "}
+        Examples from{" "}
         <a
           href="https://www.renshuu.org"
           target="_blank"

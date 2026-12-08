@@ -103,9 +103,8 @@ const PREFIX_MAP = new Map(RENAMED_ROUTE_PREFIXES);
  * an old name (`/tutors/lessons`) is left alone.
  */
 export function resolveLegacyRoute(location: PageLocation): PageLocation | null {
-  const pathname = location.pathname.length > 1
-    ? location.pathname.replace(/\/+$/, "")
-    : location.pathname;
+  const pathname =
+    location.pathname.length > 1 ? location.pathname.replace(/\/+$/, "") : location.pathname;
 
   const exact = EXACT_LEGACY_ROUTES[pathname];
   if (exact) {
@@ -129,8 +128,10 @@ export function resolveLegacyRoute(location: PageLocation): PageLocation | null 
 
 /** {@link resolveLegacyRoute} for a bare path: the current path for an old one, else the input. */
 export function currentPagePath(pathname: string): string {
-  return resolveLegacyRoute({
-    pathname,
-    search: {},
-  })?.pathname ?? pathname;
+  return (
+    resolveLegacyRoute({
+      pathname,
+      search: {},
+    })?.pathname ?? pathname
+  );
 }

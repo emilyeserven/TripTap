@@ -14,20 +14,13 @@ export function DailyGoalProgress({
   if (dailyXpGoal === null) {
     return (
       <p className="text-sm text-muted-foreground">
-        {formatXp(todayXp)}
-        {" "}
-        xp earned today.
-        {" "}
+        {formatXp(todayXp)} xp earned today.{" "}
         <Link
           to="/profile"
-          className="
-            text-primary
-            hover:underline
-          "
+          className="text-primary hover:underline"
         >
           Set a daily goal
-        </Link>
-        {" "}
+        </Link>{" "}
         to track it against a target.
       </p>
     );
@@ -37,9 +30,7 @@ export function DailyGoalProgress({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-medium">
-          {met ? "Daily goal met!" : "Today"}
-        </span>
+        <span className="font-medium">{met ? "Daily goal met!" : "Today"}</span>
         <span className="text-muted-foreground tabular-nums">
           {formatXp(todayXp)} / {formatXp(dailyXpGoal)} xp
         </span>

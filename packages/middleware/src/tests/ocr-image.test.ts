@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { Jimp } from "jimp";
+
 import { fitImageToBytes } from "@/services/ocr/image";
 
 // Unit tests for the OCR image-size preprocessing (no DB/network). Uses jimp to synthesize inputs.
@@ -16,7 +18,7 @@ async function bigImage(): Promise<Buffer> {
   });
   for (let y = 0; y < h; y += 2) {
     for (let x = 0; x < w; x += 2) {
-      const v = ((x * 31 + y * 17) % 256);
+      const v = (x * 31 + y * 17) % 256;
       img.setPixelColor(((v << 24) | ((255 - v) << 16) | ((v * 2) << 8) | 0xff) >>> 0, x, y);
     }
   }
@@ -26,7 +28,10 @@ async function bigImage(): Promise<Buffer> {
 test("fitImageToBytes shrinks an oversized image under the budget", async () => {
   const input = await bigImage();
   const maxBytes = 1_000_000;
-  assert.ok(input.length > maxBytes, `precondition: input ${input.length} should exceed ${maxBytes}`);
+  assert.ok(
+    input.length > maxBytes,
+    `precondition: input ${input.length} should exceed ${maxBytes}`,
+  );
 
   const out = await fitImageToBytes(input, "image/png", "photo.png", maxBytes);
 

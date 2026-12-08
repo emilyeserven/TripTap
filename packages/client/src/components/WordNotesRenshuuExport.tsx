@@ -3,11 +3,7 @@ import { useRef } from "react";
 import { Copy, ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { toRenshuuVocabText } from "@/lib/renshuu";
@@ -40,9 +36,7 @@ export function WordNotesRenshuuExport({
   onExported?: (noteIds: string[]) => void;
 }) {
   const outputRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard();
+  const { copied, copy } = useCopyToClipboard();
 
   // The exported subset: flashcard-flagged notes with a term (matching what toRenshuuVocabText keeps).
   const exported = wordNotes.filter(w => w.flashcard && (w.word ?? "").trim() !== "");
@@ -79,7 +73,8 @@ export function WordNotesRenshuuExport({
           className="w-80 space-y-2"
         >
           <p className="text-xs text-muted-foreground">
-            Flashcard flagged words, one term/reading per line. Paste into Renshuu&apos;s bulk vocab import.
+            Flashcard flagged words, one term/reading per line. Paste into Renshuu&apos;s bulk vocab
+            import.
           </p>
           <Textarea
             ref={outputRef}

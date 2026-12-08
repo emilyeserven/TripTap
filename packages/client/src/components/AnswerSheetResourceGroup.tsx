@@ -23,21 +23,16 @@ function AnswerSheetLink({
         params={{
           id: as.id,
         }}
-        className="
-          min-w-0 flex-1 truncate font-medium
-          hover:underline
-        "
+        className="min-w-0 flex-1 truncate font-medium hover:underline"
       >
         › {label}
       </Link>
-      {questionSheet
-        ? (
-          <AnswerSheetScoreBadge
-            questionSheet={questionSheet}
-            answerSheet={as}
-          />
-        )
-        : null}
+      {questionSheet ? (
+        <AnswerSheetScoreBadge
+          questionSheet={questionSheet}
+          answerSheet={as}
+        />
+      ) : null}
     </li>
   );
 }

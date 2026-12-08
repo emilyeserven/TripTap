@@ -19,14 +19,15 @@ export function diffChars(a: string, b: string): DiffSegment[] {
   const n = a.length;
   const m = b.length;
   // LCS length table.
-  const lcs: number[][] = Array.from({
-    length: n + 1,
-  }, () => new Array<number>(m + 1).fill(0));
+  const lcs: number[][] = Array.from(
+    {
+      length: n + 1,
+    },
+    () => new Array<number>(m + 1).fill(0),
+  );
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      lcs[i][j] = a[i] === b[j]
-        ? lcs[i + 1][j + 1] + 1
-        : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
     }
   }
 
@@ -34,10 +35,11 @@ export function diffChars(a: string, b: string): DiffSegment[] {
   const push = (value: string, type: DiffType) => {
     const last = out[out.length - 1];
     if (last && last.type === type) last.value += value;
-    else out.push({
-      value,
-      type,
-    });
+    else
+      out.push({
+        value,
+        type,
+      });
   };
 
   let i = 0;
@@ -47,12 +49,10 @@ export function diffChars(a: string, b: string): DiffSegment[] {
       push(a[i], "same");
       i++;
       j++;
-    }
-    else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
+    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
       push(a[i], "removed");
       i++;
-    }
-    else {
+    } else {
       push(b[j], "added");
       j++;
     }

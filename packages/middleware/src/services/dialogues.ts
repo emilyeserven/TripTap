@@ -1,14 +1,16 @@
-import { desc, eq } from "drizzle-orm";
+import type { DialogueRow } from "@/db/schema";
 import type {
   CreateDialogueInput,
   Dialogue,
   DialogueLine,
   UpdateDialogueInput,
 } from "@sentence-bank/types";
+
 import { reconcileDialogueLines } from "@sentence-bank/types";
+import { desc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { dialogues } from '@/db/schema';
-import type { DialogueRow } from '@/db/schema';
+import { dialogues } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { generateFurigana, getFuriganaOverrides } from "@/services/furigana";
 import { toIso } from "@/services/rows";
@@ -32,23 +34,26 @@ function needsFurigana(line: DialogueLine): boolean {
  * `createSentencesMany`), and only for new text — so saving a translation doesn't re-run the analyzer
  * over the whole dialogue.
  */
-async function buildLines(script: string, previous: DialogueLine[]): Promise<DialogueLine[] | null> {
+async function buildLines(
+  script: string,
+  previous: DialogueLine[],
+): Promise<DialogueLine[] | null> {
   const lines = reconcileDialogueLines(script, previous, () => crypto.randomUUID());
   if (lines.length === 0) return null;
   if (!lines.some(needsFurigana)) return lines;
 
   const overrides = await getFuriganaOverrides();
-  return Promise.all(lines.map(async (line) => {
-    if (!needsFurigana(line)) return line;
-    const {
-      tokens, error,
-    } = await generateFurigana(line.text, overrides);
-    return {
-      ...line,
-      reading: tokens,
-      readingError: error,
-    };
-  }));
+  return Promise.all(
+    lines.map(async line => {
+      if (!needsFurigana(line)) return line;
+      const { tokens, error } = await generateFurigana(line.text, overrides);
+      return {
+        ...line,
+        reading: tokens,
+        readingError: error,
+      };
+    }),
+  );
 }
 
 /** Drop blank labels and duplicates from a self-speaker list; an empty list stores as null. */
@@ -116,9 +121,7 @@ export async function updateDialogue(
   const [existing] = await db.select().from(dialogues).where(eq(dialogues.id, id));
   if (!existing) return null;
 
-  const {
-    lines: incoming, selfSpeakers, ...columns
-  } = input;
+  const { lines: incoming, selfSpeakers, ...columns } = input;
   // Translations come from the request when the client sent edited lines, and from the stored row
   // otherwise. Either way the speakers and text are re-derived from the script, never trusted.
   const carry = incoming ?? existing.lines ?? [];
@@ -130,8 +133,8 @@ export async function updateDialogue(
       lines: await buildLines(columns.script ?? existing.script, carry),
       ...(selfSpeakers !== undefined
         ? {
-          selfSpeakers: normalizeSelfSpeakers(selfSpeakers),
-        }
+            selfSpeakers: normalizeSelfSpeakers(selfSpeakers),
+          }
         : {}),
       updatedAt: new Date(),
     })

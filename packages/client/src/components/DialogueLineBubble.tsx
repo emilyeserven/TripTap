@@ -56,10 +56,7 @@ export function DialogueLineBubble({
       <p
         data-dialogue-line={line.id}
         className={cn(
-          `
-            self-center px-4 py-1 text-center text-xs text-muted-foreground
-            italic
-          `,
+          `self-center px-4 py-1 text-center text-xs text-muted-foreground italic`,
           className,
         )}
       >
@@ -82,51 +79,46 @@ export function DialogueLineBubble({
       <ChatBubble variant={variant}>
         <ChatBubbleAvatar
           fallback={speakerInitial(line.speaker)}
-          fallbackClassName={self ? "bg-primary text-primary-foreground" : speakerAccent(line.speaker)}
+          fallbackClassName={
+            self ? "bg-primary text-primary-foreground" : speakerAccent(line.speaker)
+          }
           aria-hidden
         />
-        <div
-          className={cn(
-            "flex min-w-0 flex-col gap-1",
-            self ? "items-end" : "items-start",
-          )}
-        >
+        <div className={cn("flex min-w-0 flex-col gap-1", self ? "items-end" : "items-start")}>
           <ChatBubbleCaption>{line.speaker}</ChatBubbleCaption>
-          {hidden
-            ? (
-              <ChatBubbleMessage
-                variant={variant}
-                role="button"
-                tabIndex={0}
-                aria-label={
-                  line.hint
-                    ? `Reveal ${line.speaker}'s line — ${line.hint}`
-                    : `Reveal ${line.speaker}'s line`
+          {hidden ? (
+            <ChatBubbleMessage
+              variant={variant}
+              role="button"
+              tabIndex={0}
+              aria-label={
+                line.hint
+                  ? `Reveal ${line.speaker}'s line — ${line.hint}`
+                  : `Reveal ${line.speaker}'s line`
+              }
+              className={cn(
+                "cursor-pointer opacity-70",
+                // A hint reads as a stage direction; the bare placeholder is just dots.
+                line.hint ? "text-left italic" : "tracking-[0.3em]",
+              )}
+              onClick={onReveal}
+              onKeyDown={e => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onReveal?.();
                 }
-                className={cn(
-                  "cursor-pointer opacity-70",
-                  // A hint reads as a stage direction; the bare placeholder is just dots.
-                  line.hint ? "text-left italic" : "tracking-[0.3em]",
-                )}
-                onClick={onReveal}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onReveal?.();
-                  }
-                }}
-              >
-                {line.hint ?? "•••"}
-              </ChatBubbleMessage>
-            )
-            : (
-              <ChatBubbleMessage variant={variant}>
-                <SentenceText
-                  text={line.text}
-                  reading={line.reading}
-                />
-              </ChatBubbleMessage>
-            )}
+              }}
+            >
+              {line.hint ?? "•••"}
+            </ChatBubbleMessage>
+          ) : (
+            <ChatBubbleMessage variant={variant}>
+              <SentenceText
+                text={line.text}
+                reading={line.reading}
+              />
+            </ChatBubbleMessage>
+          )}
         </div>
       </ChatBubble>
       {/* A hidden line's translation would answer it, so it waits for the reveal too. */}

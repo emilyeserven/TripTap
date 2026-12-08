@@ -10,12 +10,8 @@ export const Route = createFileRoute("/sentence-lists/$id/")({
 });
 
 function ViewSentenceListPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useSentenceList(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useSentenceList(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

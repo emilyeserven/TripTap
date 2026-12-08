@@ -41,15 +41,9 @@ const DEFAULT_FILTERS: CultureFilters = {
 
 function CulturePage() {
   usePageTitle("Culture");
-  const {
-    data, isLoading, error,
-  } = useAiLessonContent();
-  const {
-    data: noteData,
-  } = useCultureNotes();
-  const {
-    data: topics,
-  } = useCultureTopics();
+  const { data, isLoading, error } = useAiLessonContent();
+  const { data: noteData } = useCultureNotes();
+  const { data: topics } = useCultureTopics();
 
   const items = useMemo(() => data?.culture ?? [], [data]);
   const notes = useMemo(() => noteData ?? [], [noteData]);
@@ -111,9 +105,11 @@ function CulturePage() {
 
           <Input
             value={filters.search}
-            onChange={e => patchFilters({
-              search: e.target.value,
-            })}
+            onChange={e =>
+              patchFilters({
+                search: e.target.value,
+              })
+            }
             placeholder="Search headings and bodies…"
             aria-label="Search culture notes"
           />
@@ -121,9 +117,11 @@ function CulturePage() {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               value={filters.scope}
-              onValueChange={scope => patchFilters({
-                scope,
-              })}
+              onValueChange={scope =>
+                patchFilters({
+                  scope,
+                })
+              }
             >
               <SelectTrigger
                 className="w-40"
@@ -139,9 +137,11 @@ function CulturePage() {
             </Select>
             <Select
               value={filters.topic}
-              onValueChange={topic => patchFilters({
-                topic,
-              })}
+              onValueChange={topic =>
+                patchFilters({
+                  topic,
+                })
+              }
             >
               <SelectTrigger
                 className="w-40"
@@ -167,20 +167,17 @@ function CulturePage() {
             <AiLessonFilterChips
               aiLessons={aiLessons}
               value={filters.aiLesson}
-              onChange={aiLesson => patchFilters({
-                aiLesson,
-              })}
+              onChange={aiLesson =>
+                patchFilters({
+                  aiLesson,
+                })
+              }
             />
           )}
 
           {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
           {error ? <p className="text-destructive">{error.message}</p> : null}
-          <div
-            className="
-              grid gap-4
-              sm:grid-cols-2
-            "
-          >
+          <div className="grid gap-4 sm:grid-cols-2">
             {notesShown.map(n => (
               <CultureNoteCard
                 key={n.id}
@@ -196,22 +193,20 @@ function CulturePage() {
                   slug: c.aiLessonSlug,
                   title: c.aiLessonTitle,
                 }}
-                footer={(
+                footer={
                   <CultureTopicsEditor
                     cultureId={c.id}
                     topicIds={c.topicIds}
                   />
-                )}
+                }
               />
             ))}
           </div>
-          {nothing
-            ? (
-              <p className="text-muted-foreground">
-                No culture notes yet. Write one, or import an AI Lesson.
-              </p>
-            )
-            : null}
+          {nothing ? (
+            <p className="text-muted-foreground">
+              No culture notes yet. Write one, or import an AI Lesson.
+            </p>
+          ) : null}
         </section>
       </VocabMapContext.Provider>
     </FuriganaScope>

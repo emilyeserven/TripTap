@@ -26,9 +26,13 @@ describe("formatWritingDate", () => {
 
 describe("writingLabel", () => {
   it("uses the learner's title when there is one", () => {
-    expect(writingLabel(writing({
-      title: "夏休みの計画",
-    }))).toBe("夏休みの計画");
+    expect(
+      writingLabel(
+        writing({
+          title: "夏休みの計画",
+        }),
+      ),
+    ).toBe("夏休みの計画");
   });
 
   it("falls back to the day written when untitled", () => {
@@ -36,8 +40,12 @@ describe("writingLabel", () => {
   });
 
   it("treats a whitespace-only title as untitled", () => {
-    expect(writingLabel(writing({
-      title: "   ",
-    }))).toBe(formatWritingDate("2026-08-13"));
+    expect(
+      writingLabel(
+        writing({
+          title: "   ",
+        }),
+      ),
+    ).toBe(formatWritingDate("2026-08-13"));
   });
 });

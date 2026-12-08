@@ -13,7 +13,7 @@
  * corpus ever outgrows this, move the aggregation into SQL — don't lengthen the TTL.
  */
 
-import { asc, eq } from "drizzle-orm";
+import type { KanjiAggregate, KanjiSourceItem } from "@/services/kanji/extract";
 import type {
   DialogueLine,
   KanjiDetail,
@@ -22,23 +22,18 @@ import type {
   KanjiSummary,
   UpdateKanjiStatusInput,
 } from "@sentence-bank/types";
+
+import { asc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import {
-  dialogues,
-  kanjiStatus,
-  sentences,
-  vocab,
-  writings,
-} from "@/db/schema";
+import { dialogues, kanjiStatus, sentences, vocab, writings } from "@/db/schema";
+import { indexKanji } from "@/services/kanji/extract";
 import { toIso } from "@/services/rows";
-import { indexKanji } from '@/services/kanji/extract';
-import type { KanjiAggregate, KanjiSourceItem } from '@/services/kanji/extract';
 
 /** How long a built index is reused before the corpus is re-scanned. See the caching note above. */
 const INDEX_TTL_MS = 5_000;
 
-let cached: { at: number;
-  index: Map<string, KanjiAggregate>; } | null = null;
+let cached: { at: number; index: Map<string, KanjiAggregate> } | null = null;
 
 /** Drop the memo. Exported for tests, and for any future write path that must be visible at once. */
 export function invalidateKanjiIndex(): void {
@@ -79,41 +74,44 @@ const SENTENCE_KIND_TO_SOURCE = {
  * concurrently; they're independent.
  */
 async function loadSourceItems(): Promise<KanjiSourceItem[]> {
-  const [
-    sentenceRows,
-    vocabRows,
-    dialogueRows,
-    writingRows,
-  ] = await Promise.all([
-    db.select({
-      id: sentences.id,
-      kind: sentences.kind,
-      text: sentences.text,
-      correction: sentences.correction,
-      reading: sentences.reading,
-      gloss: sentences.translation,
-      createdAt: sentences.createdAt,
-    }).from(sentences),
-    db.select({
-      id: vocab.id,
-      text: vocab.term,
-      reading: vocab.reading,
-      meaning: vocab.meaning,
-      createdAt: vocab.createdAt,
-    }).from(vocab),
-    db.select({
-      id: dialogues.id,
-      script: dialogues.script,
-      lines: dialogues.lines,
-      gloss: dialogues.title,
-      createdAt: dialogues.createdAt,
-    }).from(dialogues),
-    db.select({
-      id: writings.id,
-      text: writings.text,
-      gloss: writings.meaning,
-      createdAt: writings.createdAt,
-    }).from(writings),
+  const [sentenceRows, vocabRows, dialogueRows, writingRows] = await Promise.all([
+    db
+      .select({
+        id: sentences.id,
+        kind: sentences.kind,
+        text: sentences.text,
+        correction: sentences.correction,
+        reading: sentences.reading,
+        gloss: sentences.translation,
+        createdAt: sentences.createdAt,
+      })
+      .from(sentences),
+    db
+      .select({
+        id: vocab.id,
+        text: vocab.term,
+        reading: vocab.reading,
+        meaning: vocab.meaning,
+        createdAt: vocab.createdAt,
+      })
+      .from(vocab),
+    db
+      .select({
+        id: dialogues.id,
+        script: dialogues.script,
+        lines: dialogues.lines,
+        gloss: dialogues.title,
+        createdAt: dialogues.createdAt,
+      })
+      .from(dialogues),
+    db
+      .select({
+        id: writings.id,
+        text: writings.text,
+        gloss: writings.meaning,
+        createdAt: writings.createdAt,
+      })
+      .from(writings),
   ]);
 
   return [
@@ -122,13 +120,13 @@ async function loadSourceItems(): Promise<KanjiSourceItem[]> {
     // correction is the sentence they should re-read. (`services/term-usage.ts` resolves the same
     // fork the same way.) The stored furigana describes `text`, so it only aligns when no
     // correction replaced it.
-    ...sentenceRows.map((r) => {
+    ...sentenceRows.map(r => {
       const corrected = r.kind === "mine" ? r.correction : null;
       return {
         kind: SENTENCE_KIND_TO_SOURCE[r.kind],
         id: r.id,
         text: corrected ?? r.text,
-        reading: corrected ? null : r.reading ?? null,
+        reading: corrected ? null : (r.reading ?? null),
         gloss: r.gloss,
         createdAt: toIso(r.createdAt),
       };
@@ -173,13 +171,17 @@ async function getIndex(): Promise<Map<string, KanjiAggregate>> {
 }
 
 /** Every character the learner has marked, as `char → row`. Characters never marked are absent. */
-async function loadStatuses(): Promise<Map<string, { status: KanjiStatus;
-  note: string | null; }>> {
+async function loadStatuses(): Promise<Map<string, { status: KanjiStatus; note: string | null }>> {
   const rows = await db.select().from(kanjiStatus);
-  return new Map(rows.map(r => [r.char, {
-    status: r.status,
-    note: r.note,
-  }]));
+  return new Map(
+    rows.map(r => [
+      r.char,
+      {
+        status: r.status,
+        note: r.note,
+      },
+    ]),
+  );
 }
 
 /** Project an aggregate to the wire summary, folding in the learner's status (default `new`). */
@@ -249,26 +251,28 @@ export async function getKanjiDetail(char: string): Promise<KanjiDetail | null> 
 export async function setKanjiStatus(
   char: string,
   input: UpdateKanjiStatusInput,
-): Promise<{ char: string;
-  status: KanjiStatus;
-  note: string | null; }> {
-  const [row] = await db.insert(kanjiStatus).values({
-    char,
-    status: input.status,
-    note: input.note ?? null,
-    updatedAt: new Date(),
-  }).onConflictDoUpdate({
-    target: kanjiStatus.char,
-    set: {
+): Promise<{ char: string; status: KanjiStatus; note: string | null }> {
+  const [row] = await db
+    .insert(kanjiStatus)
+    .values({
+      char,
       status: input.status,
+      note: input.note ?? null,
       updatedAt: new Date(),
-      ...(input.note === undefined
-        ? {}
-        : {
-          note: input.note,
-        }),
-    },
-  }).returning();
+    })
+    .onConflictDoUpdate({
+      target: kanjiStatus.char,
+      set: {
+        status: input.status,
+        updatedAt: new Date(),
+        ...(input.note === undefined
+          ? {}
+          : {
+              note: input.note,
+            }),
+      },
+    })
+    .returning();
 
   return {
     char: row.char,
@@ -278,9 +282,9 @@ export async function setKanjiStatus(
 }
 
 /** Every character the learner has ever marked, alphabetically — the Profile-style progress list. */
-export async function listMarkedKanji(): Promise<{ char: string;
-  status: KanjiStatus;
-  note: string | null; }[]> {
+export async function listMarkedKanji(): Promise<
+  { char: string; status: KanjiStatus; note: string | null }[]
+> {
   const rows = await db.select().from(kanjiStatus).orderBy(asc(kanjiStatus.char));
   return rows.map(r => ({
     char: r.char,

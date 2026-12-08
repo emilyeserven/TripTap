@@ -60,8 +60,7 @@ export function parseYouTubeId(input: string | null | undefined): string | null 
       if (match) return match[1];
     }
     return null;
-  }
-  catch {
+  } catch {
     return null;
   }
 }

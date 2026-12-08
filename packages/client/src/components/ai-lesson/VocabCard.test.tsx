@@ -3,9 +3,9 @@ import type { VocabItem } from "@sentence-bank/types";
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { VocabCard } from "./VocabCard";
-
 import { renderWithQuery } from "@/test-utils/renderWithQuery";
+
+import { VocabCard } from "./VocabCard";
 
 const updateVocab = vi.fn();
 const updateLessonVocab = vi.fn();
@@ -80,9 +80,11 @@ describe("VocabCard renshuu annotation", () => {
         onRenshuuChange={onRenshuuChange}
       />,
     );
-    fireEvent.click(screen.getByRole("checkbox", {
-      name: /In Renshuu/,
-    }));
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: /In Renshuu/,
+      }),
+    );
     expect(onRenshuuChange).toHaveBeenCalledWith({
       renshuuAdded: true,
     });
@@ -116,9 +118,11 @@ describe("VocabCard basket target", () => {
 
   it("defaults to the AI-lesson vocab table", () => {
     renderWithQuery(<VocabCard vocab={vocab} />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Add to basket",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add to basket",
+      }),
+    );
     expect(updateLessonVocab).toHaveBeenCalledWith({
       id: "v1",
       patch: {
@@ -135,9 +139,11 @@ describe("VocabCard basket target", () => {
         basketKind="vocab"
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: "Add to basket",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add to basket",
+      }),
+    );
     expect(updateVocab).toHaveBeenCalledWith({
       id: "v1",
       input: {

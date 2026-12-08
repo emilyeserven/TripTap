@@ -125,31 +125,49 @@ describe("isAnswerSheetComplete", () => {
   });
 
   it("is false when a slot is missing", () => {
-    expect(isAnswerSheetComplete(listSheet(), answer({
-      entries: [entry("q1", "答え1")],
-    }))).toBe(false);
+    expect(
+      isAnswerSheetComplete(
+        listSheet(),
+        answer({
+          entries: [entry("q1", "答え1")],
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("is false when a slot value is blank/whitespace", () => {
-    expect(isAnswerSheetComplete(listSheet(), answer({
-      entries: [entry("q1", "答え1"), entry("q2", "   ")],
-    }))).toBe(false);
+    expect(
+      isAnswerSheetComplete(
+        listSheet(),
+        answer({
+          entries: [entry("q1", "答え1"), entry("q2", "   ")],
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("is false for a sheet with no slots", () => {
-    expect(isAnswerSheetComplete(listSheet({
-      questions: [],
-    }), answer({
-      entries: [],
-    }))).toBe(false);
+    expect(
+      isAnswerSheetComplete(
+        listSheet({
+          questions: [],
+        }),
+        answer({
+          entries: [],
+        }),
+      ),
+    ).toBe(false);
   });
 });
 
 describe("answerSheetScore", () => {
   it("tallies correct, graded, and total across the sheet's slots", () => {
-    const score = answerSheetScore(listSheet(), answer({
-      entries: [entry("q1", "答え1", true), entry("q2", "答え2", false)],
-    }));
+    const score = answerSheetScore(
+      listSheet(),
+      answer({
+        entries: [entry("q1", "答え1", true), entry("q2", "答え2", false)],
+      }),
+    );
     expect(score).toEqual({
       correct: 1,
       graded: 2,
@@ -159,9 +177,12 @@ describe("answerSheetScore", () => {
 
   it("counts total from the exercise's slots, not the entries", () => {
     // Only one slot graded; the other is unanswered, so graded < total.
-    const score = answerSheetScore(listSheet(), answer({
-      entries: [entry("q1", "答え1", true)],
-    }));
+    const score = answerSheetScore(
+      listSheet(),
+      answer({
+        entries: [entry("q1", "答え1", true)],
+      }),
+    );
     expect(score).toEqual({
       correct: 1,
       graded: 1,
@@ -175,10 +196,13 @@ describe("answerSheetScore", () => {
 
   it("excludes hidden parts from correct, graded, and total", () => {
     // Hiding part q2 drops its slot; only q1's slots (pa, pb) remain in play.
-    const score = answerSheetScore(partedSheet(), answer({
-      entries: [entry("pa", "答えa", true), entry("q2", "答え2", false)],
-      hiddenPartIds: ["q2"],
-    }));
+    const score = answerSheetScore(
+      partedSheet(),
+      answer({
+        entries: [entry("pa", "答えa", true), entry("q2", "答え2", false)],
+        hiddenPartIds: ["q2"],
+      }),
+    );
     expect(score).toEqual({
       correct: 1,
       graded: 1,
@@ -189,17 +213,27 @@ describe("answerSheetScore", () => {
 
 describe("hidden parts", () => {
   it("visibleSlots drops slots in hidden parts", () => {
-    expect(visibleSlots(partedSheet(), answer({
-      hiddenPartIds: ["q2"],
-    })).map(s => s.id)).toEqual(["pa", "pb"]);
+    expect(
+      visibleSlots(
+        partedSheet(),
+        answer({
+          hiddenPartIds: ["q2"],
+        }),
+      ).map(s => s.id),
+    ).toEqual(["pa", "pb"]);
   });
 
   it("isAnswerSheetComplete ignores a hidden part's unanswered slot", () => {
     // q2 is blank, but hidden — so the attempt still counts as complete once pa/pb are filled.
-    expect(isAnswerSheetComplete(partedSheet(), answer({
-      entries: [entry("pa", "答えa"), entry("pb", "答えb")],
-      hiddenPartIds: ["q2"],
-    }))).toBe(true);
+    expect(
+      isAnswerSheetComplete(
+        partedSheet(),
+        answer({
+          entries: [entry("pa", "答えa"), entry("pb", "答えb")],
+          hiddenPartIds: ["q2"],
+        }),
+      ),
+    ).toBe(true);
   });
 });
 
@@ -234,10 +268,12 @@ describe("questionSheetPartSlots", () => {
       layout: "grid",
       grid: {
         columns: ["A"],
-        rows: [{
-          id: "r1",
-          label: "Row 1",
-        }],
+        rows: [
+          {
+            id: "r1",
+            label: "Row 1",
+          },
+        ],
       },
     });
     expect(questionSheetPartSlots(grid).map(p => p.id)).toEqual(["grid"]);
@@ -247,10 +283,17 @@ describe("questionSheetPartSlots", () => {
 describe("answerSheetPartScores", () => {
   it("scores each top-level question separately and flags hidden parts", () => {
     // q1 (parts a/b) and q2 (flat) stay distinct parts because q1 has sub-parts.
-    const scores = answerSheetPartScores(partedSheet(), answer({
-      entries: [entry("pa", "答えa", true), entry("pb", "答えb", true), entry("q2", "答え2", false)],
-      hiddenPartIds: ["q2"],
-    }));
+    const scores = answerSheetPartScores(
+      partedSheet(),
+      answer({
+        entries: [
+          entry("pa", "答えa", true),
+          entry("pb", "答えb", true),
+          entry("q2", "答え2", false),
+        ],
+        hiddenPartIds: ["q2"],
+      }),
+    );
     expect(scores).toEqual([
       {
         questionId: "q1",
@@ -272,9 +315,12 @@ describe("answerSheetPartScores", () => {
   });
 
   it("reports a flat sheet as one whole-sheet part", () => {
-    const scores = answerSheetPartScores(listSheet(), answer({
-      entries: [entry("q1", "答え1", true), entry("q2", "答え2", false)],
-    }));
+    const scores = answerSheetPartScores(
+      listSheet(),
+      answer({
+        entries: [entry("q1", "答え1", true), entry("q2", "答え2", false)],
+      }),
+    );
     expect(scores).toEqual([
       {
         questionId: "all",
@@ -292,59 +338,74 @@ describe("questionSheetDisplayTitle", () => {
   it("returns the stored title when there is no resource + section", () => {
     expect(questionSheetDisplayTitle(listSheet())).toBe("Genki L3");
     // Resource but no sections → still the stored title.
-    expect(questionSheetDisplayTitle(listSheet({
-      bookmarkTitle: "Genki I",
-    }))).toBe("Genki L3");
+    expect(
+      questionSheetDisplayTitle(
+        listSheet({
+          bookmarkTitle: "Genki I",
+        }),
+      ),
+    ).toBe("Genki L3");
   });
 
   it("builds 'resource — section(s)' when both are attached, ignoring the stored title", () => {
-    expect(questionSheetDisplayTitle(listSheet({
-      title: "my messy title",
-      bookmarkTitle: "Genki I",
-      sections: [{
-        id: "s1",
-        label: "L3 vocab",
-        type: "page",
-        startValue: null,
-        endValue: null,
-      }],
-    }))).toBe("Genki I — L3 vocab");
+    expect(
+      questionSheetDisplayTitle(
+        listSheet({
+          title: "my messy title",
+          bookmarkTitle: "Genki I",
+          sections: [
+            {
+              id: "s1",
+              label: "L3 vocab",
+              type: "page",
+              startValue: null,
+              endValue: null,
+            },
+          ],
+        }),
+      ),
+    ).toBe("Genki I — L3 vocab");
   });
 
   it("summarizes multiple sections as a 'first – last' range (stored order)", () => {
-    expect(questionSheetDisplayTitle(listSheet({
-      bookmarkTitle: "Genki I",
-      sections: [
-        {
-          id: "s1",
-          label: "L3",
-          type: "page",
-          startValue: null,
-          endValue: null,
-        },
-        {
-          id: "s2",
-          label: "L4",
-          type: "page",
-          startValue: null,
-          endValue: null,
-        },
-        {
-          id: "s3",
-          label: "L5",
-          type: "page",
-          startValue: null,
-          endValue: null,
-        },
-      ],
-    }))).toBe("Genki I — L3 – L5");
+    expect(
+      questionSheetDisplayTitle(
+        listSheet({
+          bookmarkTitle: "Genki I",
+          sections: [
+            {
+              id: "s1",
+              label: "L3",
+              type: "page",
+              startValue: null,
+              endValue: null,
+            },
+            {
+              id: "s2",
+              label: "L4",
+              type: "page",
+              startValue: null,
+              endValue: null,
+            },
+            {
+              id: "s3",
+              label: "L5",
+              type: "page",
+              startValue: null,
+              endValue: null,
+            },
+          ],
+        }),
+      ),
+    ).toBe("Genki I — L3 – L5");
   });
 });
 
 describe("answerSheetTitleWithoutResource", () => {
   it("strips a leading resource-title prefix and its separator", () => {
-    expect(answerSheetTitleWithoutResource("Genki I — L3 vocab — 8/1/2026", "Genki I"))
-      .toBe("L3 vocab — 8/1/2026");
+    expect(answerSheetTitleWithoutResource("Genki I — L3 vocab — 8/1/2026", "Genki I")).toBe(
+      "L3 vocab — 8/1/2026",
+    );
   });
 
   it("matches the prefix case-insensitively", () => {
@@ -357,7 +418,9 @@ describe("answerSheetTitleWithoutResource", () => {
   });
 
   it("returns the full title when it doesn't start with the resource", () => {
-    expect(answerSheetTitleWithoutResource("My custom attempt", "Genki I")).toBe("My custom attempt");
+    expect(answerSheetTitleWithoutResource("My custom attempt", "Genki I")).toBe(
+      "My custom attempt",
+    );
   });
 
   it("returns the full title when there's no resource, keeping the fallback for a null title", () => {
@@ -385,9 +448,14 @@ describe("answerSheetSectionDateLabel", () => {
       bookmarkTitle: "Genki I",
       sections: [section("s1", "L3 vocab")],
     });
-    expect(answerSheetSectionDateLabel(answer({
-      date: dated,
-    }), qs)).toBe(`L3 vocab — ${formatDueDate(dated)}`);
+    expect(
+      answerSheetSectionDateLabel(
+        answer({
+          date: dated,
+        }),
+        qs,
+      ),
+    ).toBe(`L3 vocab — ${formatDueDate(dated)}`);
   });
 
   it("joins multiple section names", () => {
@@ -395,9 +463,14 @@ describe("answerSheetSectionDateLabel", () => {
       bookmarkTitle: "Genki I",
       sections: [section("s1", "L3"), section("s2", "L4")],
     });
-    expect(answerSheetSectionDateLabel(answer({
-      date: dated,
-    }), qs)).toBe(`L3, L4 — ${formatDueDate(dated)}`);
+    expect(
+      answerSheetSectionDateLabel(
+        answer({
+          date: dated,
+        }),
+        qs,
+      ),
+    ).toBe(`L3, L4 — ${formatDueDate(dated)}`);
   });
 
   it("falls back to the resource-stripped title when the sheet has no sections", () => {
@@ -406,9 +479,14 @@ describe("answerSheetSectionDateLabel", () => {
       bookmarkTitle: "Genki I",
       sections: [],
     });
-    expect(answerSheetSectionDateLabel(answer({
-      date: dated,
-    }), qs)).toBe(`Chapter 3 — ${formatDueDate(dated)}`);
+    expect(
+      answerSheetSectionDateLabel(
+        answer({
+          date: dated,
+        }),
+        qs,
+      ),
+    ).toBe(`Chapter 3 — ${formatDueDate(dated)}`);
   });
 
   it("omits the date when the attempt isn't dated", () => {
@@ -416,16 +494,26 @@ describe("answerSheetSectionDateLabel", () => {
       bookmarkTitle: "Genki I",
       sections: [section("s1", "L3 vocab")],
     });
-    expect(answerSheetSectionDateLabel(answer({
-      date: null,
-    }), qs)).toBe("L3 vocab");
+    expect(
+      answerSheetSectionDateLabel(
+        answer({
+          date: null,
+        }),
+        qs,
+      ),
+    ).toBe("L3 vocab");
   });
 
   it("uses the attempt title when the parent exercise is missing", () => {
-    expect(answerSheetSectionDateLabel(answer({
-      title: "Some attempt",
-      date: null,
-    }), undefined)).toBe("Some attempt");
+    expect(
+      answerSheetSectionDateLabel(
+        answer({
+          title: "Some attempt",
+          date: null,
+        }),
+        undefined,
+      ),
+    ).toBe("Some attempt");
   });
 });
 
@@ -433,30 +521,35 @@ describe("generateAnswerSheetTitle", () => {
   const when = new Date("2026-07-15T12:00:00.000Z");
 
   it("uses the sheet title + date when every part is included", () => {
-    expect(generateAnswerSheetTitle(listSheet(), [], when))
-      .toBe(`Genki L3 — ${when.toLocaleDateString()}`);
+    expect(generateAnswerSheetTitle(listSheet(), [], when)).toBe(
+      `Genki L3 — ${when.toLocaleDateString()}`,
+    );
   });
 
   it("uses the resource + section as the base when the sheet has them", () => {
     const sheet = listSheet({
       title: "ignored",
       bookmarkTitle: "Genki I",
-      sections: [{
-        id: "s1",
-        label: "L3 vocab",
-        type: "page",
-        startValue: null,
-        endValue: null,
-      }],
+      sections: [
+        {
+          id: "s1",
+          label: "L3 vocab",
+          type: "page",
+          startValue: null,
+          endValue: null,
+        },
+      ],
     });
-    expect(generateAnswerSheetTitle(sheet, [], when))
-      .toBe(`Genki I — L3 vocab — ${when.toLocaleDateString()}`);
+    expect(generateAnswerSheetTitle(sheet, [], when)).toBe(
+      `Genki I — L3 vocab — ${when.toLocaleDateString()}`,
+    );
   });
 
   it("names the included parts when a strict subset is in play", () => {
     // Two parts (q1 has sub-parts, so parts survive), q2 hidden → only Part 1 included.
-    expect(generateAnswerSheetTitle(partedSheet(), ["q2"], when))
-      .toBe(`Genki L3 — Part 1 — ${when.toLocaleDateString()}`);
+    expect(generateAnswerSheetTitle(partedSheet(), ["q2"], when)).toBe(
+      `Genki L3 — Part 1 — ${when.toLocaleDateString()}`,
+    );
   });
 
   it("lists multiple included parts by their sheet position", () => {
@@ -465,10 +558,12 @@ describe("generateAnswerSheetTitle", () => {
         {
           id: "q1",
           prompt: "One",
-          parts: [{
-            id: "pa",
-            label: "(a)",
-          }],
+          parts: [
+            {
+              id: "pa",
+              label: "(a)",
+            },
+          ],
         },
         {
           id: "q2",
@@ -481,14 +576,16 @@ describe("generateAnswerSheetTitle", () => {
       ],
     });
     // q2 hidden → Parts 1 and 3 remain.
-    expect(generateAnswerSheetTitle(sheet, ["q2"], when))
-      .toBe(`Genki L3 — Parts 1, 3 — ${when.toLocaleDateString()}`);
+    expect(generateAnswerSheetTitle(sheet, ["q2"], when)).toBe(
+      `Genki L3 — Parts 1, 3 — ${when.toLocaleDateString()}`,
+    );
   });
 
   it("does not annotate parts for a flat sheet, even with a stale hidden id", () => {
     // A flat sheet collapses to one whole-sheet part, so there are no parts to name.
-    expect(generateAnswerSheetTitle(listSheet(), ["q2"], when))
-      .toBe(`Genki L3 — ${when.toLocaleDateString()}`);
+    expect(generateAnswerSheetTitle(listSheet(), ["q2"], when)).toBe(
+      `Genki L3 — ${when.toLocaleDateString()}`,
+    );
   });
 });
 
@@ -498,45 +595,80 @@ describe("answerSheetMeetsDueDate", () => {
   });
 
   it("counts the due date day itself (inclusive)", () => {
-    expect(answerSheetMeetsDueDate(listSheet(), answer({
-      date: "2026-07-31T00:00:00.000Z",
-    }))).toBe(true);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet(),
+        answer({
+          date: "2026-07-31T00:00:00.000Z",
+        }),
+      ),
+    ).toBe(true);
   });
 
   it("counts the creation day itself even though createdAt has a time component", () => {
-    expect(answerSheetMeetsDueDate(listSheet(), answer({
-      date: "2026-07-01T00:00:00.000Z",
-    }))).toBe(true);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet(),
+        answer({
+          date: "2026-07-01T00:00:00.000Z",
+        }),
+      ),
+    ).toBe(true);
   });
 
   it("is not met when dated after the due date", () => {
-    expect(answerSheetMeetsDueDate(listSheet(), answer({
-      date: "2026-08-01T00:00:00.000Z",
-    }))).toBe(false);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet(),
+        answer({
+          date: "2026-08-01T00:00:00.000Z",
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("is not met when dated before the sheet was created", () => {
-    expect(answerSheetMeetsDueDate(listSheet(), answer({
-      date: "2026-06-30T00:00:00.000Z",
-    }))).toBe(false);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet(),
+        answer({
+          date: "2026-06-30T00:00:00.000Z",
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("is not met when incomplete, even if dated in the window", () => {
-    expect(answerSheetMeetsDueDate(listSheet(), answer({
-      entries: [entry("q1", "答え1")],
-    }))).toBe(false);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet(),
+        answer({
+          entries: [entry("q1", "答え1")],
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("is not met when the attempt has no date", () => {
-    expect(answerSheetMeetsDueDate(listSheet(), answer({
-      date: null,
-    }))).toBe(false);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet(),
+        answer({
+          date: null,
+        }),
+      ),
+    ).toBe(false);
   });
 
   it("is not met when the sheet has no due date", () => {
-    expect(answerSheetMeetsDueDate(listSheet({
-      dueDate: null,
-    }), answer())).toBe(false);
+    expect(
+      answerSheetMeetsDueDate(
+        listSheet({
+          dueDate: null,
+        }),
+        answer(),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -580,15 +712,23 @@ describe("questionSheetProgress", () => {
   });
 
   it("is not-started when the only attempt has no answers", () => {
-    expect(questionSheetProgress(listSheet(), [answer({
-      entries: [],
-    })])).toBe("not-started");
+    expect(
+      questionSheetProgress(listSheet(), [
+        answer({
+          entries: [],
+        }),
+      ]),
+    ).toBe("not-started");
   });
 
   it("is in-progress when an attempt has some but not all answers", () => {
-    expect(questionSheetProgress(listSheet(), [answer({
-      entries: [entry("q1", "答え1")],
-    })])).toBe("in-progress");
+    expect(
+      questionSheetProgress(listSheet(), [
+        answer({
+          entries: [entry("q1", "答え1")],
+        }),
+      ]),
+    ).toBe("in-progress");
   });
 
   it("is finished when an attempt fills every slot", () => {
@@ -596,23 +736,29 @@ describe("questionSheetProgress", () => {
   });
 
   it("prefers finished when any attempt is complete", () => {
-    expect(questionSheetProgress(listSheet(), [
-      answer({
-        id: "partial",
-        entries: [entry("q1", "答え1")],
-      }),
-      answer({
-        id: "done",
-      }),
-    ])).toBe("finished");
+    expect(
+      questionSheetProgress(listSheet(), [
+        answer({
+          id: "partial",
+          entries: [entry("q1", "答え1")],
+        }),
+        answer({
+          id: "done",
+        }),
+      ]),
+    ).toBe("finished");
   });
 
   it("ignores attempts belonging to other exercises", () => {
-    expect(questionSheetProgress(listSheet(), [answer({
-      id: "elsewhere",
-      questionSheetId: "other-qs",
-      entries: [entry("q1", "答え1"), entry("q2", "答え2")],
-    })])).toBe("not-started");
+    expect(
+      questionSheetProgress(listSheet(), [
+        answer({
+          id: "elsewhere",
+          questionSheetId: "other-qs",
+          entries: [entry("q1", "答え1"), entry("q2", "答え2")],
+        }),
+      ]),
+    ).toBe("not-started");
   });
 });
 
@@ -666,7 +812,11 @@ describe("resourceFilterOptions", () => {
 });
 
 describe("groupAnswerSheetsByResource", () => {
-  const parentSheet = (id: string, bookmarkId: string | null, overrides: Partial<QuestionSheet> = {}) =>
+  const parentSheet = (
+    id: string,
+    bookmarkId: string | null,
+    overrides: Partial<QuestionSheet> = {},
+  ) =>
     listSheet({
       id,
       bookmarkId,
@@ -709,10 +859,12 @@ describe("groupAnswerSheetsByResource", () => {
 
   it("treats an attempt whose parent is missing as no-resource", () => {
     const groups = groupAnswerSheetsByResource(
-      [answer({
-        id: "orphan",
-        questionSheetId: "gone",
-      })],
+      [
+        answer({
+          id: "orphan",
+          questionSheetId: "gone",
+        }),
+      ],
       new Map(),
       new Map(),
     );
@@ -721,25 +873,45 @@ describe("groupAnswerSheetsByResource", () => {
   });
 
   it("orders attempts within a book by their parent's TOC position, keeping same-parent order", () => {
-    const section = (id: string) => [{
-      id,
-      label: id,
-      type: "name" as const,
-      startValue: null,
-      endValue: null,
-    }];
+    const section = (id: string) => [
+      {
+        id,
+        label: id,
+        type: "name" as const,
+        startValue: null,
+        endValue: null,
+      },
+    ];
     const parents = new Map([
-      ["q-s1", parentSheet("q-s1", "book-a", {
-        sections: section("s1"),
-      })],
-      ["q-s2", parentSheet("q-s2", "book-a", {
-        sections: section("s2"),
-      })],
-      ["q-s3", parentSheet("q-s3", "book-a", {
-        sections: section("s3"),
-      })],
+      [
+        "q-s1",
+        parentSheet("q-s1", "book-a", {
+          sections: section("s1"),
+        }),
+      ],
+      [
+        "q-s2",
+        parentSheet("q-s2", "book-a", {
+          sections: section("s2"),
+        }),
+      ],
+      [
+        "q-s3",
+        parentSheet("q-s3", "book-a", {
+          sections: section("s3"),
+        }),
+      ],
     ]);
-    const toc = new Map([["book-a", new Map([["s1", 0], ["s2", 1], ["s3", 2]])]]);
+    const toc = new Map([
+      [
+        "book-a",
+        new Map([
+          ["s1", 0],
+          ["s2", 1],
+          ["s3", 2],
+        ]),
+      ],
+    ]);
     const groups = groupAnswerSheetsByResource(
       [
         answer({
@@ -769,19 +941,34 @@ describe("groupAnswerSheetsByResource", () => {
 
 describe("matchesResource", () => {
   it("passes everything for the 'all' sentinel", () => {
-    expect(matchesResource(listSheet({
-      bookmarkId: "b1",
-    }), "all")).toBe(true);
+    expect(
+      matchesResource(
+        listSheet({
+          bookmarkId: "b1",
+        }),
+        "all",
+      ),
+    ).toBe(true);
     expect(matchesResource(undefined, "all")).toBe(true);
   });
 
   it("matches on bookmarkId", () => {
-    expect(matchesResource(listSheet({
-      bookmarkId: "b1",
-    }), "b1")).toBe(true);
-    expect(matchesResource(listSheet({
-      bookmarkId: "b2",
-    }), "b1")).toBe(false);
+    expect(
+      matchesResource(
+        listSheet({
+          bookmarkId: "b1",
+        }),
+        "b1",
+      ),
+    ).toBe(true);
+    expect(
+      matchesResource(
+        listSheet({
+          bookmarkId: "b2",
+        }),
+        "b1",
+      ),
+    ).toBe(false);
   });
 
   it("does not match an undefined parent when a resource is selected", () => {
@@ -796,12 +983,22 @@ describe("matchesLearningArea", () => {
   });
 
   it("matches when the sheet includes the area", () => {
-    expect(matchesLearningArea(listSheet({
-      learningAreas: ["Grammar", "Vocabulary"],
-    }), "Grammar")).toBe(true);
-    expect(matchesLearningArea(listSheet({
-      learningAreas: ["Grammar"],
-    }), "Reading")).toBe(false);
+    expect(
+      matchesLearningArea(
+        listSheet({
+          learningAreas: ["Grammar", "Vocabulary"],
+        }),
+        "Grammar",
+      ),
+    ).toBe(true);
+    expect(
+      matchesLearningArea(
+        listSheet({
+          learningAreas: ["Grammar"],
+        }),
+        "Reading",
+      ),
+    ).toBe(false);
   });
 
   it("does not match an undefined parent when an area is selected", () => {
@@ -813,39 +1010,51 @@ describe("entry state helpers", () => {
   it("isEntryTouched is false for a blank entry and true for any filled field", () => {
     expect(isEntryTouched(entry("s1", ""))).toBe(false);
     expect(isEntryTouched(entry("s1", "答え"))).toBe(true);
-    expect(isEntryTouched({
-      ...entry("s1", ""),
-      correct: true,
-    })).toBe(true);
-    expect(isEntryTouched({
-      ...entry("s1", ""),
-      reasoning: "particle mix-up",
-    })).toBe(true);
-    expect(isEntryTouched({
-      ...entry("s1", ""),
-      correction: "   ",
-    })).toBe(false);
+    expect(
+      isEntryTouched({
+        ...entry("s1", ""),
+        correct: true,
+      }),
+    ).toBe(true);
+    expect(
+      isEntryTouched({
+        ...entry("s1", ""),
+        reasoning: "particle mix-up",
+      }),
+    ).toBe(true);
+    expect(
+      isEntryTouched({
+        ...entry("s1", ""),
+        correction: "   ",
+      }),
+    ).toBe(false);
   });
 
   it("hasCorrectionDetail requires a correction-side field, not just an answer", () => {
     expect(hasCorrectionDetail(entry("s1", "答え"))).toBe(false);
-    expect(hasCorrectionDetail({
-      ...entry("s1", "答え"),
-      intendedMeaning: "what I meant",
-    })).toBe(true);
+    expect(
+      hasCorrectionDetail({
+        ...entry("s1", "答え"),
+        intendedMeaning: "what I meant",
+      }),
+    ).toBe(true);
   });
 
   it("isEntryAnswered accepts an answer, a verdict, or a correction", () => {
     expect(isEntryAnswered(entry("s1", ""))).toBe(false);
     expect(isEntryAnswered(entry("s1", "答え"))).toBe(true);
-    expect(isEntryAnswered({
-      ...entry("s1", ""),
-      correct: false,
-    })).toBe(true);
-    expect(isEntryAnswered({
-      ...entry("s1", ""),
-      correction: "直した",
-    })).toBe(true);
+    expect(
+      isEntryAnswered({
+        ...entry("s1", ""),
+        correct: false,
+      }),
+    ).toBe(true);
+    expect(
+      isEntryAnswered({
+        ...entry("s1", ""),
+        correction: "直した",
+      }),
+    ).toBe(true);
   });
 });
 
@@ -867,53 +1076,69 @@ describe("questionSheetSlots", () => {
   });
 
   it("falls back to a positional label for a blank prompt", () => {
-    const slots = questionSheetSlots(listSheet({
-      questions: [{
+    const slots = questionSheetSlots(
+      listSheet({
+        questions: [
+          {
+            id: "q1",
+            prompt: "  ",
+          },
+        ],
+      }),
+    );
+    expect(slots).toEqual([
+      {
         id: "q1",
-        prompt: "  ",
-      }],
-    }));
-    expect(slots).toEqual([{
-      id: "q1",
-      label: "Question 1",
-      choices: null,
-    }]);
+        label: "Question 1",
+        choices: null,
+      },
+    ]);
   });
 
   it("carries a boolean question's True/False options onto its slot", () => {
-    const slots = questionSheetSlots(listSheet({
-      questions: [{
+    const slots = questionSheetSlots(
+      listSheet({
+        questions: [
+          {
+            id: "q1",
+            prompt: "It is raining.",
+            answerType: "boolean",
+          },
+        ],
+      }),
+    );
+    expect(slots).toEqual([
+      {
         id: "q1",
-        prompt: "It is raining.",
-        answerType: "boolean",
-      }],
-    }));
-    expect(slots).toEqual([{
-      id: "q1",
-      label: "It is raining.",
-      choices: ["True", "False"],
-    }]);
+        label: "It is raining.",
+        choices: ["True", "False"],
+      },
+    ]);
   });
 
   it("carries a choice question's options onto every leaf slot, dropping blanks", () => {
-    const slots = questionSheetSlots(listSheet({
-      questions: [{
-        id: "q1",
-        prompt: "Pick the particle",
-        answerType: "choice",
-        choices: ["は", "  ", "が", "を"],
-        parts: [
+    const slots = questionSheetSlots(
+      listSheet({
+        questions: [
           {
-            id: "p1",
-            label: "(a)",
-          },
-          {
-            id: "p2",
-            label: "(b)",
+            id: "q1",
+            prompt: "Pick the particle",
+            answerType: "choice",
+            choices: ["は", "  ", "が", "を"],
+            parts: [
+              {
+                id: "p1",
+                label: "(a)",
+              },
+              {
+                id: "p2",
+                label: "(b)",
+              },
+            ],
           },
         ],
-      }],
-    }));
+      }),
+    );
     expect(slots).toEqual([
       {
         id: "p1",
@@ -929,51 +1154,61 @@ describe("questionSheetSlots", () => {
   });
 
   it("treats a choice question with no non-blank options as free text", () => {
-    const slots = questionSheetSlots(listSheet({
-      questions: [{
-        id: "q1",
-        prompt: "Anything",
-        answerType: "choice",
-        choices: ["  ", ""],
-      }],
-    }));
+    const slots = questionSheetSlots(
+      listSheet({
+        questions: [
+          {
+            id: "q1",
+            prompt: "Anything",
+            answerType: "choice",
+            choices: ["  ", ""],
+          },
+        ],
+      }),
+    );
     expect(slots[0].choices).toBeNull();
   });
 
   it("offsets positional labels by firstQuestionNumber", () => {
-    const slots = questionSheetSlots(listSheet({
-      firstQuestionNumber: 8,
-      questions: [
-        {
-          id: "q1",
-          prompt: "  ",
-        },
-        {
-          id: "q2",
-          prompt: "",
-        },
-      ],
-    }));
+    const slots = questionSheetSlots(
+      listSheet({
+        firstQuestionNumber: 8,
+        questions: [
+          {
+            id: "q1",
+            prompt: "  ",
+          },
+          {
+            id: "q2",
+            prompt: "",
+          },
+        ],
+      }),
+    );
     expect(slots.map(s => s.label)).toEqual(["Question 8", "Question 9"]);
   });
 
   it("makes one slot per flat part, labelled with the prompt and part label", () => {
-    const slots = questionSheetSlots(listSheet({
-      questions: [{
-        id: "q1",
-        prompt: "Conjugate",
-        parts: [
+    const slots = questionSheetSlots(
+      listSheet({
+        questions: [
           {
-            id: "p1",
-            label: "(a)",
-          },
-          {
-            id: "p2",
-            label: "(b)",
+            id: "q1",
+            prompt: "Conjugate",
+            parts: [
+              {
+                id: "p1",
+                label: "(a)",
+              },
+              {
+                id: "p2",
+                label: "(b)",
+              },
+            ],
           },
         ],
-      }],
-    }));
+      }),
+    );
     expect(slots).toEqual([
       {
         id: "p1",
@@ -989,32 +1224,36 @@ describe("questionSheetSlots", () => {
   });
 
   it("recurses to leaves: a part with sub-parts is a heading, only its leaves are slots", () => {
-    const slots = questionSheetSlots(listSheet({
-      questions: [{
-        id: "q1",
-        prompt: "Q",
-        parts: [
+    const slots = questionSheetSlots(
+      listSheet({
+        questions: [
           {
-            id: "p1",
-            label: "(a)",
+            id: "q1",
+            prompt: "Q",
             parts: [
               {
-                id: "p1i",
-                label: "(i)",
+                id: "p1",
+                label: "(a)",
+                parts: [
+                  {
+                    id: "p1i",
+                    label: "(i)",
+                  },
+                  {
+                    id: "p1ii",
+                    label: "(ii)",
+                  },
+                ],
               },
               {
-                id: "p1ii",
-                label: "(ii)",
+                id: "p2",
+                label: "(b)",
               },
             ],
           },
-          {
-            id: "p2",
-            label: "(b)",
-          },
         ],
-      }],
-    }));
+      }),
+    );
     expect(slots).toEqual([
       {
         id: "p1i",
@@ -1037,30 +1276,36 @@ describe("questionSheetSlots", () => {
 
 describe("questionLeafSlots", () => {
   it("returns a single unlabelled slot for a question with no parts", () => {
-    expect(questionLeafSlots({
-      id: "q1",
-      prompt: "One",
-    })).toEqual([{
-      id: "q1",
-      label: "",
-    }]);
+    expect(
+      questionLeafSlots({
+        id: "q1",
+        prompt: "One",
+      }),
+    ).toEqual([
+      {
+        id: "q1",
+        label: "",
+      },
+    ]);
   });
 
   it("labels flat parts by their own label, without the prompt", () => {
-    expect(questionLeafSlots({
-      id: "q1",
-      prompt: "Conjugate",
-      parts: [
-        {
-          id: "p1",
-          label: "(a)",
-        },
-        {
-          id: "p2",
-          label: "(b)",
-        },
-      ],
-    })).toEqual([
+    expect(
+      questionLeafSlots({
+        id: "q1",
+        prompt: "Conjugate",
+        parts: [
+          {
+            id: "p1",
+            label: "(a)",
+          },
+          {
+            id: "p2",
+            label: "(b)",
+          },
+        ],
+      }),
+    ).toEqual([
       {
         id: "p1",
         label: "(a)",
@@ -1073,34 +1318,38 @@ describe("questionLeafSlots", () => {
   });
 
   it("recurses through sub-sub parts, chaining part labels and skipping headings", () => {
-    expect(questionLeafSlots({
-      id: "q2",
-      prompt: "II",
-      parts: [
-        {
-          id: "h1",
-          label: "(1)",
-          parts: [
-            {
-              id: "l1i",
-              label: "(i)",
-            },
-            {
-              id: "l1ii",
-              label: "(ii)",
-            },
-          ],
-        },
-        {
-          id: "h2",
-          label: "(2)",
-          parts: [{
-            id: "l2i",
-            label: "(i)",
-          }],
-        },
-      ],
-    })).toEqual([
+    expect(
+      questionLeafSlots({
+        id: "q2",
+        prompt: "II",
+        parts: [
+          {
+            id: "h1",
+            label: "(1)",
+            parts: [
+              {
+                id: "l1i",
+                label: "(i)",
+              },
+              {
+                id: "l1ii",
+                label: "(ii)",
+              },
+            ],
+          },
+          {
+            id: "h2",
+            label: "(2)",
+            parts: [
+              {
+                id: "l2i",
+                label: "(i)",
+              },
+            ],
+          },
+        ],
+      }),
+    ).toEqual([
       {
         id: "l1i",
         label: "(1) — (i)",

@@ -1,13 +1,14 @@
+import type { KanjiSourceItem } from "@/services/kanji/extract";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexKanji } from '@/services/kanji/extract';
-import type { KanjiSourceItem } from '@/services/kanji/extract';
+
+import { indexKanji } from "@/services/kanji/extract";
 
 // `indexKanji` is the pure core of the kanji feature — the counting rules are the part worth
 // testing, and they need no database.
 
-function item(overrides: Partial<KanjiSourceItem> & { id: string;
-  text: string; }): KanjiSourceItem {
+function item(overrides: Partial<KanjiSourceItem> & { id: string; text: string }): KanjiSourceItem {
   return {
     kind: "sentence",
     reading: null,
@@ -41,10 +42,12 @@ test("occurrences count repeats but itemCount counts items", () => {
 });
 
 test("a character repeated inside one item still counts that item once", () => {
-  const index = indexKanji([item({
-    id: "a",
-    text: "人人人",
-  })]);
+  const index = indexKanji([
+    item({
+      id: "a",
+      text: "人人人",
+    }),
+  ]);
   const person = index.get("人");
   assert.ok(person);
   assert.equal(person.occurrences, 3);
@@ -120,30 +123,39 @@ test("items come back newest first, each carrying its own occurrence count", () 
 
   const hi = index.get("日");
   assert.ok(hi);
-  assert.deepEqual(hi.items.map(i => i.id), ["new", "old"]);
+  assert.deepEqual(
+    hi.items.map(i => i.id),
+    ["new", "old"],
+  );
   assert.equal(hi.items[0].count, 2);
   assert.equal(hi.items[1].count, 1);
 });
 
 test("kana-only text contributes nothing to the index", () => {
-  const index = indexKanji([item({
-    id: "a",
-    text: "ひらがなだけです",
-  })]);
+  const index = indexKanji([
+    item({
+      id: "a",
+      text: "ひらがなだけです",
+    }),
+  ]);
   assert.equal(index.size, 0);
 });
 
 test("gloss and reading are carried through to the occurrence", () => {
-  const reading = [{
-    t: "本",
-    r: "ほん",
-  }];
-  const index = indexKanji([item({
-    id: "a",
-    text: "本",
-    gloss: "book",
-    reading,
-  })]);
+  const reading = [
+    {
+      t: "本",
+      r: "ほん",
+    },
+  ];
+  const index = indexKanji([
+    item({
+      id: "a",
+      text: "本",
+      gloss: "book",
+      reading,
+    }),
+  ]);
 
   const book = index.get("本");
   assert.ok(book);

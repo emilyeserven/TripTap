@@ -40,10 +40,7 @@ function byId<T extends SourceLike>(sources: readonly T[]): Map<string, T> {
  * Returns an empty array for a root, an unknown id, or a source whose parent no longer exists
  * (deleting a parent clears the link rather than cascading, so orphans are expected).
  */
-export function sourceAncestors<T extends SourceLike>(
-  sources: readonly T[],
-  id: string,
-): T[] {
+export function sourceAncestors<T extends SourceLike>(sources: readonly T[], id: string): T[] {
   const index = byId(sources);
   const seen = new Set<string>([id]);
   const chain: T[] = [];
@@ -68,9 +65,7 @@ export function sourceAncestors<T extends SourceLike>(
 export function sourcePathLabel<T extends SourceLike>(
   sources: readonly T[],
   id: string,
-  {
-    includeSelf = true,
-  }: { includeSelf?: boolean } = {},
+  { includeSelf = true }: { includeSelf?: boolean } = {},
 ): string {
   const self = sources.find(s => s.id === id);
   if (!self) return "";
@@ -86,7 +81,7 @@ export function sourceChildren<T extends SourceLike>(
 ): T[] {
   const index = byId(sources);
   return sources
-    .filter((s) => {
+    .filter(s => {
       // A source pointing at a parent that no longer exists is an orphan, and reads as a root.
       const resolved = s.parentId && index.has(s.parentId) ? s.parentId : null;
       return resolved === parentId;
@@ -100,10 +95,7 @@ export function sourceChildren<T extends SourceLike>(
  * Used for the roll-ups a parent tier needs — "how many captures are under this magazine?" — and
  * for the re-parenting guard below.
  */
-export function sourceDescendants<T extends SourceLike>(
-  sources: readonly T[],
-  id: string,
-): T[] {
+export function sourceDescendants<T extends SourceLike>(sources: readonly T[], id: string): T[] {
   const found: T[] = [];
   const seen = new Set<string>([id]);
   const queue = [id];

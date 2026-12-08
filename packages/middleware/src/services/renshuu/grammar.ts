@@ -7,8 +7,10 @@
  * rather than a wrong "no results".
  */
 
-import { readRenshuuGrammarSearch } from '@sentence-bank/types';
-import type { RenshuuGrammarEntry } from '@sentence-bank/types';
+import type { RenshuuGrammarEntry } from "@sentence-bank/types";
+
+import { readRenshuuGrammarSearch } from "@sentence-bank/types";
+
 import { fetchJsonWithTimeout } from "@/services/http";
 import { RenshuuUnavailableError } from "@/services/renshuu/errors";
 import { requireRenshuuApiKey } from "@/services/renshuu/words";
@@ -17,7 +19,10 @@ const DEFAULT_BASE_URL = "https://api.renshuu.org";
 const REQUEST_TIMEOUT_MS = 10_000;
 
 /** Search Renshuu's grammar entries; at most `limit` (default 10). */
-export async function searchRenshuuGrammar(query: string, limit = 10): Promise<RenshuuGrammarEntry[]> {
+export async function searchRenshuuGrammar(
+  query: string,
+  limit = 10,
+): Promise<RenshuuGrammarEntry[]> {
   const apiKey = await requireRenshuuApiKey();
   const base = process.env.RENSHUU_API_URL?.trim() || DEFAULT_BASE_URL;
   const params = new URLSearchParams({
@@ -35,6 +40,9 @@ export async function searchRenshuuGrammar(query: string, limit = 10): Promise<R
     REQUEST_TIMEOUT_MS,
   );
   const entries = readRenshuuGrammarSearch(body);
-  if (!entries) throw new RenshuuUnavailableError("Renshuu answered the grammar search in a shape TripTap can't read");
+  if (!entries)
+    throw new RenshuuUnavailableError(
+      "Renshuu answered the grammar search in a shape TripTap can't read",
+    );
   return entries.slice(0, limit);
 }

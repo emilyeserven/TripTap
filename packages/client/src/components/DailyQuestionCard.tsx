@@ -38,46 +38,41 @@ export function DailyQuestionCard({
   // answer (and a just-created attempt) right away, instead of waiting for the list to refetch — which
   // would otherwise re-serve the same question or start a second answer sheet for the same homework.
   const [savedSheets, setSavedSheets] = useState<Map<string, AnswerSheet>>(() => new Map());
-  const [lastSaved, setLastSaved] = useState<{ answerSheetId: string;
-    label: string; } | null>(null);
+  const [lastSaved, setLastSaved] = useState<{ answerSheetId: string; label: string } | null>(null);
 
   const queue = useMemo(() => {
-    const merged = [
-      ...answerSheets.filter(as => !savedSheets.has(as.id)),
-      ...savedSheets.values(),
-    ];
+    const merged = [...answerSheets.filter(as => !savedSheets.has(as.id)), ...savedSheets.values()];
     return dailyQuestionQueue(questionSheets, merged);
   }, [questionSheets, answerSheets, savedSheets]);
-  const current: DailyQuestion | undefined = queue.length > 0 ? queue[skip % queue.length] : undefined;
+  const current: DailyQuestion | undefined =
+    queue.length > 0 ? queue[skip % queue.length] : undefined;
   const sheetCount = new Set(queue.map(q => q.sheet.id)).size;
   const pending = create.isPending || update.isPending;
 
   async function save() {
     if (!current || !answer.trim()) return;
     const value = answer.trim();
-    const {
-      sheet, answerSheet, slotId,
-    } = current;
+    const { sheet, answerSheet, slotId } = current;
     const entries = entriesWithAnswer(sheet, answerSheet?.entries ?? [], slotId, value);
     const saved = answerSheet
       ? await update.mutateAsync({
-        id: answerSheet.id,
-        input: {
-          entries,
-          // Date an undated attempt today, so it can count toward the sheet's due date.
-          ...(answerSheet.date
-            ? {}
-            : {
-              date: todayCalendarDayIso(),
-            }),
-        },
-      })
+          id: answerSheet.id,
+          input: {
+            entries,
+            // Date an undated attempt today, so it can count toward the sheet's due date.
+            ...(answerSheet.date
+              ? {}
+              : {
+                  date: todayCalendarDayIso(),
+                }),
+          },
+        })
       : await create.mutateAsync({
-        questionSheetId: sheet.id,
-        title: generateAnswerSheetTitle(sheet),
-        date: todayCalendarDayIso(),
-        entries,
-      });
+          questionSheetId: sheet.id,
+          title: generateAnswerSheetTitle(sheet),
+          date: todayCalendarDayIso(),
+          entries,
+        });
     setSavedSheets(prev => new Map(prev).set(saved.id, saved));
     setAnsweredCount(n => n + 1);
     setLastSaved({
@@ -101,178 +96,141 @@ export function DailyQuestionCard({
             Question of the day
           </span>
           {queue.length > 0 && (
-            <span
-              className="text-sm font-normal text-muted-foreground tabular-nums"
-            >
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">
               {queue.length} left · {sheetCount} {sheetCount === 1 ? "sheet" : "sheets"}
             </span>
           )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {lastSaved
-          ? (
-            <p
-              className="
-                flex flex-wrap items-center gap-1.5 text-sm
-                text-muted-foreground
-              "
-            >
-              <CheckCircle2 className="size-4 text-green-600" />
-              Saved
-              {answeredCount > 1 ? ` (${answeredCount} today)` : ""}
-              {" "}
-              to
-              {" "}
-              <Link
-                to="/attempts/$id"
-                params={{
-                  id: lastSaved.answerSheetId,
-                }}
-                className="
-                  text-primary
-                  hover:underline
-                "
-              >
-                {lastSaved.label}
-              </Link>
-              .
-              {current ? " Here’s the next one if you have a minute." : null}
-            </p>
-          )
-          : null}
-
-        {!current
-          ? (
-            <p className="text-sm text-muted-foreground">
-              {answeredCount > 0
-                ? "That’s every question you have written down — nice work."
-                : (
-                  <>
-                    No questions to serve yet. Add the question text to a sheet’s parts (or use
-                    {" "}
-                    <span className="font-medium">Fill from photos</span>
-                    {" "}
-                    on a
-                    {" "}
-                    <Link
-                      to="/exercises"
-                      className="
-                        text-primary
-                        hover:underline
-                      "
-                    >
-                      exercise
-                    </Link>
-                    ), then switch on
-                    {" "}
-                    <span className="font-medium">OK for Question of the day</span>
-                    {" "}
-                    and they’ll show up here one at a time.
-                  </>
-                )}
-            </p>
-          )
-          : (
-            <form
-              className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void save();
+        {lastSaved ? (
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            <CheckCircle2 className="size-4 text-green-600" />
+            Saved
+            {answeredCount > 1 ? ` (${answeredCount} today)` : ""} to{" "}
+            <Link
+              to="/attempts/$id"
+              params={{
+                id: lastSaved.answerSheetId,
               }}
+              className="text-primary hover:underline"
             >
-              <div
-                className="
-                  flex flex-wrap items-center gap-2 text-xs
-                  text-muted-foreground
-                "
-              >
+              {lastSaved.label}
+            </Link>
+            .{current ? " Here’s the next one if you have a minute." : null}
+          </p>
+        ) : null}
+
+        {!current ? (
+          <p className="text-sm text-muted-foreground">
+            {answeredCount > 0 ? (
+              "That’s every question you have written down — nice work."
+            ) : (
+              <>
+                No questions to serve yet. Add the question text to a sheet’s parts (or use{" "}
+                <span className="font-medium">Fill from photos</span> on a{" "}
                 <Link
-                  to="/exercises/$id"
-                  params={{
-                    id: current.sheet.id,
-                  }}
-                  className="hover:text-foreground"
+                  to="/exercises"
+                  className="text-primary hover:underline"
                 >
-                  {questionSheetDisplayTitle(current.sheet)}
+                  exercise
                 </Link>
-                {current.sheet.page ? <Badge variant="outline">Page {current.sheet.page}</Badge> : null}
-                {current.sheet.dueDate
-                  ? (
-                    <Badge
-                      variant={isOverdue(current.sheet.dueDate, new Date()) ? "destructive" : "outline"}
-                    >
-                      Due {formatDueDate(current.sheet.dueDate)}
-                    </Badge>
-                  )
-                  : null}
-              </div>
-
-              {current.context.length > 0
-                ? (
-                  <div className="space-y-1 rounded-md bg-muted/50 p-3 text-sm">
-                    {current.context.map((step, i) => (
-                      <p
-                        key={i}
-                        className="whitespace-pre-wrap"
-                        style={{
-                          paddingLeft: `${i * 0.75}rem`,
-                        }}
-                      >
-                        <span className="font-medium text-muted-foreground">{step.label}</span>
-                        {step.text ? <> {step.text}</> : null}
-                      </p>
-                    ))}
-                  </div>
-                )
-                : null}
-
-              <p className="text-lg whitespace-pre-wrap">
-                <span className="mr-2 text-sm font-medium text-muted-foreground">{current.label}</span>
-                {current.text}
-              </p>
-
-              {current.choices && current.choices.length > 0
-                ? (
-                  <AnswerChoiceGroup
-                    value={answer}
-                    choices={current.choices}
-                    onSelect={setAnswer}
-                    ariaLabel="Your answer"
-                  />
-                )
-                : (
-                  <Textarea
-                    value={answer}
-                    onChange={e => setAnswer(e.target.value)}
-                    placeholder="Your answer"
-                    rows={2}
-                    aria-label="Your answer"
-                  />
-                )}
-
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="submit"
-                  disabled={!answer.trim() || pending}
+                ), then switch on <span className="font-medium">OK for Question of the day</span>{" "}
+                and they’ll show up here one at a time.
+              </>
+            )}
+          </p>
+        ) : (
+          <form
+            className="space-y-3"
+            onSubmit={e => {
+              e.preventDefault();
+              void save();
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Link
+                to="/exercises/$id"
+                params={{
+                  id: current.sheet.id,
+                }}
+                className="hover:text-foreground"
+              >
+                {questionSheetDisplayTitle(current.sheet)}
+              </Link>
+              {current.sheet.page ? (
+                <Badge variant="outline">Page {current.sheet.page}</Badge>
+              ) : null}
+              {current.sheet.dueDate ? (
+                <Badge
+                  variant={isOverdue(current.sheet.dueDate, new Date()) ? "destructive" : "outline"}
                 >
-                  {pending ? "Saving…" : "Save answer"}
-                </Button>
-                {queue.length > 1
-                  ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={skipQuestion}
-                    >
-                      <SkipForward className="size-4" />
-                      Skip for now
-                    </Button>
-                  )
-                  : null}
+                  Due {formatDueDate(current.sheet.dueDate)}
+                </Badge>
+              ) : null}
+            </div>
+
+            {current.context.length > 0 ? (
+              <div className="space-y-1 rounded-md bg-muted/50 p-3 text-sm">
+                {current.context.map((step, i) => (
+                  <p
+                    key={i}
+                    className="whitespace-pre-wrap"
+                    style={{
+                      paddingLeft: `${i * 0.75}rem`,
+                    }}
+                  >
+                    <span className="font-medium text-muted-foreground">{step.label}</span>
+                    {step.text ? <> {step.text}</> : null}
+                  </p>
+                ))}
               </div>
-            </form>
-          )}
+            ) : null}
+
+            <p className="text-lg whitespace-pre-wrap">
+              <span className="mr-2 text-sm font-medium text-muted-foreground">
+                {current.label}
+              </span>
+              {current.text}
+            </p>
+
+            {current.choices && current.choices.length > 0 ? (
+              <AnswerChoiceGroup
+                value={answer}
+                choices={current.choices}
+                onSelect={setAnswer}
+                ariaLabel="Your answer"
+              />
+            ) : (
+              <Textarea
+                value={answer}
+                onChange={e => setAnswer(e.target.value)}
+                placeholder="Your answer"
+                rows={2}
+                aria-label="Your answer"
+              />
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="submit"
+                disabled={!answer.trim() || pending}
+              >
+                {pending ? "Saving…" : "Save answer"}
+              </Button>
+              {queue.length > 1 ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={skipQuestion}
+                >
+                  <SkipForward className="size-4" />
+                  Skip for now
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        )}
       </CardContent>
     </Card>
   );

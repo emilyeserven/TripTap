@@ -7,17 +7,10 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  useCreateTheme,
-  useThemes,
-  useDeleteTheme,
-  useUpdateTheme,
-} from "@/hooks/useThemes";
+import { useCreateTheme, useThemes, useDeleteTheme, useUpdateTheme } from "@/hooks/useThemes";
 
 /** One theme: rename in place or delete. Keyed on `updatedAt` upstream so it remounts after a save. */
-function ThemeRow({
-  theme,
-}: { theme: Theme }) {
+function ThemeRow({ theme }: { theme: Theme }) {
   const update = useUpdateTheme();
   const remove = useDeleteTheme();
   const [name, setName] = useState(theme.name);
@@ -36,12 +29,14 @@ function ThemeRow({
         variant="outline"
         size="sm"
         disabled={!dirty || pending}
-        onClick={() => update.mutate({
-          id: theme.id,
-          input: {
-            name: name.trim(),
-          },
-        })}
+        onClick={() =>
+          update.mutate({
+            id: theme.id,
+            input: {
+              name: name.trim(),
+            },
+          })
+        }
       >
         Save
       </Button>
@@ -51,7 +46,11 @@ function ThemeRow({
         className="text-destructive"
         disabled={pending}
         onClick={() => {
-          if (globalThis.confirm(`Delete the theme “${theme.name}”? Tagged sentences keep working. They just lose this tag.`)) {
+          if (
+            globalThis.confirm(
+              `Delete the theme “${theme.name}”? Tagged sentences keep working. They just lose this tag.`,
+            )
+          ) {
             remove.mutate(theme.id);
           }
         }}
@@ -68,9 +67,7 @@ function ThemeRow({
  * stored ids simply stop resolving.
  */
 export function ThemesManager() {
-  const {
-    data: themes, isLoading, error,
-  } = useThemes();
+  const { data: themes, isLoading, error } = useThemes();
   const create = useCreateTheme();
   const [newName, setNewName] = useState("");
 
@@ -79,19 +76,23 @@ export function ThemesManager() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        Themes say what a sentence is about, such as travel or work. They live in TripTap; vocabulary, grammar, general and resource tags still come from the bookmarks app.
+        Themes say what a sentence is about, such as travel or work. They live in TripTap;
+        vocabulary, grammar, general and resource tags still come from the bookmarks app.
       </p>
 
       <form
         className="flex items-center gap-2"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           if (!canAdd) return;
-          create.mutate({
-            name: newName.trim(),
-          }, {
-            onSuccess: () => setNewName(""),
-          });
+          create.mutate(
+            {
+              name: newName.trim(),
+            },
+            {
+              onSuccess: () => setNewName(""),
+            },
+          );
         }}
       >
         <Input
@@ -120,9 +121,9 @@ export function ThemesManager() {
               theme={theme}
             />
           ))}
-          {!isLoading && (themes ?? []).length === 0
-            ? <p className="text-sm text-muted-foreground">No themes yet.</p>
-            : null}
+          {!isLoading && (themes ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">No themes yet.</p>
+          ) : null}
         </CardContent>
       </Card>
     </div>

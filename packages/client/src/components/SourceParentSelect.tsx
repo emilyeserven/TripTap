@@ -34,13 +34,12 @@ export function SourceParentSelect({
   id?: string;
   label?: string;
 }) {
-  const {
-    data: sources,
-  } = useSources();
+  const { data: sources } = useSources();
   const all = sources ?? [];
-  const choices = flattenSourceTree(all).filter(({
-    source,
-  }) => !selfId || (source.id !== selfId && !wouldCreateSourceCycle(all, selfId, source.id)));
+  const choices = flattenSourceTree(all).filter(
+    ({ source }) =>
+      !selfId || (source.id !== selfId && !wouldCreateSourceCycle(all, selfId, source.id)),
+  );
 
   return (
     <div className="space-y-1.5">
@@ -57,9 +56,7 @@ export function SourceParentSelect({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={NONE}>Top level</SelectItem>
-          {choices.map(({
-            source, depth,
-          }) => (
+          {choices.map(({ source, depth }) => (
             <SelectItem
               key={source.id}
               value={source.id}

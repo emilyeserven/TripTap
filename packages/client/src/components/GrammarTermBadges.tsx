@@ -13,20 +13,14 @@ import { notesByTagId } from "@/lib/grammar-notes";
  * Returns nothing when there are none, so it drops straight into an existing `flex flex-wrap gap-2`
  * badge row. Answer sheets pass the grammar tags they inherit from their parent question sheet.
  */
-export function GrammarTermBadges({
-  terms,
-}: {
-  terms: SentenceTermRef[];
-}) {
-  const {
-    data: grammarNotes,
-  } = useGrammarNotes();
+export function GrammarTermBadges({ terms }: { terms: SentenceTermRef[] }) {
+  const { data: grammarNotes } = useGrammarNotes();
   if (terms.length === 0) return null;
   const noteByTag = notesByTagId(grammarNotes ?? []);
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <span className="shrink-0">Grammar:</span>
-      {terms.map((term) => {
+      {terms.map(term => {
         const note = noteByTag.get(term.id);
         return (
           <Badge
@@ -35,28 +29,26 @@ export function GrammarTermBadges({
             variant="outline"
             title={term.sourceLabel ? `${term.sourceLabel} (${term.kind})` : undefined}
           >
-            {note
-              ? (
-                <Link
-                  to="/grammar/$id"
-                  params={{
-                    id: note.id,
-                  }}
-                >
-                  {term.name}
-                </Link>
-              )
-              : (
-                <Link
-                  to="/grammar/new"
-                  search={{
-                    tag: term.id,
-                    name: term.name,
-                  }}
-                >
-                  {term.name}
-                </Link>
-              )}
+            {note ? (
+              <Link
+                to="/grammar/$id"
+                params={{
+                  id: note.id,
+                }}
+              >
+                {term.name}
+              </Link>
+            ) : (
+              <Link
+                to="/grammar/new"
+                search={{
+                  tag: term.id,
+                  name: term.name,
+                }}
+              >
+                {term.name}
+              </Link>
+            )}
           </Badge>
         );
       })}

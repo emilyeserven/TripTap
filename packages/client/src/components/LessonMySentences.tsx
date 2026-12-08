@@ -28,9 +28,7 @@ export function LessonMySentences({
    * container — e.g. the lesson view's cards/tabs layout). Intended for read-only embedding. */
   bare?: boolean;
 }) {
-  const {
-    data: sentences, isLoading,
-  } = useSentencesForLesson(lessonId);
+  const { data: sentences, isLoading } = useSentencesForLesson(lessonId);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -39,83 +37,78 @@ export function LessonMySentences({
 
   const content = (
     <>
-      {adding && !readOnly
-        ? (
-          <div className="space-y-3 rounded-md border p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">New My Sentence</p>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => setAdding(false)}
-                aria-label="Cancel"
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-            <MySentenceForm
-              embedded
-              lessonId={lessonId}
-              defaultLanguage={language}
-              onSuccess={() => setAdding(false)}
-            />
+      {adding && !readOnly ? (
+        <div className="space-y-3 rounded-md border p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">New My Sentence</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setAdding(false)}
+              aria-label="Cancel"
+            >
+              <X className="size-4" />
+            </Button>
           </div>
-        )
-        : null}
+          <MySentenceForm
+            embedded
+            lessonId={lessonId}
+            defaultLanguage={language}
+            onSuccess={() => setAdding(false)}
+          />
+        </div>
+      ) : null}
 
       {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-sm text-muted-foreground">
-            {readOnly
-              ? "No sentences from this lesson yet."
-              : "No sentences from this lesson yet. Add one with “Add My Sentence”."}
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-sm text-muted-foreground">
+          {readOnly
+            ? "No sentences from this lesson yet."
+            : "No sentences from this lesson yet. Add one with “Add My Sentence”."}
+        </p>
+      ) : null}
 
       <div className="space-y-3">
         {shown.map(ms =>
-          editingId === ms.id && !readOnly
-            ? (
-              <div
-                key={ms.id}
-                className="space-y-3 rounded-md border p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium">Edit sentence</p>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setEditingId(null)}
-                    aria-label="Cancel"
-                  >
-                    <X className="size-4" />
-                  </Button>
-                </div>
-                <MySentenceForm
-                  embedded
-                  mySentence={ms}
-                  onSuccess={() => setEditingId(null)}
-                />
+          editingId === ms.id && !readOnly ? (
+            <div
+              key={ms.id}
+              className="space-y-3 rounded-md border p-4"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium">Edit sentence</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setEditingId(null)}
+                  aria-label="Cancel"
+                >
+                  <X className="size-4" />
+                </Button>
               </div>
-            )
-            : (
-              <MySentenceCard
-                key={ms.id}
+              <MySentenceForm
+                embedded
                 mySentence={ms}
-                onEdit={readOnly ? undefined : setEditingId}
-                readOnly={readOnly}
+                onSuccess={() => setEditingId(null)}
               />
-            ))}
+            </div>
+          ) : (
+            <MySentenceCard
+              key={ms.id}
+              mySentence={ms}
+              onEdit={readOnly ? undefined : setEditingId}
+              readOnly={readOnly}
+            />
+          ),
+        )}
       </div>
     </>
   );
 
-  const addButton = !readOnly && !adding
-    ? (
+  const addButton =
+    !readOnly && !adding ? (
       <Button
         type="button"
         size="sm"
@@ -125,8 +118,7 @@ export function LessonMySentences({
         <Plus className="size-4" />
         Add My Sentence
       </Button>
-    )
-    : undefined;
+    ) : undefined;
 
   if (bare) {
     return (

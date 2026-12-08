@@ -100,8 +100,7 @@ export interface XpRecentSummary {
   /** Window size in days (query param `days`, default 7). */
   days: number;
   totalXp: number;
-  areas: { area: LearningArea;
-    xp: number; }[];
+  areas: { area: LearningArea; xp: number }[];
 }
 
 /**
@@ -118,8 +117,7 @@ export interface XpTodaySummary {
 export interface XpDayAreas {
   /** Learning-day key (YYYY-MM-DD), shifted by the caller's day-start hour to match the activity feed. */
   date: string;
-  areas: { area: LearningArea;
-    xp: number; }[];
+  areas: { area: LearningArea; xp: number }[];
 }
 
 /**

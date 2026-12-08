@@ -96,9 +96,12 @@ export const createListeningSessionSchema = z.object({
 export const createListeningSessionJsonSchema = objectJsonSchema(createListeningSessionSchema);
 
 /** Payload for creating a listening session — see {@link bookmarkRefWriteFields} on the `Omit`. */
-export type CreateListeningSessionInput
-  = Omit<z.infer<typeof createListeningSessionSchema>, keyof BookmarkRef | keyof SessionXpInput>
-    & Partial<BookmarkRef> & SessionXpInput;
+export type CreateListeningSessionInput = Omit<
+  z.infer<typeof createListeningSessionSchema>,
+  keyof BookmarkRef | keyof SessionXpInput
+> &
+  Partial<BookmarkRef> &
+  SessionXpInput;
 
 /** Payload for partially updating a listening session. */
 export type UpdateListeningSessionInput = Partial<CreateListeningSessionInput>;

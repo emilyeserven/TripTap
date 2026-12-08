@@ -7,8 +7,10 @@
  * is defensive and an unrecognisable body yields null rather than a wrong "not found".
  */
 
-import { readRenshuuWordSearch } from '@sentence-bank/types';
-import type { RenshuuWordLookup, WordRef } from '@sentence-bank/types';
+import type { RenshuuWordLookup, WordRef } from "@sentence-bank/types";
+
+import { readRenshuuWordSearch } from "@sentence-bank/types";
+
 import { fetchJsonWithTimeout } from "@/services/http";
 import { RenshuuNotConfiguredError, RenshuuUnavailableError } from "@/services/renshuu/errors";
 import { getRenshuuApiKey } from "@/services/settings";
@@ -27,7 +29,10 @@ export async function requireRenshuuApiKey(): Promise<string> {
  * Look one word up. Returns null when Renshuu answered with something this can't read. Throws
  * {@link RenshuuUnavailableError} on a network/timeout/non-2xx failure (incl. a rejected key).
  */
-export async function lookupRenshuuWord(word: WordRef, apiKey: string): Promise<RenshuuWordLookup | null> {
+export async function lookupRenshuuWord(
+  word: WordRef,
+  apiKey: string,
+): Promise<RenshuuWordLookup | null> {
   const base = process.env.RENSHUU_API_URL?.trim() || DEFAULT_BASE_URL;
   const params = new URLSearchParams({
     value: word.term.trim(),

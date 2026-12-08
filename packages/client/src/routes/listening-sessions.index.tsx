@@ -12,9 +12,7 @@ export const Route = createFileRoute("/listening-sessions/")({
 
 function ListenShadowIndexPage() {
   usePageTitle("Listening Sessions");
-  const {
-    data, isLoading, error,
-  } = useListeningSessions();
+  const { data, isLoading, error } = useListeningSessions();
 
   return (
     <section className="max-w-4xl space-y-6">
@@ -24,9 +22,7 @@ function ListenShadowIndexPage() {
             Play a video and take notes stamped with the playback time.
           </p>
         </div>
-        <Button
-          asChild
-        >
+        <Button asChild>
           <Link to="/listening-sessions/new">
             <Plus className="size-4" />
             New session
@@ -40,12 +36,7 @@ function ListenShadowIndexPage() {
         <p className="text-muted-foreground">No sessions yet. Create your first one.</p>
       )}
       {data && data.length > 0 && (
-        <div
-          className="
-            grid gap-4
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-4 sm:grid-cols-2">
           {data.map(session => (
             <ListeningSessionCard
               key={session.id}

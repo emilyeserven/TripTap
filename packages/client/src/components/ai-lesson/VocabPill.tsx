@@ -1,19 +1,13 @@
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+
 import { Furi } from "./Furi";
 import { useFurigana } from "./furigana-context";
 import { LevelBadge } from "./LevelBadge";
 import { speak } from "./speak";
 import { useVocabMap } from "./vocab-map-context";
 
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-
 /** An inline vocab chip. Click to hear it; hover to see its reading, gloss, and level. */
-export function VocabPill({
-  term,
-}: { term: string }) {
+export function VocabPill({ term }: { term: string }) {
   const entry = useVocabMap()[term];
   const showFuri = useFurigana();
 
@@ -21,26 +15,19 @@ export function VocabPill({
     <button
       type="button"
       onClick={() => speak(term)}
-      className="
-        inline-flex items-center rounded-md border bg-muted px-1.5 py-0.5
-        text-sm
-        hover:bg-accent
-      "
+      className="inline-flex items-center rounded-md border bg-muted px-1.5 py-0.5 text-sm hover:bg-accent"
       title="Tap to hear"
     >
-      {showFuri && entry?.yomi
-        ? (
-          <ruby>
-            {term}
-            <rt
-              className="
-                text-[0.55em] font-normal text-muted-foreground select-none
-              "
-            >{entry.yomi}
-            </rt>
-          </ruby>
-        )
-        : term}
+      {showFuri && entry?.yomi ? (
+        <ruby>
+          {term}
+          <rt className="text-[0.55em] font-normal text-muted-foreground select-none">
+            {entry.yomi}
+          </rt>
+        </ruby>
+      ) : (
+        term
+      )}
     </button>
   );
 

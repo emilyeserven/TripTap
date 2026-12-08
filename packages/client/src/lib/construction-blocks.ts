@@ -53,7 +53,10 @@ export function derivePattern(slots: ConstructionSlot[]): string {
 
 /** The canonical [bracket] token for a slot — its alternative labels joined with "/". */
 export function slotToken(slot: ConstructionSlot): string {
-  return slot.alternatives.map(a => a.label.trim()).filter(Boolean).join("/");
+  return slot.alternatives
+    .map(a => a.label.trim())
+    .filter(Boolean)
+    .join("/");
 }
 
 /**
@@ -66,9 +69,8 @@ export function resolveSlotToken(
 ): ConstructionSlot | undefined {
   const key = normalizeLabel(token);
   return (
-    slots.find(s =>
-      normalizeLabel(s.alternatives.map(a => a.label).join("/")) === key)
-    ?? slots.find(s => s.alternatives.some(a => normalizeLabel(a.label) === key))
+    slots.find(s => normalizeLabel(s.alternatives.map(a => a.label).join("/")) === key) ??
+    slots.find(s => s.alternatives.some(a => normalizeLabel(a.label) === key))
   );
 }
 
@@ -80,11 +82,7 @@ export function constructionLiterals(c: GrammarConstruction): string[] {
   const raw = hasBlocks(c)
     ? (c.slots ?? []).flatMap(s => s.alternatives.filter(a => a.literal).map(a => a.label))
     : [c.pattern];
-  return [...new Set(
-    raw
-      .map(l => l.normalize("NFKC").replace(/[〜～~\s]/g, ""))
-      .filter(Boolean),
-  )];
+  return [...new Set(raw.map(l => l.normalize("NFKC").replace(/[〜～~\s]/g, "")).filter(Boolean))];
 }
 
 /**
@@ -101,12 +99,9 @@ export function matchesConstruction(text: string, c: GrammarConstruction): boole
 }
 
 /** A piece of a rendered meaning template: plain text, or a placeholder resolved to a slot. */
-export type MeaningSegment
-  = | { type: "text";
-    text: string; }
-    | { type: "slot";
-      slotId: string;
-      placeholder: string; };
+export type MeaningSegment =
+  | { type: "text"; text: string }
+  | { type: "slot"; slotId: string; placeholder: string };
 
 /**
  * Split a meaning template ("A [Noun] who is [Adj/Verb]") into segments, resolving each `[X]` via
@@ -135,8 +130,7 @@ export function meaningSegments(meaning: string, slots: ConstructionSlot[]): Mea
         slotId: slot.id,
         placeholder: token,
       });
-    }
-    else {
+    } else {
       push(token);
     }
     last = match.index + match[0].length;

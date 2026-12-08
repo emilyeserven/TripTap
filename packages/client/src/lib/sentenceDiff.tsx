@@ -12,7 +12,12 @@ const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿]/;
  */
 function shouldCharDiff(language: string, written: string, correct: string): boolean {
   const lang = language.toLowerCase();
-  if (lang.includes("japan") || lang.includes("chin") || lang.includes("日本") || lang.includes("中")) {
+  if (
+    lang.includes("japan") ||
+    lang.includes("chin") ||
+    lang.includes("日本") ||
+    lang.includes("中")
+  ) {
     return true;
   }
   return CJK.test(written) || CJK.test(correct);
@@ -46,8 +51,7 @@ export function CorrectionDiff({
     if (parts[i].removed && parts[i + 1]?.added) {
       ordered.push(parts[i + 1], parts[i]);
       i++;
-    }
-    else {
+    } else {
       ordered.push(parts[i]);
     }
   }
@@ -62,10 +66,7 @@ export function CorrectionDiff({
           return (
             <span
               key={i}
-              className="
-                rounded-sm bg-emerald-500/15 text-emerald-700
-                dark:text-emerald-400
-              "
+              className="rounded-sm bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
             >
               {part.value}
             </span>
@@ -75,9 +76,7 @@ export function CorrectionDiff({
           return (
             <span
               key={i}
-              className="
-                text-destructive line-through decoration-destructive/60
-              "
+              className="text-destructive line-through decoration-destructive/60"
             >
               {part.value}
             </span>

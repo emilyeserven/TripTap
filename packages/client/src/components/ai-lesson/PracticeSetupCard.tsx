@@ -22,7 +22,9 @@ export function PracticeSetupCard({
       <CardContent className="space-y-4 py-6">
         <div>
           <h2 className="text-lg font-semibold">練習 — Flashcard drill</h2>
-          <p className="text-sm text-muted-foreground">Say the answer aloud, then check yourself.</p>
+          <p className="text-sm text-muted-foreground">
+            Say the answer aloud, then check yourself.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm">Prompt with</span>
@@ -45,11 +47,7 @@ export function PracticeSetupCard({
           onClick={onStart}
           disabled={cardCount === 0}
         >
-          Start ·
-          {" "}
-          {cardCount}
-          {" "}
-          cards
+          Start · {cardCount} cards
           <ArrowRight className="size-4" />
         </Button>
       </CardContent>

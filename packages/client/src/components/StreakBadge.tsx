@@ -8,9 +8,7 @@ import { cn } from "@/lib/utils";
  * The learner's goal-met streak, shown beside today's goal progress. Renders nothing without a
  * streak (no daily goal set — `DailyGoalProgress` already carries the set-a-goal nudge).
  */
-export function StreakBadge({
-  streak,
-}: { streak: XpStreak | null }) {
+export function StreakBadge({ streak }: { streak: XpStreak | null }) {
   if (!streak) return null;
   return (
     <div className="flex items-center gap-1.5 text-sm whitespace-nowrap">
@@ -25,13 +23,9 @@ export function StreakBadge({
         {streak.current}
         -day streak
       </span>
-      <span className="text-muted-foreground tabular-nums">
-        · best {streak.best}
-      </span>
+      <span className="text-muted-foreground tabular-nums">· best {streak.best}</span>
       {streak.current > 0 && !streak.todayMet && (
-        <span className="text-xs text-muted-foreground">
-          — meet today&apos;s goal to keep it
-        </span>
+        <span className="text-xs text-muted-foreground">— meet today&apos;s goal to keep it</span>
       )}
     </div>
   );

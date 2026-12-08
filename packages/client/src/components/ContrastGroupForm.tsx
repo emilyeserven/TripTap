@@ -28,8 +28,12 @@ function emptyPair(): ContrastPair {
 
 function pairComplete(p: ContrastPair): boolean {
   return Boolean(
-    p.a.jp.trim() && p.a.en.trim() && p.b.jp.trim() && p.b.en.trim()
-    && p.options[0].trim() && p.options[1].trim(),
+    p.a.jp.trim() &&
+    p.a.en.trim() &&
+    p.b.jp.trim() &&
+    p.b.en.trim() &&
+    p.options[0].trim() &&
+    p.options[1].trim(),
   );
 }
 
@@ -59,9 +63,13 @@ export function ContrastGroupForm({
   // Status transitions live on the group card, not this form; preserve the existing status on save.
   const status: RuleGroupStatus = group?.status ?? "proposed";
   const [items, setItems] = useState<ContrastPair[]>(
-    group?.items ?? Array.from({
-      length: MIN_GROUP_PAIRS,
-    }, emptyPair),
+    group?.items ??
+      Array.from(
+        {
+          length: MIN_GROUP_PAIRS,
+        },
+        emptyPair,
+      ),
   );
 
   const sizeOk = items.length >= MIN_GROUP_PAIRS && items.length <= MAX_GROUP_PAIRS;
@@ -69,12 +77,16 @@ export function ContrastGroupForm({
   const pending = create.isPending || update.isPending;
 
   function patchPair(id: string, next: Partial<ContrastPair>) {
-    setItems(prev => prev.map(p => (p.id === id
-      ? {
-        ...p,
-        ...next,
-      }
-      : p)));
+    setItems(prev =>
+      prev.map(p =>
+        p.id === id
+          ? {
+              ...p,
+              ...next,
+            }
+          : p,
+      ),
+    );
   }
 
   async function save() {
@@ -88,8 +100,7 @@ export function ContrastGroupForm({
           status,
         },
       });
-    }
-    else {
+    } else {
       await create.mutateAsync({
         ruleTagKey,
         axis: axis.trim(),
@@ -104,9 +115,7 @@ export function ContrastGroupForm({
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="group-axis">
-          Axis for {ruleTagLabel ?? ruleTagKey}
-        </Label>
+        <Label htmlFor="group-axis">Axis for {ruleTagLabel ?? ruleTagKey}</Label>
         <Input
           id="group-axis"
           value={axis}
@@ -126,82 +135,87 @@ export function ContrastGroupForm({
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">Pair {i + 1}</span>
-              {items.length > MIN_GROUP_PAIRS
-                ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setItems(prev => prev.filter(p => p.id !== pair.id))}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )
-                : null}
+              {items.length > MIN_GROUP_PAIRS ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setItems(prev => prev.filter(p => p.id !== pair.id))}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              ) : null}
             </div>
-            <div
-              className="
-                grid gap-2
-                sm:grid-cols-2
-              "
-            >
+            <div className="grid gap-2 sm:grid-cols-2">
               <Input
                 value={pair.a.jp}
-                onChange={e => patchPair(pair.id, {
-                  a: {
-                    ...pair.a,
-                    jp: e.target.value,
-                  },
-                })}
+                onChange={e =>
+                  patchPair(pair.id, {
+                    a: {
+                      ...pair.a,
+                      jp: e.target.value,
+                    },
+                  })
+                }
                 placeholder="A · 日本語 (電気を消す)"
                 aria-label={`Pair ${i + 1} A Japanese`}
               />
               <Input
                 value={pair.a.en}
-                onChange={e => patchPair(pair.id, {
-                  a: {
-                    ...pair.a,
-                    en: e.target.value,
-                  },
-                })}
+                onChange={e =>
+                  patchPair(pair.id, {
+                    a: {
+                      ...pair.a,
+                      en: e.target.value,
+                    },
+                  })
+                }
                 placeholder="A · English (turn the light off)"
                 aria-label={`Pair ${i + 1} A English`}
               />
               <Input
                 value={pair.b.jp}
-                onChange={e => patchPair(pair.id, {
-                  b: {
-                    ...pair.b,
-                    jp: e.target.value,
-                  },
-                })}
+                onChange={e =>
+                  patchPair(pair.id, {
+                    b: {
+                      ...pair.b,
+                      jp: e.target.value,
+                    },
+                  })
+                }
                 placeholder="B · 日本語 (電気が消える)"
                 aria-label={`Pair ${i + 1} B Japanese`}
               />
               <Input
                 value={pair.b.en}
-                onChange={e => patchPair(pair.id, {
-                  b: {
-                    ...pair.b,
-                    en: e.target.value,
-                  },
-                })}
+                onChange={e =>
+                  patchPair(pair.id, {
+                    b: {
+                      ...pair.b,
+                      en: e.target.value,
+                    },
+                  })
+                }
                 placeholder="B · English (the light goes out)"
                 aria-label={`Pair ${i + 1} B English`}
               />
               <Input
                 value={pair.options[0]}
-                onChange={e => patchPair(pair.id, {
-                  options: [e.target.value, pair.options[1]],
-                })}
+                onChange={e =>
+                  patchPair(pair.id, {
+                    options: [e.target.value, pair.options[1]],
+                  })
+                }
                 placeholder="Front option 1 (消す)"
                 aria-label={`Pair ${i + 1} option 1`}
               />
               <Input
                 value={pair.options[1]}
-                onChange={e => patchPair(pair.id, {
-                  options: [pair.options[0], e.target.value],
-                })}
+                onChange={e =>
+                  patchPair(pair.id, {
+                    options: [pair.options[0], e.target.value],
+                  })
+                }
                 placeholder="Front option 2 (消える)"
                 aria-label={`Pair ${i + 1} option 2`}
               />
@@ -211,33 +225,29 @@ export function ContrastGroupForm({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {items.length < MAX_GROUP_PAIRS
-          ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setItems(prev => [...prev, emptyPair()])}
-            >
-              Add pair
-            </Button>
-          )
-          : null}
+        {items.length < MAX_GROUP_PAIRS ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setItems(prev => [...prev, emptyPair()])}
+          >
+            Add pair
+          </Button>
+        ) : null}
         <span className="text-xs text-muted-foreground">
           {items.length} / {MIN_GROUP_PAIRS}–{MAX_GROUP_PAIRS} pairs
         </span>
         <div className="ml-auto flex gap-2">
-          {onCancel
-            ? (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={onCancel}
-              >
-                Cancel
-              </Button>
-            )
-            : null}
+          {onCancel ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+          ) : null}
           <Button
             type="button"
             onClick={save}

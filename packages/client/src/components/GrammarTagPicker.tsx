@@ -49,57 +49,48 @@ export function GrammarTagPicker({
   return (
     <div className="space-y-1.5">
       <Label htmlFor="grammar-tag">Grammar tag</Label>
-      {!tree.configured
-        ? (
-          <p className="text-sm text-muted-foreground">
-            No Grammar channel configured. Set one in Settings → Bookmarks.
-          </p>
-        )
-        : tree.isLoading
-          ? <p className="text-sm text-muted-foreground">Loading grammar tags…</p>
-          : tree.isError
-            ? (
-              <p className="text-sm text-destructive">
-                Couldn’t reach the Grammar channel. Configure it in Settings → Bookmarks.
-              </p>
-            )
-            : options.length === 0
-              ? (
-                <p className="text-sm text-muted-foreground">
-                  No grammar tags found. Add tags to the Grammar channel in Settings → Bookmarks.
-                </p>
-              )
-              : (
-                <>
-                  <Combobox
-                    value={tagId}
-                    onChange={id => onPick(id, options.find(o => o.value === id)?.label ?? "")}
-                    options={options}
-                    placeholder="Pick a grammar tag…"
-                    searchPlaceholder="Search grammar tags…"
-                    ariaLabel="Grammar tag"
-                    className="w-full max-w-md"
-                  />
-                  {notedNote
-                    ? (
-                      <p className="text-sm text-muted-foreground">
-                        This tag already has a note —
-                        {" "}
-                        <Link
-                          to="/grammar/$id"
-                          params={{
-                            id: notedNote.id,
-                          }}
-                          className="underline underline-offset-2"
-                        >
-                          open it
-                        </Link>
-                        .
-                      </p>
-                    )
-                    : null}
-                </>
-              )}
+      {!tree.configured ? (
+        <p className="text-sm text-muted-foreground">
+          No Grammar channel configured. Set one in Settings → Bookmarks.
+        </p>
+      ) : tree.isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading grammar tags…</p>
+      ) : tree.isError ? (
+        <p className="text-sm text-destructive">
+          Couldn’t reach the Grammar channel. Configure it in Settings → Bookmarks.
+        </p>
+      ) : options.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No grammar tags found. Add tags to the Grammar channel in Settings → Bookmarks.
+        </p>
+      ) : (
+        <>
+          <Combobox
+            value={tagId}
+            onChange={id => onPick(id, options.find(o => o.value === id)?.label ?? "")}
+            options={options}
+            placeholder="Pick a grammar tag…"
+            searchPlaceholder="Search grammar tags…"
+            ariaLabel="Grammar tag"
+            className="w-full max-w-md"
+          />
+          {notedNote ? (
+            <p className="text-sm text-muted-foreground">
+              This tag already has a note —{" "}
+              <Link
+                to="/grammar/$id"
+                params={{
+                  id: notedNote.id,
+                }}
+                className="underline underline-offset-2"
+              >
+                open it
+              </Link>
+              .
+            </p>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

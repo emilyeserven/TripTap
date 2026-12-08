@@ -39,7 +39,8 @@ function FilterSelect({
           <SelectItem
             key={o}
             value={o}
-          >{o}
+          >
+            {o}
           </SelectItem>
         ))}
       </SelectContent>
@@ -63,27 +64,33 @@ export function VocabFilterBar({
     <div className="flex flex-wrap items-center gap-2">
       <FilterSelect
         value={filters.level}
-        onChange={level => onPatch({
-          level,
-        })}
+        onChange={level =>
+          onPatch({
+            level,
+          })
+        }
         placeholder="Level"
         allLabel="All levels"
         options={levels}
       />
       <FilterSelect
         value={filters.category}
-        onChange={category => onPatch({
-          category,
-        })}
+        onChange={category =>
+          onPatch({
+            category,
+          })
+        }
         placeholder="Category"
         allLabel="All categories"
         options={categories}
       />
       <Select
         value={filters.renshuu}
-        onValueChange={renshuu => onPatch({
-          renshuu,
-        })}
+        onValueChange={renshuu =>
+          onPatch({
+            renshuu,
+          })
+        }
       >
         <SelectTrigger
           className="w-40"

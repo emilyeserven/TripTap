@@ -1,6 +1,6 @@
 import type { CreateSentenceInput, FuriToken, SentenceKind } from "@sentence-bank/types";
-import type { ReactNode } from "react";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Download, Search } from "lucide-react";
@@ -102,10 +102,12 @@ export function SentenceImportDialog<T extends ImportableExample>({
 
   const importMany = useCreateSentencesMany();
   const results = search.data ?? [];
-  const inputs = results.filter(r => selected.has(r.id)).map(r => ({
-    ...toInput(r),
-    kind,
-  }));
+  const inputs = results
+    .filter(r => selected.has(r.id))
+    .map(r => ({
+      ...toInput(r),
+      kind,
+    }));
 
   const run = () => {
     const q = query.trim();
@@ -124,21 +126,19 @@ export function SentenceImportDialog<T extends ImportableExample>({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) setSelected(new Set());
       }}
     >
-      {isControlled
-        ? null
-        : (
-          <DialogTrigger asChild>
-            <Button variant="outline">
-              <Download className="size-4" />
-              {triggerLabel}
-            </Button>
-          </DialogTrigger>
-        )}
+      {isControlled ? null : (
+        <DialogTrigger asChild>
+          <Button variant="outline">
+            <Download className="size-4" />
+            {triggerLabel}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -150,7 +150,7 @@ export function SentenceImportDialog<T extends ImportableExample>({
             <Input
               value={query}
               onChange={e => setQuery(e.target.value)}
-              onKeyDown={(e) => {
+              onKeyDown={e => {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   run();
@@ -170,81 +170,59 @@ export function SentenceImportDialog<T extends ImportableExample>({
             </Button>
           </div>
 
-          {search.isSuccess && results.length === 0
-            ? <p className="text-sm text-muted-foreground">No examples found.</p>
-            : null}
+          {search.isSuccess && results.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No examples found.</p>
+          ) : null}
 
-          {results.length > 0
-            ? (
-              <FuriganaScope>
-                <div
-                  className="
-                    max-h-72 space-y-1 overflow-y-auto rounded-md border p-2
-                  "
-                >
-                  {results.map(r => (
-                    <label
-                      key={r.id}
-                      className="
-                        flex cursor-pointer items-start gap-2 rounded-sm px-1.5
-                        py-1 text-sm
-                        hover:bg-muted
-                      "
-                    >
-                      <Checkbox
-                        className="mt-0.5"
-                        checked={selected.has(r.id)}
-                        onCheckedChange={() => setSelected(prev => toggle(prev, r.id))}
-                      />
-                      <span>
-                        <span lang="ja">
-                          <SentenceText
-                            text={r.text}
-                            reading={r.reading}
-                          />
-                        </span>
-                        {r.translation
-                          ? (
-                            <BlurReveal
-                              className="
-                                mt-0.5 block text-xs text-muted-foreground
-                              "
-                            >
-                              {r.translation}
-                            </BlurReveal>
-                          )
-                          : null}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </FuriganaScope>
-            )
-            : null}
-
-          {results.length > 0
-            ? (
-              <>
-                {kinds?.length === 1
-                  ? null
-                  : (
-                    <SentenceKindPicker
-                      value={kind}
-                      onChange={setKind}
-                      options={kinds}
+          {results.length > 0 ? (
+            <FuriganaScope>
+              <div className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-2">
+                {results.map(r => (
+                  <label
+                    key={r.id}
+                    className="flex cursor-pointer items-start gap-2 rounded-sm px-1.5 py-1 text-sm hover:bg-muted"
+                  >
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={selected.has(r.id)}
+                      onCheckedChange={() => setSelected(prev => toggle(prev, r.id))}
                     />
-                  )}
-                <Button
-                  disabled={selected.size === 0 || importMany.isPending}
-                  onClick={() => void submit()}
-                >
-                  {importMany.isPending
-                    ? "Importing…"
-                    : `Import ${selected.size || ""}`.trim()}
-                </Button>
-              </>
-            )
-            : null}
+                    <span>
+                      <span lang="ja">
+                        <SentenceText
+                          text={r.text}
+                          reading={r.reading}
+                        />
+                      </span>
+                      {r.translation ? (
+                        <BlurReveal className="mt-0.5 block text-xs text-muted-foreground">
+                          {r.translation}
+                        </BlurReveal>
+                      ) : null}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </FuriganaScope>
+          ) : null}
+
+          {results.length > 0 ? (
+            <>
+              {kinds?.length === 1 ? null : (
+                <SentenceKindPicker
+                  value={kind}
+                  onChange={setKind}
+                  options={kinds}
+                />
+              )}
+              <Button
+                disabled={selected.size === 0 || importMany.isPending}
+                onClick={() => void submit()}
+              >
+                {importMany.isPending ? "Importing…" : `Import ${selected.size || ""}`.trim()}
+              </Button>
+            </>
+          ) : null}
 
           {footer}
         </div>

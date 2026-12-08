@@ -9,9 +9,7 @@ export interface AiLessonRef {
 }
 
 /** A small badge linking to the AI Lesson an aggregated item came from. */
-export function AiLessonBadge({
-  slug, title,
-}: AiLessonRef) {
+export function AiLessonBadge({ slug, title }: AiLessonRef) {
   return (
     <Link
       to="/ai-lessons/$slug"
@@ -23,7 +21,8 @@ export function AiLessonBadge({
       <Badge
         variant="outline"
         className="hover:bg-accent"
-      >{title}
+      >
+        {title}
       </Badge>
     </Link>
   );

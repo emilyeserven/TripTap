@@ -15,14 +15,12 @@ export const Route = createFileRoute("/sentence-lists/")({
 
 function SentenceListsPage() {
   usePageTitle("Sentence lists");
-  const {
-    data: lists, isLoading, error,
-  } = useSentenceLists();
+  const { data: lists, isLoading, error } = useSentenceLists();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (lists ?? []).filter((l) => {
+    return (lists ?? []).filter(l => {
       if (!q) return true;
       return l.name.toLowerCase().includes(q) || (l.notes ?? "").toLowerCase().includes(q);
     });
@@ -58,13 +56,9 @@ function SentenceListsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No sentence lists yet. Create one with “New list”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">No sentence lists yet. Create one with “New list”.</p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(list => (

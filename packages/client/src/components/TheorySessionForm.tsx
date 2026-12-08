@@ -25,15 +25,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { WordCountDialog } from "@/components/WordCountDialog";
 import { useXpSettings } from "@/hooks/useSettings";
-import {
-  useCreateTheorySession,
-  useUpdateTheorySession,
-} from "@/hooks/useTheorySessions";
+import { useCreateTheorySession, useUpdateTheorySession } from "@/hooks/useTheorySessions";
 import { todayDateString } from "@/lib/daily-lineup";
 import { formatXp } from "@/lib/xp";
 
-const DENSITIES: { value: TheoryDensity;
-  label: string; }[] = [
+const DENSITIES: { value: TheoryDensity; label: string }[] = [
   {
     value: "dense",
     label: "Dense",
@@ -64,14 +60,16 @@ function previewXp(
   },
   rates: XpRates,
 ): number {
-  const pageRate = args.density === "dense"
-    ? rates.theoryStudyPageDense
-    : args.density === "light"
-      ? rates.theoryStudyPageLight
-      : rates.theoryStudyPageMedium;
-  const base = args.entryMode === "pages"
-    ? args.pages * pageRate
-    : ceilToQuarter((args.wordCount / 250) * rates.theoryStudyPer250Words);
+  const pageRate =
+    args.density === "dense"
+      ? rates.theoryStudyPageDense
+      : args.density === "light"
+        ? rates.theoryStudyPageLight
+        : rates.theoryStudyPageMedium;
+  const base =
+    args.entryMode === "pages"
+      ? args.pages * pageRate
+      : ceilToQuarter((args.wordCount / 250) * rates.theoryStudyPer250Words);
   const xp = base + args.notesCount * rates.theoryStudyNote;
   return Math.round(xp * 100) / 100;
 }
@@ -140,9 +138,9 @@ export function TheorySessionForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: session.id,
-        input,
-      })
+          id: session.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -150,17 +148,12 @@ export function TheorySessionForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="theory-date">Date</Label>
           <Input
@@ -208,92 +201,75 @@ export function TheorySessionForm({
         </Tabs>
       </div>
 
-      {entryMode === "pages"
-        ? (
-          <div
-            className="
-              grid gap-4
-              sm:grid-cols-2
-            "
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="theory-pages">Pages</Label>
-              <Input
-                id="theory-pages"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                step={1}
-                value={pages}
-                onChange={e => setPages(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="theory-density">Density</Label>
-              <Select
-                value={density}
-                onValueChange={v => setDensity(v as TheoryDensity)}
+      {entryMode === "pages" ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="theory-pages">Pages</Label>
+            <Input
+              id="theory-pages"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              value={pages}
+              onChange={e => setPages(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="theory-density">Density</Label>
+            <Select
+              value={density}
+              onValueChange={v => setDensity(v as TheoryDensity)}
+            >
+              <SelectTrigger
+                id="theory-density"
+                className="w-full"
               >
-                <SelectTrigger
-                  id="theory-density"
-                  className="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DENSITIES.map(d => (
-                    <SelectItem
-                      key={d.value}
-                      value={d.value}
-                    >
-                      {d.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        )
-        : (
-          <div
-            className="
-              space-y-1.5
-              sm:max-w-xs
-            "
-          >
-            <Label htmlFor="theory-words">Word count</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="theory-words"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                step={1}
-                value={wordCount}
-                onChange={e => setWordCount(e.target.value)}
-              />
-              <WordCountDialog
-                onCount={count => setWordCount(String(count))}
-                trigger={(
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DENSITIES.map(d => (
+                  <SelectItem
+                    key={d.value}
+                    value={d.value}
                   >
-                    Paste to count
-                  </Button>
-                )}
-              />
-            </div>
+                    {d.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-        )}
+        </div>
+      ) : (
+        <div className="space-y-1.5 sm:max-w-xs">
+          <Label htmlFor="theory-words">Word count</Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id="theory-words"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              value={wordCount}
+              onChange={e => setWordCount(e.target.value)}
+            />
+            <WordCountDialog
+              onCount={count => setWordCount(String(count))}
+              trigger={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                >
+                  Paste to count
+                </Button>
+              }
+            />
+          </div>
+        </div>
+      )}
 
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="theory-notes-count">Notes taken</Label>
         <p className="text-xs text-muted-foreground">
           How many notes you jotted down. Earns {formatXp(rates.theoryStudyNote)} XP each.
@@ -321,14 +297,9 @@ export function TheorySessionForm({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        This entry earns
-        {" "}
-        <span className="font-medium text-foreground tabular-nums">{formatXp(xpPreview)} XP</span>
-        {" "}
-        toward
-        {" "}
-        {learningArea ?? "Grammar"}
-        .
+        This entry earns{" "}
+        <span className="font-medium text-foreground tabular-nums">{formatXp(xpPreview)} XP</span>{" "}
+        toward {learningArea ?? "Grammar"}.
       </p>
 
       <div className="flex items-center gap-2">
@@ -336,11 +307,7 @@ export function TheorySessionForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create session"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create session"}
         </Button>
       </div>
     </form>

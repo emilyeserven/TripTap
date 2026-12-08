@@ -13,7 +13,11 @@ import {
 
 describe("splitSentences", () => {
   it("splits on Japanese and Latin terminal punctuation", () => {
-    expect(splitSentences("猫がいる。犬もいる！鳥は？")).toEqual(["猫がいる。", "犬もいる！", "鳥は？"]);
+    expect(splitSentences("猫がいる。犬もいる！鳥は？")).toEqual([
+      "猫がいる。",
+      "犬もいる！",
+      "鳥は？",
+    ]);
     expect(splitSentences("One. Two! Three?")).toEqual(["One.", "Two!", "Three?"]);
   });
 
@@ -78,26 +82,42 @@ describe("correctedText", () => {
   });
 
   it("falls back to the original for a 'no change needed' entry", () => {
-    expect(correctedText(correction({
-      corrected: "",
-    }))).toBe("猫がいる。");
-    expect(correctedText(correction({
-      corrected: "   ",
-    }))).toBe("猫がいる。");
+    expect(
+      correctedText(
+        correction({
+          corrected: "",
+        }),
+      ),
+    ).toBe("猫がいる。");
+    expect(
+      correctedText(
+        correction({
+          corrected: "   ",
+        }),
+      ),
+    ).toBe("猫がいる。");
   });
 });
 
 describe("isUnchanged", () => {
   it("is true for an empty correction", () => {
-    expect(isUnchanged(correction({
-      corrected: "",
-    }))).toBe(true);
+    expect(
+      isUnchanged(
+        correction({
+          corrected: "",
+        }),
+      ),
+    ).toBe(true);
   });
 
   it("is true when the correction only differs by surrounding whitespace", () => {
-    expect(isUnchanged(correction({
-      corrected: " 猫がいる。 ",
-    }))).toBe(true);
+    expect(
+      isUnchanged(
+        correction({
+          corrected: " 猫がいる。 ",
+        }),
+      ),
+    ).toBe(true);
   });
 
   it("is false for a real fix", () => {
@@ -127,18 +147,22 @@ describe("fullyCorrectedText", () => {
   it("keeps the original line for a 'no change needed' correction (empty corrected)", () => {
     const writing = {
       text: "これは正しい。",
-      corrections: [correction({
-        original: "これは正しい。",
-        corrected: "",
-      })],
+      corrections: [
+        correction({
+          original: "これは正しい。",
+          corrected: "",
+        }),
+      ],
     };
     expect(fullyCorrectedText(writing)).toBe("これは正しい。");
   });
 
   it("returns the raw text when there are no corrections", () => {
-    expect(fullyCorrectedText({
-      text: "まだ直していない。",
-      corrections: null,
-    })).toBe("まだ直していない。");
+    expect(
+      fullyCorrectedText({
+        text: "まだ直していない。",
+        corrections: null,
+      }),
+    ).toBe("まだ直していない。");
   });
 });

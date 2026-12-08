@@ -8,13 +8,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -40,10 +34,7 @@ const ACTION_LABELS: Record<ReviewAction, string> = {
 };
 
 /** One line of `label: value`, omitted when there is no value. */
-function Field({
-  label, value,
-}: { label: string;
-  value: string | null | undefined; }) {
+function Field({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
   return (
     <p className="text-sm">
@@ -54,10 +45,7 @@ function Field({
 }
 
 /** What the chosen action will do to this point, in words — including the LLM's proposed rewrite. */
-function Outcome({
-  row, action,
-}: { row: ReviewRow;
-  action: ReviewAction; }) {
+function Outcome({ row, action }: { row: ReviewRow; action: ReviewAction }) {
   if (action === "merge" && row.target) {
     return (
       <div className="space-y-1 rounded-md border bg-muted/40 p-3">
@@ -81,28 +69,29 @@ function Outcome({
   }
   if (action === "keep") {
     const d = row.decision?.action === "keep" ? row.decision : null;
-    const rewrites = d && (d.title !== undefined || d.nuance !== undefined || d.summary !== undefined);
+    const rewrites =
+      d && (d.title !== undefined || d.nuance !== undefined || d.summary !== undefined);
     return (
       <div className="space-y-1 rounded-md border bg-muted/40 p-3">
         <p className="text-sm font-medium">Becomes a settled grammar point</p>
-        {rewrites
-          ? (
-            <>
-              <Field
-                label="New title"
-                value={d.title}
-              />
-              <Field
-                label="New nuance"
-                value={d.nuance}
-              />
-              <Field
-                label="New summary"
-                value={d.summary}
-              />
-            </>
-          )
-          : <p className="text-xs text-muted-foreground">Its text is kept as it is.</p>}
+        {rewrites ? (
+          <>
+            <Field
+              label="New title"
+              value={d.title}
+            />
+            <Field
+              label="New nuance"
+              value={d.nuance}
+            />
+            <Field
+              label="New summary"
+              value={d.summary}
+            />
+          </>
+        ) : (
+          <p className="text-xs text-muted-foreground">Its text is kept as it is.</p>
+        )}
       </div>
     );
   }
@@ -114,11 +103,7 @@ function Outcome({
     );
   }
   return (
-    <p
-      className="
-        rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground
-      "
-    >
+    <p className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
       Left as new. It will be in the next export.
     </p>
   );
@@ -126,13 +111,19 @@ function Outcome({
 
 /** One new grammar point: what it says, what the LLM proposed, and the action picker. */
 function ReviewRowCard({
-  row, action, onAction,
-}: { row: ReviewRow;
+  row,
+  action,
+  onAction,
+}: {
+  row: ReviewRow;
   action: ReviewAction;
-  onAction: (action: ReviewAction) => void; }) {
+  onAction: (action: ReviewAction) => void;
+}) {
   // Merge is only offered when the LLM named a usable target — there is no target picker here.
   const canMerge = row.decision?.action === "merge" && row.target !== null && !row.problem;
-  const options: ReviewAction[] = canMerge ? ["merge", "keep", "drop", "skip"] : ["keep", "drop", "skip"];
+  const options: ReviewAction[] = canMerge
+    ? ["merge", "keep", "drop", "skip"]
+    : ["keep", "drop", "skip"];
 
   return (
     <Card>
@@ -140,9 +131,9 @@ function ReviewRowCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="text-lg">{row.point.title}</CardTitle>
-            {row.point.aiLessonTitle
-              ? <CardDescription>{`From the AI lesson “${row.point.aiLessonTitle}”`}</CardDescription>
-              : null}
+            {row.point.aiLessonTitle ? (
+              <CardDescription>{`From the AI lesson “${row.point.aiLessonTitle}”`}</CardDescription>
+            ) : null}
           </div>
           <Select
             value={action}
@@ -177,41 +168,35 @@ function ReviewRowCard({
             label="Summary"
             value={row.point.summary}
           />
-          {row.point.examples.length > 0
-            ? (
-              <ul className="list-disc space-y-0.5 pl-5 text-sm">
-                {row.point.examples.map(e => (
-                  <li key={e.jp}>
-                    <span lang="ja">{e.jp}</span>
-                    <span className="text-muted-foreground">{` ${e.en}`}</span>
-                  </li>
-                ))}
-              </ul>
-            )
-            : null}
+          {row.point.examples.length > 0 ? (
+            <ul className="list-disc space-y-0.5 pl-5 text-sm">
+              {row.point.examples.map(e => (
+                <li key={e.jp}>
+                  <span lang="ja">{e.jp}</span>
+                  <span className="text-muted-foreground">{` ${e.en}`}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
-        {row.problem
-          ? (
-            <p className="flex items-start gap-2 text-sm text-destructive">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              {`${row.problem}. Choose an action yourself or skip it.`}
-            </p>
-          )
-          : null}
-        {row.decision?.reason
-          ? (
-            <p className="text-sm">
-              <Badge
-                variant="secondary"
-                className="mr-2"
-              >
-                {`LLM suggests: ${row.decision.action}`}
-              </Badge>
-              {row.decision.reason}
-            </p>
-          )
-          : null}
+        {row.problem ? (
+          <p className="flex items-start gap-2 text-sm text-destructive">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            {`${row.problem}. Choose an action yourself or skip it.`}
+          </p>
+        ) : null}
+        {row.decision?.reason ? (
+          <p className="text-sm">
+            <Badge
+              variant="secondary"
+              className="mr-2"
+            >
+              {`LLM suggests: ${row.decision.action}`}
+            </Badge>
+            {row.decision.reason}
+          </p>
+        ) : null}
 
         <Outcome
           row={row}
@@ -226,14 +211,10 @@ function ReviewRowCard({
  * The condensing pass, end to end: copy the prompt + data, paste the LLM's answer, review every
  * proposed decision, and apply only the ones left switched on. Nothing is written until Apply.
  */
-export function GrammarCondenseReview({
-  data,
-}: { data: GrammarCondenseExport }) {
+export function GrammarCondenseReview({ data }: { data: GrammarCondenseExport }) {
   const promptText = useMemo(() => buildCondensePrompt(data), [data]);
   const promptRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard({
+  const { copied, copy } = useCopyToClipboard({
     resetAfterMs: 2000,
   });
 
@@ -266,8 +247,7 @@ export function GrammarCondenseReview({
       setReview(null);
       setAnswer("");
       toast.success(`Applied ${applied.merged + applied.kept + applied.dropped} decisions`);
-    }
-    catch (err) {
+    } catch (err) {
       toast.error((err as Error).message);
     }
   }
@@ -326,19 +306,17 @@ export function GrammarCondenseReview({
             value={answer}
             onChange={e => setAnswer(e.target.value)}
             rows={6}
-            placeholder={"{ \"decisions\": [ … ] }"}
+            placeholder={'{ "decisions": [ … ] }'}
             className="max-h-48 font-mono text-xs"
             aria-label="LLM answer"
           />
-          {errors.length > 0
-            ? (
-              <ul
-                className="list-disc space-y-0.5 pl-5 text-sm text-destructive"
-              >
-                {errors.map(e => <li key={e}>{e}</li>)}
-              </ul>
-            )
-            : null}
+          {errors.length > 0 ? (
+            <ul className="list-disc space-y-0.5 pl-5 text-sm text-destructive">
+              {errors.map(e => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          ) : null}
           <Button
             onClick={startReview}
             disabled={answer.trim().length === 0}
@@ -348,53 +326,47 @@ export function GrammarCondenseReview({
         </CardContent>
       </Card>
 
-      {review
-        ? (
-          <section className="space-y-4">
-            <div>
-              <h2 className="text-lg font-semibold">3. Review and apply</h2>
-              {review.strays.length > 0
-                ? (
-                  <p className="text-sm text-muted-foreground">
-                    {`${review.strays.length} ${review.strays.length === 1 ? "decision was" : "decisions were"}
+      {review ? (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold">3. Review and apply</h2>
+            {review.strays.length > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {`${review.strays.length} ${review.strays.length === 1 ? "decision was" : "decisions were"}
                     ignored because the id is not one of your new points.`}
-                  </p>
-                )
-                : null}
-            </div>
-            {review.rows.map(row => (
-              <ReviewRowCard
-                key={row.point.id}
-                row={row}
-                action={actions[row.point.id] ?? row.initialAction}
-                onAction={action => setActions(a => ({
+              </p>
+            ) : null}
+          </div>
+          {review.rows.map(row => (
+            <ReviewRowCard
+              key={row.point.id}
+              row={row}
+              action={actions[row.point.id] ?? row.initialAction}
+              onAction={action =>
+                setActions(a => ({
                   ...a,
                   [row.point.id]: action,
-                }))}
-              />
-            ))}
-            <div className="sticky bottom-4 flex justify-end">
-              <Button
-                size="lg"
-                onClick={() => void submit()}
-                disabled={toApply.length === 0 || apply.isPending}
-              >
-                {apply.isPending
-                  ? "Applying…"
-                  : `Apply ${toApply.length} of ${review.rows.length}`}
-              </Button>
-            </div>
-          </section>
-        )
-        : null}
+                }))
+              }
+            />
+          ))}
+          <div className="sticky bottom-4 flex justify-end">
+            <Button
+              size="lg"
+              onClick={() => void submit()}
+              disabled={toApply.length === 0 || apply.isPending}
+            >
+              {apply.isPending ? "Applying…" : `Apply ${toApply.length} of ${review.rows.length}`}
+            </Button>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
 
 /** What the last Apply did, including anything the server refused. */
-function ResultSummary({
-  result,
-}: { result: ApplyCondenseResult }) {
+function ResultSummary({ result }: { result: ApplyCondenseResult }) {
   return (
     <Card>
       <CardHeader>
@@ -403,15 +375,15 @@ function ResultSummary({
           {`${result.merged} merged, ${result.kept} kept, ${result.dropped} dropped.`}
         </CardDescription>
       </CardHeader>
-      {result.skipped.length > 0
-        ? (
-          <CardContent>
-            <ul className="list-disc space-y-0.5 pl-5 text-sm text-destructive">
-              {result.skipped.map(s => <li key={`${s.id}:${s.message}`}>{s.message}</li>)}
-            </ul>
-          </CardContent>
-        )
-        : null}
+      {result.skipped.length > 0 ? (
+        <CardContent>
+          <ul className="list-disc space-y-0.5 pl-5 text-sm text-destructive">
+            {result.skipped.map(s => (
+              <li key={`${s.id}:${s.message}`}>{s.message}</li>
+            ))}
+          </ul>
+        </CardContent>
+      ) : null}
     </Card>
   );
 }

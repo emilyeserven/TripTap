@@ -18,8 +18,7 @@ export interface AnkiSentenceRow {
 }
 
 /** True when a sentence has both the expression and meaning an Anki front/back note needs. */
-export function isAnkiSentenceEligible(row: { text: string;
-  translation: string | null; }): boolean {
+export function isAnkiSentenceEligible(row: { text: string; translation: string | null }): boolean {
   return hasSentencePair(row);
 }
 

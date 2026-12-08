@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -27,24 +26,16 @@ export function BlurReveal({
       aria-label={revealed ? undefined : label}
       title={revealed ? undefined : label}
       onClick={() => setRevealed(true)}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           setRevealed(true);
         }
       }}
       className={cn(
-        `
-          cursor-pointer rounded-sm transition-[filter] duration-150
-          outline-none
-        `,
+        `cursor-pointer rounded-sm transition-[filter] duration-150 outline-none`,
         "focus-visible:ring-2 focus-visible:ring-ring",
-        revealed
-          ? "blur-none"
-          : `
-            blur-[3px] select-none
-            hover:blur-none
-          `,
+        revealed ? "blur-none" : `blur-[3px] select-none hover:blur-none`,
         className,
       )}
     >

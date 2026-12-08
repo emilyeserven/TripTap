@@ -1,7 +1,10 @@
+import type { CondensePlanPoint } from "@sentence-bank/types";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findDuplicateGrammarPoint, planCondense } from '@sentence-bank/types';
-import type { CondensePlanPoint } from '@sentence-bank/types';
+
+import { findDuplicateGrammarPoint, planCondense } from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 
 // Route tests use Fastify's `inject` and JSON-schema validation, so they run without a live
@@ -150,7 +153,10 @@ test("planCondense merges a new point into a settled one, adding only what it la
     mergedIntoId: SETTLED,
   });
   const target = plan.patches.find(p => p.id === SETTLED)?.set;
-  assert.deepEqual(target?.examples?.map(e => e.jp), ["行きたいんですが。", "予約したいんですが。"]);
+  assert.deepEqual(
+    target?.examples?.map(e => e.jp),
+    ["行きたいんですが。", "予約したいんですが。"],
+  );
   // The target already has a tag, so the source's is not taken; it has no Renshuu id, so that is.
   assert.equal(target?.tagId, undefined);
   assert.equal(target?.renshuuGrammarId, "4821");
@@ -158,9 +164,12 @@ test("planCondense merges a new point into a settled one, adding only what it la
 
 test("planCondense never lets a settled point be merged away or dropped", () => {
   const plan = planCondense(
-    [point(SETTLED, {
-      status: "settled",
-    }), point(NEW_A)],
+    [
+      point(SETTLED, {
+        status: "settled",
+      }),
+      point(NEW_A),
+    ],
     [
       {
         id: SETTLED,
@@ -294,10 +303,12 @@ test("POST /api/grammar-points accepts a full point", async () => {
       title: "〜てしまう",
       nuance: "regret / completion",
       summary: "Something happened completely, often with regret.",
-      examples: [{
-        jp: "財布を忘れてしまった。",
-        en: "I (unfortunately) forgot my wallet.",
-      }],
+      examples: [
+        {
+          jp: "財布を忘れてしまった。",
+          en: "I (unfortunately) forgot my wallet.",
+        },
+      ],
       status: "new",
     },
   });
@@ -326,23 +337,38 @@ test("findDuplicateGrammarPoint matches title and nuance, ignoring 〜, case and
       status: "dropped" as const,
     },
   ];
-  assert.equal(findDuplicateGrammarPoint(points, {
-    title: "は",
-    nuance: " Topic Marker ",
-  })?.id, "a");
-  assert.equal(findDuplicateGrammarPoint(points, {
-    title: "は",
-    nuance: "contrast",
-  }), undefined);
-  assert.equal(findDuplicateGrammarPoint(points, {
-    title: "てしまう",
-  })?.id, "b");
-  assert.equal(findDuplicateGrammarPoint(points, {
-    title: "〜てしまう",
-    nuance: "regret",
-  }), undefined);
+  assert.equal(
+    findDuplicateGrammarPoint(points, {
+      title: "は",
+      nuance: " Topic Marker ",
+    })?.id,
+    "a",
+  );
+  assert.equal(
+    findDuplicateGrammarPoint(points, {
+      title: "は",
+      nuance: "contrast",
+    }),
+    undefined,
+  );
+  assert.equal(
+    findDuplicateGrammarPoint(points, {
+      title: "てしまう",
+    })?.id,
+    "b",
+  );
+  assert.equal(
+    findDuplicateGrammarPoint(points, {
+      title: "〜てしまう",
+      nuance: "regret",
+    }),
+    undefined,
+  );
   // A retired point doesn't block re-adding it.
-  assert.equal(findDuplicateGrammarPoint(points, {
-    title: "〜ても",
-  }), undefined);
+  assert.equal(
+    findDuplicateGrammarPoint(points, {
+      title: "〜ても",
+    }),
+    undefined,
+  );
 });

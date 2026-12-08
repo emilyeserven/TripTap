@@ -20,7 +20,13 @@ describe("withBasePath", () => {
   });
 
   it("never prefixes absolute, protocol-relative or relative URLs", () => {
-    for (const url of ["https://example.com/api", "//cdn.example.com/x", "assets/x.png", "blob:abc", "data:,x"]) {
+    for (const url of [
+      "https://example.com/api",
+      "//cdn.example.com/x",
+      "assets/x.png",
+      "blob:abc",
+      "data:,x",
+    ]) {
       expect(withBasePath(url, "/triptap")).toBe(url);
     }
   });

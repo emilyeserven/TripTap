@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // These tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.
@@ -98,10 +99,12 @@ test("POST /api/dialogues accepts a full valid payload", async () => {
           text: "こんにちは",
           translation: "Hello",
           hint: "greet him and ask how he is",
-          reading: [{
-            t: "こんにちは",
-            r: null,
-          }],
+          reading: [
+            {
+              t: "こんにちは",
+              r: null,
+            },
+          ],
           readingError: null,
         },
       ],

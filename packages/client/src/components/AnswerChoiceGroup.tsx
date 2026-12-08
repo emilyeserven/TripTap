@@ -22,7 +22,7 @@ export function AnswerChoiceGroup({
       aria-label={ariaLabel}
       className="flex flex-wrap gap-2"
     >
-      {choices.map((choice) => {
+      {choices.map(choice => {
         const selected = value === choice;
         return (
           <Button

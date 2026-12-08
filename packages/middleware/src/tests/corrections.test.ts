@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import {
   isCorrectionBucket,
   resolveTriagePath,
-  TRIAGE_TREE,CORRECTION_IMPORT_KINDS
+  TRIAGE_TREE,
+  CORRECTION_IMPORT_KINDS,
 } from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 import { offerMySentence } from "@/services/correction-import";
 
@@ -18,10 +21,15 @@ const UUID = "00000000-0000-0000-0000-000000000001";
 
 test("triage tree resolves every bucket in ≤3 questions", () => {
   // slip: q1 → yes (1 question)
-  assert.equal(resolveTriagePath([{
-    node: "q1",
-    option: 0,
-  }]), "slip");
+  assert.equal(
+    resolveTriagePath([
+      {
+        node: "q1",
+        option: 0,
+      },
+    ]),
+    "slip",
+  );
   // rule_gap: q1 no → q2 yes → q3 yes
   assert.equal(
     resolveTriagePath([
@@ -213,17 +221,20 @@ test("triage as register without a scene is rejected (spec §6, §11)", async ()
 
 /** Just enough of the generated OpenAPI document to read one POST body's declared properties. */
 interface SwaggerPaths {
-  paths: Record<string, {
-    post: {
-      requestBody: {
-        content: {
-          "application/json": {
-            schema: { properties: Record<string, unknown> };
+  paths: Record<
+    string,
+    {
+      post: {
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: { properties: Record<string, unknown> };
+            };
           };
         };
       };
-    };
-  }>;
+    }
+  >;
 }
 
 // `upsertRuleTag` reads these three off the triage payload to give a first-sighting rule tag its
@@ -235,9 +246,8 @@ test("the triage body accepts the rule-tag label and grammar link", async () => 
   const app = await buildApp();
   await app.ready();
   const spec = app.swagger() as unknown as SwaggerPaths;
-  const body = spec
-    .paths["/api/corrections/{id}/triage"]
-    .post.requestBody.content["application/json"].schema;
+  const body =
+    spec.paths["/api/corrections/{id}/triage"].post.requestBody.content["application/json"].schema;
   for (const field of ["ruleTagLabel", "grammarTagId", "grammarTagName"]) {
     assert.ok(field in body.properties, `${field} must survive validation`);
   }
@@ -292,10 +302,12 @@ test("POST /api/corrections/import rejects a ref with an unknown kind", async ()
     method: "POST",
     url: "/api/corrections/import",
     payload: {
-      refs: [{
-        kind: "flashcard",
-        id: "x",
-      }],
+      refs: [
+        {
+          kind: "flashcard",
+          id: "x",
+        },
+      ],
     },
   });
   assert.equal(res.statusCode, 400);
@@ -304,22 +316,34 @@ test("POST /api/corrections/import rejects a ref with an unknown kind", async ()
 
 test("offerMySentence skips writing-promoted sentences to prevent cross-tab double-import", () => {
   // Standalone sentence with text: offered.
-  assert.equal(offerMySentence({
-    text: "学校に行きます",
-    writingId: null,
-  }), true);
+  assert.equal(
+    offerMySentence({
+      text: "学校に行きます",
+      writingId: null,
+    }),
+    true,
+  );
   // Promoted from a writing: its correction is already offered under the Writing tab.
-  assert.equal(offerMySentence({
-    text: "学校を行きます",
-    writingId: "00000000-0000-4000-8000-000000000001",
-  }), false);
+  assert.equal(
+    offerMySentence({
+      text: "学校を行きます",
+      writingId: "00000000-0000-4000-8000-000000000001",
+    }),
+    false,
+  );
   // No usable text: never offered.
-  assert.equal(offerMySentence({
-    text: "   ",
-    writingId: null,
-  }), false);
-  assert.equal(offerMySentence({
-    text: null,
-    writingId: null,
-  }), false);
+  assert.equal(
+    offerMySentence({
+      text: "   ",
+      writingId: null,
+    }),
+    false,
+  );
+  assert.equal(
+    offerMySentence({
+      text: null,
+      writingId: null,
+    }),
+    false,
+  );
 });

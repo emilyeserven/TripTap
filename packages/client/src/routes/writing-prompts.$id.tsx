@@ -20,12 +20,8 @@ export const Route = createFileRoute("/writing-prompts/$id")({
 
 function EditWritingPromptPage() {
   usePageTitle("Edit prompt");
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useWritingPrompt(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useWritingPrompt(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
@@ -61,9 +57,10 @@ function EditWritingPromptForm({
   const [textEn, setTextEn] = useState(prompt.textEn ?? "");
   const [difficulty, setDifficulty] = useState<WritingPromptDifficulty>(prompt.difficulty);
 
-  const toList = () => navigate({
-    to: "/writing-prompts",
-  });
+  const toList = () =>
+    navigate({
+      to: "/writing-prompts",
+    });
 
   const save = () => {
     const nextText = text.trim();

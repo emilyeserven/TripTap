@@ -75,29 +75,44 @@ describe("scheduledTaskOpen", () => {
 
 describe("scheduledTaskTitle", () => {
   it("prefers an explicit label", () => {
-    expect(scheduledTaskTitle(task({
-      kind: "question-sheet",
-      questionSheetId: "qs-1",
-      title: "Exercise 3",
-      partId: null,
-    }, "My label"))).toBe("My label");
+    expect(
+      scheduledTaskTitle(
+        task(
+          {
+            kind: "question-sheet",
+            questionSheetId: "qs-1",
+            title: "Exercise 3",
+            partId: null,
+          },
+          "My label",
+        ),
+      ),
+    ).toBe("My label");
   });
 
   it("falls back to the question-sheet snapshot title", () => {
-    expect(scheduledTaskTitle(task({
-      kind: "question-sheet",
-      questionSheetId: "qs-1",
-      title: "Exercise 3",
-      partId: null,
-    }))).toBe("Exercise 3");
+    expect(
+      scheduledTaskTitle(
+        task({
+          kind: "question-sheet",
+          questionSheetId: "qs-1",
+          title: "Exercise 3",
+          partId: null,
+        }),
+      ),
+    ).toBe("Exercise 3");
   });
 
   it("uses a default when an exercise has no snapshot title", () => {
-    expect(scheduledTaskTitle(task({
-      kind: "question-sheet",
-      questionSheetId: "qs-1",
-      title: null,
-      partId: null,
-    }))).toBe("Exercise");
+    expect(
+      scheduledTaskTitle(
+        task({
+          kind: "question-sheet",
+          questionSheetId: "qs-1",
+          title: null,
+          partId: null,
+        }),
+      ),
+    ).toBe("Exercise");
   });
 });

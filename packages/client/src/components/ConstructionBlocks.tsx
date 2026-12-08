@@ -35,36 +35,29 @@ function selectionLabel(slot: ConstructionSlot, sel: SlotSelection | undefined):
 }
 
 /** Per-row arrow link to an alternative's grammar tag — GrammarTermBadges navigation, compact. */
-function TermIconLink({
-  alt,
-}: { alt: ConstructionAlternative }) {
-  const {
-    data: grammarNotes,
-  } = useGrammarNotes();
+function TermIconLink({ alt }: { alt: ConstructionAlternative }) {
+  const { data: grammarNotes } = useGrammarNotes();
   if (!alt.term) return null;
   const note = notesByTagId(grammarNotes ?? []).get(alt.term.id);
   return (
     <Link
       aria-label={`Open ${alt.term.name}`}
       title={`Open ${alt.term.name}`}
-      className="
-        flex items-center border-l px-1.5 text-muted-foreground
-        hover:bg-accent hover:text-foreground
-      "
+      className="flex items-center border-l px-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
       {...(note
         ? {
-          to: "/grammar/$id",
-          params: {
-            id: note.id,
-          },
-        }
+            to: "/grammar/$id",
+            params: {
+              id: note.id,
+            },
+          }
         : {
-          to: "/grammar/new",
-          search: {
-            tag: alt.term.id,
-            name: alt.term.name,
-          },
-        })}
+            to: "/grammar/new",
+            search: {
+              tag: alt.term.id,
+              name: alt.term.name,
+            },
+          })}
     >
       <ArrowRight className="size-3.5" />
     </Link>
@@ -128,74 +121,63 @@ export function ConstructionBlocks({
           return (
             <Fragment key={slot.id}>
               {index > 0 ? <span className="text-muted-foreground">+</span> : null}
-              <div
-                className="
-                  flex flex-col overflow-hidden rounded-md border bg-muted
-                "
-              >
+              <div className="flex flex-col overflow-hidden rounded-md border bg-muted">
                 {slot.alternatives.map((alt, altIndex) => {
                   const active = altIndex === (sel?.altIndex ?? 0);
                   return (
                     <Fragment key={alt.id}>
-                      <div
-                        className={cn("flex items-stretch", altIndex > 0 && `
-                          border-t
-                        `)}
-                      >
+                      <div className={cn("flex items-stretch", altIndex > 0 && `border-t`)}>
                         <button
                           type="button"
                           aria-pressed={active}
                           className={cn(
                             "flex-1 px-2 py-1 text-left text-sm font-medium",
-                            active
-                              ? "bg-accent text-accent-foreground"
-                              : "hover:bg-accent/50",
+                            active ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
                             slot.alternatives.length === 1 && "cursor-default",
                           )}
-                          onClick={() => select(slot.id, {
-                            altIndex,
-                            formIndex: 0,
-                          })}
+                          onClick={() =>
+                            select(slot.id, {
+                              altIndex,
+                              formIndex: 0,
+                            })
+                          }
                         >
                           {alt.label}
                         </button>
                         <TermIconLink alt={alt} />
                       </div>
-                      {active && !alt.literal && alt.forms.length > 0
-                        ? (
-                          <div
-                            className="
-                              flex flex-wrap gap-0.5 border-t bg-background/50
-                              px-1 py-0.5
-                            "
-                            role="group"
-                            aria-label="Form"
-                          >
-                            {alt.forms.map((form, formIndex) => {
-                              const formActive = formIndex === (sel?.formIndex ?? 0);
-                              return (
-                                <button
-                                  key={form}
-                                  type="button"
-                                  aria-pressed={formActive}
-                                  className={cn(
-                                    "rounded-sm px-1.5 py-0.5 text-xs",
-                                    formActive
-                                      ? "bg-primary text-primary-foreground"
-                                      : "hover:bg-accent",
-                                  )}
-                                  onClick={() => select(slot.id, {
+                      {active && !alt.literal && alt.forms.length > 0 ? (
+                        <div
+                          className="flex flex-wrap gap-0.5 border-t bg-background/50 px-1 py-0.5"
+                          role="group"
+                          aria-label="Form"
+                        >
+                          {alt.forms.map((form, formIndex) => {
+                            const formActive = formIndex === (sel?.formIndex ?? 0);
+                            return (
+                              <button
+                                key={form}
+                                type="button"
+                                aria-pressed={formActive}
+                                className={cn(
+                                  "rounded-sm px-1.5 py-0.5 text-xs",
+                                  formActive
+                                    ? "bg-primary text-primary-foreground"
+                                    : "hover:bg-accent",
+                                )}
+                                onClick={() =>
+                                  select(slot.id, {
                                     altIndex,
                                     formIndex,
-                                  })}
-                                >
-                                  {form}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )
-                        : null}
+                                  })
+                                }
+                              >
+                                {form}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : null}
                     </Fragment>
                   );
                 })}
@@ -204,28 +186,24 @@ export function ConstructionBlocks({
           );
         })}
       </div>
-      {meaning
-        ? (
-          <p className="text-sm text-muted-foreground">
-            <SegmentedTemplate
-              template={meaning}
-              slots={slots}
-              selections={selections}
-            />
-          </p>
-        )
-        : null}
-      {note
-        ? (
-          <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-            <SegmentedTemplate
-              template={note}
-              slots={slots}
-              selections={selections}
-            />
-          </p>
-        )
-        : null}
+      {meaning ? (
+        <p className="text-sm text-muted-foreground">
+          <SegmentedTemplate
+            template={meaning}
+            slots={slots}
+            selections={selections}
+          />
+        </p>
+      ) : null}
+      {note ? (
+        <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+          <SegmentedTemplate
+            template={note}
+            slots={slots}
+            selections={selections}
+          />
+        </p>
+      ) : null}
     </div>
   );
 }

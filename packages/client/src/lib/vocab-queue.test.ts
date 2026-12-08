@@ -2,15 +2,16 @@ import type { Vocab } from "@sentence-bank/types";
 
 import { describe, expect, it } from "vitest";
 
-import { parseVocabTab, splitQueue } from "./vocab-queue";
-
 import { makeVocab } from "@/test-utils/vocab";
 
-const word = (term: string, over: Partial<Vocab>) => makeVocab({
-  id: term,
-  term,
-  ...over,
-});
+import { parseVocabTab, splitQueue } from "./vocab-queue";
+
+const word = (term: string, over: Partial<Vocab>) =>
+  makeVocab({
+    id: term,
+    term,
+    ...over,
+  });
 
 describe("vocab queue tabs", () => {
   it("files each word under exactly one tab", () => {

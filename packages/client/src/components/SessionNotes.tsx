@@ -56,10 +56,10 @@ export function SessionNotes({
   // fields were empty before this change and the field is now non-empty.
   const maybeMarkTypingStart = (nextNonEmpty: boolean) => {
     if (
-      timestampMode === "typing-start"
-      && inputValue === ""
-      && contextValue === ""
-      && nextNonEmpty
+      timestampMode === "typing-start" &&
+      inputValue === "" &&
+      contextValue === "" &&
+      nextNonEmpty
     ) {
       setTypingStartMs(getCurrentTimeMs());
     }
@@ -80,9 +80,10 @@ export function SessionNotes({
     const text = inputValue.trim();
     if (!text) return;
     const context = kanaEntry ? contextValue.trim() : "";
-    const timestampMs = timestampMode === "typing-start" && typingStartMs !== null
-      ? typingStartMs
-      : getCurrentTimeMs();
+    const timestampMs =
+      timestampMode === "typing-start" && typingStartMs !== null
+        ? typingStartMs
+        : getCurrentTimeMs();
     onChange([
       ...entries,
       {
@@ -90,8 +91,8 @@ export function SessionNotes({
         text,
         ...(context
           ? {
-            context,
-          }
+              context,
+            }
           : {}),
         timestampMs,
         mode: timestampMode,
@@ -124,15 +125,18 @@ export function SessionNotes({
     if (!editingId || !text) return;
     const context = editContext.trim();
     const parsed = parseSectionTime(editTime);
-    onChange(entries.map(e =>
-      e.id === editingId
-        ? {
-          ...e,
-          text,
-          context: context || undefined,
-          timestampMs: parsed ?? e.timestampMs,
-        }
-        : e));
+    onChange(
+      entries.map(e =>
+        e.id === editingId
+          ? {
+              ...e,
+              text,
+              context: context || undefined,
+              timestampMs: parsed ?? e.timestampMs,
+            }
+          : e,
+      ),
+    );
     setEditingId(null);
   };
 
@@ -158,9 +162,11 @@ export function SessionNotes({
             value={inputValue}
             onChange={e => handleInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={kanaEntry
-              ? "Type romaji — converts to kana — and press Enter…"
-              : "Type a note and press Enter…"}
+            placeholder={
+              kanaEntry
+                ? "Type romaji — converts to kana — and press Enter…"
+                : "Type a note and press Enter…"
+            }
           />
           {kanaEntry && (
             <Input
@@ -180,114 +186,108 @@ export function SessionNotes({
       </div>
       {timestampMode === "typing-start" && typingStartMs !== null && (
         <p className="text-xs text-muted-foreground">
-          Timestamp:
-          {" "}
-          <span className="font-mono">{formatTime(typingStartMs)}</span>
+          Timestamp: <span className="font-mono">{formatTime(typingStartMs)}</span>
         </p>
       )}
 
-      {sorted.length === 0
-        ? <p className="text-sm text-muted-foreground">No notes yet.</p>
-        : (
-          <ul className="divide-y rounded-md border">
-            {sorted.map(entry => (
-              <li
-                key={entry.id}
-                className="flex items-center gap-3 p-2"
-              >
-                {editingId === entry.id
-                  ? (
-                    <>
-                      <Input
-                        value={editText}
-                        onChange={e => setEditText(e.target.value)}
-                        className="flex-1"
-                      />
-                      {(kanaEntry || editContext !== "") && (
-                        <Input
-                          value={editContext}
-                          onChange={e => setEditContext(e.target.value)}
-                          className="flex-1"
-                          placeholder="English context"
-                          aria-label="Context"
-                        />
-                      )}
-                      <Input
-                        value={editTime}
-                        onChange={e => setEditTime(e.target.value)}
-                        className="w-36 font-mono"
-                        aria-label="Timestamp"
-                      />
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={saveEdit}
-                      >
-                        Save
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setEditingId(null)}
-                        aria-label="Cancel edit"
-                      >
-                        <X className="size-4" />
-                      </Button>
-                    </>
-                  )
-                  : (
-                    <>
-                      <span
-                        className="text-muted-foreground"
-                        title={entry.mode === "typing-start"
-                          ? "Stamped when typing started"
-                          : "Stamped at submit"}
-                      >
-                        {entry.mode === "typing-start"
-                          ? <Keyboard className="size-4" />
-                          : <Send className="size-4" />}
-                      </span>
-                      <span
-                        className="
-                          w-32 shrink-0 font-mono text-sm text-muted-foreground
-                        "
-                      >
-                        {formatTime(entry.timestampMs)}
-                      </span>
-                      <span className="flex-1 wrap-break-word">
-                        {entry.text}
-                        {entry.context && (
-                          <span className="ml-2 text-sm text-muted-foreground">
-                            {entry.context}
-                          </span>
-                        )}
-                      </span>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => startEdit(entry)}
-                        aria-label="Edit note"
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        className="text-destructive"
-                        onClick={() => remove(entry.id)}
-                        aria-label="Delete note"
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </>
+      {sorted.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No notes yet.</p>
+      ) : (
+        <ul className="divide-y rounded-md border">
+          {sorted.map(entry => (
+            <li
+              key={entry.id}
+              className="flex items-center gap-3 p-2"
+            >
+              {editingId === entry.id ? (
+                <>
+                  <Input
+                    value={editText}
+                    onChange={e => setEditText(e.target.value)}
+                    className="flex-1"
+                  />
+                  {(kanaEntry || editContext !== "") && (
+                    <Input
+                      value={editContext}
+                      onChange={e => setEditContext(e.target.value)}
+                      className="flex-1"
+                      placeholder="English context"
+                      aria-label="Context"
+                    />
                   )}
-              </li>
-            ))}
-          </ul>
-        )}
+                  <Input
+                    value={editTime}
+                    onChange={e => setEditTime(e.target.value)}
+                    className="w-36 font-mono"
+                    aria-label="Timestamp"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={saveEdit}
+                  >
+                    Save
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setEditingId(null)}
+                    aria-label="Cancel edit"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <span
+                    className="text-muted-foreground"
+                    title={
+                      entry.mode === "typing-start"
+                        ? "Stamped when typing started"
+                        : "Stamped at submit"
+                    }
+                  >
+                    {entry.mode === "typing-start" ? (
+                      <Keyboard className="size-4" />
+                    ) : (
+                      <Send className="size-4" />
+                    )}
+                  </span>
+                  <span className="w-32 shrink-0 font-mono text-sm text-muted-foreground">
+                    {formatTime(entry.timestampMs)}
+                  </span>
+                  <span className="flex-1 wrap-break-word">
+                    {entry.text}
+                    {entry.context && (
+                      <span className="ml-2 text-sm text-muted-foreground">{entry.context}</span>
+                    )}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => startEdit(entry)}
+                    aria-label="Edit note"
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive"
+                    onClick={() => remove(entry.id)}
+                    aria-label="Delete note"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

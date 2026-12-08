@@ -1,10 +1,9 @@
+import type { LessonRow } from "@/db/schema";
+import type { CreateLessonInput, Lesson } from "@sentence-bank/types";
+
 import { desc, eq } from "drizzle-orm";
-import type {
-  CreateLessonInput,
-  Lesson,
-} from "@sentence-bank/types";
-import { lessons } from '@/db/schema';
-import type { LessonRow } from '@/db/schema';
+
+import { lessons } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

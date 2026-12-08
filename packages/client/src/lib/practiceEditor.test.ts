@@ -40,25 +40,33 @@ describe("toDraft", () => {
     expect(draft.readingNote).toBe("");
     expect(draft.register).toBe(NONE);
     expect(draft.targetKind).toBe("word");
-    expect(draft.words).toEqual([{
-      w: "",
-      r: "",
-      m: "",
-    }]);
-    expect(draft.grammar).toEqual([{
-      p: "",
-      n: "",
-    }]);
+    expect(draft.words).toEqual([
+      {
+        w: "",
+        r: "",
+        m: "",
+      },
+    ]);
+    expect(draft.grammar).toEqual([
+      {
+        p: "",
+        n: "",
+      },
+    ]);
   });
 
   it("keeps existing rows instead of seeding blanks", () => {
-    const draft = toDraft(practiceSentence({
-      words: [{
-        w: "頭",
-        r: "あたま",
-        m: "head",
-      }],
-    }));
+    const draft = toDraft(
+      practiceSentence({
+        words: [
+          {
+            w: "頭",
+            r: "あたま",
+            m: "head",
+          },
+        ],
+      }),
+    );
     expect(draft.words).toHaveLength(1);
     expect(draft.words[0].w).toBe("頭");
   });
@@ -79,22 +87,27 @@ describe("toInput", () => {
     const draft = toDraft(practiceSentence({}));
     draft.target = "頭が痛い";
     draft.targetKind = "idiom";
-    draft.words = [{
-      w: "頭",
-      r: "",
-      m: "",
-    }, {
-      w: "",
-      r: "",
-      m: "",
-    }];
+    draft.words = [
+      {
+        w: "頭",
+        r: "",
+        m: "",
+      },
+      {
+        w: "",
+        r: "",
+        m: "",
+      },
+    ];
     const input = toInput(draft);
     expect(input.targetKind).toBe("idiom");
-    expect(input.words).toEqual([{
-      w: "頭",
-      r: "",
-      m: "",
-    }]);
+    expect(input.words).toEqual([
+      {
+        w: "頭",
+        r: "",
+        m: "",
+      },
+    ]);
   });
 
   it("round-trips a fully-filled sentence", () => {

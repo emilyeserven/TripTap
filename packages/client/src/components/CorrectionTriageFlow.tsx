@@ -28,21 +28,25 @@ const BUCKET_BLURB: Record<CorrectionBucket, string> = {
   register: "Right words, wrong audience. Record the scene it was wrong for.",
 };
 
-interface Answer { node: TriageNodeId;
-  option: number; }
+interface Answer {
+  node: TriageNodeId;
+  option: number;
+}
 
 /** Walk the answered options to the current question node, or the bucket they resolve to. */
 function walk(answers: Answer[]): { node: TriageNodeId } | { bucket: CorrectionBucket } {
   let node: TriageNodeId = "q1";
   for (const answer of answers) {
-    const option: (typeof TRIAGE_TREE)[TriageNodeId]["options"][number] | undefined
-      = TRIAGE_TREE[node].options[answer.option];
-    if (!option) return {
-      node,
-    };
-    if (isCorrectionBucket(option.next)) return {
-      bucket: option.next,
-    };
+    const option: (typeof TRIAGE_TREE)[TriageNodeId]["options"][number] | undefined =
+      TRIAGE_TREE[node].options[answer.option];
+    if (!option)
+      return {
+        node,
+      };
+    if (isCorrectionBucket(option.next))
+      return {
+        bucket: option.next,
+      };
     node = option.next;
   }
   return {
@@ -82,13 +86,16 @@ export function CorrectionTriageFlow({
   const atBucket = "bucket" in state;
 
   const choose = useCallback((option: number) => {
-    setAnswers((prev) => {
+    setAnswers(prev => {
       const next = walk(prev);
       if ("bucket" in next) return prev;
-      return [...prev, {
-        node: next.node,
-        option,
-      }];
+      return [
+        ...prev,
+        {
+          node: next.node,
+          option,
+        },
+      ];
     });
   }, []);
 
@@ -97,11 +104,11 @@ export function CorrectionTriageFlow({
   }, []);
 
   const bucket = atBucket ? state.bucket : null;
-  const canConfirm
-    = bucket === "slip"
-      || bucket === "collocation"
-      || (bucket === "rule_gap" && Boolean(ruleTag?.key))
-      || (bucket === "register" && scene.trim().length > 0);
+  const canConfirm =
+    bucket === "slip" ||
+    bucket === "collocation" ||
+    (bucket === "rule_gap" && Boolean(ruleTag?.key)) ||
+    (bucket === "register" && scene.trim().length > 0);
 
   const confirm = useCallback(async () => {
     if (!bucket || !canConfirm) return;
@@ -110,10 +117,10 @@ export function CorrectionTriageFlow({
       input: {
         bucket,
         path: answers.map(a => a.node),
-        ruleTagKey: bucket === "rule_gap" ? ruleTag?.key ?? null : null,
-        ruleTagLabel: bucket === "rule_gap" ? ruleTag?.label ?? null : null,
-        grammarTagId: bucket === "rule_gap" ? ruleTag?.grammarTagId ?? null : null,
-        grammarTagName: bucket === "rule_gap" ? ruleTag?.grammarTagName ?? null : null,
+        ruleTagKey: bucket === "rule_gap" ? (ruleTag?.key ?? null) : null,
+        ruleTagLabel: bucket === "rule_gap" ? (ruleTag?.label ?? null) : null,
+        grammarTagId: bucket === "rule_gap" ? (ruleTag?.grammarTagId ?? null) : null,
+        grammarTagName: bucket === "rule_gap" ? (ruleTag?.grammarTagName ?? null) : null,
         scene: bucket === "register" ? scene.trim() : null,
       },
     });
@@ -141,8 +148,7 @@ export function CorrectionTriageFlow({
       if (e.key === "1" || e.key === "a") {
         e.preventDefault();
         choose(0);
-      }
-      else if (e.key === "2" || e.key === "b") {
+      } else if (e.key === "2" || e.key === "b") {
         e.preventDefault();
         choose(1);
       }
@@ -161,141 +167,106 @@ export function CorrectionTriageFlow({
       <CardContent className="space-y-5">
         <div className="space-y-1 rounded-md bg-muted/50 p-3 text-sm">
           {/* Lead with the fix (or the sentence itself when there's no correction). */}
-          {correction.corrected
-            ? (
-              <p>
-                <span className="text-muted-foreground">Fix: </span>
-                <span className="text-lg font-medium">{correction.corrected}</span>
-              </p>
-            )
-            : (
-              <p>
-                <span className="text-muted-foreground">Sentence: </span>
-                <span className="text-lg font-medium">{correction.original}</span>
-              </p>
-            )}
+          {correction.corrected ? (
+            <p>
+              <span className="text-muted-foreground">Fix: </span>
+              <span className="text-lg font-medium">{correction.corrected}</span>
+            </p>
+          ) : (
+            <p>
+              <span className="text-muted-foreground">Sentence: </span>
+              <span className="text-lg font-medium">{correction.original}</span>
+            </p>
+          )}
           {/* The intended English meaning, blurred by default (hover to peek, click to reveal). */}
           <SentenceTranslationReveal
             translation={correction.context}
             showTranslation={false}
           />
-          {correction.correctorNote
-            ? (
-              <p className="text-muted-foreground">
-                {correction.correctorNote}
-              </p>
-            )
-            : null}
+          {correction.correctorNote ? (
+            <p className="text-muted-foreground">{correction.correctorNote}</p>
+          ) : null}
           {/* The learner's original is opt-in, to help place the mistake without leading with it. */}
-          {correction.corrected
-            ? (
-              <div className="space-y-1 pt-1">
-                <ShowOriginalToggle
-                  open={showOriginal}
-                  onToggle={() => setShowOriginal(v => !v)}
-                />
-                {showOriginal
-                  ? (
-                    <p>
-                      <span className="text-muted-foreground">Wrote: </span>
-                      <span
-                        className="
-                          text-lg font-medium line-through
-                          decoration-destructive/60
-                        "
-                      >
-                        {correction.original}
-                      </span>
-                    </p>
-                  )
-                  : null}
-              </div>
-            )
-            : null}
+          {correction.corrected ? (
+            <div className="space-y-1 pt-1">
+              <ShowOriginalToggle
+                open={showOriginal}
+                onToggle={() => setShowOriginal(v => !v)}
+              />
+              {showOriginal ? (
+                <p>
+                  <span className="text-muted-foreground">Wrote: </span>
+                  <span className="text-lg font-medium line-through decoration-destructive/60">
+                    {correction.original}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
-        {node
-          ? (
-            <div className="space-y-3">
-              <p className="font-medium">{node.question}</p>
-              <div className="grid gap-2">
-                {node.options.map((option, i) => (
-                  <Button
-                    key={option.label}
-                    variant="outline"
-                    className="
-                      h-auto justify-start py-3 text-left whitespace-normal
-                    "
-                    onClick={() => choose(i)}
-                  >
-                    <span
-                      className="mr-2 font-mono text-xs text-muted-foreground"
-                    >
-                      {i + 1}
-                    </span>
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
+        {node ? (
+          <div className="space-y-3">
+            <p className="font-medium">{node.question}</p>
+            <div className="grid gap-2">
+              {node.options.map((option, i) => (
+                <Button
+                  key={option.label}
+                  variant="outline"
+                  className="h-auto justify-start py-3 text-left whitespace-normal"
+                  onClick={() => choose(i)}
+                >
+                  <span className="mr-2 font-mono text-xs text-muted-foreground">{i + 1}</span>
+                  {option.label}
+                </Button>
+              ))}
             </div>
-          )
-          : null}
+          </div>
+        ) : null}
 
-        {bucket
-          ? (
-            <div className="space-y-3">
-              <div>
-                <p className="font-semibold">{BUCKET_LABELS[bucket]}</p>
-                <p className="text-sm text-muted-foreground">{BUCKET_BLURB[bucket]}</p>
-              </div>
-
-              {bucket === "rule_gap"
-                ? <RuleTagPicker onChange={setRuleTag} />
-                : null}
-
-              {bucket === "register"
-                ? (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="triage-scene">Scene</Label>
-                    <Input
-                      id="triage-scene"
-                      autoFocus
-                      value={scene}
-                      onChange={e => setScene(e.target.value)}
-                      placeholder="Speaking to a customer"
-                    />
-                  </div>
-                )
-                : null}
-
-              <Button
-                onClick={confirm}
-                disabled={!canConfirm || triage.isPending}
-                variant={bucket === "slip" ? "destructive" : "default"}
-              >
-                {bucket === "slip" ? "Discard slip" : "Save & next"}
-              </Button>
+        {bucket ? (
+          <div className="space-y-3">
+            <div>
+              <p className="font-semibold">{BUCKET_LABELS[bucket]}</p>
+              <p className="text-sm text-muted-foreground">{BUCKET_BLURB[bucket]}</p>
             </div>
-          )
-          : null}
 
-        <div
-          className="
-            flex items-center justify-between text-xs text-muted-foreground
-          "
-        >
+            {bucket === "rule_gap" ? <RuleTagPicker onChange={setRuleTag} /> : null}
+
+            {bucket === "register" ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="triage-scene">Scene</Label>
+                <Input
+                  id="triage-scene"
+                  autoFocus
+                  value={scene}
+                  onChange={e => setScene(e.target.value)}
+                  placeholder="Speaking to a customer"
+                />
+              </div>
+            ) : null}
+
+            <Button
+              onClick={confirm}
+              disabled={!canConfirm || triage.isPending}
+              variant={bucket === "slip" ? "destructive" : "default"}
+            >
+              {bucket === "slip" ? "Discard slip" : "Save & next"}
+            </Button>
+          </div>
+        ) : null}
+
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>Keys: 1 / 2 to choose, Backspace to undo, Enter to save</span>
-          {answers.length > 0
-            ? (
-              <button
-                type="button"
-                className="underline"
-                onClick={undo}
-              >
-                Undo
-              </button>
-            )
-            : null}
+          {answers.length > 0 ? (
+            <button
+              type="button"
+              className="underline"
+              onClick={undo}
+            >
+              Undo
+            </button>
+          ) : null}
         </div>
       </CardContent>
     </Card>

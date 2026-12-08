@@ -218,12 +218,20 @@ describe("matchesMediaKind", () => {
 
 describe("hasRuntime", () => {
   it("is true only when the resource has a runtime", () => {
-    expect(hasRuntime(resource({
-      runtimeSeconds: 10,
-    }))).toBe(true);
-    expect(hasRuntime(resource({
-      runtimeSeconds: null,
-    }))).toBe(false);
+    expect(
+      hasRuntime(
+        resource({
+          runtimeSeconds: 10,
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      hasRuntime(
+        resource({
+          runtimeSeconds: null,
+        }),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -258,12 +266,14 @@ describe("complexityLevelOptions", () => {
   });
 
   it("falls back to a generic label when one is missing", () => {
-    expect(complexityLevelOptions({
-      min: 0,
-      max: 1,
-      labels: {},
-      schemes: [],
-    })).toEqual([
+    expect(
+      complexityLevelOptions({
+        min: 0,
+        max: 1,
+        labels: {},
+        schemes: [],
+      }),
+    ).toEqual([
       {
         value: 0,
         label: "Level 0",
@@ -316,37 +326,64 @@ describe("matchesComplexity", () => {
 
 describe("formatComplexity", () => {
   it("labels a single level and a range, and is empty when unset", () => {
-    expect(formatComplexity(resource({
-      complexity: {
-        min: 1,
-        max: 1,
-      },
-    }), SCALE)).toBe("Beginner");
-    expect(formatComplexity(resource({
-      complexity: {
-        min: 1,
-        max: 3,
-      },
-    }), SCALE)).toBe("Beginner–Intermediate");
-    expect(formatComplexity(resource({
-      complexity: null,
-    }), SCALE)).toBe("");
+    expect(
+      formatComplexity(
+        resource({
+          complexity: {
+            min: 1,
+            max: 1,
+          },
+        }),
+        SCALE,
+      ),
+    ).toBe("Beginner");
+    expect(
+      formatComplexity(
+        resource({
+          complexity: {
+            min: 1,
+            max: 3,
+          },
+        }),
+        SCALE,
+      ),
+    ).toBe("Beginner–Intermediate");
+    expect(
+      formatComplexity(
+        resource({
+          complexity: null,
+        }),
+        SCALE,
+      ),
+    ).toBe("");
   });
 
   it("renders a chosen scheme's labels when passed", () => {
     const labels = complexitySchemeLabels(JLPT_SCALE, "lang");
-    expect(formatComplexity(resource({
-      complexity: {
-        min: 1,
-        max: 1,
-      },
-    }), JLPT_SCALE, labels)).toBe("JLPT N5");
-    expect(formatComplexity(resource({
-      complexity: {
-        min: 1,
-        max: 3,
-      },
-    }), JLPT_SCALE, labels)).toBe("JLPT N5–JLPT N3");
+    expect(
+      formatComplexity(
+        resource({
+          complexity: {
+            min: 1,
+            max: 1,
+          },
+        }),
+        JLPT_SCALE,
+        labels,
+      ),
+    ).toBe("JLPT N5");
+    expect(
+      formatComplexity(
+        resource({
+          complexity: {
+            min: 1,
+            max: 3,
+          },
+        }),
+        JLPT_SCALE,
+        labels,
+      ),
+    ).toBe("JLPT N5–JLPT N3");
   });
 });
 
@@ -413,10 +450,12 @@ describe("complexityLevelOptions with min/scheme", () => {
       },
       schemes: [],
     };
-    expect(complexityLevelOptions(scale, {
-      1: "N5",
-      2: "N4",
-    })).toEqual([
+    expect(
+      complexityLevelOptions(scale, {
+        1: "N5",
+        2: "N4",
+      }),
+    ).toEqual([
       {
         value: 1,
         label: "N5",
@@ -543,12 +582,17 @@ describe("materialTypeFilterOptions", () => {
   });
 
   it("omits types that are not mapped", () => {
-    expect(materialTypeFilterOptions({
-      Native: {
-        id: "tN",
-        name: "Native",
-      },
-    }, [])).toEqual([
+    expect(
+      materialTypeFilterOptions(
+        {
+          Native: {
+            id: "tN",
+            name: "Native",
+          },
+        },
+        [],
+      ),
+    ).toEqual([
       {
         value: "Native",
         label: "Native (0)",
@@ -611,9 +655,15 @@ describe("matchesDrillTags", () => {
     });
     expect(matchesDrillTags(r, [], DRILL_MAP)).toBe(true);
     expect(matchesDrillTags(r, ["Drills"], DRILL_MAP)).toBe(true);
-    expect(matchesDrillTags(resource({
-      tagIds: [],
-    }), ["Drills"], DRILL_MAP)).toBe(false);
+    expect(
+      matchesDrillTags(
+        resource({
+          tagIds: [],
+        }),
+        ["Drills"],
+        DRILL_MAP,
+      ),
+    ).toBe(false);
   });
 });
 
@@ -659,31 +709,57 @@ describe("matchesTheoryTags", () => {
     });
     expect(matchesTheoryTags(r, [], THEORY_MAP)).toBe(true);
     expect(matchesTheoryTags(r, ["Theory"], THEORY_MAP)).toBe(true);
-    expect(matchesTheoryTags(resource({
-      tagIds: [],
-    }), ["Theory"], THEORY_MAP)).toBe(false);
+    expect(
+      matchesTheoryTags(
+        resource({
+          tagIds: [],
+        }),
+        ["Theory"],
+        THEORY_MAP,
+      ),
+    ).toBe(false);
   });
 });
 
 describe("resourceActions", () => {
   it("derives session buttons from the resource's learning areas (Listening also offers shadowing)", () => {
-    expect(resourceActions(resource({
-      tagIds: ["tL", "tW"],
-    }), AREA_MAP)).toEqual(["listening", "shadowing", "writing"]);
-    expect(resourceActions(resource({
-      tagIds: ["tS"],
-    }), AREA_MAP)).toEqual(["shadowing"]);
+    expect(
+      resourceActions(
+        resource({
+          tagIds: ["tL", "tW"],
+        }),
+        AREA_MAP,
+      ),
+    ).toEqual(["listening", "shadowing", "writing"]);
+    expect(
+      resourceActions(
+        resource({
+          tagIds: ["tS"],
+        }),
+        AREA_MAP,
+      ),
+    ).toEqual(["shadowing"]);
   });
 
   it("falls back to the runtime heuristic when no area maps to an action", () => {
-    expect(resourceActions(resource({
-      tagIds: [],
-      runtimeSeconds: 120,
-    }), AREA_MAP)).toEqual(["listening", "shadowing"]);
-    expect(resourceActions(resource({
-      tagIds: [],
-      runtimeSeconds: null,
-    }), AREA_MAP)).toEqual(["reading", "writing"]);
+    expect(
+      resourceActions(
+        resource({
+          tagIds: [],
+          runtimeSeconds: 120,
+        }),
+        AREA_MAP,
+      ),
+    ).toEqual(["listening", "shadowing"]);
+    expect(
+      resourceActions(
+        resource({
+          tagIds: [],
+          runtimeSeconds: null,
+        }),
+        AREA_MAP,
+      ),
+    ).toEqual(["reading", "writing"]);
   });
 });
 
@@ -707,11 +783,19 @@ describe("sortResources", () => {
   });
 
   it("ignores the upstream favorite flag — collecting happens in the basket, not here", () => {
-    expect(sortResources([long, fav, short], "runtime-desc").map(r => r.id)).toEqual(["long", "short", "fav"]);
+    expect(sortResources([long, fav, short], "runtime-desc").map(r => r.id)).toEqual([
+      "long",
+      "short",
+      "fav",
+    ]);
   });
 
   it("sorts by runtime with nulls last", () => {
-    expect(sortResources([noRt, long, short], "runtime-asc").map(r => r.id)).toEqual(["short", "long", "noRt"]);
+    expect(sortResources([noRt, long, short], "runtime-asc").map(r => r.id)).toEqual([
+      "short",
+      "long",
+      "noRt",
+    ]);
   });
 
   it("sorts by progress percent", () => {
@@ -737,7 +821,11 @@ describe("sortResources", () => {
       id: "pNone",
       progress: null,
     });
-    expect(sortResources([p20, pNone, p80], "progress-desc").map(r => r.id)).toEqual(["p80", "p20", "pNone"]);
+    expect(sortResources([p20, pNone, p80], "progress-desc").map(r => r.id)).toEqual([
+      "p80",
+      "p20",
+      "pNone",
+    ]);
   });
 });
 
@@ -758,19 +846,21 @@ describe("parseCollectionsSearch", () => {
   });
 
   it("keeps recognized string, enum, and numeric fields", () => {
-    expect(parseCollectionsSearch({
-      q: "cats",
-      website: "YouTube",
-      mediaType: "Book",
-      areas: ["Reading", "Writing"],
-      materials: ["Graded"],
-      drills: ["Drills"],
-      theory: ["Theory"],
-      sort: "progress-asc",
-      cmin: 1,
-      cmax: 4,
-      scheme: "lang",
-    })).toEqual({
+    expect(
+      parseCollectionsSearch({
+        q: "cats",
+        website: "YouTube",
+        mediaType: "Book",
+        areas: ["Reading", "Writing"],
+        materials: ["Graded"],
+        drills: ["Drills"],
+        theory: ["Theory"],
+        sort: "progress-asc",
+        cmin: 1,
+        cmax: 4,
+        scheme: "lang",
+      }),
+    ).toEqual({
       q: "cats",
       website: "YouTube",
       mediaType: "Book",
@@ -797,29 +887,37 @@ describe("parseCollectionsSearch", () => {
   });
 
   it("coerces numeric strings and rejects non-numeric ones for the complexity bounds", () => {
-    expect(parseCollectionsSearch({
-      cmin: "2",
-      cmax: "x",
-    })).toMatchObject({
+    expect(
+      parseCollectionsSearch({
+        cmin: "2",
+        cmax: "x",
+      }),
+    ).toMatchObject({
       cmin: 2,
       cmax: undefined,
     });
   });
 
   it("accepts a single enum value as well as an array, and de-dupes", () => {
-    expect(parseCollectionsSearch({
-      areas: "Reading",
-    }).areas).toEqual(["Reading"]);
-    expect(parseCollectionsSearch({
-      areas: ["Reading", "Reading"],
-    }).areas).toEqual(["Reading"]);
+    expect(
+      parseCollectionsSearch({
+        areas: "Reading",
+      }).areas,
+    ).toEqual(["Reading"]);
+    expect(
+      parseCollectionsSearch({
+        areas: ["Reading", "Reading"],
+      }).areas,
+    ).toEqual(["Reading"]);
   });
 
   it("treats blank/whitespace strings as absent", () => {
-    expect(parseCollectionsSearch({
-      q: "   ",
-      website: "",
-    })).toMatchObject({
+    expect(
+      parseCollectionsSearch({
+        q: "   ",
+        website: "",
+      }),
+    ).toMatchObject({
       q: undefined,
       website: undefined,
     });

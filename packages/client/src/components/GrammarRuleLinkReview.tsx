@@ -1,4 +1,8 @@
-import type { GrammarRuleSummary, RuleLinkCandidate, RuleLinkSuggestion } from "@sentence-bank/types";
+import type {
+  GrammarRuleSummary,
+  RuleLinkCandidate,
+  RuleLinkSuggestion,
+} from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
 
@@ -6,12 +10,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -22,12 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useApplyRuleLinks } from "@/hooks/useGrammarPoints";
-import {
-  changesToApply,
-  initialChoice,
-  NO_RULE,
-  rowGroup,
-} from "@/lib/grammar-rule-links";
+import { changesToApply, initialChoice, NO_RULE, rowGroup } from "@/lib/grammar-rule-links";
 
 const GROUP_ORDER = {
   proposed: 0,
@@ -35,28 +29,27 @@ const GROUP_ORDER = {
   none: 2,
 } as const;
 
-function CandidateNote({
-  candidate,
-}: { candidate: RuleLinkCandidate }) {
+function CandidateNote({ candidate }: { candidate: RuleLinkCandidate }) {
   return (
     <div className="space-y-0.5 text-sm">
       <p>
         <span className="text-muted-foreground">Why: </span>
         {candidate.reasons.join("; ") || "—"}
       </p>
-      {candidate.alsoLinkedTo.length > 0
-        ? (
-          <p className="text-muted-foreground">
-            {`Also linked to: ${candidate.alsoLinkedTo.join(", ")}`}
-          </p>
-        )
-        : null}
+      {candidate.alsoLinkedTo.length > 0 ? (
+        <p className="text-muted-foreground">
+          {`Also linked to: ${candidate.alsoLinkedTo.join(", ")}`}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 function RuleLinkRow({
-  row, rules, choice, onChoose,
+  row,
+  rules,
+  choice,
+  onChoose,
 }: {
   row: RuleLinkSuggestion;
   rules: GrammarRuleSummary[];
@@ -79,7 +72,9 @@ function RuleLinkRow({
             <CardTitle className="text-lg">{row.title}</CardTitle>
             {row.nuance ? <p className="text-sm text-muted-foreground">{row.nuance}</p> : null}
             <div className="flex flex-wrap gap-1">
-              {row.currentSlug ? <Badge variant="secondary">{`Linked: ${row.currentSlug}`}</Badge> : null}
+              {row.currentSlug ? (
+                <Badge variant="secondary">{`Linked: ${row.currentSlug}`}</Badge>
+              ) : null}
               {changed ? <Badge>Will change</Badge> : null}
             </div>
           </div>
@@ -95,21 +90,19 @@ function RuleLinkRow({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={NO_RULE}>No rule</SelectItem>
-              {proposed.length > 0
-                ? (
-                  <SelectGroup>
-                    <SelectLabel>Proposed</SelectLabel>
-                    {proposed.map(c => (
-                      <SelectItem
-                        key={c.slug}
-                        value={c.slug}
-                      >
-                        {c.title}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                )
-                : null}
+              {proposed.length > 0 ? (
+                <SelectGroup>
+                  <SelectLabel>Proposed</SelectLabel>
+                  {proposed.map(c => (
+                    <SelectItem
+                      key={c.slug}
+                      value={c.slug}
+                    >
+                      {c.title}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ) : null}
               <SelectGroup>
                 <SelectLabel>All rules</SelectLabel>
                 {others.map(r => (
@@ -126,15 +119,15 @@ function RuleLinkRow({
         </div>
       </CardHeader>
       <CardContent>
-        {chosen
-          ? <CandidateNote candidate={chosen} />
-          : (
-            <p className="text-sm text-muted-foreground">
-              {row.suggestion
-                ? "You picked something other than the proposal."
-                : `No rule matched its title${row.examplesChecked > 0 ? ` or its ${row.examplesChecked} example sentences` : ""}.`}
-            </p>
-          )}
+        {chosen ? (
+          <CandidateNote candidate={chosen} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {row.suggestion
+              ? "You picked something other than the proposal."
+              : `No rule matched its title${row.examplesChecked > 0 ? ` or its ${row.examplesChecked} example sentences` : ""}.`}
+          </p>
+        )}
       </CardContent>
     </Card>
   );
@@ -145,7 +138,8 @@ function RuleLinkRow({
  * rows whose choice differs from what is stored are sent.
  */
 export function GrammarRuleLinkReview({
-  rules, suggestions,
+  rules,
+  suggestions,
 }: {
   rules: GrammarRuleSummary[];
   suggestions: RuleLinkSuggestion[];
@@ -154,8 +148,11 @@ export function GrammarRuleLinkReview({
   const apply = useApplyRuleLinks();
 
   const rows = useMemo(
-    () => [...suggestions].sort((a, b) =>
-      GROUP_ORDER[rowGroup(a)] - GROUP_ORDER[rowGroup(b)] || a.title.localeCompare(b.title)),
+    () =>
+      [...suggestions].sort(
+        (a, b) =>
+          GROUP_ORDER[rowGroup(a)] - GROUP_ORDER[rowGroup(b)] || a.title.localeCompare(b.title),
+      ),
     [suggestions],
   );
   const changes = changesToApply(suggestions, choices);
@@ -166,8 +163,7 @@ export function GrammarRuleLinkReview({
       const count = await apply.mutateAsync(changes);
       setChoices({});
       toast.success(`Updated ${count} grammar ${count === 1 ? "point" : "points"}`);
-    }
-    catch (err) {
+    } catch (err) {
       toast.error((err as Error).message);
     }
   }
@@ -186,7 +182,9 @@ export function GrammarRuleLinkReview({
           onClick={onApply}
           disabled={changes.length === 0 || apply.isPending}
         >
-          {apply.isPending ? "Applying…" : `Apply ${changes.length} ${changes.length === 1 ? "change" : "changes"}`}
+          {apply.isPending
+            ? "Applying…"
+            : `Apply ${changes.length} ${changes.length === 1 ? "change" : "changes"}`}
         </Button>
       </div>
       {rows.map(row => (
@@ -195,10 +193,12 @@ export function GrammarRuleLinkReview({
           row={row}
           rules={rules}
           choice={choices[row.pointId] ?? initialChoice(row)}
-          onChoose={slug => setChoices(prev => ({
-            ...prev,
-            [row.pointId]: slug,
-          }))}
+          onChoose={slug =>
+            setChoices(prev => ({
+              ...prev,
+              [row.pointId]: slug,
+            }))
+          }
         />
       ))}
     </div>

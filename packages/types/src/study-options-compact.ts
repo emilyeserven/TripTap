@@ -21,10 +21,8 @@ import type {
 export const COMPACT_LINK_MAX = 100;
 
 export interface CompactStudyOption extends Omit<StudyOption, "actions" | "resource" | "section"> {
-  resource: { id: string;
-    title: string; } | null;
-  section: { id: string;
-    label: string; } | null;
+  resource: { id: string; title: string } | null;
+  section: { id: string; label: string } | null;
 }
 
 export type CompactStudyItem = Omit<StudyFixedItem, "actions">;
@@ -34,7 +32,10 @@ export interface CompactStudyLineupItem extends CompactStudyItem {
   area: StudyLineupItem["area"];
 }
 
-export interface CompactStudyGoalResource extends Omit<StudyGoalResource, "actions" | "sections" | "url"> {
+export interface CompactStudyGoalResource extends Omit<
+  StudyGoalResource,
+  "actions" | "sections" | "url"
+> {
   sectionsTotal: number;
 }
 
@@ -42,13 +43,18 @@ export interface CompactStudyGoal extends Omit<StudyGoal, "resources"> {
   resources: CompactStudyGoalResource[];
 }
 
-export interface CompactDailyStudyOptions extends Omit<DailyStudyOptions, "detail" | "options" | "fixed" | "goals" | "lineup"> {
+export interface CompactDailyStudyOptions extends Omit<
+  DailyStudyOptions,
+  "detail" | "options" | "fixed" | "goals" | "lineup"
+> {
   detail: "compact";
   /** Every call, once, with `{id}` placeholders. Item-specific pre-filled calls: `followUp`. */
   actions: StudyAction[];
-  goals: { main: CompactStudyGoal | null;
-    subs: CompactStudyGoal[]; };
-  fixed: Omit<DailyStudyOptions["fixed"], "dueSheets" | "dailyTasks" | "scheduledToday" | "carriedOver"> & {
+  goals: { main: CompactStudyGoal | null; subs: CompactStudyGoal[] };
+  fixed: Omit<
+    DailyStudyOptions["fixed"],
+    "dueSheets" | "dailyTasks" | "scheduledToday" | "carriedOver"
+  > & {
     dueSheets: CompactStudyOption[];
     dailyTasks: CompactStudyItem[];
     scheduledToday: CompactStudyItem[];
@@ -67,38 +73,45 @@ function nextDay(date: string): string {
 
 /** The shared call list that replaces the per-item `actions`. */
 function compactActions(full: DailyStudyOptions): StudyAction[] {
-  return [{
-    name: "addToPlan",
-    method: "POST",
-    path: "/api/study/plan",
-    body: {
-      optionIds: ["<option id>", "<option id>"],
+  return [
+    {
+      name: "addToPlan",
+      method: "POST",
+      path: "/api/study/plan",
+      body: {
+        optionIds: ["<option id>", "<option id>"],
+      },
+      note: "Once the learner picks. Option or carried-over ids, in plan order; send the whole plan in one call.",
     },
-    note: "Once the learner picks. Option or carried-over ids, in plan order; send the whole plan in one call.",
-  }, {
-    name: "markDone",
-    method: "PATCH",
-    path: "/api/study/plan/items/{id}",
-    body: {
-      done: true,
+    {
+      name: "markDone",
+      method: "PATCH",
+      path: "/api/study/plan/items/{id}",
+      body: {
+        done: true,
+      },
+      note: "A plan item, daily task, scheduled task or carried-over item is done. { done: false } unticks.",
     },
-    note: "A plan item, daily task, scheduled task or carried-over item is done. { done: false } unticks.",
-  }, {
-    name: "notToday",
-    method: "PATCH",
-    path: "/api/study/plan/items/{id}",
-    body: {
-      deferTo: nextDay(full.date),
+    {
+      name: "notToday",
+      method: "PATCH",
+      path: "/api/study/plan/items/{id}",
+      body: {
+        deferTo: nextDay(full.date),
+      },
+      note: "Move an item to a later day (not daily tasks). It comes back as carried over.",
     },
-    note: "Move an item to a later day (not daily tasks). It comes back as carried over.",
-  }, {
-    name: "followUp",
-    method: "GET",
-    path: "/api/study/items/{id}",
-    note: "When the learner did (or is about to do) an item: its full detail and pre-filled calls to log the session, "
-      + "mark book sections done, set Content Status, or answer an exercise. Works for any id here, including a goal "
-      + "resource's itemId.",
-  }, ...full.goals.actions];
+    {
+      name: "followUp",
+      method: "GET",
+      path: "/api/study/items/{id}",
+      note:
+        "When the learner did (or is about to do) an item: its full detail and pre-filled calls to log the session, " +
+        "mark book sections done, set Content Status, or answer an exercise. Works for any id here, including a goal " +
+        "resource's itemId.",
+    },
+    ...full.goals.actions,
+  ];
 }
 
 export function compactDailyStudyOptions(
@@ -107,44 +120,39 @@ export function compactDailyStudyOptions(
 ): CompactDailyStudyOptions {
   const link = (id: string, url: string) => (url.length > COMPACT_LINK_MAX ? goUrl(id) : url);
   const option = ({
-    actions: _actions, resource, section, ...rest
+    actions: _actions,
+    resource,
+    section,
+    ...rest
   }: StudyOption): CompactStudyOption => ({
     ...rest,
     url: link(rest.id, rest.url),
     resource: resource
       ? {
-        id: resource.id,
-        title: resource.title,
-      }
+          id: resource.id,
+          title: resource.title,
+        }
       : null,
     section: section
       ? {
-        id: section.id,
-        label: section.label,
-      }
+          id: section.id,
+          label: section.label,
+        }
       : null,
   });
-  const item = ({
-    actions: _actions, ...rest
-  }: StudyFixedItem): CompactStudyItem => ({
+  const item = ({ actions: _actions, ...rest }: StudyFixedItem): CompactStudyItem => ({
     ...rest,
     url: link(rest.id, rest.url),
   });
-  const goal = ({
-    resources, ...rest
-  }: StudyGoal): CompactStudyGoal => ({
+  const goal = ({ resources, ...rest }: StudyGoal): CompactStudyGoal => ({
     ...rest,
-    resources: resources.map(({
-      actions: _actions, sections, url: _url, ...r
-    }) => ({
+    resources: resources.map(({ actions: _actions, sections, url: _url, ...r }) => ({
       ...r,
       sectionsTotal: sections.length,
     })),
   });
 
-  const {
-    options, fixed, goals, lineup, ...rest
-  } = full;
+  const { options, fixed, goals, lineup, ...rest } = full;
   return {
     ...rest,
     detail: "compact",

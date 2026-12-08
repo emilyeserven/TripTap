@@ -52,9 +52,7 @@ function wireVersionPoll() {
     }
   });
 
-  const {
-    setChecking, setCheckForUpdate, setApplyUpdate,
-  } = usePwaStore.getState();
+  const { setChecking, setCheckForUpdate, setApplyUpdate } = usePwaStore.getState();
   setApplyUpdate(() => window.location.reload());
   setCheckForUpdate(() => {
     if (usePwaStore.getState().checking) {
@@ -63,7 +61,7 @@ function wireVersionPoll() {
     setChecking(true);
     lastCheck = Date.now();
     detect()
-      .then((found) => {
+      .then(found => {
         if (!found && !usePwaStore.getState().needRefresh) {
           toast("You're up to date");
         }
@@ -95,13 +93,9 @@ export function registerPwa() {
   // worker as its own update — a worker discovered via a manual `registration.update()` counts as
   // "external" and skips that reload, so reload ourselves once the new worker takes control.
   const applyUpdate = () => {
-    navigator.serviceWorker.addEventListener(
-      "controllerchange",
-      () => window.location.reload(),
-      {
-        once: true,
-      },
-    );
+    navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), {
+      once: true,
+    });
     void updateServiceWorker(true);
   };
   const updateServiceWorker = registerSW({
@@ -129,9 +123,7 @@ export function registerPwa() {
         }
       });
 
-      const {
-        setChecking, setCheckForUpdate,
-      } = usePwaStore.getState();
+      const { setChecking, setCheckForUpdate } = usePwaStore.getState();
       setCheckForUpdate(() => {
         if (usePwaStore.getState().checking) {
           return;
@@ -144,9 +136,9 @@ export function registerPwa() {
             // onNeedRefresh fires (possibly slightly later) when a new worker installs; only
             // report "up to date" when nothing new is installing or waiting.
             if (
-              !registration.installing
-              && !registration.waiting
-              && !usePwaStore.getState().needRefresh
+              !registration.installing &&
+              !registration.waiting &&
+              !usePwaStore.getState().needRefresh
             ) {
               toast("You're up to date");
             }

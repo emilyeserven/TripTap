@@ -11,13 +11,9 @@ export const Route = createFileRoute("/kanji/$char")({
 });
 
 function KanjiDetailPage() {
-  const {
-    char,
-  } = Route.useParams();
+  const { char } = Route.useParams();
   usePageTitle(char);
-  const {
-    data: detail, isLoading, error,
-  } = useKanji(char);
+  const { data: detail, isLoading, error } = useKanji(char);
 
   return (
     <section className="space-y-4">

@@ -58,7 +58,7 @@ export const STUDY_REASON_CODES = [
   "drill",
 ] as const;
 
-export type StudyReasonCode = typeof STUDY_REASON_CODES[number];
+export type StudyReasonCode = (typeof STUDY_REASON_CODES)[number];
 
 /** Why an option was proposed, as data the LLM can weigh (replaces the Start page's prose line). */
 export interface StudyReason {
@@ -81,13 +81,9 @@ export interface StudyOption {
   rank: number;
   reasons: StudyReason[];
   resource: StudyOptionResource | null;
-  section: { id: string;
-    label: string;
-    startValue: string | null;
-    endValue: string | null; } | null;
+  section: { id: string; label: string; startValue: string | null; endValue: string | null } | null;
   /** Grammar the item is tagged with (sheet grammar terms, or the grammar note it opens). */
-  grammar: { id: string;
-    title: string; }[];
+  grammar: { id: string; title: string }[];
   sessionType: LineupSessionType | null;
   actions: StudyAction[];
 }
@@ -100,11 +96,9 @@ export interface StudyOptionResource {
   mediaType: string | null;
   materialTypes: string[];
   learningAreas: LearningArea[];
-  complexity: { min: number;
-    max: number; } | null;
+  complexity: { min: number; max: number } | null;
   contentStatus: string | null;
-  progress: { current: number;
-    total: number; } | null;
+  progress: { current: number; total: number } | null;
 }
 
 /** One committed plan item, with a link and the calls to tick or defer it. */
@@ -142,8 +136,7 @@ export interface StudyGoalResource {
   title: string | null;
   url: string | null;
   contentStatus: string | null;
-  progress: { current: number;
-    total: number; } | null;
+  progress: { current: number; total: number } | null;
   /** The attached sections (every section when the goal attaches the whole resource). */
   sections: StudyGoalSection[];
   sectionsDone: number;
@@ -209,8 +202,7 @@ export interface DailyStudyOptions {
     todayXp: number;
     dailyXpGoal: number | null;
     streak: number | null;
-    areaXp: { area: LearningArea;
-      xp: number; }[];
+    areaXp: { area: LearningArea; xp: number }[];
     lowestArea: LearningArea | null;
   };
   /** The learner's goals, first = main. Separate from `options` on purpose: the LLM does the matching. */
@@ -230,8 +222,7 @@ export interface DailyStudyOptions {
     /** Whether the main goal has progress today. */
     progressToday: boolean;
     /** The sub goal that would become main on advancing, or null when none is queued. */
-    next: { id: string;
-      title: string; } | null;
+    next: { id: string; title: string } | null;
   };
   /** Shown regardless of what the LLM picks. */
   fixed: {
@@ -256,7 +247,10 @@ export interface DailyStudyOptions {
 }
 
 /** Everything {@link buildDailyStudyOptions} reads: the ranker's input plus the day's settings. */
-export interface StudyOptionsInput extends Omit<StartRecommendationInput, "exclusions" | "favoriteResourceIds"> {
+export interface StudyOptionsInput extends Omit<
+  StartRecommendationInput,
+  "exclusions" | "favoriteResourceIds"
+> {
   /** Calendar date (YYYY-MM-DD) in the caller's time zone. */
   date: string;
   startSettings: StartSettings;
@@ -301,8 +295,7 @@ function encodeSearchValue(value: string): string {
   try {
     JSON.parse(value);
     return JSON.stringify(value);
-  }
-  catch {
+  } catch {
     return value;
   }
 }
@@ -314,7 +307,9 @@ export function studyUrl(
   params?: Record<string, string>,
   search?: Record<string, string>,
 ): string {
-  const path = to.replace(/\$([A-Za-z]+)/g, (_, key: string) => encodeURIComponent(params?.[key] ?? ""));
+  const path = to.replace(/\$([A-Za-z]+)/g, (_, key: string) =>
+    encodeURIComponent(params?.[key] ?? ""),
+  );
   const query = new URLSearchParams(
     Object.entries(search ?? {}).map(([key, value]) => [key, encodeSearchValue(value)]),
   ).toString();
@@ -323,7 +318,10 @@ export function studyUrl(
 
 /** The lineup session type a link target belongs to, if any. */
 export function sessionTypeFor(to: string): LineupSessionType | null {
-  for (const [type, routes] of Object.entries(SESSION_TYPE_ROUTES) as [LineupSessionType, string[]][]) {
+  for (const [type, routes] of Object.entries(SESSION_TYPE_ROUTES) as [
+    LineupSessionType,
+    string[],
+  ][]) {
     if (routes.includes(to)) return type;
   }
   return null;
@@ -343,7 +341,10 @@ function contextFor(input: StudyOptionsInput): Context {
   const sectionsByBookmark = new Map<string, BookmarkSectionMatch[]>();
   for (const match of input.sections ?? []) {
     sectionsById.set(match.section.id, match);
-    sectionsByBookmark.set(match.bookmarkId, [...(sectionsByBookmark.get(match.bookmarkId) ?? []), match]);
+    sectionsByBookmark.set(match.bookmarkId, [
+      ...(sectionsByBookmark.get(match.bookmarkId) ?? []),
+      match,
+    ]);
   }
   return {
     input,
@@ -372,15 +373,18 @@ function currentLineup(input: StudyOptionsInput): DailyLineup {
 }
 
 /** Structured reasons for a resource-backed pick, mirroring the ranker's tie-break order. */
-function resourceReasons(ctx: Context, resource: BookmarkResource, area: LearningArea | null): StudyReason[] {
+function resourceReasons(
+  ctx: Context,
+  resource: BookmarkResource,
+  area: LearningArea | null,
+): StudyReason[] {
   const reasons: StudyReason[] = [];
   if (area && area === ctx.lowest) {
     reasons.push({
       code: "lowest-area",
       detail: `${area} is your lowest-XP area.`,
     });
-  }
-  else if (area) {
+  } else if (area) {
     reasons.push({
       code: "area",
       detail: `Practices ${area}.`,
@@ -391,8 +395,7 @@ function resourceReasons(ctx: Context, resource: BookmarkResource, area: Learnin
       code: "basket",
       detail: "In your basket.",
     });
-  }
-  else if (resource.favorite) {
+  } else if (resource.favorite) {
     reasons.push({
       code: "favorite",
       detail: "Favorited in the bookmarks app.",
@@ -402,7 +405,9 @@ function resourceReasons(ctx: Context, resource: BookmarkResource, area: Learnin
   if ((resource.progress?.current ?? 0) > 0 || sections.some(s => s.section.completed)) {
     reasons.push({
       code: "started",
-      detail: resource.progress ? `Already started (${resource.progress.label}).` : "Already started.",
+      detail: resource.progress
+        ? `Already started (${resource.progress.label}).`
+        : "Already started.",
     });
   }
   if (resource.contentStatus) {
@@ -415,43 +420,59 @@ function resourceReasons(ctx: Context, resource: BookmarkResource, area: Learnin
 }
 
 /** Structured reasons for one suggestion. */
-function reasonsFor(ctx: Context, s: StartSuggestion, resource: BookmarkResource | undefined): StudyReason[] {
+function reasonsFor(
+  ctx: Context,
+  s: StartSuggestion,
+  resource: BookmarkResource | undefined,
+): StudyReason[] {
   if (s.kind === "due-sheet") {
-    return [{
-      code: "due",
-      detail: s.description ?? "Due soon.",
-    }];
+    return [
+      {
+        code: "due",
+        detail: s.description ?? "Due soon.",
+      },
+    ];
   }
   if (s.kind === "starred-grammar") {
-    return [{
-      code: "basket",
-      detail: "This grammar point is in your basket.",
-    }];
+    return [
+      {
+        code: "basket",
+        detail: "This grammar point is in your basket.",
+      },
+    ];
   }
   if (s.kind === "goal") {
-    return [{
-      code: "goal",
-      detail: s.description ?? "Part of a goal.",
-    }];
+    return [
+      {
+        code: "goal",
+        detail: s.description ?? "Part of a goal.",
+      },
+    ];
   }
   if (s.id === "drill-nudge") {
-    return [{
-      code: "drill",
-      detail: "Short, targeted reps on what you get wrong.",
-    }];
+    return [
+      {
+        code: "drill",
+        detail: "Short, targeted reps on what you get wrong.",
+      },
+    ];
   }
   if (resource) return resourceReasons(ctx, resource, s.area);
   if (s.area && s.area === ctx.lowest) {
-    return [{
-      code: "lowest-area",
-      detail: `${s.area} is your lowest-XP area.`,
-    }];
+    return [
+      {
+        code: "lowest-area",
+        detail: `${s.area} is your lowest-XP area.`,
+      },
+    ];
   }
   return s.area
-    ? [{
-      code: "area",
-      detail: `Some ${s.area} practice.`,
-    }]
+    ? [
+        {
+          code: "area",
+          detail: `Some ${s.area} practice.`,
+        },
+      ]
     : [];
 }
 
@@ -467,9 +488,9 @@ function resourceView(ctx: Context, resource: BookmarkResource): StudyOptionReso
     contentStatus: resource.contentStatus,
     progress: resource.progress
       ? {
-        current: resource.progress.current,
-        total: resource.progress.total,
-      }
+          current: resource.progress.current,
+          total: resource.progress.total,
+        }
       : null,
   };
 }
@@ -486,43 +507,49 @@ function grammarFor(ctx: Context, s: StartSuggestion): StudyOption["grammar"] {
   if (s.to === "/grammar/$id" && s.params?.id) {
     const note = (ctx.input.grammarNotes ?? []).find(n => n.id === s.params?.id);
     return note
-      ? [{
-        id: note.id,
-        title: note.title,
-      }]
+      ? [
+          {
+            id: note.id,
+            title: note.title,
+          },
+        ]
       : [];
   }
   return [];
 }
 
 /** Example log-session body for a bookmark-backed session route. */
-function sessionBody(ctx: Context, s: StartSuggestion, extra: Record<string, unknown>): Record<string, unknown> {
+function sessionBody(
+  ctx: Context,
+  s: StartSuggestion,
+  extra: Record<string, unknown>,
+): Record<string, unknown> {
   const section = s.sectionId ? ctx.sectionsById.get(s.sectionId)?.section : undefined;
   return {
     date: ctx.input.date,
     language: "ja",
     ...(s.search?.bookmarkId
       ? {
-        bookmarkId: s.search.bookmarkId,
-        bookmarkTitle: s.search.bookmarkTitle,
-        bookmarkUrl: s.search.bookmarkUrl ?? null,
-      }
+          bookmarkId: s.search.bookmarkId,
+          bookmarkTitle: s.search.bookmarkTitle,
+          bookmarkUrl: s.search.bookmarkUrl ?? null,
+        }
       : {}),
     ...(section
       ? {
-        section: {
-          id: section.id,
-          label: section.label,
-          type: section.type,
-          startValue: section.startValue,
-          endValue: section.endValue,
-        },
-      }
+          section: {
+            id: section.id,
+            label: section.label,
+            type: section.type,
+            startValue: section.startValue,
+            endValue: section.endValue,
+          },
+        }
       : {}),
     ...(s.area
       ? {
-        learningArea: s.area,
-      }
+          learningArea: s.area,
+        }
       : {}),
     ...extra,
   };
@@ -532,12 +559,14 @@ function sessionBody(ctx: Context, s: StartSuggestion, extra: Record<string, unk
 function bookmarkActions(s: StartSuggestion): StudyAction[] {
   if (!s.resourceId) return [];
   const id = encodeURIComponent(s.resourceId);
-  const actions: StudyAction[] = [{
-    name: "readingState",
-    method: "GET",
-    path: `/api/bookmarks/${id}/reading`,
-    note: "Sections (with ids), the next unread one, progress and Content Status options for this resource.",
-  }];
+  const actions: StudyAction[] = [
+    {
+      name: "readingState",
+      method: "GET",
+      path: `/api/bookmarks/${id}/reading`,
+      note: "Sections (with ids), the next unread one, progress and Content Status options for this resource.",
+    },
+  ];
   if (s.sectionId) {
     actions.push({
       name: "markSectionDone",
@@ -549,23 +578,26 @@ function bookmarkActions(s: StartSuggestion): StudyAction[] {
       note: "After the learner finishes this section. Completing a chapter completes its parts.",
     });
   }
-  actions.push({
-    name: "markSectionsDoneUpTo",
-    method: "PATCH",
-    path: `/api/bookmarks/${id}/sections`,
-    body: {
-      upTo: s.sectionId ?? "<section id from readingState>",
+  actions.push(
+    {
+      name: "markSectionsDoneUpTo",
+      method: "PATCH",
+      path: `/api/bookmarks/${id}/sections`,
+      body: {
+        upTo: s.sectionId ?? "<section id from readingState>",
+      },
+      note: "When they read several sections: everything through `upTo` is marked done. Or send { ids: [...] }.",
     },
-    note: "When they read several sections: everything through `upTo` is marked done. Or send { ids: [...] }.",
-  }, {
-    name: "setContentStatus",
-    method: "PUT",
-    path: `/api/bookmarks/${id}/choices/content-status`,
-    body: {
-      values: ["reading"],
+    {
+      name: "setContentStatus",
+      method: "PUT",
+      path: `/api/bookmarks/${id}/choices/content-status`,
+      body: {
+        values: ["reading"],
+      },
+      note: 'Option label or slug; readingState lists the valid options. e.g. "finished" when they complete it.',
     },
-    note: "Option label or slug; readingState lists the valid options. e.g. \"finished\" when they complete it.",
-  });
+  );
   return actions;
 }
 
@@ -573,134 +605,161 @@ function bookmarkActions(s: StartSuggestion): StudyAction[] {
 function actionsFor(ctx: Context, s: StartSuggestion): StudyAction[] {
   switch (s.to) {
     case "/reading-sessions/new":
-      return [{
-        name: "logSession",
-        method: "POST",
-        path: "/api/reading-sessions",
-        body: sessionBody(ctx, s, {
-          title: s.search?.title ?? s.title,
-          mode: "summary",
-          summary: "<what they read, in their words>",
-          timeSpentMinutes: 20,
-          wordNotes: [],
-        }),
-        note: "Log what they read. Then markSectionDone. Words they looked up go to POST /api/vocab/offer (it skips blocked and known words).",
-      }, ...bookmarkActions(s)];
-    case "/listening-sessions/new":
-      return [{
-        name: "logSession",
-        method: "POST",
-        path: "/api/listening-sessions",
-        body: sessionBody(ctx, s, {
-          title: s.search?.bookmarkTitle ?? s.title,
-          durationMinutes: 15,
-        }),
-        note: "Log the listening from their description or a screenshot.",
-      }, ...bookmarkActions(s)];
-    case "/shadowing-sessions/new":
-      return [{
-        name: "logSession",
-        method: "POST",
-        path: "/api/shadowing-sessions",
-        body: sessionBody(ctx, s, {
-          title: s.search?.bookmarkTitle ?? s.title,
-          completedLoops: 3,
-        }),
-        note: "Log the shadowing session.",
-      }, ...bookmarkActions(s)];
-    case "/drill-log/new":
-      return [{
-        name: "logSession",
-        method: "POST",
-        path: "/api/drill-sessions",
-        body: {
-          date: ctx.input.date,
-          title: s.title,
-          questions: 20,
-          mistakes: [{
-            id: "m1",
-            prompt: "<the question as shown>",
-            correctAnswer: "<the right answer>",
-            reasons: [{
-              categoryId: "<id from GET /api/drill-reason-categories>",
-            }],
-          }],
+      return [
+        {
+          name: "logSession",
+          method: "POST",
+          path: "/api/reading-sessions",
+          body: sessionBody(ctx, s, {
+            title: s.search?.title ?? s.title,
+            mode: "summary",
+            summary: "<what they read, in their words>",
+            timeSpentMinutes: 20,
+            wordNotes: [],
+          }),
+          note: "Log what they read. Then markSectionDone. Words they looked up go to POST /api/vocab/offer (it skips blocked and known words).",
         },
-        note: "Drills take mistake reasons only (no corrections). Read mistakes from screenshots; reason ids come from GET /api/drill-reason-categories.",
-      }];
+        ...bookmarkActions(s),
+      ];
+    case "/listening-sessions/new":
+      return [
+        {
+          name: "logSession",
+          method: "POST",
+          path: "/api/listening-sessions",
+          body: sessionBody(ctx, s, {
+            title: s.search?.bookmarkTitle ?? s.title,
+            durationMinutes: 15,
+          }),
+          note: "Log the listening from their description or a screenshot.",
+        },
+        ...bookmarkActions(s),
+      ];
+    case "/shadowing-sessions/new":
+      return [
+        {
+          name: "logSession",
+          method: "POST",
+          path: "/api/shadowing-sessions",
+          body: sessionBody(ctx, s, {
+            title: s.search?.bookmarkTitle ?? s.title,
+            completedLoops: 3,
+          }),
+          note: "Log the shadowing session.",
+        },
+        ...bookmarkActions(s),
+      ];
+    case "/drill-log/new":
+      return [
+        {
+          name: "logSession",
+          method: "POST",
+          path: "/api/drill-sessions",
+          body: {
+            date: ctx.input.date,
+            title: s.title,
+            questions: 20,
+            mistakes: [
+              {
+                id: "m1",
+                prompt: "<the question as shown>",
+                correctAnswer: "<the right answer>",
+                reasons: [
+                  {
+                    categoryId: "<id from GET /api/drill-reason-categories>",
+                  },
+                ],
+              },
+            ],
+          },
+          note: "Drills take mistake reasons only (no corrections). Read mistakes from screenshots; reason ids come from GET /api/drill-reason-categories.",
+        },
+      ];
     case "/writing-prompts/$id": {
       const prompt = (ctx.input.writingPrompts ?? []).find(p => p.id === s.params?.id);
-      return [{
-        name: "saveWriting",
-        method: "POST",
-        path: "/api/writings",
-        body: {
-          date: ctx.input.date,
-          language: "ja",
-          text: "<what they wrote>",
-          promptTitle: prompt?.title ?? null,
-          promptText: prompt?.text ?? null,
+      return [
+        {
+          name: "saveWriting",
+          method: "POST",
+          path: "/api/writings",
+          body: {
+            date: ctx.input.date,
+            language: "ja",
+            text: "<what they wrote>",
+            promptTitle: prompt?.title ?? null,
+            promptText: prompt?.text ?? null,
+          },
+          note: "Save what they wrote in the chat, with the prompt snapshotted. Corrections can be added later.",
         },
-        note: "Save what they wrote in the chat, with the prompt snapshotted. Corrections can be added later.",
-      }];
+      ];
     }
     case "/my-writing":
-      return [{
-        name: "saveWriting",
-        method: "POST",
-        path: "/api/writings",
-        body: {
-          date: ctx.input.date,
-          language: "ja",
-          text: "<what they wrote>",
+      return [
+        {
+          name: "saveWriting",
+          method: "POST",
+          path: "/api/writings",
+          body: {
+            date: ctx.input.date,
+            language: "ja",
+            text: "<what they wrote>",
+          },
+          note: "Save free writing from the chat.",
         },
-        note: "Save free writing from the chat.",
-      }];
+      ];
     case "/exercises/$id":
-      return [{
-        name: "getSlots",
-        method: "GET",
-        path: `/api/study/sheets/${encodeURIComponent(s.params?.id ?? "")}/slots`,
-        note: "Every answerable slot (id, label, text, choices) with the working attempt's current answer. Walk through them.",
-      }, {
-        name: "answerSlot",
-        method: "POST",
-        path: "/api/study/answer",
-        body: {
-          questionSheetId: s.params?.id ?? "",
-          slotId: "<slot id from getSlots>",
-          value: "<their answer>",
+      return [
+        {
+          name: "getSlots",
+          method: "GET",
+          path: `/api/study/sheets/${encodeURIComponent(s.params?.id ?? "")}/slots`,
+          note: "Every answerable slot (id, label, text, choices) with the working attempt's current answer. Walk through them.",
         },
-        note: "One call per answered slot. Add feedback { correct, correction, … } only when they asked you to check it.",
-      }, {
-        name: "getSheet",
-        method: "GET",
-        path: `/api/question-sheets/${encodeURIComponent(s.params?.id ?? "")}`,
-        note: "The full sheet (parts, questions, choices) to walk through with them.",
-      }, {
-        name: "listAttempts",
-        method: "GET",
-        path: `/api/answer-sheets?questionSheetId=${encodeURIComponent(s.params?.id ?? "")}`,
-        note: "Existing answer sheets; continue the newest unfinished one with PATCH /api/answer-sheets/:id.",
-      }];
+        {
+          name: "answerSlot",
+          method: "POST",
+          path: "/api/study/answer",
+          body: {
+            questionSheetId: s.params?.id ?? "",
+            slotId: "<slot id from getSlots>",
+            value: "<their answer>",
+          },
+          note: "One call per answered slot. Add feedback { correct, correction, … } only when they asked you to check it.",
+        },
+        {
+          name: "getSheet",
+          method: "GET",
+          path: `/api/question-sheets/${encodeURIComponent(s.params?.id ?? "")}`,
+          note: "The full sheet (parts, questions, choices) to walk through with them.",
+        },
+        {
+          name: "listAttempts",
+          method: "GET",
+          path: `/api/answer-sheets?questionSheetId=${encodeURIComponent(s.params?.id ?? "")}`,
+          note: "Existing answer sheets; continue the newest unfinished one with PATCH /api/answer-sheets/:id.",
+        },
+      ];
     default:
       return [];
   }
 }
 
 /** The resource and section an item points at, in full. */
-function itemTarget(ctx: Context, s: Pick<StartSuggestion, "resourceId" | "sectionId">): Pick<StudyOption, "resource" | "section"> {
+function itemTarget(
+  ctx: Context,
+  s: Pick<StartSuggestion, "resourceId" | "sectionId">,
+): Pick<StudyOption, "resource" | "section"> {
   const resource = s.resourceId ? ctx.input.resourcesById?.[s.resourceId] : undefined;
   const section = s.sectionId ? ctx.sectionsById.get(s.sectionId)?.section : undefined;
   return {
     resource: resource ? resourceView(ctx, resource) : null,
     section: section
       ? {
-        id: section.id,
-        label: section.label,
-        startValue: section.startValue,
-        endValue: section.endValue,
-      }
+          id: section.id,
+          label: section.label,
+          startValue: section.startValue,
+          endValue: section.endValue,
+        }
       : null,
   };
 }
@@ -746,15 +805,17 @@ function nextDay(date: string): string {
 /** Tick off, and (unless it recurs) defer, one plan item by id. */
 function planItemActions(ctx: Context, id: string, canDefer: boolean): StudyAction[] {
   const path = `/api/study/plan/items/${encodeURIComponent(id)}`;
-  const actions: StudyAction[] = [{
-    name: "markDone",
-    method: "PATCH",
-    path,
-    body: {
-      done: true,
+  const actions: StudyAction[] = [
+    {
+      name: "markDone",
+      method: "PATCH",
+      path,
+      body: {
+        done: true,
+      },
+      note: "When they did it (or their screenshot shows it). { done: false } unticks.",
     },
-    note: "When they did it (or their screenshot shows it). { done: false } unticks.",
-  }];
+  ];
   if (canDefer) {
     actions.push({
       name: "notToday",
@@ -763,7 +824,7 @@ function planItemActions(ctx: Context, id: string, canDefer: boolean): StudyActi
       body: {
         deferTo: nextDay(ctx.input.date),
       },
-      note: "\"Not today\": moves it to that day (any later YYYY-MM-DD). It comes back as carried over.",
+      note: '"Not today": moves it to that day (any later YYYY-MM-DD). It comes back as carried over.',
     });
   }
   return actions;
@@ -771,13 +832,16 @@ function planItemActions(ctx: Context, id: string, canDefer: boolean): StudyActi
 
 /** Pre-built bundles. Each is a suggestion the LLM may offer as-is, mix, or ignore. */
 export function buildStudyPaths(options: StudyOption[], fixedMinutes: number): StudyPath[] {
-  const total = (ids: StudyOption[]) => fixedMinutes + ids.reduce((sum, o) => sum + o.estMinutes, 0);
-  const paths: StudyPath[] = [{
-    id: "light-day",
-    label: "Light day: just the fixed items",
-    optionIds: [],
-    estMinutes: fixedMinutes,
-  }];
+  const total = (ids: StudyOption[]) =>
+    fixedMinutes + ids.reduce((sum, o) => sum + o.estMinutes, 0);
+  const paths: StudyPath[] = [
+    {
+      id: "light-day",
+      label: "Light day: just the fixed items",
+      optionIds: [],
+      estMinutes: fixedMinutes,
+    },
+  ];
   const neglected = options.filter(o => o.reasons.some(r => r.code === "lowest-area")).slice(0, 2);
   if (neglected.length > 0) {
     paths.push({
@@ -797,11 +861,13 @@ export function buildStudyPaths(options: StudyOption[], fixedMinutes: number): S
     });
   }
   const seenAreas = new Set<string>();
-  const mixed = options.filter((o) => {
-    if (!o.area || seenAreas.has(o.area)) return false;
-    seenAreas.add(o.area);
-    return true;
-  }).slice(0, 3);
+  const mixed = options
+    .filter(o => {
+      if (!o.area || seenAreas.has(o.area)) return false;
+      seenAreas.add(o.area);
+      return true;
+    })
+    .slice(0, 3);
   if (mixed.length > 1) {
     paths.push({
       id: "mixed",
@@ -827,36 +893,43 @@ function questionOfTheDay(ctx: Context, queue: DailyQuestion[]): StudyQuestionOf
     choices: q.choices,
     remaining: queue.length - 1,
     url: studyUrl(ctx.input.baseUrl, "/"),
-    actions: [{
-      name: "answer",
-      method: "POST",
-      path: "/api/study/answer",
-      body: {
-        questionSheetId: q.sheet.id,
-        slotId: q.slotId,
-        value: "<their answer>",
-      },
-      note: "Saves the answer into the sheet's working attempt (starting one if needed).",
-    }, {
-      name: "answerWithCorrection",
-      method: "POST",
-      path: "/api/study/answer",
-      body: {
-        questionSheetId: q.sheet.id,
-        slotId: q.slotId,
-        value: "<their answer>",
-        feedback: {
-          correct: false,
-          correction: "<the corrected answer>",
-          reasoning: "<why>",
+    actions: [
+      {
+        name: "answer",
+        method: "POST",
+        path: "/api/study/answer",
+        body: {
+          questionSheetId: q.sheet.id,
+          slotId: q.slotId,
+          value: "<their answer>",
         },
+        note: "Saves the answer into the sheet's working attempt (starting one if needed).",
       },
-      note: "Only when they ask for feedback. Stored as the answer's correction for the usual review.",
-    }],
+      {
+        name: "answerWithCorrection",
+        method: "POST",
+        path: "/api/study/answer",
+        body: {
+          questionSheetId: q.sheet.id,
+          slotId: q.slotId,
+          value: "<their answer>",
+          feedback: {
+            correct: false,
+            correction: "<the corrected answer>",
+            reasoning: "<why>",
+          },
+        },
+        note: "Only when they ask for feedback. Stored as the answer's correction for the usual review.",
+      },
+    ],
   };
 }
 
-function fixedFromLineupItem(ctx: Context, item: LineupItem, actions: StudyAction[] = []): StudyFixedItem {
+function fixedFromLineupItem(
+  ctx: Context,
+  item: LineupItem,
+  actions: StudyAction[] = [],
+): StudyFixedItem {
   return {
     id: item.id,
     title: item.title,
@@ -873,58 +946,67 @@ function dailyTaskItem(ctx: Context, task: DailyTask, doneIds: Set<string>): Stu
     title: task.label ?? resource?.title ?? task.resourceTitle,
     done: doneIds.has(task.id),
     url: studyUrl(ctx.input.baseUrl, "/"),
-    actions: [...planItemActions(ctx, task.id, false), ...bookmarkActions({
-      id: task.id,
-      kind: "area",
-      area: task.area,
-      title: task.resourceTitle,
-      description: null,
-      to: "/reading-sessions/new",
-      resourceId: task.resourceId,
-    })],
+    actions: [
+      ...planItemActions(ctx, task.id, false),
+      ...bookmarkActions({
+        id: task.id,
+        kind: "area",
+        area: task.area,
+        title: task.resourceTitle,
+        description: null,
+        to: "/reading-sessions/new",
+        resourceId: task.resourceId,
+      }),
+    ],
   };
 }
 
 function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
   const target = task.target;
-  const title = task.label
-    ?? (target.kind === "resource" ? target.resourceTitle : target.title)
-    ?? "Scheduled task";
-  const url = target.kind === "resource"
-    ? studyUrl(ctx.input.baseUrl, "/")
-    : target.kind === "question-sheet"
-      ? studyUrl(ctx.input.baseUrl, "/exercises/$id", {
-        id: target.questionSheetId,
-      })
-      : studyUrl(ctx.input.baseUrl, "/attempts/$id", {
-        id: target.answerSheetId,
-      });
+  const title =
+    task.label ??
+    (target.kind === "resource" ? target.resourceTitle : target.title) ??
+    "Scheduled task";
+  const url =
+    target.kind === "resource"
+      ? studyUrl(ctx.input.baseUrl, "/")
+      : target.kind === "question-sheet"
+        ? studyUrl(ctx.input.baseUrl, "/exercises/$id", {
+            id: target.questionSheetId,
+          })
+        : studyUrl(ctx.input.baseUrl, "/attempts/$id", {
+            id: target.answerSheetId,
+          });
   return {
     id: task.id,
     title,
     done: task.done,
     url,
-    actions: [...planItemActions(ctx, task.id, true), ...(target.kind === "resource" && target.section
-      ? bookmarkActions({
-        id: task.id,
-        kind: "area",
-        area: null,
-        title,
-        description: null,
-        to: "/reading-sessions/new",
-        resourceId: target.resourceId,
-        sectionId: target.section.id,
-      })
-      : [])],
+    actions: [
+      ...planItemActions(ctx, task.id, true),
+      ...(target.kind === "resource" && target.section
+        ? bookmarkActions({
+            id: task.id,
+            kind: "area",
+            area: null,
+            title,
+            description: null,
+            to: "/reading-sessions/new",
+            resourceId: target.resourceId,
+            sectionId: target.section.id,
+          })
+        : []),
+    ],
   };
 }
 
 function goalResource(ctx: Context, ref: LearnerGoal["resources"][number]): StudyGoalResource {
   const resource = ctx.input.resourcesById?.[ref.resourceId];
   const all = ctx.sectionsByBookmark.get(ref.resourceId) ?? [];
-  const attached = ref.sectionIds.length > 0
-    ? ref.sectionIds.map(id => all.find(m => m.section.id === id)).filter(m => m !== undefined)
-    : all;
+  const attached =
+    ref.sectionIds.length > 0
+      ? ref.sectionIds.map(id => all.find(m => m.section.id === id)).filter(m => m !== undefined)
+      : all;
   const sections = attached.map(m => ({
     id: m.section.id,
     label: m.section.label,
@@ -939,9 +1021,9 @@ function goalResource(ctx: Context, ref: LearnerGoal["resources"][number]): Stud
     contentStatus: resource?.contentStatus ?? null,
     progress: resource?.progress
       ? {
-        current: resource.progress.current,
-        total: resource.progress.total,
-      }
+          current: resource.progress.current,
+          total: resource.progress.total,
+        }
       : null,
     sections,
     sectionsDone: sections.filter(sec => sec.completed).length,
@@ -956,8 +1038,8 @@ function goalResource(ctx: Context, ref: LearnerGoal["resources"][number]): Stud
       resourceId: ref.resourceId,
       ...(next
         ? {
-          sectionId: next.id,
-        }
+            sectionId: next.id,
+          }
         : {}),
     }),
   };
@@ -970,7 +1052,7 @@ function studyGoal(ctx: Context, goal: LearnerGoal, role: StudyGoal["role"]): St
   return {
     ...goal,
     role,
-    grammarPoints: goal.grammarPointIds.map((id) => {
+    grammarPoints: goal.grammarPointIds.map(id => {
       const point = pointsById.get(id);
       return {
         id,
@@ -988,46 +1070,59 @@ function studyGoal(ctx: Context, goal: LearnerGoal, role: StudyGoal["role"]): St
 }
 
 function goalActions(goals: LearnerGoal[]): StudyAction[] {
-  return [{
-    name: "setGoals",
-    method: "PUT",
-    path: "/api/study/goals",
-    body: {
-      goals: goals.length > 0
-        ? goals.map(g => ({
-          id: g.id,
-          title: g.title,
-          notes: g.notes,
-          learningAreas: g.learningAreas,
-          grammarPointIds: g.grammarPointIds,
-          resources: g.resources,
-        }))
-        : [{
-          title: "Finish Genki II chapter 15",
-          learningAreas: ["Grammar"],
-          grammarPointIds: ["<id from searchGrammarPoints>"],
-          resources: [{
-            resourceId: "<bookmark id>",
-            sectionIds: ["<section id from readingState>"],
-          }],
-        }],
+  return [
+    {
+      name: "setGoals",
+      method: "PUT",
+      path: "/api/study/goals",
+      body: {
+        goals:
+          goals.length > 0
+            ? goals.map(g => ({
+                id: g.id,
+                title: g.title,
+                notes: g.notes,
+                learningAreas: g.learningAreas,
+                grammarPointIds: g.grammarPointIds,
+                resources: g.resources,
+              }))
+            : [
+                {
+                  title: "Finish Genki II chapter 15",
+                  learningAreas: ["Grammar"],
+                  grammarPointIds: ["<id from searchGrammarPoints>"],
+                  resources: [
+                    {
+                      resourceId: "<bookmark id>",
+                      sectionIds: ["<section id from readingState>"],
+                    },
+                  ],
+                },
+              ],
+      },
+      note:
+        "Replaces the whole ordered list (first = main, at most 3). Keep ids to keep a goal; omit id for a new one. " +
+        "Confirm with the learner first. Returns the refreshed daily options.",
     },
-    note: "Replaces the whole ordered list (first = main, at most 3). Keep ids to keep a goal; omit id for a new one. "
-      + "Confirm with the learner first. Returns the refreshed daily options.",
-  }, {
-    name: "advanceGoal",
-    method: "POST",
-    path: "/api/study/goals/advance",
-    note: "Only when the learner agrees the main goal is done: archives it and promotes the next. Returns the refreshed daily options.",
-  }, {
-    name: "searchGrammarPoints",
-    method: "GET",
-    path: "/api/grammar-points?status=settled&q=<words or pattern>",
-    note: "Find grammar point ids for a goal. q matches title, summary and constructions.",
-  }];
+    {
+      name: "advanceGoal",
+      method: "POST",
+      path: "/api/study/goals/advance",
+      note: "Only when the learner agrees the main goal is done: archives it and promotes the next. Returns the refreshed daily options.",
+    },
+    {
+      name: "searchGrammarPoints",
+      method: "GET",
+      path: "/api/grammar-points?status=settled&q=<words or pattern>",
+      note: "Find grammar point ids for a goal. q matches title, summary and constructions.",
+    },
+  ];
 }
 
-function goalsBlock(ctx: Context, goals: LearnerGoal[]): Pick<DailyStudyOptions, "goals" | "goalStatus"> {
+function goalsBlock(
+  ctx: Context,
+  goals: LearnerGoal[],
+): Pick<DailyStudyOptions, "goals" | "goalStatus"> {
   const resolved = goals.map((goal, i) => studyGoal(ctx, goal, i === 0 ? "main" : "sub"));
   const main = resolved[0] ?? null;
   const streakDays = main?.streakDays ?? 0;
@@ -1045,9 +1140,9 @@ function goalsBlock(ctx: Context, goals: LearnerGoal[]): Pick<DailyStudyOptions,
       progressToday: main?.progressToday ?? false,
       next: next
         ? {
-          id: next.id,
-          title: next.title,
-        }
+            id: next.id,
+            title: next.title,
+          }
         : null,
     },
   };
@@ -1058,7 +1153,10 @@ function goalsBlock(ctx: Context, goals: LearnerGoal[]): Pick<DailyStudyOptions,
  * (default: today's). `POST /api/study/plan` resolves ids against this, so it must rank exactly like
  * {@link buildDailyStudyOptions}.
  */
-export function planPool(input: StudyOptionsInput, exclusions?: LineupExclusions): StartSuggestion[] {
+export function planPool(
+  input: StudyOptionsInput,
+  exclusions?: LineupExclusions,
+): StartSuggestion[] {
   return buildStartSuggestions({
     ...input,
     exclusions: exclusions ?? currentLineup(input).exclusions,
@@ -1076,21 +1174,28 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
   const options = all.filter(o => o.kind !== "due-sheet").slice(0, input.limit);
 
   const settings = input.startSettings;
-  const doneIds = new Set(settings.dailyTaskDone?.date === input.date ? settings.dailyTaskDone.doneIds : []);
+  const doneIds = new Set(
+    settings.dailyTaskDone?.date === input.date ? settings.dailyTaskDone.doneIds : [],
+  );
   const queue = dailyQuestionQueue(input.questionSheets ?? [], input.answerSheets ?? []);
   const fixed: DailyStudyOptions["fixed"] = {
     dueSheets,
     questionOfTheDay: questionOfTheDay(ctx, queue),
     dailyTasks: settings.dailyTasks.map(task => dailyTaskItem(ctx, task, doneIds)),
-    scheduledToday: settings.scheduledTasks.filter(t => t.date === input.date).map(t => scheduledItem(ctx, t)),
+    scheduledToday: settings.scheduledTasks
+      .filter(t => t.date === input.date)
+      .map(t => scheduledItem(ctx, t)),
     carriedOver: settings.deferred
       .filter(d => d.deferredTo <= input.date)
-      .map(d => fixedFromLineupItem(ctx, d, [addToPlanAction(d.id), ...planItemActions(ctx, d.id, true)])),
+      .map(d =>
+        fixedFromLineupItem(ctx, d, [addToPlanAction(d.id), ...planItemActions(ctx, d.id, true)]),
+      ),
   };
-  const fixedMinutes = dueSheets.reduce((sum, o) => sum + o.estMinutes, 0)
-    + (fixed.questionOfTheDay ? 3 : 0)
-    + fixed.dailyTasks.filter(t => !t.done).length * DEFAULT_MINUTES
-    + fixed.scheduledToday.filter(t => !t.done).length * DEFAULT_MINUTES;
+  const fixedMinutes =
+    dueSheets.reduce((sum, o) => sum + o.estMinutes, 0) +
+    (fixed.questionOfTheDay ? 3 : 0) +
+    fixed.dailyTasks.filter(t => !t.done).length * DEFAULT_MINUTES +
+    fixed.scheduledToday.filter(t => !t.done).length * DEFAULT_MINUTES;
 
   const goals = input.profile?.goals ?? [];
   const signals: DailyStudyOptions["signals"] = [];
@@ -1106,20 +1211,24 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
     signals.push({
       code: "goal-streak",
       severity: "info",
-      message: `${goalBlock.goalStatus.streakDays} days in a row on "${goals[0].title}". Ask whether it's done; `
-        + (goalBlock.goalStatus.next
+      message:
+        `${goalBlock.goalStatus.streakDays} days in a row on "${goals[0].title}". Ask whether it's done; ` +
+        (goalBlock.goalStatus.next
           ? `advancing would make "${goalBlock.goalStatus.next.title}" the main goal.`
           : "no sub goal is queued, so suggest setting the next one."),
     });
   }
   if (input.renshuu) {
-    signals.push(...renshuuSignals(input.renshuu, input.snapshots ?? [], input.learningDay ?? input.date));
+    signals.push(
+      ...renshuuSignals(input.renshuu, input.snapshots ?? [], input.learningDay ?? input.date),
+    );
   }
   if (input.baseUrl === "") {
     signals.push({
       code: "no-public-base-url",
       severity: "info",
-      message: "Links are relative: set the Public base URL in TripTap Settings to make them clickable.",
+      message:
+        "Links are relative: set the Public base URL in TripTap Settings to make them clickable.",
     });
   }
 
@@ -1157,7 +1266,13 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
 }
 
 /** Where {@link studyItemFollowUp} found an id. */
-export type StudyItemSource = "lineup" | "carried-over" | "option" | "daily-task" | "scheduled" | "goal-resource";
+export type StudyItemSource =
+  | "lineup"
+  | "carried-over"
+  | "option"
+  | "daily-task"
+  | "scheduled"
+  | "goal-resource";
 
 /** `GET /api/study/items/{id}`: one item with everything needed to act on it. */
 export interface StudyItemFollowUp {
@@ -1201,7 +1316,10 @@ export function studyItemFollowUp(input: StudyOptionsInput, id: string): StudyIt
 
   const planned = lineup.items.find(i => i.id === id);
   if (planned) {
-    return fromSuggestion(planned, "lineup", planned.done, [...planItemActions(ctx, id, true), ...actionsFor(ctx, planned)]);
+    return fromSuggestion(planned, "lineup", planned.done, [
+      ...planItemActions(ctx, id, true),
+      ...actionsFor(ctx, planned),
+    ]);
   }
   const carried = settings.deferred.find(d => d.id === id && d.deferredTo <= input.date);
   if (carried) {
@@ -1220,7 +1338,9 @@ export function studyItemFollowUp(input: StudyOptionsInput, id: string): StudyIt
       url: option.url,
     };
   }
-  const doneIds = new Set(settings.dailyTaskDone?.date === input.date ? settings.dailyTaskDone.doneIds : []);
+  const doneIds = new Set(
+    settings.dailyTaskDone?.date === input.date ? settings.dailyTaskDone.doneIds : [],
+  );
   const task = settings.dailyTasks.find(t => t.id === id);
   if (task) {
     const item = dailyTaskItem(ctx, task, doneIds);
@@ -1239,15 +1359,20 @@ export function studyItemFollowUp(input: StudyOptionsInput, id: string): StudyIt
     return {
       ...item,
       source: "scheduled",
-      ...itemTarget(ctx, target.kind === "resource"
-        ? {
-          resourceId: target.resourceId,
-          sectionId: target.section?.id,
-        }
-        : {}),
+      ...itemTarget(
+        ctx,
+        target.kind === "resource"
+          ? {
+              resourceId: target.resourceId,
+              sectionId: target.section?.id,
+            }
+          : {},
+      ),
     };
   }
-  const goalRef = (input.profile?.goals ?? []).flatMap(g => g.resources).find(r => `goal-resource-${r.resourceId}` === id);
+  const goalRef = (input.profile?.goals ?? [])
+    .flatMap(g => g.resources)
+    .find(r => `goal-resource-${r.resourceId}` === id);
   if (goalRef) {
     const resource = goalResource(ctx, goalRef);
     return {

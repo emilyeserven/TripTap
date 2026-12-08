@@ -11,8 +11,7 @@ import { expandLabelRange } from "@/lib/question-sheet-parts";
 import { cn } from "@/lib/utils";
 
 /** The answer-type choices offered when authoring a question, in display order. */
-const ANSWER_TYPE_OPTIONS: { value: QuestionAnswerType;
-  label: string; }[] = [
+const ANSWER_TYPE_OPTIONS: { value: QuestionAnswerType; label: string }[] = [
   {
     value: "text",
     label: "Text",
@@ -40,8 +39,7 @@ export function QuestionAnswerTypeEditor({
 }: {
   answerType?: QuestionAnswerType;
   choices: string[];
-  onChange: (patch: { answerType?: QuestionAnswerType;
-    choices?: string[]; }) => void;
+  onChange: (patch: { answerType?: QuestionAnswerType; choices?: string[] }) => void;
 }) {
   // Always show at least one option row so a freshly-picked "Multiple choice" has somewhere to type.
   const shownChoices = choices.length > 0 ? choices : [""];
@@ -58,22 +56,20 @@ export function QuestionAnswerTypeEditor({
     <div className="space-y-2">
       <Label className="text-xs text-muted-foreground">Answer type</Label>
       <div className="flex flex-wrap gap-1.5">
-        {ANSWER_TYPE_OPTIONS.map((opt) => {
+        {ANSWER_TYPE_OPTIONS.map(opt => {
           const active = answerType === opt.value;
           return (
             <button
               key={opt.value}
               type="button"
               aria-pressed={active}
-              onClick={() => onChange({
-                answerType: opt.value,
-              })}
+              onClick={() =>
+                onChange({
+                  answerType: opt.value,
+                })
+              }
               className={cn(
-                `
-                  inline-flex items-center rounded-full border px-2.5 py-1
-                  text-xs
-                  hover:bg-muted
-                `,
+                `inline-flex items-center rounded-full border px-2.5 py-1 text-xs hover:bg-muted`,
                 active
                   ? "border-primary bg-primary/10 font-medium text-foreground"
                   : "text-muted-foreground",
@@ -85,103 +81,88 @@ export function QuestionAnswerTypeEditor({
         })}
       </div>
 
-      {answerType === "boolean"
-        ? (
-          <p className="text-xs text-muted-foreground">
-            Answered with a True / False button group.
-          </p>
-        )
-        : null}
+      {answerType === "boolean" ? (
+        <p className="text-xs text-muted-foreground">Answered with a True / False button group.</p>
+      ) : null}
 
-      {answerType === "choice"
-        ? (
-          <div className="space-y-1.5">
-            <div
-              className="
-                flex flex-wrap items-end gap-2 rounded-md border border-dashed
-                p-2
-              "
-            >
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Fill from a range</Label>
-                <Input
-                  value={range}
-                  onChange={e => setRange(e.target.value)}
-                  placeholder="a–e or 1–5"
-                  aria-label="Option range"
-                  className="w-28"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={!rangePreview}
-                onClick={() => {
-                  if (!rangePreview) return;
-                  onChange({
-                    choices: rangePreview,
-                  });
-                  setRange("");
-                }}
-              >
-                Fill options
-              </Button>
-              {rangePreview
-                ? (
-                  <span className="text-xs text-muted-foreground">
-                    → {rangePreview.join(", ")}
-                  </span>
-                )
-                : range.trim()
-                  ? (
-                    <span className="text-xs text-destructive">
-                      Enter a range like a–e or 1–5
-                    </span>
-                  )
-                  : null}
+      {answerType === "choice" ? (
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-end gap-2 rounded-md border border-dashed p-2">
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Fill from a range</Label>
+              <Input
+                value={range}
+                onChange={e => setRange(e.target.value)}
+                placeholder="a–e or 1–5"
+                aria-label="Option range"
+                className="w-28"
+              />
             </div>
-            {shownChoices.map((choice, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-2"
-              >
-                <Input
-                  value={choice}
-                  onChange={e => setChoice(index, e.target.value)}
-                  placeholder={`Option ${index + 1}`}
-                  aria-label={`Option ${index + 1}`}
-                  className="max-w-xs"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive"
-                  aria-label={`Remove option ${index + 1}`}
-                  disabled={shownChoices.length <= 1}
-                  onClick={() => onChange({
-                    choices: shownChoices.filter((_, i) => i !== index),
-                  })}
-                >
-                  <X className="size-4" />
-                </Button>
-              </div>
-            ))}
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
-              onClick={() => onChange({
-                choices: [...shownChoices, ""],
-              })}
+              disabled={!rangePreview}
+              onClick={() => {
+                if (!rangePreview) return;
+                onChange({
+                  choices: rangePreview,
+                });
+                setRange("");
+              }}
             >
-              <Plus className="size-4" />
-              Add option
+              Fill options
             </Button>
+            {rangePreview ? (
+              <span className="text-xs text-muted-foreground">→ {rangePreview.join(", ")}</span>
+            ) : range.trim() ? (
+              <span className="text-xs text-destructive">Enter a range like a–e or 1–5</span>
+            ) : null}
           </div>
-        )
-        : null}
+          {shownChoices.map((choice, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-2"
+            >
+              <Input
+                value={choice}
+                onChange={e => setChoice(index, e.target.value)}
+                placeholder={`Option ${index + 1}`}
+                aria-label={`Option ${index + 1}`}
+                className="max-w-xs"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="text-destructive"
+                aria-label={`Remove option ${index + 1}`}
+                disabled={shownChoices.length <= 1}
+                onClick={() =>
+                  onChange({
+                    choices: shownChoices.filter((_, i) => i !== index),
+                  })
+                }
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              onChange({
+                choices: [...shownChoices, ""],
+              })
+            }
+          >
+            <Plus className="size-4" />
+            Add option
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

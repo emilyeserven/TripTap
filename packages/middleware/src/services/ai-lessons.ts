@@ -1,4 +1,12 @@
 import type {
+  AiLessonCategoryRow,
+  AiLessonCultureRow,
+  AiLessonGrammarRow,
+  AiLessonRow,
+  AiLessonSourceSentenceRow,
+  AiLessonVocabRow,
+} from "@/db/schema";
+import type {
   AiLessonContent,
   AiLessonDetail,
   AiLessonImportInput,
@@ -13,10 +21,18 @@ import type {
   VocabItem,
   VocabRenshuuUpdate,
 } from "@sentence-bank/types";
+
 import { asc, desc, eq, sql } from "drizzle-orm";
+
 import { db } from "@/db";
-import { aiLessonCategories, aiLessonCulture, aiLessonGrammar, aiLessons, aiLessonSourceSentences, aiLessonVocab } from '@/db/schema';
-import type { AiLessonCategoryRow, AiLessonCultureRow, AiLessonGrammarRow, AiLessonRow, AiLessonSourceSentenceRow, AiLessonVocabRow } from '@/db/schema';
+import {
+  aiLessonCategories,
+  aiLessonCulture,
+  aiLessonGrammar,
+  aiLessons,
+  aiLessonSourceSentences,
+  aiLessonVocab,
+} from "@/db/schema";
 import { toIso } from "@/services/rows";
 
 /** Thrown when an imported AI Lesson reuses an existing slug. Routes map this to HTTP 409. */
@@ -159,26 +175,41 @@ async function loadCounts(): Promise<Map<string, AiLessonSummary["counts"]>> {
   const n = sql<number>`cast(count(*) as int)`;
 
   const [cats, voc, gra, src, cul] = await Promise.all([
-    db.select({
-      aiLessonId: aiLessonCategories.aiLessonId,
-      count: n,
-    }).from(aiLessonCategories).groupBy(aiLessonCategories.aiLessonId),
-    db.select({
-      aiLessonId: aiLessonVocab.aiLessonId,
-      count: n,
-    }).from(aiLessonVocab).groupBy(aiLessonVocab.aiLessonId),
-    db.select({
-      aiLessonId: aiLessonGrammar.aiLessonId,
-      count: n,
-    }).from(aiLessonGrammar).groupBy(aiLessonGrammar.aiLessonId),
-    db.select({
-      aiLessonId: aiLessonSourceSentences.aiLessonId,
-      count: n,
-    }).from(aiLessonSourceSentences).groupBy(aiLessonSourceSentences.aiLessonId),
-    db.select({
-      aiLessonId: aiLessonCulture.aiLessonId,
-      count: n,
-    }).from(aiLessonCulture).groupBy(aiLessonCulture.aiLessonId),
+    db
+      .select({
+        aiLessonId: aiLessonCategories.aiLessonId,
+        count: n,
+      })
+      .from(aiLessonCategories)
+      .groupBy(aiLessonCategories.aiLessonId),
+    db
+      .select({
+        aiLessonId: aiLessonVocab.aiLessonId,
+        count: n,
+      })
+      .from(aiLessonVocab)
+      .groupBy(aiLessonVocab.aiLessonId),
+    db
+      .select({
+        aiLessonId: aiLessonGrammar.aiLessonId,
+        count: n,
+      })
+      .from(aiLessonGrammar)
+      .groupBy(aiLessonGrammar.aiLessonId),
+    db
+      .select({
+        aiLessonId: aiLessonSourceSentences.aiLessonId,
+        count: n,
+      })
+      .from(aiLessonSourceSentences)
+      .groupBy(aiLessonSourceSentences.aiLessonId),
+    db
+      .select({
+        aiLessonId: aiLessonCulture.aiLessonId,
+        count: n,
+      })
+      .from(aiLessonCulture)
+      .groupBy(aiLessonCulture.aiLessonId),
   ]);
 
   for (const g of cats) ensure(g.aiLessonId).categories = g.count;
@@ -199,11 +230,31 @@ export async function getAiLessonBySlug(slug: string): Promise<AiLessonDetail | 
 
 async function assembleDetail(aiLessonId: string, lesson: AiLessonRow): Promise<AiLessonDetail> {
   const [categories, vocab, grammar, source, culture] = await Promise.all([
-    db.select().from(aiLessonCategories).where(eq(aiLessonCategories.aiLessonId, aiLessonId)).orderBy(asc(aiLessonCategories.sortOrder)),
-    db.select().from(aiLessonVocab).where(eq(aiLessonVocab.aiLessonId, aiLessonId)).orderBy(asc(aiLessonVocab.sortOrder)),
-    db.select().from(aiLessonGrammar).where(eq(aiLessonGrammar.aiLessonId, aiLessonId)).orderBy(asc(aiLessonGrammar.sortOrder)),
-    db.select().from(aiLessonSourceSentences).where(eq(aiLessonSourceSentences.aiLessonId, aiLessonId)).orderBy(asc(aiLessonSourceSentences.sortOrder)),
-    db.select().from(aiLessonCulture).where(eq(aiLessonCulture.aiLessonId, aiLessonId)).orderBy(asc(aiLessonCulture.sortOrder)),
+    db
+      .select()
+      .from(aiLessonCategories)
+      .where(eq(aiLessonCategories.aiLessonId, aiLessonId))
+      .orderBy(asc(aiLessonCategories.sortOrder)),
+    db
+      .select()
+      .from(aiLessonVocab)
+      .where(eq(aiLessonVocab.aiLessonId, aiLessonId))
+      .orderBy(asc(aiLessonVocab.sortOrder)),
+    db
+      .select()
+      .from(aiLessonGrammar)
+      .where(eq(aiLessonGrammar.aiLessonId, aiLessonId))
+      .orderBy(asc(aiLessonGrammar.sortOrder)),
+    db
+      .select()
+      .from(aiLessonSourceSentences)
+      .where(eq(aiLessonSourceSentences.aiLessonId, aiLessonId))
+      .orderBy(asc(aiLessonSourceSentences.sortOrder)),
+    db
+      .select()
+      .from(aiLessonCulture)
+      .where(eq(aiLessonCulture.aiLessonId, aiLessonId))
+      .orderBy(asc(aiLessonCulture.sortOrder)),
   ]);
 
   return {
@@ -218,11 +269,16 @@ async function assembleDetail(aiLessonId: string, lesson: AiLessonRow): Promise<
 }
 
 /** Insert an AI Lesson and all children in one transaction. Throws AiLessonSlugConflictError on a dup slug. */
-export async function createAiLessonFromImport(input: AiLessonImportInput): Promise<AiLessonDetail> {
-  const lesson = await db.transaction(async (tx) => {
-    const [dup] = await tx.select({
-      id: aiLessons.id,
-    }).from(aiLessons).where(eq(aiLessons.slug, input.slug));
+export async function createAiLessonFromImport(
+  input: AiLessonImportInput,
+): Promise<AiLessonDetail> {
+  const lesson = await db.transaction(async tx => {
+    const [dup] = await tx
+      .select({
+        id: aiLessons.id,
+      })
+      .from(aiLessons)
+      .where(eq(aiLessons.slug, input.slug));
     if (dup) throw new AiLessonSlugConflictError(input.slug);
 
     const [inserted] = await tx
@@ -325,9 +381,7 @@ export async function updateVocabRenshuu(
   id: string,
   patch: VocabRenshuuUpdate,
 ): Promise<VocabItem | null> {
-  const set: Partial<{ renshuuAdded: boolean;
-    renshuuList: string | null;
-    starred: boolean; }> = {};
+  const set: Partial<{ renshuuAdded: boolean; renshuuList: string | null; starred: boolean }> = {};
   if (patch.renshuuAdded !== undefined) set.renshuuAdded = patch.renshuuAdded;
   if (patch.renshuuList !== undefined) set.renshuuList = patch.renshuuList;
   if (patch.starred !== undefined) set.starred = patch.starred;

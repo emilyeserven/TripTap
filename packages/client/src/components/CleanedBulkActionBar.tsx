@@ -30,18 +30,10 @@ export function CleanedBulkActionBar({
 }) {
   return (
     <div
-      className={`
-        sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border
-        border-primary/30 bg-primary/10 p-2 text-sm
-        ${selectedCount > 0 ? "visible" : "invisible"}
-      `}
+      className={`sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-primary/30 bg-primary/10 p-2 text-sm ${selectedCount > 0 ? "visible" : "invisible"} `}
       aria-hidden={selectedCount === 0}
     >
-      <span className="font-medium text-foreground">
-        {selectedCount}
-        {" "}
-        selected
-      </span>
+      <span className="font-medium text-foreground">{selectedCount} selected</span>
       <Button
         type="button"
         size="sm"
@@ -81,7 +73,7 @@ export function CleanedBulkActionBar({
       <select
         className={INLINE_FIELD_CLASS}
         value=""
-        onChange={(e) => {
+        onChange={e => {
           if (e.target.value) onSetRole(e.target.value as CleanedLineRole);
         }}
         aria-label="Set role for selected lines"

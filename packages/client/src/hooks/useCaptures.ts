@@ -3,9 +3,9 @@ import type { CreateCaptureInput, Sentence } from "@sentence-bank/types";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { capturesApi } from "../lib/api";
-
 import { useEntityCacheSync } from "@/hooks/useEntityCacheSync";
+
+import { capturesApi } from "../lib/api";
 
 const CAPTURES_KEY = ["captures"] as const;
 
@@ -49,7 +49,7 @@ export function useReorderCaptureSentences(captureId: string) {
   const queryKey = [...CAPTURES_KEY, captureId, "sentences"] as const;
   return useMutation({
     mutationFn: (sentenceIds: string[]) => capturesApi.reorderSentences(captureId, sentenceIds),
-    onMutate: async (sentenceIds) => {
+    onMutate: async sentenceIds => {
       await queryClient.cancelQueries({
         queryKey,
       });
@@ -73,37 +73,25 @@ export function useReorderCaptureSentences(captureId: string) {
 }
 
 export function useCreateCapture() {
-  const {
-    seed,
-  } = useEntityCacheSync(CAPTURES_KEY);
+  const { seed } = useEntityCacheSync(CAPTURES_KEY);
   return useMutation({
-    mutationFn: ({
-      input, image,
-    }: { input: CreateCaptureInput;
-      image: Blob | null; }) =>
+    mutationFn: ({ input, image }: { input: CreateCaptureInput; image: Blob | null }) =>
       capturesApi.create(input, image),
     onSuccess: seed,
   });
 }
 
 export function useUpdateCapture() {
-  const {
-    seed,
-  } = useEntityCacheSync(CAPTURES_KEY);
+  const { seed } = useEntityCacheSync(CAPTURES_KEY);
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateCaptureInput; }) =>
+    mutationFn: ({ id, input }: { id: string; input: UpdateCaptureInput }) =>
       capturesApi.update(id, input),
     onSuccess: seed,
   });
 }
 
 export function useDeleteCapture() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CAPTURES_KEY);
+  const { invalidate } = useEntityCacheSync(CAPTURES_KEY);
   return useMutation({
     mutationFn: (id: string) => capturesApi.remove(id),
     onSuccess: invalidate,

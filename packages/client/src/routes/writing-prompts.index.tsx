@@ -26,16 +26,14 @@ export const Route = createFileRoute("/writing-prompts/")({
 
 function WritingPromptsPage() {
   usePageTitle("Writing Prompts");
-  const {
-    data: prompts, isLoading, error,
-  } = useWritingPrompts();
+  const { data: prompts, isLoading, error } = useWritingPrompts();
 
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (prompts ?? []).filter((p) => {
+    return (prompts ?? []).filter(p => {
       if (!q) return true;
       return p.text.toLowerCase().includes(q) || (p.textEn ?? "").toLowerCase().includes(q);
     });
@@ -48,8 +46,8 @@ function WritingPromptsPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">
-            Save reusable prompts to spark a free-write. When you start a new My Writing entry you can
-            pull one up to write against.
+            Save reusable prompts to spark a free-write. When you start a new My Writing entry you
+            can pull one up to write against.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -84,13 +82,9 @@ function WritingPromptsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No prompts yet. Click “New prompt” to add one.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">No prompts yet. Click “New prompt” to add one.</p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(prompt => (
@@ -104,11 +98,7 @@ function WritingPromptsPage() {
   );
 }
 
-function NewPromptForm({
-  onDone,
-}: {
-  onDone: () => void;
-}) {
+function NewPromptForm({ onDone }: { onDone: () => void }) {
   const createPrompt = useCreateWritingPrompt();
   const [title, setTitle] = useState("");
   const [titleEn, setTitleEn] = useState("");

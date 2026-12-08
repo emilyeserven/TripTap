@@ -64,40 +64,31 @@ export function WritingCorrectedSegment({
           variant="outline"
           className="gap-1 text-muted-foreground"
         >
-          {unchanged
-            ? <CheckCircle2 className="size-3" />
-            : (
-              <Lock
-                className="size-3"
-              />
-            )}
+          {unchanged ? <CheckCircle2 className="size-3" /> : <Lock className="size-3" />}
           {unchanged ? "No changes needed" : "Corrected"}
         </Badge>
         <div className="flex shrink-0 items-center gap-1">
-          {correction.mySentenceId
-            ? (
-              <Link
-                to="/sentences/$id"
-                params={{
-                  id: correction.mySentenceId,
-                }}
-                className="
-                  inline-flex items-center gap-1 text-sm text-primary
-                  hover:underline
-                "
-              >
-                <CheckCircle2 className="size-4" />
-                In My Sentences
-              </Link>
-            )
-            : null}
+          {correction.mySentenceId ? (
+            <Link
+              to="/sentences/$id"
+              params={{
+                id: correction.mySentenceId,
+              }}
+              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              <CheckCircle2 className="size-4" />
+              In My Sentences
+            </Link>
+          ) : null}
           <Button
             type="button"
             size="sm"
             variant="ghost"
             onClick={() => {
               // Guard against accidental overwrite — revising is deliberate.
-              if (globalThis.confirm("Revise this correction? It's already saved to My Sentences.")) {
+              if (
+                globalThis.confirm("Revise this correction? It's already saved to My Sentences.")
+              ) {
                 onStartEdit();
               }
             }}
@@ -114,43 +105,37 @@ export function WritingCorrectedSegment({
         className="text-lg font-semibold"
       />
 
-      {correction.note
-        ? (
-          <ExplanationBody
-            explanation={correction.note}
-            target={sentence}
-            className="text-muted-foreground"
-          />
-        )
-        : null}
+      {correction.note ? (
+        <ExplanationBody
+          explanation={correction.note}
+          target={sentence}
+          className="text-muted-foreground"
+        />
+      ) : null}
 
       {/* Nothing to diff when the sentence was already right. */}
-      {unchanged
-        ? null
-        : (
-          <div className="space-y-1">
-            <ShowOriginalToggle
-              open={showOriginal}
-              onToggle={() => setShowOriginal(v => !v)}
-            />
-            {showOriginal
-              ? (
-                <div className="rounded-md border bg-muted/30 p-2">
-                  <CorrectionDiff
-                    written={correction.original}
-                    correct={sentence}
-                    language={language}
-                  />
-                </div>
-              )
-              : null}
-          </div>
-        )}
+      {unchanged ? null : (
+        <div className="space-y-1">
+          <ShowOriginalToggle
+            open={showOriginal}
+            onToggle={() => setShowOriginal(v => !v)}
+          />
+          {showOriginal ? (
+            <div className="rounded-md border bg-muted/30 p-2">
+              <CorrectionDiff
+                written={correction.original}
+                correct={sentence}
+                language={language}
+              />
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {/* Edit the per-sentence meaning inline — no need to open the My Sentences page. */}
-      {correction.mySentenceId
-        ? <WritingCorrectionMeaning mySentenceId={correction.mySentenceId} />
-        : null}
+      {correction.mySentenceId ? (
+        <WritingCorrectionMeaning mySentenceId={correction.mySentenceId} />
+      ) : null}
     </div>
   );
 }

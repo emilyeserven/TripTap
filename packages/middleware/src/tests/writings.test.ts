@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // These tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.
@@ -176,13 +177,15 @@ test("POST /api/writings accepts a term ref with no category", async () => {
       date: "2026-01-01",
       text: "今日は寒いです。",
       language: "Japanese",
-      terms: [{
-        id: "t1",
-        name: "寒い",
-        kind: "tag",
-        sourceId: "s1",
-        sourceLabel: "Vocabulary",
-      }],
+      terms: [
+        {
+          id: "t1",
+          name: "寒い",
+          kind: "tag",
+          sourceId: "s1",
+          sourceLabel: "Vocabulary",
+        },
+      ],
     },
   });
   // `category` has never been required by the schema — rows predating channels don't carry one, and

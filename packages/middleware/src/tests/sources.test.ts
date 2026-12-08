@@ -1,6 +1,8 @@
+import type { SourceLike } from "@sentence-bank/types";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { SourceLike } from "@sentence-bank/types";
+
 import {
   flattenSourceTree,
   sourceAncestors,
@@ -10,6 +12,7 @@ import {
   sourceSubtreeIds,
   wouldCreateSourceCycle,
 } from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 
 // The hierarchy helpers are pure functions shared by the API and the client, so they need no
@@ -34,36 +37,53 @@ const TREE: SourceLike[] = [
 ];
 
 test("sourceAncestors returns the chain outermost first", () => {
-  assert.deepEqual(sourceAncestors(TREE, "page-12").map(s => s.id), ["mag", "issue-6"]);
+  assert.deepEqual(
+    sourceAncestors(TREE, "page-12").map(s => s.id),
+    ["mag", "issue-6"],
+  );
   assert.deepEqual(sourceAncestors(TREE, "mag"), []);
   assert.deepEqual(sourceAncestors(TREE, "nope"), []);
 });
 
 test("sourcePathLabel joins the tiers, with or without the source itself", () => {
   assert.equal(sourcePathLabel(TREE, "page-12"), "NHK News Web Easy › 2024-06 › p. 12");
-  assert.equal(sourcePathLabel(TREE, "page-12", {
-    includeSelf: false,
-  }), "NHK News Web Easy › 2024-06");
+  assert.equal(
+    sourcePathLabel(TREE, "page-12", {
+      includeSelf: false,
+    }),
+    "NHK News Web Easy › 2024-06",
+  );
   assert.equal(sourcePathLabel(TREE, "book"), "よつばと！ vol. 1");
   assert.equal(sourcePathLabel(TREE, "nope"), "");
 });
 
 test("sourceChildren lists one tier alphabetically, and roots for null", () => {
-  assert.deepEqual(sourceChildren(TREE, "issue-6").map(s => s.name), ["p. 12", "p. 3"]);
-  assert.deepEqual(sourceChildren(TREE, null).map(s => s.id), ["mag", "book"]);
+  assert.deepEqual(
+    sourceChildren(TREE, "issue-6").map(s => s.name),
+    ["p. 12", "p. 3"],
+  );
+  assert.deepEqual(
+    sourceChildren(TREE, null).map(s => s.id),
+    ["mag", "book"],
+  );
   assert.deepEqual(sourceChildren(TREE, "page-12"), []);
 });
 
 test("a source whose parent no longer exists reads as a root", () => {
   const orphaned = [source("orphan", "p. 12", "deleted-issue"), source("book", "Book")];
-  assert.deepEqual(sourceChildren(orphaned, null).map(s => s.id), ["book", "orphan"]);
+  assert.deepEqual(
+    sourceChildren(orphaned, null).map(s => s.id),
+    ["book", "orphan"],
+  );
   assert.deepEqual(sourceAncestors(orphaned, "orphan"), []);
   assert.equal(sourcePathLabel(orphaned, "orphan"), "p. 12");
 });
 
 test("sourceDescendants walks every tier below a source", () => {
   assert.deepEqual(
-    sourceDescendants(TREE, "mag").map(s => s.id).sort(),
+    sourceDescendants(TREE, "mag")
+      .map(s => s.id)
+      .sort(),
     ["issue-6", "page-12", "page-3"],
   );
   assert.deepEqual(sourceDescendants(TREE, "page-3"), []);
@@ -71,21 +91,33 @@ test("sourceDescendants walks every tier below a source", () => {
 });
 
 test("flattenSourceTree puts each parent immediately above its children", () => {
-  assert.deepEqual(flattenSourceTree(TREE).map(e => [e.source.id, e.depth]), [
-    ["mag", 0],
-    ["issue-6", 1],
-    ["page-12", 2],
-    ["page-3", 2],
-    ["book", 0],
-  ]);
+  assert.deepEqual(
+    flattenSourceTree(TREE).map(e => [e.source.id, e.depth]),
+    [
+      ["mag", 0],
+      ["issue-6", 1],
+      ["page-12", 2],
+      ["page-3", 2],
+      ["book", 0],
+    ],
+  );
 });
 
 test("hierarchy walks terminate on data that already holds a cycle", () => {
   const looped = [source("a", "A", "b"), source("b", "B", "a")];
-  assert.deepEqual(sourceAncestors(looped, "a").map(s => s.id), ["b"]);
-  assert.deepEqual(sourceDescendants(looped, "a").map(s => s.id), ["b"]);
+  assert.deepEqual(
+    sourceAncestors(looped, "a").map(s => s.id),
+    ["b"],
+  );
+  assert.deepEqual(
+    sourceDescendants(looped, "a").map(s => s.id),
+    ["b"],
+  );
   // Neither is reachable from a root, so both still show up exactly once.
-  assert.deepEqual(flattenSourceTree(looped).map(e => e.source.id), ["a", "b"]);
+  assert.deepEqual(
+    flattenSourceTree(looped).map(e => e.source.id),
+    ["a", "b"],
+  );
 });
 
 test("wouldCreateSourceCycle catches self-parenting and descendant-parenting", () => {

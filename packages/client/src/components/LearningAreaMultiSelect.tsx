@@ -21,7 +21,7 @@ export function LearningAreaMultiSelect({
   }
   return (
     <div className="flex flex-wrap gap-2">
-      {LEARNING_AREAS.map((area) => {
+      {LEARNING_AREAS.map(area => {
         const selected = value.includes(area);
         return (
           <Button

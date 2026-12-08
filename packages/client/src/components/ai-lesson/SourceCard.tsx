@@ -5,6 +5,11 @@ import { useState } from "react";
 
 import { ChevronDown, ExternalLink, Layers, ScrollText, Volume2 } from "lucide-react";
 
+import { GrammarTagsEditor } from "@/components/GrammarTagsEditor";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useUpdateSourceSentenceTerms } from "@/hooks/useAiLessons";
+
 import { AddToBasketButton } from "../AddToBasketButton";
 import { AiLessonBadge } from "./AiLessonBadge";
 import { Furi } from "./Furi";
@@ -12,17 +17,16 @@ import { LevelBadge } from "./LevelBadge";
 import { useReadingLevel } from "./reading-level-context";
 import { speak } from "./speak";
 
-import { GrammarTagsEditor } from "@/components/GrammarTagsEditor";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { useUpdateSourceSentenceTerms } from "@/hooks/useAiLessons";
-
 /** A single source sentence with reveal + grammar/vocab breakdown. */
 export function SourceCard({
-  sentence: s, aiLesson, onTagClick,
-}: { sentence: SourceSentenceItem;
+  sentence: s,
+  aiLesson,
+  onTagClick,
+}: {
+  sentence: SourceSentenceItem;
   aiLesson?: AiLessonRef;
-  onTagClick?: (termId: string) => void; }) {
+  onTagClick?: (termId: string) => void;
+}) {
   const updateTerms = useUpdateSourceSentenceTerms();
   const level = useReadingLevel();
   const [showEn, setShowEn] = useState(false);
@@ -37,12 +41,7 @@ export function SourceCard({
   return (
     <Card>
       <CardHeader>
-        <div
-          className="
-            flex items-center justify-between gap-2 text-sm
-            text-muted-foreground
-          "
-        >
+        <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <ScrollText className="size-3.5" />
             {s.where}
@@ -51,10 +50,7 @@ export function SourceCard({
             {aiLesson ? <AiLessonBadge {...aiLesson} /> : null}
             {s.url && (
               <a
-                className="
-                  flex items-center gap-1
-                  hover:underline
-                "
+                className="flex items-center gap-1 hover:underline"
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
@@ -98,10 +94,7 @@ export function SourceCard({
         <button
           type="button"
           onClick={() => setShowEn(v => !v)}
-          className="
-            w-full rounded-md border bg-muted/40 px-3 py-2 text-left text-sm
-            hover:bg-muted
-          "
+          className="w-full rounded-md border bg-muted/40 px-3 py-2 text-left text-sm hover:bg-muted"
         >
           {showEn ? s.en : "Reveal translation"}
         </button>
@@ -110,10 +103,12 @@ export function SourceCard({
           value={s.grammarTerms}
           isPending={updateTerms.isPending}
           onTagClick={onTagClick}
-          onSave={grammarTerms => updateTerms.mutate({
-            id: s.id,
-            grammarTerms,
-          })}
+          onSave={grammarTerms =>
+            updateTerms.mutate({
+              id: s.id,
+              grammarTerms,
+            })
+          }
         />
 
         <Button
@@ -124,12 +119,7 @@ export function SourceCard({
           <Layers className="size-4" />
           {showBreak ? "Hide breakdown" : "Break it down"}
           <ChevronDown
-            className={`
-              size-4 transition-transform
-              ${showBreak
-      ? "rotate-180"
-      : ""}
-            `}
+            className={`size-4 transition-transform ${showBreak ? "rotate-180" : ""} `}
           />
         </Button>
 
@@ -137,12 +127,8 @@ export function SourceCard({
           <div className="space-y-4 rounded-md border p-3">
             {s.grammar.length > 0 && (
               <div className="space-y-2">
-                <h4
-                  className="
-                    text-xs font-semibold tracking-wide text-muted-foreground
-                    uppercase
-                  "
-                >Grammar
+                <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Grammar
                 </h4>
                 <ul className="space-y-2">
                   {s.grammar.map((g, gi) => (
@@ -160,12 +146,8 @@ export function SourceCard({
             )}
             {s.vocab.length > 0 && (
               <div className="space-y-2">
-                <h4
-                  className="
-                    text-xs font-semibold tracking-wide text-muted-foreground
-                    uppercase
-                  "
-                >Vocabulary
+                <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Vocabulary
                 </h4>
                 <ul className="space-y-1.5">
                   {s.vocab.map((v, vi) => (

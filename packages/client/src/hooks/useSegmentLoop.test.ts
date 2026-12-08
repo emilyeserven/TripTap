@@ -13,7 +13,7 @@ function fakePlayer() {
   };
   const player: PlayerHandle = {
     getCurrentTimeMs: () => state.time,
-    seekToMs: (ms) => {
+    seekToMs: ms => {
       state.time = ms;
     },
     play: vi.fn(),
@@ -43,23 +43,21 @@ describe("useSegmentLoop", () => {
   });
 
   it("fires onRepComplete once per completed pass, including the final one", () => {
-    const {
-      state, player,
-    } = fakePlayer();
+    const { state, player } = fakePlayer();
     const playerRef = {
       current: player,
     };
     const onRepComplete = vi.fn();
 
-    const {
-      result,
-    } = renderHook(() => useSegmentLoop({
-      playerRef,
-      segments: [segment],
-      defaultMaxReplays: 3,
-      defaultGapMs: 0,
-      onRepComplete,
-    }));
+    const { result } = renderHook(() =>
+      useSegmentLoop({
+        playerRef,
+        segments: [segment],
+        defaultMaxReplays: 3,
+        defaultGapMs: 0,
+        onRepComplete,
+      }),
+    );
 
     act(() => result.current.start());
 

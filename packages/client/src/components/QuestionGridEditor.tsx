@@ -31,29 +31,33 @@ export function QuestionGridEditor({
 
   /** Append column headers from a pasted list (one per line), dropping blanks. */
   function applyBulkColumns() {
-    const lines = bulkColumns.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+    const lines = bulkColumns
+      .split("\n")
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
     if (lines.length === 0) return;
     onColumnsChange([...columns.filter(x => x.trim().length > 0), ...lines]);
     setBulkColumns("");
   }
   /** Append row labels from a pasted list (one per line), dropping blanks. */
   function applyBulkRows() {
-    const lines = bulkRows.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+    const lines = bulkRows
+      .split("\n")
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
     if (lines.length === 0) return;
-    onRowsChange([...rows, ...lines.map(label => ({
-      id: newSheetItemId("r"),
-      label,
-    }))]);
+    onRowsChange([
+      ...rows,
+      ...lines.map(label => ({
+        id: newSheetItemId("r"),
+        label,
+      })),
+    ]);
     setBulkRows("");
   }
 
   return (
-    <div
-      className="
-        grid gap-6
-        sm:grid-cols-2
-      "
-    >
+    <div className="grid gap-6 sm:grid-cols-2">
       <div className="space-y-2">
         <Label>Columns</Label>
         <div className="space-y-1.5 rounded-md border border-dashed p-3">
@@ -87,7 +91,9 @@ export function QuestionGridEditor({
           >
             <Input
               value={col}
-              onChange={e => onColumnsChange(columns.map((c, i) => (i === index ? e.target.value : c)))}
+              onChange={e =>
+                onColumnsChange(columns.map((c, i) => (i === index ? e.target.value : c)))
+              }
               placeholder={`Column ${index + 1}, e.g. ます-form`}
               aria-label={`Column ${index + 1}`}
             />
@@ -147,12 +153,18 @@ export function QuestionGridEditor({
           >
             <Input
               value={row.label}
-              onChange={e => onRowsChange(rows.map(r => (r.id === row.id
-                ? {
-                  ...r,
-                  label: e.target.value,
-                }
-                : r)))}
+              onChange={e =>
+                onRowsChange(
+                  rows.map(r =>
+                    r.id === row.id
+                      ? {
+                          ...r,
+                          label: e.target.value,
+                        }
+                      : r,
+                  ),
+                )
+              }
               placeholder={`Row ${index + 1}, e.g. 食べる`}
               aria-label={`Row ${index + 1}`}
             />
@@ -172,10 +184,15 @@ export function QuestionGridEditor({
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => onRowsChange([...rows, {
-            id: newSheetItemId("r"),
-            label: "",
-          }])}
+          onClick={() =>
+            onRowsChange([
+              ...rows,
+              {
+                id: newSheetItemId("r"),
+                label: "",
+              },
+            ])
+          }
         >
           <Plus className="size-4" />
           Add row

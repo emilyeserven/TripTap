@@ -69,9 +69,11 @@ describe("TatoebaImportDialog", () => {
   it("offers no kind choice — Tatoeba imports are always bank sentences", () => {
     render(<TatoebaImportDialog />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /Import from Tatoeba/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Import from Tatoeba/,
+      }),
+    );
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
 
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
@@ -80,17 +82,21 @@ describe("TatoebaImportDialog", () => {
   it("imports the selected sentences into the bank with Tatoeba attribution", async () => {
     render(<TatoebaImportDialog />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /Import from Tatoeba/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Import from Tatoeba/,
+      }),
+    );
 
     // Pick the first result only.
     const checkboxes = screen.getAllByRole("checkbox");
     fireEvent.click(checkboxes[0]);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Import 1$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Import 1$/,
+      }),
+    );
 
     expect(mutateAsync).toHaveBeenCalledTimes(1);
     expect(mutateAsync).toHaveBeenCalledWith([
@@ -111,16 +117,20 @@ describe("TatoebaImportDialog", () => {
   it("credits an unknown author when the owner is missing", async () => {
     render(<TatoebaImportDialog />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /Import from Tatoeba/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Import from Tatoeba/,
+      }),
+    );
 
     const checkboxes = screen.getAllByRole("checkbox");
     fireEvent.click(checkboxes[1]);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Import 1$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Import 1$/,
+      }),
+    );
 
     expect(mutateAsync).toHaveBeenCalledWith([
       {
@@ -140,9 +150,11 @@ describe("TatoebaImportDialog", () => {
   it("renders furigana and keeps the English behind a reveal control", () => {
     render(<TatoebaImportDialog />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /Import from Tatoeba/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Import from Tatoeba/,
+      }),
+    );
 
     // Furigana reading from the parsed transcription is rendered as ruby.
     expect(screen.getByText("いぬ")).toBeInTheDocument();

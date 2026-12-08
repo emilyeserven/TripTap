@@ -30,9 +30,7 @@ function resetValue(section: FilterSection): string {
  * Grammar, Deck…) into one popover with labeled sections and a shared search box. Sections with only
  * the reset option are hidden. Replaces a row of separate comboboxes.
  */
-export function SentenceFilters({
-  sections,
-}: { sections: FilterSection[] }) {
+export function SentenceFilters({ sections }: { sections: FilterSection[] }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
 
@@ -46,7 +44,7 @@ export function SentenceFilters({
   return (
     <Popover
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) setQuery("");
       }}
@@ -60,9 +58,7 @@ export function SentenceFilters({
         >
           <ListFilter className="size-4" />
           Filters
-          {activeCount > 0
-            ? <Badge variant="secondary">{activeCount}</Badge>
-            : null}
+          {activeCount > 0 ? <Badge variant="secondary">{activeCount}</Badge> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -79,7 +75,7 @@ export function SentenceFilters({
           />
         </div>
         <div className="max-h-80 overflow-y-auto p-1">
-          {shown.map((section) => {
+          {shown.map(section => {
             const filtered = query.trim()
               ? section.options.filter(o => comboboxMatches(query, o.label))
               : section.options;
@@ -89,11 +85,7 @@ export function SentenceFilters({
                 key={section.key}
                 className="mb-1"
               >
-                <p
-                  className="
-                    px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground
-                  "
-                >
+                <p className="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground">
                   {section.label}
                 </p>
                 {filtered.map(o => (
@@ -102,18 +94,15 @@ export function SentenceFilters({
                     type="button"
                     onClick={() => section.onChange(o.value)}
                     className={cn(
-                      `
-                        flex w-full items-start gap-2 rounded-sm px-2 py-1.5
-                        text-left text-sm
-                        hover:bg-accent
-                      `,
+                      `flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent`,
                       o.value === section.value && "font-medium",
                     )}
                   >
                     <Check
-                      className={cn("mt-0.5 size-4 shrink-0", o.value === section.value
-                        ? "opacity-100"
-                        : "opacity-0")}
+                      className={cn(
+                        "mt-0.5 size-4 shrink-0",
+                        o.value === section.value ? "opacity-100" : "opacity-0",
+                      )}
                     />
                     <span className="min-w-0 wrap-break-word">{o.label}</span>
                   </button>
@@ -122,21 +111,19 @@ export function SentenceFilters({
             );
           })}
         </div>
-        {activeCount > 0
-          ? (
-            <div className="border-t p-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="w-full justify-start"
-                onClick={clearAll}
-              >
-                Clear all
-              </Button>
-            </div>
-          )
-          : null}
+        {activeCount > 0 ? (
+          <div className="border-t p-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start"
+              onClick={clearAll}
+            >
+              Clear all
+            </Button>
+          </div>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

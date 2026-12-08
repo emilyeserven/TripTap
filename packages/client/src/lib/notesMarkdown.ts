@@ -19,10 +19,7 @@ const turndown = new TurndownService({
 turndown.addRule("cleanListItem", {
   filter: "li",
   replacement: (content, node, options) => {
-    const body = content
-      .replace(/^\n+/, "")
-      .replace(/\n+$/, "\n")
-      .replace(/\n/gm, "\n  ");
+    const body = content.replace(/^\n+/, "").replace(/\n+$/, "\n").replace(/\n/gm, "\n  ");
     const parent = node.parentNode as (Node & { nodeName: string }) | null;
     let prefix = `${options.bulletListMarker} `;
     if (parent?.nodeName === "OL") {

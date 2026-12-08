@@ -55,108 +55,93 @@ export function RuleGroupCard({
         <p className="text-xs text-muted-foreground">Axis: {group.axis}</p>
       </CardHeader>
       <CardContent className="space-y-3">
-        {staleForSuspension && group.status === "active"
-          ? (
-            <div
-              className="
-                flex flex-wrap items-center justify-between gap-2 rounded-md
-                border border-amber-500/40 bg-amber-500/10 p-2 text-sm
-              "
+        {staleForSuspension && group.status === "active" ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm">
+            <span>No activity for a while — suspend this group?</span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setStatus("suspended")}
+              disabled={update.isPending}
             >
-              <span>No activity for a while — suspend this group?</span>
+              Suspend
+            </Button>
+          </div>
+        ) : null}
+
+        {editing ? (
+          <div className="space-y-3">
+            <ContrastGroupForm
+              ruleTagKey={group.ruleTagKey}
+              ruleTagLabel={ruleTagLabel}
+              group={group}
+              onSaved={() => setEditing(false)}
+              onCancel={() => setEditing(false)}
+            />
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={async () => {
+                await del.mutateAsync(group.id);
+              }}
+              disabled={del.isPending}
+            >
+              Delete group
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ul className="space-y-1 text-sm">
+              {group.items.map(pair => (
+                <li key={pair.id}>
+                  <span className="font-medium">{pair.a.jp}</span>
+                  <span className="mx-1 text-muted-foreground">/</span>
+                  <span className="font-medium">{pair.b.jp}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    ({pair.options[0]} vs {pair.options[1]})
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => setStatus("suspended")}
-                disabled={update.isPending}
+                onClick={() => setEditing(true)}
               >
-                Suspend
+                Edit
               </Button>
-            </div>
-          )
-          : null}
-
-        {editing
-          ? (
-            <div className="space-y-3">
-              <ContrastGroupForm
-                ruleTagKey={group.ruleTagKey}
-                ruleTagLabel={ruleTagLabel}
-                group={group}
-                onSaved={() => setEditing(false)}
-                onCancel={() => setEditing(false)}
-              />
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={async () => {
-                  await del.mutateAsync(group.id);
-                }}
-                disabled={del.isPending}
-              >
-                Delete group
-              </Button>
-            </div>
-          )
-          : (
-            <>
-              <ul className="space-y-1 text-sm">
-                {group.items.map(pair => (
-                  <li key={pair.id}>
-                    <span className="font-medium">{pair.a.jp}</span>
-                    <span className="mx-1 text-muted-foreground">/</span>
-                    <span className="font-medium">{pair.b.jp}</span>
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      ({pair.options[0]} vs {pair.options[1]})
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap gap-2">
+              {group.status === "proposed" ? (
+                <Button
+                  size="sm"
+                  onClick={() => setStatus("active")}
+                  disabled={update.isPending}
+                >
+                  Activate
+                </Button>
+              ) : null}
+              {group.status === "active" ? (
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setEditing(true)}
+                  onClick={() => setStatus("suspended")}
+                  disabled={update.isPending}
                 >
-                  Edit
+                  Suspend
                 </Button>
-                {group.status === "proposed"
-                  ? (
-                    <Button
-                      size="sm"
-                      onClick={() => setStatus("active")}
-                      disabled={update.isPending}
-                    >
-                      Activate
-                    </Button>
-                  )
-                  : null}
-                {group.status === "active"
-                  ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setStatus("suspended")}
-                      disabled={update.isPending}
-                    >
-                      Suspend
-                    </Button>
-                  )
-                  : null}
-                {group.status === "suspended"
-                  ? (
-                    <Button
-                      size="sm"
-                      onClick={() => setStatus("active")}
-                      disabled={update.isPending}
-                    >
-                      Reactivate
-                    </Button>
-                  )
-                  : null}
-              </div>
-            </>
-          )}
+              ) : null}
+              {group.status === "suspended" ? (
+                <Button
+                  size="sm"
+                  onClick={() => setStatus("active")}
+                  disabled={update.isPending}
+                >
+                  Reactivate
+                </Button>
+              ) : null}
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

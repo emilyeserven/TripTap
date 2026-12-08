@@ -50,23 +50,31 @@ export function PartQuickAdd({
   function addByCount() {
     const n = Math.floor(Number(count));
     if (!Number.isFinite(n) || n < 1) return;
-    const parts = Array.from({
-      length: Math.min(n, MAX_QUICK_PARTS),
-    }, (_, i) => ({
-      id: newSheetItemId("p"),
-      label: partLabel(style, existingCount + i),
-    }));
+    const parts = Array.from(
+      {
+        length: Math.min(n, MAX_QUICK_PARTS),
+      },
+      (_, i) => ({
+        id: newSheetItemId("p"),
+        label: partLabel(style, existingCount + i),
+      }),
+    );
     onAddParts(parts);
     setCount("");
   }
   /** Append one part per non-blank pasted line, using each line verbatim as the label. */
   function addByPaste() {
-    const labels = paste.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+    const labels = paste
+      .split("\n")
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
     if (labels.length === 0) return;
-    onAddParts(labels.map(label => ({
-      id: newSheetItemId("p"),
-      label,
-    })));
+    onAddParts(
+      labels.map(label => ({
+        id: newSheetItemId("p"),
+        label,
+      })),
+    );
     setPaste("");
   }
 
@@ -80,9 +88,7 @@ export function PartQuickAdd({
           onClick={onAddPart}
         >
           <Plus className="size-4" />
-          Add
-          {" "}
-          {noun}
+          Add {noun}
         </Button>
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">Quick add</Label>
@@ -119,10 +125,7 @@ export function PartQuickAdd({
               onClick={addByCount}
             >
               <Plus className="size-4" />
-              Add
-              {" "}
-              {noun}
-              s
+              Add {noun}s
             </Button>
           </div>
         </div>

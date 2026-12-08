@@ -1,8 +1,11 @@
+import type { ImportedRowRef } from "@/services/migaku/deck";
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { deckNamesFromTags, deckTag, hasDeckTag } from "@sentence-bank/types";
-import { deckNameFromFilename, planDeckDeletion } from '@/services/migaku/deck';
-import type { ImportedRowRef } from '@/services/migaku/deck';
+
+import { deckNameFromFilename, planDeckDeletion } from "@/services/migaku/deck";
 
 describe("deckNameFromFilename", () => {
   it("strips the .apkg extension", () => {

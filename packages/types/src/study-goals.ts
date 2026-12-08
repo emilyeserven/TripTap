@@ -10,11 +10,7 @@
  * component can never disagree.
  */
 
-import type {
-  CompletedLearnerGoal,
-  GoalResource,
-  LearnerGoal,
-} from "./learner-profile.js";
+import type { CompletedLearnerGoal, GoalResource, LearnerGoal } from "./learner-profile.js";
 import type { LearningArea } from "./question-sheet.js";
 
 import { MAX_COMPLETED_GOALS } from "./learner-profile.js";
@@ -53,12 +49,16 @@ export function activityAdvancesGoal(
   pointsById: Map<string, GoalGrammarPointRef>,
   activity: GoalActivity,
 ): boolean {
-  if (activity.bookmarkId && goal.resources.some(r => r.resourceId === activity.bookmarkId)) return true;
-  if (activity.grammarPointId && goal.grammarPointIds.includes(activity.grammarPointId)) return true;
+  if (activity.bookmarkId && goal.resources.some(r => r.resourceId === activity.bookmarkId))
+    return true;
+  if (activity.grammarPointId && goal.grammarPointIds.includes(activity.grammarPointId))
+    return true;
   if (activity.grammarTagIds?.length) {
-    const goalTags = new Set(goal.grammarPointIds
-      .map(id => pointsById.get(id)?.tagId)
-      .filter((tag): tag is string => Boolean(tag)));
+    const goalTags = new Set(
+      goal.grammarPointIds
+        .map(id => pointsById.get(id)?.tagId)
+        .filter((tag): tag is string => Boolean(tag)),
+    );
     if (activity.grammarTagIds.some(tag => goalTags.has(tag))) return true;
   }
   return false;
@@ -100,9 +100,11 @@ export function advanceGoals(
   goals: LearnerGoal[],
   completed: CompletedLearnerGoal[],
   now: Date,
-): { goals: LearnerGoal[];
+): {
+  goals: LearnerGoal[];
   completedGoals: CompletedLearnerGoal[];
-  archived: CompletedLearnerGoal | null; } {
+  archived: CompletedLearnerGoal | null;
+} {
   const [main, ...rest] = goals;
   if (!main) {
     return {

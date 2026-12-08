@@ -2,17 +2,15 @@ import type { CreateVocabInput, UpdateVocabInput } from "@sentence-bank/types";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { vocabApi } from "../lib/api";
-
 import { useEntityCacheSync } from "@/hooks/useEntityCacheSync";
+
+import { vocabApi } from "../lib/api";
 
 const VOCAB_KEY = ["vocab"] as const;
 
 /** Invalidate both the vocab list and any capture-scoped vocab lists. */
 function useVocabInvalidator() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(VOCAB_KEY, [["captures"]]);
+  const { invalidate } = useEntityCacheSync(VOCAB_KEY, [["captures"]]);
   return invalidate;
 }
 
@@ -42,10 +40,7 @@ export function useCreateVocabMany() {
 export function useUpdateVocab() {
   const invalidate = useVocabInvalidator();
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateVocabInput; }) =>
+    mutationFn: ({ id, input }: { id: string; input: UpdateVocabInput }) =>
       vocabApi.update(id, input),
     onSuccess: invalidate,
   });

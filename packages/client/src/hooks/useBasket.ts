@@ -22,26 +22,16 @@ import { basketKey, isDurableKind, useBasketStore } from "@/stores/basketStore";
  * overlay doesn't reshuffle between renders.
  */
 function useDurableBasketItems(): BasketItem[] {
-  const {
-    data: bankVocab,
-  } = useVocab();
-  const {
-    data: aiContent,
-  } = useAiLessonContent();
-  const {
-    data: grammarNotes,
-  } = useGrammarNotes();
-  const {
-    data: startSettings,
-  } = useStartSettings();
+  const { data: bankVocab } = useVocab();
+  const { data: aiContent } = useAiLessonContent();
+  const { data: grammarNotes } = useGrammarNotes();
+  const { data: startSettings } = useStartSettings();
 
   const favoriteResourceIds = startSettings?.favoriteResourceIds;
 
   // Naming a resource needs the remote bookmarks list, which is slow and refetches on focus. This hook
   // runs on every page (the overlay is global), so only ask for it once there's a resource to name.
-  const {
-    data: resourceList,
-  } = useBookmarkResources((favoriteResourceIds?.length ?? 0) > 0);
+  const { data: resourceList } = useBookmarkResources((favoriteResourceIds?.length ?? 0) > 0);
   const resources = resourceList?.resources;
 
   return useMemo(() => {
@@ -78,7 +68,7 @@ function useDurableBasketItems(): BasketItem[] {
     // have loaded (or may no longer contain the bookmark). Fall back to the id so a row never vanishes
     // silently — the learner can still un-basket it.
     const byId = new Map((resources ?? []).map(r => [r.id, r]));
-    const basketResources: BasketResource[] = (favoriteResourceIds ?? []).map((id) => {
+    const basketResources: BasketResource[] = (favoriteResourceIds ?? []).map(id => {
       const r = byId.get(id);
       return {
         kind: "resource",
@@ -128,18 +118,10 @@ export function useBasketToggle(item: BasketItem): BasketToggle {
   const updateGrammarNote = useUpdateGrammarNote();
   const updateStartSettings = useUpdateStartSettings();
 
-  const {
-    data: bankVocab,
-  } = useVocab();
-  const {
-    data: aiContent,
-  } = useAiLessonContent();
-  const {
-    data: grammarNotes,
-  } = useGrammarNotes();
-  const {
-    data: startSettings,
-  } = useStartSettings();
+  const { data: bankVocab } = useVocab();
+  const { data: aiContent } = useAiLessonContent();
+  const { data: grammarNotes } = useGrammarNotes();
+  const { data: startSettings } = useStartSettings();
 
   const favoriteResourceIds = useMemo(
     () => startSettings?.favoriteResourceIds ?? [],
@@ -219,12 +201,12 @@ export function useBasketToggle(item: BasketItem): BasketToggle {
     updateStartSettings,
   ]);
 
-  const pending = durable && (
-    updateVocab.isPending
-    || updateLessonVocab.isPending
-    || updateGrammarNote.isPending
-    || updateStartSettings.isPending
-  );
+  const pending =
+    durable &&
+    (updateVocab.isPending ||
+      updateLessonVocab.isPending ||
+      updateGrammarNote.isPending ||
+      updateStartSettings.isPending);
 
   return {
     inBasket,

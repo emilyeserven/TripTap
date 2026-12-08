@@ -11,9 +11,7 @@ export const Route = createFileRoute("/grammar/$id/edit")({
 
 function EditGrammarNotePage() {
   usePageTitle("Edit grammar note");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteGrammarNote();
 
@@ -21,7 +19,7 @@ function EditGrammarNotePage() {
     <EntityEditPage
       query={useGrammarNote(id)}
       noun="Grammar note"
-      backLink={(
+      backLink={
         <Link
           to="/grammar/$id"
           params={{
@@ -31,14 +29,16 @@ function EditGrammarNotePage() {
           <BackIcon className="size-4" />
           Back to note
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/grammar",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/grammar",
+            }),
+        })
+      }
     >
       {entity => (
         <GrammarNoteForm
@@ -49,7 +49,8 @@ function EditGrammarNotePage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

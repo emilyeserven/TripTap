@@ -1,10 +1,26 @@
+import type { GrammarPointRow } from "@/db/schema";
+import type {
+  ApplyCondenseResult,
+  CondenseDecision,
+  CreateGrammarPointInput,
+  GrammarCondenseExport,
+  GrammarPoint,
+  GrammarPointStatus,
+  UpdateGrammarPointInput,
+} from "@sentence-bank/types";
+
+import {
+  findDuplicateGrammarPoint,
+  grammarPointMatches,
+  planCondense,
+  parseRenshuuGrammarId,
+  renshuuGrammarUrl,
+} from "@sentence-bank/types";
 import { asc, eq, inArray, sql } from "drizzle-orm";
-import { findDuplicateGrammarPoint, grammarPointMatches, planCondense, parseRenshuuGrammarId, renshuuGrammarUrl } from '@sentence-bank/types';
-import type { ApplyCondenseResult, CondenseDecision, CreateGrammarPointInput, GrammarCondenseExport, GrammarPoint, GrammarPointStatus, UpdateGrammarPointInput } from '@sentence-bank/types';
+
 import { db } from "@/db";
+import { aiLessons, grammarPoints } from "@/db/schema";
 import { RULES } from "@/services/grammar-analysis/rules";
-import { aiLessons, grammarPoints } from '@/db/schema';
-import type { GrammarPointRow } from '@/db/schema';
 import { toIso } from "@/services/rows";
 
 /**
@@ -102,11 +118,16 @@ export async function syncGrammarPoints(): Promise<void> {
 }
 
 /** Every grammar point (optionally one status, optionally matching `q`), alphabetically by title. */
-export async function listGrammarPoints(status?: GrammarPointStatus, q?: string): Promise<GrammarPoint[]> {
+export async function listGrammarPoints(
+  status?: GrammarPointStatus,
+  q?: string,
+): Promise<GrammarPoint[]> {
   await syncGrammarPoints();
   const query = db.select().from(grammarPoints);
-  const rows = await (status ? query.where(eq(grammarPoints.status, status)) : query)
-    .orderBy(asc(grammarPoints.title), asc(grammarPoints.createdAt));
+  const rows = await (status ? query.where(eq(grammarPoints.status, status)) : query).orderBy(
+    asc(grammarPoints.title),
+    asc(grammarPoints.createdAt),
+  );
   const points = rows.map(toGrammarPoint);
   return q?.trim() ? points.filter(point => grammarPointMatches(point, q)) : points;
 }
@@ -137,7 +158,9 @@ export class UnknownRuleSlugError extends Error {
 /** The `renshuuGrammarId` is neither a Renshuu grammar id nor a renshuu.org grammar link. */
 export class InvalidRenshuuGrammarIdError extends Error {
   constructor(readonly value: string) {
-    super(`renshuuGrammarId \`${value}\` is not a Renshuu grammar id or a renshuu.org/grammar/… link`);
+    super(
+      `renshuuGrammarId \`${value}\` is not a Renshuu grammar id or a renshuu.org/grammar/… link`,
+    );
     this.name = "InvalidRenshuuGrammarIdError";
   }
 }
@@ -225,9 +248,7 @@ export async function exportForCondensing(): Promise<GrammarCondenseExport> {
     settled: [],
     new: [],
   };
-  for (const {
-    point, aiLessonTitle,
-  } of rows) {
+  for (const { point, aiLessonTitle } of rows) {
     const brief = {
       id: point.id,
       title: point.title,
@@ -237,8 +258,7 @@ export async function exportForCondensing(): Promise<GrammarCondenseExport> {
     };
     if (point.status === "settled") {
       result.settled.push(brief);
-    }
-    else {
+    } else {
       result.new.push({
         ...brief,
         examples: point.examples ?? [],
@@ -256,11 +276,9 @@ export async function exportForCondensing(): Promise<GrammarCondenseExport> {
 export async function applyCondensing(decisions: CondenseDecision[]): Promise<ApplyCondenseResult> {
   await syncGrammarPoints();
   const ids = [...new Set(decisions.flatMap(d => (d.intoId ? [d.id, d.intoId] : [d.id])))];
-  return db.transaction(async (tx) => {
+  return db.transaction(async tx => {
     const rows = await tx.select().from(grammarPoints).where(inArray(grammarPoints.id, ids));
-    const {
-      patches, ...result
-    } = planCondense(rows.map(toGrammarPoint), decisions);
+    const { patches, ...result } = planCondense(rows.map(toGrammarPoint), decisions);
     const now = new Date();
     for (const patch of patches) {
       await tx

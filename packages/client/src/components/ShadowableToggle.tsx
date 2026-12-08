@@ -15,9 +15,7 @@ import { useUpdateSentence } from "@/hooks/useSentences";
 import { shadowableLabel } from "@/lib/shadowable-filter";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { state: ShadowableState;
-  label: string;
-  hint: string; }[] = [
+const OPTIONS: { state: ShadowableState; label: string; hint: string }[] = [
   {
     state: "yes",
     label: "Shadowable",
@@ -100,18 +98,10 @@ export function ShadowableToggle({
             type="button"
             role="menuitemradio"
             aria-checked={opt.state === current}
-            className="
-              flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-left
-              text-sm
-              hover:bg-accent
-            "
+            className="flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent"
             onClick={() => pick(opt.state)}
           >
-            <Check
-              className={cn("mt-0.5 size-4 shrink-0", opt.state !== current && `
-                invisible
-              `)}
-            />
+            <Check className={cn("mt-0.5 size-4 shrink-0", opt.state !== current && `invisible`)} />
             <span>
               <span className="block">{opt.label}</span>
               <span className="block text-xs text-muted-foreground">

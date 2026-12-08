@@ -130,10 +130,11 @@ export const createLessonJsonSchema = objectJsonSchema(createLessonSchema);
 export type CreateLessonInput = Omit<
   z.infer<typeof createLessonSchema>,
   "listeningNotes" | "wordNotes" | "learningArea" | "countsTowardXp"
-> & SessionXpInput & {
-  listeningNotes?: LessonListeningNote[] | null;
-  wordNotes?: LessonWordNote[] | null;
-};
+> &
+  SessionXpInput & {
+    listeningNotes?: LessonListeningNote[] | null;
+    wordNotes?: LessonWordNote[] | null;
+  };
 
 /** Payload for partially updating a lesson. */
 export type UpdateLessonInput = Partial<CreateLessonInput>;

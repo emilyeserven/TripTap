@@ -17,12 +17,8 @@ export const Route = createFileRoute("/dialogues/$id/")({
 });
 
 function DialogueViewPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useDialogue(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useDialogue(id);
   usePageTitle(data?.title ?? "Dialogue");
 
   // Practice state is deliberately not persisted: hiding a speaker is something you do for one run,
@@ -71,35 +67,24 @@ function DialogueViewPage() {
 
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">{data.title}</h1>
-        <p
-          className="
-            flex flex-wrap items-center gap-2 text-sm text-muted-foreground
-          "
-        >
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>{data.date}</span>
           <span>·</span>
           <span>{data.language}</span>
           {data.countsTowardXp && (
-            <Badge variant="secondary">
-              Earns XP · {data.learningArea ?? "Speaking"}
-            </Badge>
+            <Badge variant="secondary">Earns XP · {data.learningArea ?? "Speaking"}</Badge>
           )}
         </p>
         {data.bookmarkId && data.bookmarkTitle && (
           <p className="text-sm text-muted-foreground">
-            From resource:
-            {" "}
-            <span className="font-medium text-foreground">{data.bookmarkTitle}</span>
+            From resource: <span className="font-medium text-foreground">{data.bookmarkTitle}</span>
             {data.section && <span> · {data.section.label}</span>}
             {data.bookmarkUrl && (
               <a
                 href={data.bookmarkUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="
-                  ml-2 inline-flex items-center gap-1 text-primary
-                  hover:underline
-                "
+                className="ml-2 inline-flex items-center gap-1 text-primary hover:underline"
               >
                 open
                 <ExternalLink className="size-3" />
@@ -158,24 +143,22 @@ function DialogueViewPage() {
         </div>
       </div>
 
-      {lineByLine
-        ? (
-          <DialogueStepper
-            lines={lines}
-            selfSpeakers={data.selfSpeakers}
-            hiddenSpeakers={hiddenSpeakers}
-            autoRead={autoRead}
-            showTranslations={showTranslations}
-          />
-        )
-        : (
-          <DialogueTranscript
-            lines={data.lines}
-            selfSpeakers={data.selfSpeakers}
-            hiddenSpeakers={hiddenSpeakers}
-            showTranslations={showTranslations}
-          />
-        )}
+      {lineByLine ? (
+        <DialogueStepper
+          lines={lines}
+          selfSpeakers={data.selfSpeakers}
+          hiddenSpeakers={hiddenSpeakers}
+          autoRead={autoRead}
+          showTranslations={showTranslations}
+        />
+      ) : (
+        <DialogueTranscript
+          lines={data.lines}
+          selfSpeakers={data.selfSpeakers}
+          hiddenSpeakers={hiddenSpeakers}
+          showTranslations={showTranslations}
+        />
+      )}
     </section>
   );
 }

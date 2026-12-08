@@ -11,12 +11,13 @@ import { formatTime } from "@/lib/time";
  * segment-loop engine can still "restart" a segment. Elapsed time is derived from `Date.now()` so it
  * stays accurate even if the tick interval drifts.
  */
-export const StopwatchPlayer = forwardRef<PlayerHandle, {
-  onTick?: (ms: number) => void;
-  onRunningChange?: (running: boolean) => void;
-}>(function StopwatchPlayer({
-  onTick, onRunningChange,
-}, ref) {
+export const StopwatchPlayer = forwardRef<
+  PlayerHandle,
+  {
+    onTick?: (ms: number) => void;
+    onRunningChange?: (running: boolean) => void;
+  }
+>(function StopwatchPlayer({ onTick, onRunningChange }, ref) {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [running, setRunning] = useState(false);
   const elapsedRef = useRef(0);
@@ -57,47 +58,45 @@ export const StopwatchPlayer = forwardRef<PlayerHandle, {
     onRunningChangeRef.current?.(false);
   };
 
-  useImperativeHandle(ref, () => ({
-    getCurrentTimeMs: () => elapsedRef.current,
-    seekToMs: (ms) => {
-      const next = Math.max(0, ms);
-      startEpochRef.current = Date.now() - next;
-      setElapsed(next);
-    },
-    play: start,
-    pause: stop,
-  }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      getCurrentTimeMs: () => elapsedRef.current,
+      seekToMs: ms => {
+        const next = Math.max(0, ms);
+        startEpochRef.current = Date.now() - next;
+        setElapsed(next);
+      },
+      play: start,
+      pause: stop,
+    }),
+    [],
+  );
 
   useEffect(() => () => clear(), []);
 
   return (
-    <div
-      className="
-        flex flex-col items-center gap-4 rounded-md border bg-muted/30 p-6
-      "
-    >
+    <div className="flex flex-col items-center gap-4 rounded-md border bg-muted/30 p-6">
       <p className="text-sm text-muted-foreground">
         No playable video — using a stopwatch. Notes are stamped with the elapsed time.
       </p>
       <div className="font-mono text-4xl font-bold tabular-nums">{formatTime(elapsedMs)}</div>
       <div className="flex gap-2">
-        {running
-          ? (
-            <Button
-              type="button"
-              onClick={stop}
-            >
-              Stop
-            </Button>
-          )
-          : (
-            <Button
-              type="button"
-              onClick={start}
-            >
-              Start
-            </Button>
-          )}
+        {running ? (
+          <Button
+            type="button"
+            onClick={stop}
+          >
+            Stop
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            onClick={start}
+          >
+            Start
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"

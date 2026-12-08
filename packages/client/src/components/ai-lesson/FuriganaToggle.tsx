@@ -16,7 +16,8 @@ export function FuriganaToggle() {
       <Label
         htmlFor="furigana"
         className="text-xs"
-      >ふりがな
+      >
+        ふりがな
       </Label>
     </div>
   );

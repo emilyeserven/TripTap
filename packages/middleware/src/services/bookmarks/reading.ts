@@ -24,7 +24,10 @@ const REQUEST_TIMEOUT_MS = 10_000;
  * upstream status instead of being flattened into a 502.
  */
 export class BookmarksRejectedError extends Error {
-  constructor(message: string, readonly statusCode: number) {
+  constructor(
+    message: string,
+    readonly statusCode: number,
+  ) {
     super(message);
     this.name = "BookmarksRejectedError";
   }
@@ -32,9 +35,7 @@ export class BookmarksRejectedError extends Error {
 
 /** One JSON call to the bookmarks host: 4xx → {@link BookmarksRejectedError}, else 502-style errors. */
 async function callBookmarks<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let res: Response;
@@ -46,29 +47,33 @@ async function callBookmarks<T>(method: string, path: string, body?: unknown): P
         Accept: "application/json",
         ...(body !== undefined
           ? {
-            "Content-Type": "application/json",
-          }
+              "Content-Type": "application/json",
+            }
           : {}),
       },
       ...(body !== undefined
         ? {
-          body: JSON.stringify(body),
-        }
+            body: JSON.stringify(body),
+          }
         : {}),
     });
-  }
-  catch (err) {
-    throw new BookmarksUnavailableError(`Bookmarks host unreachable: ${err instanceof Error ? err.message : String(err)}`);
-  }
-  finally {
+  } catch (err) {
+    throw new BookmarksUnavailableError(
+      `Bookmarks host unreachable: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  } finally {
     clearTimeout(timeout);
   }
-  const payload = await res.json().catch(() => null) as { message?: unknown } | null;
+  const payload = (await res.json().catch(() => null)) as { message?: unknown } | null;
   if (res.status >= 400 && res.status < 500) {
-    const message = typeof payload?.message === "string" ? payload.message : `Bookmarks host returned ${res.status}`;
+    const message =
+      typeof payload?.message === "string"
+        ? payload.message
+        : `Bookmarks host returned ${res.status}`;
     throw new BookmarksRejectedError(message, res.status);
   }
-  if (!res.ok || payload === null) throw new BookmarksUnavailableError(`Bookmarks host returned ${res.status}`);
+  if (!res.ok || payload === null)
+    throw new BookmarksUnavailableError(`Bookmarks host returned ${res.status}`);
   return payload as T;
 }
 
@@ -90,7 +95,11 @@ export async function updateBookmarkSection(
   input: UpdateBookmarkSectionInput,
   propertyId?: string,
 ): Promise<BookmarkReadingState> {
-  await callBookmarks("PATCH", `${bookmarkPath(id)}/sections/${encodeURIComponent(sectionId)}${propertyQuery(propertyId)}`, input);
+  await callBookmarks(
+    "PATCH",
+    `${bookmarkPath(id)}/sections/${encodeURIComponent(sectionId)}${propertyQuery(propertyId)}`,
+    input,
+  );
   return getBookmarkReadingState(id);
 }
 

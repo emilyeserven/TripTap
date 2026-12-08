@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PwaUpdateItem } from "./PwaUpdateItem";
-
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { usePwaStore } from "@/stores/pwaStore";
+
+import { PwaUpdateItem } from "./PwaUpdateItem";
 
 function renderItem() {
   render(
@@ -17,11 +17,14 @@ function renderItem() {
 describe("PwaUpdateItem", () => {
   beforeAll(() => {
     // jsdom has no matchMedia; SidebarProvider's mobile detection needs it.
-    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    );
   });
 
   beforeEach(() => {
@@ -39,9 +42,11 @@ describe("PwaUpdateItem", () => {
       checkForUpdate,
     });
     renderItem();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Check for updates",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Check for updates",
+      }),
+    );
     expect(checkForUpdate).toHaveBeenCalledTimes(1);
   });
 
@@ -50,9 +55,11 @@ describe("PwaUpdateItem", () => {
       checking: true,
     });
     renderItem();
-    expect(screen.getByRole("button", {
-      name: "Check for updates",
-    })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: "Check for updates",
+      }),
+    ).toBeDisabled();
   });
 
   it("applies the waiting update when one is available", () => {
@@ -62,9 +69,11 @@ describe("PwaUpdateItem", () => {
       applyUpdate,
     });
     renderItem();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Update available",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Update available",
+      }),
+    );
     expect(applyUpdate).toHaveBeenCalledTimes(1);
   });
 });

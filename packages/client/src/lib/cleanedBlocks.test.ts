@@ -1,4 +1,10 @@
-import type { Capture, CleanedBlocks, CleanedGroupKind, CleanedLineRole, OcrBlock } from "@sentence-bank/types";
+import type {
+  Capture,
+  CleanedBlocks,
+  CleanedGroupKind,
+  CleanedLineRole,
+  OcrBlock,
+} from "@sentence-bank/types";
 
 import { describe, expect, it } from "vitest";
 
@@ -29,7 +35,12 @@ function block(text: string, lang: string): OcrBlock {
   return {
     text,
     lang,
-    bbox: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    bbox: [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ],
     confidence: 0.9,
     engine: "paddleocr",
   };
@@ -74,7 +85,11 @@ function ln(
   };
 }
 
-function grp(id: string, kind: CleanedGroupKind, link: string | null = null): CleanedBlocks["groups"][number] {
+function grp(
+  id: string,
+  kind: CleanedGroupKind,
+  link: string | null = null,
+): CleanedBlocks["groups"][number] {
   return {
     id,
     kind,
@@ -107,9 +122,11 @@ describe("langNameFor / joinLines", () => {
 
 describe("seedCleanedBlocks", () => {
   it("seeds one standalone stitch per OCR block, carrying the block language", () => {
-    const cb = seedCleanedBlocks(capture({
-      blocks: [block("毎朝", "ja"), block("every morning", "en")],
-    }));
+    const cb = seedCleanedBlocks(
+      capture({
+        blocks: [block("毎朝", "ja"), block("every morning", "en")],
+      }),
+    );
     expect(cb.lines).toHaveLength(2);
     expect(cb.groups).toHaveLength(2);
     expect(cb.ignoredLangs).toEqual([]);
@@ -120,25 +137,31 @@ describe("seedCleanedBlocks", () => {
   });
 
   it("falls back to splitting cleanedText on newlines when there are no blocks", () => {
-    const cb = seedCleanedBlocks(capture({
-      blocks: [],
-      cleanedText: "行一\n\n行二\n",
-    }));
+    const cb = seedCleanedBlocks(
+      capture({
+        blocks: [],
+        cleanedText: "行一\n\n行二\n",
+      }),
+    );
     expect(cb.lines.map(l => l.text)).toEqual(["行一", "行二"]);
     expect(cb.lines.every(l => l.lang === "ja")).toBe(true);
   });
 
   it("defaults pure-kana lines to the furigana role", () => {
-    const cb = seedCleanedBlocks(capture({
-      blocks: [block("毎朝", "ja"), block("まいあさ", "ja"), block("コーヒー", "ja")],
-    }));
+    const cb = seedCleanedBlocks(
+      capture({
+        blocks: [block("毎朝", "ja"), block("まいあさ", "ja"), block("コーヒー", "ja")],
+      }),
+    );
     expect(cb.lines.map(l => l.role)).toEqual(["text", "furigana", "furigana"]);
   });
 
   it("auto-ignores Chinese/Vietnamese/Thai/Korean lines that appear", () => {
-    const cb = seedCleanedBlocks(capture({
-      blocks: [block("犬", "ja"), block("狗", "zh"), block("chó", "vi"), block("hello", "en")],
-    }));
+    const cb = seedCleanedBlocks(
+      capture({
+        blocks: [block("犬", "ja"), block("狗", "zh"), block("chó", "vi"), block("hello", "en")],
+      }),
+    );
     expect(cb.ignoredLangs.sort()).toEqual(["vi", "zh"]);
   });
 
@@ -149,14 +172,15 @@ describe("seedCleanedBlocks", () => {
         value: undefined,
         configurable: true,
       });
-      const cb = seedCleanedBlocks(capture({
-        blocks: [block("一", "ja"), block("二", "ja")],
-      }));
+      const cb = seedCleanedBlocks(
+        capture({
+          blocks: [block("一", "ja"), block("二", "ja")],
+        }),
+      );
       const ids = [...cb.lines.map(l => l.id), ...cb.groups.map(g => g.id)];
       expect(ids.every(id => typeof id === "string" && id.length > 0)).toBe(true);
       expect(new Set(ids).size).toBe(ids.length);
-    }
-    finally {
+    } finally {
       Object.defineProperty(globalThis.crypto, "randomUUID", {
         value: original,
         configurable: true,
@@ -176,9 +200,7 @@ describe("deriveItems", () => {
       groups: [grp("g1", "sentence")],
       ignoredLangs: [],
     };
-    const {
-      sentences, vocab, skipped,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { sentences, vocab, skipped } = deriveItems(cb, DERIVE_OPTS);
     expect(vocab).toHaveLength(0);
     expect(skipped).toBe(0);
     expect(sentences).toHaveLength(1);
@@ -196,9 +218,7 @@ describe("deriveItems", () => {
       groups: [grp("g1", "sentence", "L1"), grp("g2", "sentence", "L1")],
       ignoredLangs: [],
     };
-    const {
-      sentences,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { sentences } = deriveItems(cb, DERIVE_OPTS);
     expect(sentences).toHaveLength(1);
     expect(sentences[0].text).toBe("毎朝コーヒーを飲む");
     expect(sentences[0].translation).toBe("I drink coffee every morning");
@@ -214,9 +234,7 @@ describe("deriveItems", () => {
       groups: [grp("g1", "vocab", "L1"), grp("g2", "vocab", "L1"), grp("g3", "vocab", "L1")],
       ignoredLangs: [],
     };
-    const {
-      vocab,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { vocab } = deriveItems(cb, DERIVE_OPTS);
     expect(vocab).toHaveLength(1);
     expect(vocab[0].term).toBe("毎朝");
     expect(vocab[0].reading).toBe("まいあさ");
@@ -225,16 +243,11 @@ describe("deriveItems", () => {
 
   it("ignores furigana on a sentence item (sentences have no reading field)", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "毎朝", "ja", "text", "g1"),
-        ln("b", "まいあさ", "ja", "furigana", "g1"),
-      ],
+      lines: [ln("a", "毎朝", "ja", "text", "g1"), ln("b", "まいあさ", "ja", "furigana", "g1")],
       groups: [grp("g1", "sentence")],
       ignoredLangs: [],
     };
-    const {
-      sentences,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { sentences } = deriveItems(cb, DERIVE_OPTS);
     expect(sentences).toHaveLength(1);
     expect(sentences[0].text).toBe("毎朝");
     expect("reading" in sentences[0]).toBe(false);
@@ -242,16 +255,11 @@ describe("deriveItems", () => {
 
   it("skips items with no text-role content", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "Chapter 3", "en", "structure", "g1"),
-        ln("b", "犬", "ja", "text", "g2"),
-      ],
+      lines: [ln("a", "Chapter 3", "en", "structure", "g1"), ln("b", "犬", "ja", "text", "g2")],
       groups: [grp("g1", "sentence"), grp("g2", "sentence")],
       ignoredLangs: [],
     };
-    const {
-      sentences, skipped,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { sentences, skipped } = deriveItems(cb, DERIVE_OPTS);
     expect(sentences).toHaveLength(1);
     expect(sentences[0].text).toBe("犬");
     expect(skipped).toBe(1);
@@ -259,32 +267,22 @@ describe("deriveItems", () => {
 
   it("excludes lines with the ignore role", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "犬", "ja", "text", "g1"),
-        ln("b", "noise", "en", "ignore", "g1"),
-      ],
+      lines: [ln("a", "犬", "ja", "text", "g1"), ln("b", "noise", "en", "ignore", "g1")],
       groups: [grp("g1", "sentence")],
       ignoredLangs: [],
     };
-    const {
-      sentences,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { sentences } = deriveItems(cb, DERIVE_OPTS);
     expect(sentences).toHaveLength(1);
     expect(sentences[0].text).toBe("犬");
   });
 
   it("excludes lines whose language is ignored", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "犬", "ja", "text", "g1"),
-        ln("b", "狗", "zh", "text", "g2"),
-      ],
+      lines: [ln("a", "犬", "ja", "text", "g1"), ln("b", "狗", "zh", "text", "g2")],
       groups: [grp("g1", "sentence"), grp("g2", "sentence")],
       ignoredLangs: ["zh"],
     };
-    const {
-      sentences, skipped,
-    } = deriveItems(cb, DERIVE_OPTS);
+    const { sentences, skipped } = deriveItems(cb, DERIVE_OPTS);
     expect(sentences).toHaveLength(1);
     expect(sentences[0].text).toBe("犬");
     expect(skipped).toBe(0);
@@ -296,9 +294,7 @@ describe("deriveItems", () => {
       groups: [grp("g1", "sentence")],
       ignoredLangs: [],
     };
-    const {
-      sentences,
-    } = deriveItems(cb, {
+    const { sentences } = deriveItems(cb, {
       ...DERIVE_OPTS,
       sourceId: "src-1",
       page: " 12 ",
@@ -315,10 +311,7 @@ describe("deriveItems", () => {
 describe("reducers", () => {
   function twoStitches(): CleanedBlocks {
     return {
-      lines: [
-        ln("a", "毎朝", "ja", "text", "g1"),
-        ln("b", "コーヒー", "ja", "text", "g2"),
-      ],
+      lines: [ln("a", "毎朝", "ja", "text", "g1"), ln("b", "コーヒー", "ja", "text", "g2")],
       groups: [grp("g1", "sentence"), grp("g2", "sentence")],
       ignoredLangs: [],
     };
@@ -340,10 +333,7 @@ describe("reducers", () => {
 
   it("splitLineByScript separates a mixed-language block into per-script standalone lines", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "heel 脚后銀", "ja", "text", "g1"),
-        ln("b", "next", "en", "text", "g2"),
-      ],
+      lines: [ln("a", "heel 脚后銀", "ja", "text", "g1"), ln("b", "next", "en", "text", "g2")],
       groups: [grp("g1", "sentence"), grp("g2", "sentence")],
       ignoredLangs: [],
     };
@@ -375,10 +365,7 @@ describe("reducers", () => {
 
   it("splitLineAt breaks one line into two at the caret, preserving order", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "abc123", "en", "text", "g1"),
-        ln("b", "tail", "en", "text", "g2"),
-      ],
+      lines: [ln("a", "abc123", "en", "text", "g1"), ln("b", "tail", "en", "text", "g2")],
       groups: [grp("g1", "sentence"), grp("g2", "sentence")],
       ignoredLangs: [],
     };
@@ -420,15 +407,14 @@ describe("reducers", () => {
 
   it("updateLineLang / updateLineRole sync across the whole stitch", () => {
     const cb: CleanedBlocks = {
-      lines: [
-        ln("a", "毎朝", "ja", "text", "g1"),
-        ln("b", "コーヒー", "ja", "text", "g1"),
-      ],
+      lines: [ln("a", "毎朝", "ja", "text", "g1"), ln("b", "コーヒー", "ja", "text", "g1")],
       groups: [grp("g1", "sentence")],
       ignoredLangs: [],
     };
     expect(updateLineLang(cb, "a", "en").lines.every(l => l.lang === "en")).toBe(true);
-    expect(updateLineRole(cb, "a", "structure").lines.every(l => l.role === "structure")).toBe(true);
+    expect(updateLineRole(cb, "a", "structure").lines.every(l => l.role === "structure")).toBe(
+      true,
+    );
   });
 
   it("setGroupKind syncs kind across all stitches sharing the link", () => {

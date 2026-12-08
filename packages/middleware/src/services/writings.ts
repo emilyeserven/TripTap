@@ -1,10 +1,9 @@
+import type { WritingRow } from "@/db/schema";
+import type { CreateWritingInput, Writing } from "@sentence-bank/types";
+
 import { desc } from "drizzle-orm";
-import type {
-  CreateWritingInput,
-  Writing,
-} from "@sentence-bank/types";
-import { writings } from '@/db/schema';
-import type { WritingRow } from '@/db/schema';
+
+import { writings } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

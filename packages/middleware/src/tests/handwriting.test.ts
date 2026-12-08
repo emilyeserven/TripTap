@@ -68,12 +68,15 @@ test("POST /api/handwriting/recognize rejects a drawing over the stroke cap", as
     payload: {
       width: 300,
       height: 224,
-      strokes: Array.from({
-        length: 65,
-      }, () => ({
-        x: [1, 2],
-        y: [1, 2],
-      })),
+      strokes: Array.from(
+        {
+          length: 65,
+        },
+        () => ({
+          x: [1, 2],
+          y: [1, 2],
+        }),
+      ),
     },
   });
   assert.equal(res.statusCode, 400);
@@ -97,8 +100,7 @@ test("POST /api/handwriting/recognize returns 502 when the recognizer is unreach
     });
     assert.equal(res.statusCode, 502);
     await app.close();
-  }
-  finally {
+  } finally {
     if (prev === undefined) delete process.env.HANDWRITING_API_URL;
     else process.env.HANDWRITING_API_URL = prev;
   }
@@ -107,8 +109,16 @@ test("POST /api/handwriting/recognize returns 502 when the recognizer is unreach
 describe("toInk", () => {
   it("maps each stroke to parallel x / y / time arrays", () => {
     assert.deepEqual(toInk(strokes), [
-      [[10, 20, 30], [10, 10, 10], [0, 0, 0]],
-      [[20, 20], [5, 40], [0, 0]],
+      [
+        [10, 20, 30],
+        [10, 10, 10],
+        [0, 0, 0],
+      ],
+      [
+        [20, 20],
+        [5, 40],
+        [0, 0],
+      ],
     ]);
   });
 
@@ -133,9 +143,19 @@ describe("toInk", () => {
 
 describe("parseCandidates", () => {
   it("pulls the ranked characters out of a successful response", () => {
-    const body = ["SUCCESS", [["0", ["日", "目", "曰"], [], {
-      is_html_escaped: false,
-    }]]];
+    const body = [
+      "SUCCESS",
+      [
+        [
+          "0",
+          ["日", "目", "曰"],
+          [],
+          {
+            is_html_escaped: false,
+          },
+        ],
+      ],
+    ];
     assert.deepEqual(parseCandidates(body, 8), ["日", "目", "曰"]);
   });
 
@@ -153,9 +173,15 @@ describe("parseCandidates", () => {
     assert.deepEqual(parseCandidates(["SUCCESS", []], 8), []);
     assert.deepEqual(parseCandidates(["SUCCESS", [["0"]]], 8), []);
     assert.deepEqual(parseCandidates(null, 8), []);
-    assert.deepEqual(parseCandidates({
-      candidates: ["日"],
-    }, 8), []);
+    assert.deepEqual(
+      parseCandidates(
+        {
+          candidates: ["日"],
+        },
+        8,
+      ),
+      [],
+    );
   });
 
   it("skips non-string and empty entries", () => {

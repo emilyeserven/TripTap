@@ -3,18 +3,10 @@ import type { LessonSectionLayout, LessonWordColumns } from "@/stores/displaySto
 import { SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useDisplayStore } from "@/stores/displayStore";
 
-  useDisplayStore,
-} from "@/stores/displayStore";
-
-const SECTION_LAYOUTS: { value: LessonSectionLayout;
-  label: string; }[] = [
+const SECTION_LAYOUTS: { value: LessonSectionLayout; label: string }[] = [
   {
     value: "cards",
     label: "Cards",
@@ -25,8 +17,7 @@ const SECTION_LAYOUTS: { value: LessonSectionLayout;
   },
 ];
 
-const WORD_COLUMNS: { value: LessonWordColumns;
-  label: string; }[] = [
+const WORD_COLUMNS: { value: LessonWordColumns; label: string }[] = [
   {
     value: 1,
     label: "1",
@@ -75,9 +66,7 @@ export function LessonViewOptions() {
             role="group"
             aria-label="Section layout"
           >
-            {SECTION_LAYOUTS.map(({
-              value, label,
-            }) => (
+            {SECTION_LAYOUTS.map(({ value, label }) => (
               <Button
                 key={value}
                 type="button"
@@ -100,9 +89,7 @@ export function LessonViewOptions() {
             role="group"
             aria-label="Word columns"
           >
-            {WORD_COLUMNS.map(({
-              value, label,
-            }) => (
+            {WORD_COLUMNS.map(({ value, label }) => (
               <Button
                 key={value}
                 type="button"

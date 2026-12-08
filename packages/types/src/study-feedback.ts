@@ -44,8 +44,7 @@ export interface StudyFeedbackResult {
    * Words the learner could queue: the blamed word of a hard sentence when it is neither in Renshuu
    * nor in TripTap's vocab queue. Offer it; queue only if they agree (`POST /api/vocab/offer`).
    */
-  suggestQueue: { lemma: string;
-    label: string; }[];
+  suggestQueue: { lemma: string; label: string }[];
 }
 
 export interface StudyFeedbackEntry {

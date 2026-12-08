@@ -43,43 +43,39 @@ export function BasketPracticePanel() {
         <p className="text-xs text-muted-foreground">
           Items in your basket — try to work some into what you’re writing.
         </p>
-        {grammar.length > 0
-          ? (
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Grammar</p>
-              <ul className="space-y-0.5">
-                {grammar.map(n => (
-                  <li
-                    key={n.id}
-                    className="text-sm"
-                  >
-                    {n.title}
-                    {n.nuance ? <span className="text-muted-foreground"> · {n.nuance}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-          : null}
-        {vocab.length > 0
-          ? (
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">Vocab</p>
-              <ul className="space-y-0.5">
-                {vocab.map(v => (
-                  <li
-                    key={basketKey(v.kind, v.id)}
-                    className="text-sm"
-                  >
-                    {v.term}
-                    {v.reading ? <span className="text-muted-foreground"> ({v.reading})</span> : null}
-                    {v.meaning ? <span className="text-muted-foreground"> — {v.meaning}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-          : null}
+        {grammar.length > 0 ? (
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Grammar</p>
+            <ul className="space-y-0.5">
+              {grammar.map(n => (
+                <li
+                  key={n.id}
+                  className="text-sm"
+                >
+                  {n.title}
+                  {n.nuance ? <span className="text-muted-foreground"> · {n.nuance}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {vocab.length > 0 ? (
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Vocab</p>
+            <ul className="space-y-0.5">
+              {vocab.map(v => (
+                <li
+                  key={basketKey(v.kind, v.id)}
+                  className="text-sm"
+                >
+                  {v.term}
+                  {v.reading ? <span className="text-muted-foreground"> ({v.reading})</span> : null}
+                  {v.meaning ? <span className="text-muted-foreground"> — {v.meaning}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );

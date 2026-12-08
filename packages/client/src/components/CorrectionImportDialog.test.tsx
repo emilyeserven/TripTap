@@ -35,9 +35,11 @@ vi.mock("@/hooks/useCorrections", () => ({
 
 function openDialog() {
   render(<CorrectionImportDialog />);
-  fireEvent.click(screen.getByRole("button", {
-    name: /Import from/,
-  }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: /Import from/,
+    }),
+  );
 }
 
 describe("CorrectionImportDialog select all", () => {

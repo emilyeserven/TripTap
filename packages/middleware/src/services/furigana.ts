@@ -19,7 +19,7 @@ function decode(s: string): string {
   return s
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, "\"")
+    .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, "&");
 }
@@ -81,8 +81,7 @@ export function applyOverrides(tokens: FuriToken[], overrides: Map<string, strin
         r: overrides.get(matchTerm) ?? null,
       });
       i = matchEnd + 1;
-    }
-    else {
+    } else {
       out.push(tokens[i]);
       i += 1;
     }
@@ -99,10 +98,12 @@ export function applyOverrides(tokens: FuriToken[], overrides: Map<string, strin
  * loader was not importable from where they sat.
  */
 export async function getFuriganaOverrides(): Promise<Map<string, string>> {
-  const rows = await db.select({
-    term: vocab.term,
-    reading: vocab.reading,
-  }).from(vocab);
+  const rows = await db
+    .select({
+      term: vocab.term,
+      reading: vocab.reading,
+    })
+    .from(vocab);
   const map = new Map<string, string>();
   for (const row of rows) {
     const term = row.term.trim();
@@ -139,16 +140,14 @@ export async function generateFurigana(
       mode: "furigana",
       to: "hiragana",
     });
-    const tokens = overrides && overrides.size > 0
-      ? applyOverrides(parse(html), overrides)
-      : parse(html);
+    const tokens =
+      overrides && overrides.size > 0 ? applyOverrides(parse(html), overrides) : parse(html);
     return {
       // If nothing needed a reading, store the tokens anyway so the row counts as "generated".
       tokens: tokens.length > 0 ? tokens : null,
       error: null,
     };
-  }
-  catch (err) {
+  } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return {
       tokens: null,
@@ -166,9 +165,7 @@ export async function furiganaColumns(text: string): Promise<{
   reading: FuriToken[] | null;
   readingError: string | null;
 }> {
-  const {
-    tokens, error,
-  } = await generateFurigana(text, await getFuriganaOverrides());
+  const { tokens, error } = await generateFurigana(text, await getFuriganaOverrides());
   return {
     reading: tokens,
     readingError: error,
@@ -179,15 +176,15 @@ export async function furiganaColumns(text: string): Promise<{
  * {@link furiganaColumns} for many texts, loading the overrides once and analyzing in parallel.
  * Analysis happens up front, never inside a transaction.
  */
-export async function furiganaColumnsMany(texts: string[]): Promise<{
-  reading: FuriToken[] | null;
-  readingError: string | null;
-}[]> {
+export async function furiganaColumnsMany(texts: string[]): Promise<
+  {
+    reading: FuriToken[] | null;
+    readingError: string | null;
+  }[]
+> {
   const overrides = await getFuriganaOverrides();
   const results = await Promise.all(texts.map(t => generateFurigana(t, overrides)));
-  return results.map(({
-    tokens, error,
-  }) => ({
+  return results.map(({ tokens, error }) => ({
     reading: tokens,
     readingError: error,
   }));

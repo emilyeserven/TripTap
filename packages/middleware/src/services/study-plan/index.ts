@@ -1,4 +1,9 @@
-import type { CompactDailyStudyOptions, DailyStudyOptions, StudyItemFollowUp, StudyOptionsInput } from "@sentence-bank/types";
+import type {
+  CompactDailyStudyOptions,
+  DailyStudyOptions,
+  StudyItemFollowUp,
+  StudyOptionsInput,
+} from "@sentence-bank/types";
 
 import {
   buildDailyStudyOptions,
@@ -18,10 +23,10 @@ import {
   getStartSettings,
   getStudySettings,
 } from "@/services/settings";
-import { listWritingPrompts } from "@/services/writing-prompts";
-import { getXpSummary, localDateString } from "@/services/xp";
 import { listGoalGrammarPoints, loadGoalActivity } from "@/services/study-plan/goals";
 import { loadRenshuuDay } from "@/services/study-plan/renshuu";
+import { listWritingPrompts } from "@/services/writing-prompts";
+import { getXpSummary, localDateString } from "@/services/xp";
 
 /**
  * Gather everything the Start page's ranker reads — server-side, in one go — and shape it into the
@@ -50,15 +55,20 @@ export type DailyStudyResponse = DailyStudyOptions | CompactDailyStudyOptions;
 
 /** A short link that redirects to an item's full page link (`GET /api/study/go/:id`). */
 function goUrl(baseUrl: string, tzOffsetMinutes: number) {
-  return (id: string) => `${baseUrl}/api/study/go/${encodeURIComponent(id)}?tzOffsetMinutes=${tzOffsetMinutes}`;
+  return (id: string) =>
+    `${baseUrl}/api/study/go/${encodeURIComponent(id)}?tzOffsetMinutes=${tzOffsetMinutes}`;
 }
 
 /** Run a bookmarks call, returning `fallback` (and noting the failure) if the host is unreachable. */
-async function bestEffort<T>(run: () => Promise<T>, fallback: T, failures: string[], label: string): Promise<T> {
+async function bestEffort<T>(
+  run: () => Promise<T>,
+  fallback: T,
+  failures: string[],
+  label: string,
+): Promise<T> {
   try {
     return await run();
-  }
-  catch (err) {
+  } catch (err) {
     failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
     return fallback;
   }
@@ -68,7 +78,10 @@ async function bestEffort<T>(run: () => Promise<T>, fallback: T, failures: strin
  * Everything the ranker and the goals block read, gathered in one go. Shared by the read
  * (daily-options) and the plan commit, which must resolve option ids against the same pool.
  */
-export async function gatherStudyInput(query: DailyOptionsQuery, now = new Date()): Promise<{
+export async function gatherStudyInput(
+  query: DailyOptionsQuery,
+  now = new Date(),
+): Promise<{
   input: StudyOptionsInput;
   failures: string[];
   publicBaseUrlSet: boolean;
@@ -97,18 +110,25 @@ export async function gatherStudyInput(query: DailyOptionsQuery, now = new Date(
     getBookmarksSettings(),
     getStartSettings(),
     getStudySettings(),
-    bestEffort(() => listBookmarkResources(), {
-      resources: [],
-      complexityScale: null,
-    }, failures, "resources"),
+    bestEffort(
+      () => listBookmarkResources(),
+      {
+        resources: [],
+        complexityScale: null,
+      },
+      failures,
+      "resources",
+    ),
     bestEffort(() => listAllSections(), [], failures, "sections"),
     listGoalGrammarPoints(),
   ]);
-  const goalActivity = profile.goals.length > 0
-    ? await loadGoalActivity(query.tzOffsetMinutes, profile.dayStartHour)
-    : [];
+  const goalActivity =
+    profile.goals.length > 0
+      ? await loadGoalActivity(query.tzOffsetMinutes, profile.dayStartHour)
+      : [];
 
-  const baseUrl = normalizeBaseUrl(studySettings.publicBaseUrl) || normalizeBaseUrl(query.fallbackBaseUrl);
+  const baseUrl =
+    normalizeBaseUrl(studySettings.publicBaseUrl) || normalizeBaseUrl(query.fallbackBaseUrl);
   const input: StudyOptionsInput = {
     date: query.date ?? calendarDateAt(now, query.tzOffsetMinutes),
     summary,
@@ -129,7 +149,8 @@ export async function gatherStudyInput(query: DailyOptionsQuery, now = new Date(
     now,
     grammarPoints: goalPoints,
     goalActivity,
-    learningDay: query.date ?? localDateString(now, query.tzOffsetMinutes + profile.dayStartHour * 60),
+    learningDay:
+      query.date ?? localDateString(now, query.tzOffsetMinutes + profile.dayStartHour * 60),
   };
   return {
     input,
@@ -139,38 +160,54 @@ export async function gatherStudyInput(query: DailyOptionsQuery, now = new Date(
 }
 
 /** The day in the shape the query asks for: compact by default, full with `verbose`. */
-export async function getDailyStudyOptions(query: DailyOptionsQuery, now = new Date()): Promise<DailyStudyResponse> {
+export async function getDailyStudyOptions(
+  query: DailyOptionsQuery,
+  now = new Date(),
+): Promise<DailyStudyResponse> {
   const full = await getFullDailyStudyOptions(query, now);
-  return query.verbose ? full : compactDailyStudyOptions(full, goUrl(full.appBaseUrl, query.tzOffsetMinutes));
+  return query.verbose
+    ? full
+    : compactDailyStudyOptions(full, goUrl(full.appBaseUrl, query.tzOffsetMinutes));
 }
 
 /**
  * One item by id, with its full detail and pre-filled calls (`GET /api/study/items/:id`), or null
  * when nothing today has that id.
  */
-export async function getStudyItem(query: DailyOptionsQuery, id: string, now = new Date()): Promise<StudyItemFollowUp | null> {
-  const {
-    input,
-  } = await gatherStudyInput(query, now);
+export async function getStudyItem(
+  query: DailyOptionsQuery,
+  id: string,
+  now = new Date(),
+): Promise<StudyItemFollowUp | null> {
+  const { input } = await gatherStudyInput(query, now);
   return studyItemFollowUp(input, id);
 }
 
-async function getFullDailyStudyOptions(query: DailyOptionsQuery, now: Date): Promise<DailyStudyOptions> {
-  const {
-    input, failures, publicBaseUrlSet,
-  } = await gatherStudyInput(query, now);
+async function getFullDailyStudyOptions(
+  query: DailyOptionsQuery,
+  now: Date,
+): Promise<DailyStudyOptions> {
+  const { input, failures, publicBaseUrlSet } = await gatherStudyInput(query, now);
   const baseUrl = input.baseUrl;
-  const renshuu = query.renshuu === false
-    ? null
-    // Only today's reading is a snapshot: a `date` override plans another day with today's numbers, and
-    // a preview is a dry run.
-    : await loadRenshuuDay(input.learningDay ?? input.date, input.summary.today.totalXp, query.date === undefined && !query.preview);
-  const options = buildDailyStudyOptions({
-    ...input,
-    renshuu: renshuu?.stats ?? null,
-    snapshots: renshuu?.snapshots ?? [],
-  }, now);
-  options.signals.push(...renshuu?.signals ?? []);
+  const renshuu =
+    query.renshuu === false
+      ? null
+      : // Only today's reading is a snapshot: a `date` override plans another day with today's numbers, and
+        // a preview is a dry run.
+        await loadRenshuuDay(
+          input.learningDay ?? input.date,
+          input.summary.today.totalXp,
+          query.date === undefined && !query.preview,
+        );
+  const options = buildDailyStudyOptions(
+    {
+      ...input,
+      renshuu: renshuu?.stats ?? null,
+      snapshots: renshuu?.snapshots ?? [],
+    },
+    now,
+  );
+  options.signals.push(...(renshuu?.signals ?? []));
 
   if (!publicBaseUrlSet) {
     options.signals = options.signals.filter(s => s.code !== "no-public-base-url");

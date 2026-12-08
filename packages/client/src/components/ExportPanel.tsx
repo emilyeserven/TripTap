@@ -6,13 +6,7 @@ import { Plus, ShoppingBasket, X } from "lucide-react";
 
 import { matches } from "@/components/ai-lesson/search";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,8 +40,7 @@ function loadIds(key: string): string[] {
     const raw = globalThis.localStorage?.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -88,15 +81,12 @@ export function ExportPanel({
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
   const outputRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy, reset: resetCopied,
-  } = useCopyToClipboard();
+  const { copied, copy, reset: resetCopied } = useCopyToClipboard();
 
   useEffect(() => {
     try {
       globalThis.localStorage?.setItem(storageKey, JSON.stringify(ids));
-    }
-    catch {
+    } catch {
       // ignore storage failures (private mode, etc.)
     }
   }, [ids, storageKey]);
@@ -106,33 +96,39 @@ export function ExportPanel({
   const listed = ids.map(id => byId.get(id)).filter((i): i is ExportItem => Boolean(i));
   const output = toText(listed);
 
-  const sourceOptions = useMemo(() => [
-    {
-      value: "all",
-      label: "All origins",
-    },
-    ...(sources ?? []).map(s => ({
-      value: s.id,
-      label: s.name,
-    })),
-  ], [sources]);
+  const sourceOptions = useMemo(
+    () => [
+      {
+        value: "all",
+        label: "All origins",
+      },
+      ...(sources ?? []).map(s => ({
+        value: s.id,
+        label: s.name,
+      })),
+    ],
+    [sources],
+  );
 
-  const candidates = items.filter(i =>
-    !inList.has(i.id)
-    && (sourceFilter === "all" || i.sourceId === sourceFilter)
-    && matches(search, i.label, i.sublabel, ...i.searchExtra));
+  const candidates = items.filter(
+    i =>
+      !inList.has(i.id) &&
+      (sourceFilter === "all" || i.sourceId === sourceFilter) &&
+      matches(search, i.label, i.sublabel, ...i.searchExtra),
+  );
   const addableIds = candidates.filter(i => i.eligible).map(i => i.id);
 
   // Basket rows that this mode can actually export: right kind, known to the panel, and eligible
   // (an item with no translation can't produce a two-column export row).
   const basketItems = useBasketStore(s => s.items);
-  const basketAddableIds = basketKind === undefined
-    ? []
-    : basketItems
-      .filter(b => b.kind === basketKind)
-      .map(b => byId.get(b.id))
-      .filter((i): i is ExportItem => i !== undefined && i.eligible && !inList.has(i.id))
-      .map(i => i.id);
+  const basketAddableIds =
+    basketKind === undefined
+      ? []
+      : basketItems
+          .filter(b => b.kind === basketKind)
+          .map(b => byId.get(b.id))
+          .filter((i): i is ExportItem => i !== undefined && i.eligible && !inList.has(i.id))
+          .map(i => i.id);
 
   function add(id: string) {
     setIds(prev => (prev.includes(id) ? prev : [...prev, id]));
@@ -156,12 +152,7 @@ export function ExportPanel({
   }
 
   return (
-    <div
-      className="
-        grid items-start gap-6
-        lg:grid-cols-2
-      "
-    >
+    <div className="grid items-start gap-6 lg:grid-cols-2">
       {/* Picker */}
       <Card>
         <CardHeader>
@@ -171,23 +162,19 @@ export function ExportPanel({
               <CardDescription>{pickerHint}</CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {basketKind === undefined
-                ? null
-                : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={addBasket}
-                    disabled={basketAddableIds.length === 0}
-                    title="Add everything collected in the basket"
-                  >
-                    <ShoppingBasket className="size-4" />
-                    Add basket (
-                    {basketAddableIds.length}
-                    )
-                  </Button>
-                )}
+              {basketKind === undefined ? null : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={addBasket}
+                  disabled={basketAddableIds.length === 0}
+                  title="Add everything collected in the basket"
+                >
+                  <ShoppingBasket className="size-4" />
+                  Add basket ({basketAddableIds.length})
+                </Button>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -196,9 +183,7 @@ export function ExportPanel({
                 disabled={addableIds.length === 0}
                 title="Add all matching"
               >
-                Add all (
-                {addableIds.length}
-                )
+                Add all ({addableIds.length})
               </Button>
             </div>
           </div>
@@ -212,29 +197,25 @@ export function ExportPanel({
               aria-label="Search"
               className="flex-1"
             />
-            {sources && sources.length > 0
-              ? (
-                <Combobox
-                  value={sourceFilter}
-                  onChange={setSourceFilter}
-                  options={sourceOptions}
-                  ariaLabel="Filter by source"
-                  searchPlaceholder="Search sources…"
-                  className="w-44"
-                />
-              )
-              : null}
+            {sources && sources.length > 0 ? (
+              <Combobox
+                value={sourceFilter}
+                onChange={setSourceFilter}
+                options={sourceOptions}
+                ariaLabel="Filter by source"
+                searchPlaceholder="Search sources…"
+                className="w-44"
+              />
+            ) : null}
           </div>
           <div className="max-h-[55vh] space-y-1.5 overflow-y-auto">
-            {candidates.length === 0
-              ? <p className="text-sm text-muted-foreground">Nothing to add.</p>
-              : candidates.map(i => (
+            {candidates.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nothing to add.</p>
+            ) : (
+              candidates.map(i => (
                 <div
                   key={i.id}
-                  className="
-                    flex items-center gap-2 rounded-md border border-input p-2
-                    text-sm
-                  "
+                  className="flex items-center gap-2 rounded-md border border-input p-2 text-sm"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{i.label}</div>
@@ -253,7 +234,8 @@ export function ExportPanel({
                     <Plus className="size-4" />
                   </Button>
                 </div>
-              ))}
+              ))
+            )}
           </div>
         </CardContent>
       </Card>
@@ -261,24 +243,18 @@ export function ExportPanel({
       {/* Export list + output */}
       <Card>
         <CardHeader>
-          <CardTitle>
-            Export list —
-            {" "}
-            {listed.length}
-          </CardTitle>
+          <CardTitle>Export list — {listed.length}</CardTitle>
           <CardDescription>{outputHint}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="max-h-[40vh] space-y-1.5 overflow-y-auto">
-            {listed.length === 0
-              ? <p className="text-sm text-muted-foreground">Nothing added yet.</p>
-              : listed.map(i => (
+            {listed.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nothing added yet.</p>
+            ) : (
+              listed.map(i => (
                 <div
                   key={i.id}
-                  className="
-                    flex items-center gap-2 rounded-md border border-input p-2
-                    text-sm
-                  "
+                  className="flex items-center gap-2 rounded-md border border-input p-2 text-sm"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{i.label}</div>
@@ -294,7 +270,8 @@ export function ExportPanel({
                     <X className="size-4" />
                   </Button>
                 </div>
-              ))}
+              ))
+            )}
           </div>
 
           <Textarea

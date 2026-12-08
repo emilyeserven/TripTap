@@ -34,35 +34,31 @@ export function DailyTasksCard({
             Daily tasks
           </span>
           {tasks.length > 0 && (
-            <span
-              className="text-sm font-normal text-muted-foreground tabular-nums"
-            >
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">
               {doneCount}/{tasks.length} done
             </span>
           )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {tasks.length === 0
-          ? (
-            <p className="text-sm text-muted-foreground">
-              No daily tasks yet — add a resource you want to work on every day.
-            </p>
-          )
-          : (
-            <ul className="space-y-2">
-              {tasks.map(task => (
-                <DailyTaskRow
-                  key={task.id}
-                  task={task}
-                  resources={resources}
-                  done={doneIds.includes(task.id)}
-                  onToggle={() => onToggle(task.id)}
-                  onRemove={() => onRemove(task.id)}
-                />
-              ))}
-            </ul>
-          )}
+        {tasks.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No daily tasks yet — add a resource you want to work on every day.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {tasks.map(task => (
+              <DailyTaskRow
+                key={task.id}
+                task={task}
+                resources={resources}
+                done={doneIds.includes(task.id)}
+                onToggle={() => onToggle(task.id)}
+                onRemove={() => onRemove(task.id)}
+              />
+            ))}
+          </ul>
+        )}
       </CardContent>
     </Card>
   );

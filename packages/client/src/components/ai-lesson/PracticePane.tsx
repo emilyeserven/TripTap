@@ -13,9 +13,7 @@ import { shuffle } from "./shuffle";
  * self-grading, then review the missed cards or restart. This pane owns the drill state; the three
  * phases render as PracticeSetupCard / PracticeLiveCard / PracticeDoneCard.
  */
-export function PracticePane({
-  vocab,
-}: { vocab: VocabItem[] }) {
+export function PracticePane({ vocab }: { vocab: VocabItem[] }) {
   const [dir, setDir] = useState<PracticeDirection>("jp2en");
   const [deck, setDeck] = useState<VocabItem[] | null>(null);
   const [idx, setIdx] = useState(0);

@@ -54,8 +54,7 @@ export async function fitImageToBytes(
   let image;
   try {
     image = await Jimp.read(buffer);
-  }
-  catch {
+  } catch {
     return {
       buffer,
       mimetype,
@@ -95,13 +94,13 @@ export async function fitImageToBytes(
   // Never got under budget — send the smallest JPEG we made (provider may still 413 → chain falls back).
   return smallest
     ? {
-      buffer: smallest,
-      mimetype: "image/jpeg",
-      filename: jpegName,
-    }
+        buffer: smallest,
+        mimetype: "image/jpeg",
+        filename: jpegName,
+      }
     : {
-      buffer,
-      mimetype,
-      filename,
-    };
+        buffer,
+        mimetype,
+        filename,
+      };
 }

@@ -52,9 +52,11 @@ vi.mock("@/hooks/useSentences", () => ({
 /** Open the dialog and tick the first result. */
 function openAndSelectFirst() {
   render(<RenshuuImportDialog />);
-  fireEvent.click(screen.getByRole("button", {
-    name: /Import from Renshuu/,
-  }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: /Import from Renshuu/,
+    }),
+  );
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
 }
 
@@ -66,9 +68,11 @@ describe("RenshuuImportDialog", () => {
   it("imports the selected sentence into the bank with a Renshuu source note", async () => {
     openAndSelectFirst();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Import 1$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Import 1$/,
+      }),
+    );
 
     expect(mutateAsync).toHaveBeenCalledTimes(1);
     expect(mutateAsync).toHaveBeenCalledWith([
@@ -92,9 +96,11 @@ describe("RenshuuImportDialog", () => {
     fireEvent.click(screen.getByRole("combobox"));
     fireEvent.click(screen.getByText("My Sentences"));
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Import 1$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Import 1$/,
+      }),
+    );
 
     expect(mutateAsync).toHaveBeenCalledTimes(1);
     expect(mutateAsync).toHaveBeenCalledWith([
@@ -115,9 +121,11 @@ describe("RenshuuImportDialog", () => {
   it("renders furigana and keeps the English behind a reveal control", () => {
     render(<RenshuuImportDialog />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /Import from Renshuu/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Import from Renshuu/,
+      }),
+    );
 
     expect(screen.getByText("いぬ")).toBeInTheDocument();
 

@@ -1,6 +1,8 @@
-import { eq } from 'drizzle-orm';
-import type { SQL } from 'drizzle-orm';
+import type { SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+
+import { eq } from "drizzle-orm";
+
 import { db } from "@/db";
 
 /**
@@ -75,54 +77,55 @@ export function crudService<
   UpdateInput = Partial<CreateInput>,
 >(
   table: T,
-  {
-    toWire, toInsert, orderBy, touchUpdatedAt = true,
-  }: CrudServiceOptions<T, Wire, CreateInput>,
+  { toWire, toInsert, orderBy, touchUpdatedAt = true }: CrudServiceOptions<T, Wire, CreateInput>,
 ): CrudService<Wire, CreateInput, UpdateInput> {
   type Row = T["$inferSelect"];
 
   return {
     async list(where) {
       const query = db.select().from(table as PgTable);
-      const rows = await (where ? query.where(where) : query).orderBy(...orderBy) as Row[];
+      const rows = (await (where ? query.where(where) : query).orderBy(...orderBy)) as Row[];
       return rows.map(toWire);
     },
 
     async get(id) {
-      const [row] = await db.select().from(table as PgTable).where(eq(table.id, id)) as Row[];
+      const [row] = (await db
+        .select()
+        .from(table as PgTable)
+        .where(eq(table.id, id))) as Row[];
       return row ? toWire(row) : null;
     },
 
     async create(input) {
-      const [row] = await db
+      const [row] = (await db
         .insert(table)
-        .values(await toInsert(input) as never)
-        .returning() as Row[];
+        .values((await toInsert(input)) as never)
+        .returning()) as Row[];
       return toWire(row);
     },
 
     async createMany(inputs) {
       if (inputs.length === 0) return [];
       const values = await Promise.all(inputs.map(input => toInsert(input)));
-      const rows = await db
+      const rows = (await db
         .insert(table)
         .values(values as never)
-        .returning() as Row[];
+        .returning()) as Row[];
       return rows.map(toWire);
     },
 
     async update(id, input) {
       const set = touchUpdatedAt
         ? {
-          ...input,
-          updatedAt: new Date(),
-        }
+            ...input,
+            updatedAt: new Date(),
+          }
         : input;
-      const [row] = await db
+      const [row] = (await db
         .update(table)
         .set(set as never)
         .where(eq(table.id, id))
-        .returning() as Row[];
+        .returning()) as Row[];
       return row ? toWire(row) : null;
     },
 

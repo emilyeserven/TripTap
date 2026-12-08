@@ -76,8 +76,7 @@ function parseLine(templateLine: string, valueLine: string): Record<string, stri
     tags.forEach((tag, i) => {
       fields[tag] = (match[i + 1] ?? "").trim();
     });
-  }
-  else if (tags.length === 1) {
+  } else if (tags.length === 1) {
     // Literal delimiters didn't match — fall back to the whole line for a single-tag line.
     fields[tags[0]] = valueLine.trim();
   }
@@ -109,13 +108,12 @@ export function parseTemplate(text: string, template: string, opts: ParseOptions
   if (opts.boundary === "blank") {
     chunks = normalize(text)
       .split(/\n\s*\n/)
-      .map((block) => {
+      .map(block => {
         const lines = block.split("\n");
         return opts.ignoreBlankLines ? lines.filter(l => l.trim() !== "") : lines;
       })
       .filter(lines => lines.some(l => l.trim() !== ""));
-  }
-  else {
+  } else {
     let lines = normalize(text).split("\n");
     if (opts.ignoreBlankLines) lines = lines.filter(l => l.trim() !== "");
     chunks = [];
@@ -125,7 +123,7 @@ export function parseTemplate(text: string, template: string, opts: ParseOptions
     }
   }
 
-  const items: ParsedItem[] = chunks.map((chunk) => {
+  const items: ParsedItem[] = chunks.map(chunk => {
     const fields = parseChunk(templateLines, chunk);
     return {
       fields,

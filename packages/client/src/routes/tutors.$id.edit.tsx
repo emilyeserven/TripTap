@@ -11,9 +11,7 @@ export const Route = createFileRoute("/tutors/$id/edit")({
 
 function EditTutorPage() {
   usePageTitle("Edit tutor");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const deleteTutor = useDeleteTutor();
 
@@ -21,7 +19,7 @@ function EditTutorPage() {
     <EntityEditPage
       query={useTutor(id)}
       noun="Tutor"
-      backLink={(
+      backLink={
         <Link
           to="/tutors/$id"
           params={{
@@ -31,14 +29,16 @@ function EditTutorPage() {
           <BackIcon className="size-4" />
           Back to tutor
         </Link>
-      )}
+      }
       deletePending={deleteTutor.isPending}
       onDelete={() =>
         deleteTutor.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/tutors",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/tutors",
+            }),
+        })
+      }
     >
       {tutor => (
         <TutorForm
@@ -49,7 +49,8 @@ function EditTutorPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

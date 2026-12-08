@@ -10,12 +10,8 @@ export const Route = createFileRoute("/reading-sessions/$id/")({
 });
 
 function ViewReadingSessionPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useReadingSession(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useReadingSession(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

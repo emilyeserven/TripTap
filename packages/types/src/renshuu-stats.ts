@@ -132,8 +132,7 @@ function unwrap(body: unknown): unknown {
   if (typeof body !== "string") return body;
   try {
     return JSON.parse(body);
-  }
-  catch {
+  } catch {
     return null;
   }
 }
@@ -172,16 +171,23 @@ function readSchedule(raw: unknown): RenshuuScheduleStats | null {
 /** Read `GET /v1/schedule` (`{ schedules: [...] }`, or a bare array), or null when unreadable. */
 export function readRenshuuSchedules(body: unknown): RenshuuScheduleStats[] | null {
   const data = unwrap(body);
-  const list = Array.isArray(data) ? data : isRecord(data) && Array.isArray(data.schedules) ? data.schedules : null;
+  const list = Array.isArray(data)
+    ? data
+    : isRecord(data) && Array.isArray(data.schedules)
+      ? data.schedules
+      : null;
   if (!list) return null;
   return list.map(readSchedule).filter((s): s is RenshuuScheduleStats => s !== null);
 }
 
 /** The renshuu.org page for studying a schedule. */
-export function renshuuScheduleUrl(schedule: Pick<RenshuuScheduleStats, "id" | "bookType">): string {
-  const kind = schedule.bookType && ["vocab", "kanji", "grammar", "sent"].includes(schedule.bookType)
-    ? schedule.bookType
-    : "vocab";
+export function renshuuScheduleUrl(
+  schedule: Pick<RenshuuScheduleStats, "id" | "bookType">,
+): string {
+  const kind =
+    schedule.bookType && ["vocab", "kanji", "grammar", "sent"].includes(schedule.bookType)
+      ? schedule.bookType
+      : "vocab";
   return `https://www.renshuu.org/lesson/c/${encodeURIComponent(schedule.id)}/${kind}/`;
 }
 
@@ -196,24 +202,26 @@ export function buildRenshuuDailyStats(
   settings: RenshuuStudySettings,
 ): RenshuuDailyStats {
   const byId = new Map(schedules.map(s => [s.id, s]));
-  const picked: { schedule: RenshuuScheduleStats;
-    label: string; }[] = settings.schedules.length > 0
-    ? settings.schedules.flatMap((t) => {
-      const schedule = byId.get(t.id);
-      return schedule
-        ? [{
-          schedule,
-          label: t.label.trim(),
-        }]
-        : [];
-    })
-    : schedules.filter(s => !s.frozen).map(schedule => ({
-      schedule,
-      label: "",
-    }));
-  const reports: RenshuuScheduleReport[] = picked.map(({
-    schedule, label,
-  }) => ({
+  const picked: { schedule: RenshuuScheduleStats; label: string }[] =
+    settings.schedules.length > 0
+      ? settings.schedules.flatMap(t => {
+          const schedule = byId.get(t.id);
+          return schedule
+            ? [
+                {
+                  schedule,
+                  label: t.label.trim(),
+                },
+              ]
+            : [];
+        })
+      : schedules
+          .filter(s => !s.frozen)
+          .map(schedule => ({
+            schedule,
+            label: "",
+          }));
+  const reports: RenshuuScheduleReport[] = picked.map(({ schedule, label }) => ({
     id: schedule.id,
     name: label || schedule.name,
     dueToday: schedule.dueToday,
@@ -232,7 +240,10 @@ export function buildRenshuuDailyStats(
 }
 
 /** The load schedule's due count, from all schedules (it needn't be a reported one). */
-export function loadScheduleDue(schedules: RenshuuScheduleStats[], settings: RenshuuStudySettings): number | null {
+export function loadScheduleDue(
+  schedules: RenshuuScheduleStats[],
+  settings: RenshuuStudySettings,
+): number | null {
   if (!settings.loadScheduleId) return null;
   return schedules.find(s => s.id === settings.loadScheduleId)?.dueToday ?? null;
 }
@@ -269,8 +280,7 @@ export function newWordsSinceLastSnapshot(
   snapshots: StudyDailySnapshot[],
   today: string,
   totalVocab: number | null,
-): { added: number;
-  since: string; } | null {
+): { added: number; since: string } | null {
   if (totalVocab === null) return null;
   const previous = snapshots
     .filter(s => s.day < today && s.totalVocab !== null)
@@ -304,8 +314,9 @@ export function renshuuSignals(
     signals.push({
       code: "renshuu-load",
       severity: "warn",
-      message: `Renshuu: due reviews in ${load ? `"${load.name}"` : "the load schedule"} haven't gone down for `
-        + `${RENSHUU_LOAD_DAYS} days in a row. Suggest adding fewer new words until they do.`,
+      message:
+        `Renshuu: due reviews in ${load ? `"${load.name}"` : "the load schedule"} haven't gone down for ` +
+        `${RENSHUU_LOAD_DAYS} days in a row. Suggest adding fewer new words until they do.`,
     });
   }
   const spike = newWordsSinceLastSnapshot(snapshots, today, stats.totalVocab);
@@ -313,8 +324,9 @@ export function renshuuSignals(
     signals.push({
       code: "renshuu-new-word-spike",
       severity: "warn",
-      message: `Renshuu: ${spike.added} more vocab terms studied than on ${spike.since}. `
-        + "Suggest reviewing and reinforcing before adding more.",
+      message:
+        `Renshuu: ${spike.added} more vocab terms studied than on ${spike.since}. ` +
+        "Suggest reviewing and reinforcing before adding more.",
     });
   }
   return signals;
@@ -331,9 +343,10 @@ export function normalizeRenshuuStudySettings(
       label: (s.label ?? "").trim(),
     }))
     .filter((s, i, all) => s.id !== "" && all.findIndex(o => o.id === s.id) === i);
-  const loadScheduleId = patch.loadScheduleId === undefined
-    ? current.loadScheduleId
-    : patch.loadScheduleId?.trim() || null;
+  const loadScheduleId =
+    patch.loadScheduleId === undefined
+      ? current.loadScheduleId
+      : patch.loadScheduleId?.trim() || null;
   return {
     dailyVocabTarget: patch.dailyVocabTarget ?? current.dailyVocabTarget,
     schedules,
@@ -343,32 +356,38 @@ export function normalizeRenshuuStudySettings(
 
 /** Parse the stored settings value, falling back to the defaults field by field. */
 export function parseRenshuuStudySettings(raw: string | null): RenshuuStudySettings {
-  if (!raw) return {
-    ...DEFAULT_RENSHUU_STUDY_SETTINGS,
-  };
+  if (!raw)
+    return {
+      ...DEFAULT_RENSHUU_STUDY_SETTINGS,
+    };
   let data: unknown;
   try {
     data = JSON.parse(raw);
-  }
-  catch {
+  } catch {
     return {
       ...DEFAULT_RENSHUU_STUDY_SETTINGS,
     };
   }
-  if (!isRecord(data)) return {
-    ...DEFAULT_RENSHUU_STUDY_SETTINGS,
-  };
+  if (!isRecord(data))
+    return {
+      ...DEFAULT_RENSHUU_STUDY_SETTINGS,
+    };
   const target = toNumber(data.dailyVocabTarget);
   const schedules = Array.isArray(data.schedules)
-    ? data.schedules.flatMap((s: unknown) => (isRecord(s) && (typeof s.id === "string" || typeof s.id === "number")
-      ? [{
-        id: String(s.id),
-        label: typeof s.label === "string" ? s.label : "",
-      }]
-      : []))
+    ? data.schedules.flatMap((s: unknown) =>
+        isRecord(s) && (typeof s.id === "string" || typeof s.id === "number")
+          ? [
+              {
+                id: String(s.id),
+                label: typeof s.label === "string" ? s.label : "",
+              },
+            ]
+          : [],
+      )
     : [];
   return normalizeRenshuuStudySettings(DEFAULT_RENSHUU_STUDY_SETTINGS, {
-    dailyVocabTarget: target !== null && target >= 0 ? Math.round(target) : DEFAULT_RENSHUU_DAILY_VOCAB_TARGET,
+    dailyVocabTarget:
+      target !== null && target >= 0 ? Math.round(target) : DEFAULT_RENSHUU_DAILY_VOCAB_TARGET,
     schedules,
     loadScheduleId: typeof data.loadScheduleId === "string" ? data.loadScheduleId : null,
   });

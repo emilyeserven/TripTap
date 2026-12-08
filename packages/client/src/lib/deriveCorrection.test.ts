@@ -8,10 +8,12 @@ import { deriveCorrection } from "./deriveCorrection";
 function doc(...inline: JSONContent[]): JSONContent {
   return {
     type: "doc",
-    content: [{
-      type: "paragraph",
-      content: inline,
-    }],
+    content: [
+      {
+        type: "paragraph",
+        content: inline,
+      },
+    ],
   };
 }
 
@@ -21,10 +23,10 @@ function text(value: string, ...markTypes: string[]): JSONContent {
     text: value,
     ...(markTypes.length
       ? {
-        marks: markTypes.map(type => ({
-          type,
-        })),
-      }
+          marks: markTypes.map(type => ({
+            type,
+          })),
+        }
       : {}),
   };
 }
@@ -38,11 +40,9 @@ describe("deriveCorrection", () => {
   });
 
   it("drops an incorrect-marked span from the result", () => {
-    expect(deriveCorrection(doc(
-      text("neko ga "),
-      text("suki", "incorrect"),
-      text("daisuki"),
-    ))).toEqual({
+    expect(
+      deriveCorrection(doc(text("neko ga "), text("suki", "incorrect"), text("daisuki"))),
+    ).toEqual({
       correction: "neko ga daisuki",
       marks: [],
     });
@@ -50,31 +50,30 @@ describe("deriveCorrection", () => {
 
   it("keeps a correct-marked span and records it at its derived offset", () => {
     // "neko" (correct) + " ga suki" → correction "neko ga suki", mark over [0,4).
-    expect(deriveCorrection(doc(
-      text("neko", "correct"),
-      text(" ga suki"),
-    ))).toEqual({
+    expect(deriveCorrection(doc(text("neko", "correct"), text(" ga suki")))).toEqual({
       correction: "neko ga suki",
-      marks: [{
-        start: 0,
-        end: 4,
-        correct: true,
-      }],
+      marks: [
+        {
+          start: 0,
+          end: 4,
+          correct: true,
+        },
+      ],
     });
   });
 
   it("keeps typed insertions (plain text) and offsets correct marks past a dropped span", () => {
-    expect(deriveCorrection(doc(
-      text("a "),
-      text("bad", "incorrect"),
-      text("good", "correct"),
-    ))).toEqual({
+    expect(
+      deriveCorrection(doc(text("a "), text("bad", "incorrect"), text("good", "correct"))),
+    ).toEqual({
       correction: "a good",
-      marks: [{
-        start: 2,
-        end: 6,
-        correct: true,
-      }],
+      marks: [
+        {
+          start: 2,
+          end: 6,
+          correct: true,
+        },
+      ],
     });
   });
 

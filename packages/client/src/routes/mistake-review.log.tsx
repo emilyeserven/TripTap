@@ -12,9 +12,7 @@ export const Route = createFileRoute("/mistake-review/log")({
 
 function CorrectionLogPage() {
   usePageTitle("Error log");
-  const {
-    data: log, isLoading, error,
-  } = useCorrectionLog();
+  const { data: log, isLoading, error } = useCorrectionLog();
 
   return (
     <section className="max-w-3xl space-y-6">
@@ -30,8 +28,8 @@ function CorrectionLogPage() {
       </Button>
       <div>
         <p className="text-sm text-muted-foreground">
-          Your kept corrections, grouped by mistake pattern and sorted by frequency. Individually the
-          failures look random; grouped, one gap turns out to be behind many of them.
+          Your kept corrections, grouped by mistake pattern and sorted by frequency. Individually
+          the failures look random; grouped, one gap turns out to be behind many of them.
         </p>
       </div>
 

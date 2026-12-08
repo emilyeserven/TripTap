@@ -27,10 +27,12 @@ function term(over: Partial<SentenceTermRef>): SentenceTermRef {
 }
 
 // Fixtures only carry the fields the helpers read; the full wire types are much wider.
-function sentence(over: { id: string;
+function sentence(over: {
+  id: string;
   text: string;
   translation?: string | null;
-  terms?: SentenceTermRef[]; }): Sentence {
+  terms?: SentenceTermRef[];
+}): Sentence {
   return {
     translation: null,
     terms: [],
@@ -83,18 +85,22 @@ describe("sentencesByGrammarTagId", () => {
         id: "s-1",
         text: "猫がいる",
         translation: "There is a cat",
-        terms: [term({
-          id: "tag-1",
-        })],
+        terms: [
+          term({
+            id: "tag-1",
+          }),
+        ],
       }),
       // A vocabulary-channel term must not create a grammar link.
       sentence({
         id: "s-2",
         text: "无関係",
-        terms: [term({
-          id: "tag-1",
-          category: "vocabulary",
-        })],
+        terms: [
+          term({
+            id: "tag-1",
+            category: "vocabulary",
+          }),
+        ],
       }),
     ];
     const ai = [
@@ -103,11 +109,14 @@ describe("sentencesByGrammarTagId", () => {
         jp: "犬もいる",
         en: "There is also a dog",
         aiLessonTitle: "Pets",
-        grammarTerms: [term({
-          id: "tag-1",
-        }), term({
-          id: "tag-2",
-        })],
+        grammarTerms: [
+          term({
+            id: "tag-1",
+          }),
+          term({
+            id: "tag-2",
+          }),
+        ],
       }),
     ];
 
@@ -138,10 +147,17 @@ describe("sentencesByGrammarTagId", () => {
   });
 
   it("returns an empty map when nothing is tagged", () => {
-    expect(sentencesByGrammarTagId([sentence({
-      id: "s",
-      text: "x",
-    })], []).size).toBe(0);
+    expect(
+      sentencesByGrammarTagId(
+        [
+          sentence({
+            id: "s",
+            text: "x",
+          }),
+        ],
+        [],
+      ).size,
+    ).toBe(0);
   });
 });
 
@@ -165,9 +181,11 @@ describe("misusedSentencesByGrammarTagId", () => {
         id: "m-1",
         text: "電気が消しました",
         translation: "I turned off the light",
-        incorrectGrammarTerms: [term({
-          id: "tag-1",
-        })],
+        incorrectGrammarTerms: [
+          term({
+            id: "tag-1",
+          }),
+        ],
       }),
       mySentence({
         id: "m-2",

@@ -57,11 +57,16 @@ const answerSheetEntrySchema = z.object({
   reasoning: z.string().nullable().optional(),
   intendedMeaning: z.string().nullable().optional(),
   actualMeaning: z.string().nullable().optional(),
-  marks: z.array(z.object({
-    start: anyInt(),
-    end: anyInt(),
-    correct: z.boolean(),
-  })).nullable().optional(),
+  marks: z
+    .array(
+      z.object({
+        start: anyInt(),
+        end: anyInt(),
+        correct: z.boolean(),
+      }),
+    )
+    .nullable()
+    .optional(),
 });
 
 export const createAnswerSheetSchema = z.object({
