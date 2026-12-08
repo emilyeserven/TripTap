@@ -397,7 +397,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         "- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has "
         + "structured `reasons` (`code` + `detail`; quote the detail rather than inventing a reason), an `estMinutes` "
         + "guess, and a `url` to do it in TripTap (long links are a short `/api/study/go/{id}` redirect).",
-        "- `direct_url` (on every option, due sheet, daily/scheduled/carried-over task, plan item, goal resource and Renshuu "
+        "- `directUrl` (on every option, due sheet, daily/scheduled/carried-over task, plan item, goal resource and Renshuu "
         + "schedule): the item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), "
         + "never shortened or redirected through TripTap. Use it for \"open directly\" links in reports. It is null when the "
         + "item has no outside link (it is done in TripTap itself, e.g. a grammar note or an exercise with no textbook "
@@ -410,7 +410,7 @@ export async function studyRoutes(app: FastifyInstance): Promise<void> {
         + "with `notToday` (both PATCH /api/study/plan/items/{id}); daily and scheduled tasks and carried-over items work "
         + "the same way.",
         "- `renshuu`: today's Renshuu numbers: `todayVocab` against `dailyVocabTarget` (`vocabRemaining` to go), "
-        + "`dueToday` summed, and the configured `schedules` (due and new today, a renshuu.org `url`, repeated as `direct_url`). Null when no "
+        + "`dueToday` summed, and the configured `schedules` (due and new today, a renshuu.org `url`, repeated as `directUrl`). Null when no "
         + "key is set or Renshuu didn't answer. Renshuu is studied on renshuu.org; nothing here writes to it.",
         "- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak). Renshuu ones: "
         + "`renshuu-vocab-target` (under the daily target), `renshuu-load` (warn: the load schedule's due reviews "

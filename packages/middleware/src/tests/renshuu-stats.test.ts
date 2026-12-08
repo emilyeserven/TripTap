@@ -179,7 +179,7 @@ test("buildRenshuuDailyStats reports every unfrozen schedule when none are confi
   assert.equal(stats.vocabRemaining, 0);
   for (const schedule of stats.schedules) {
     assert.ok(schedule.url.startsWith("https://www.renshuu.org/lesson/c/"));
-    assert.equal(schedule.direct_url, schedule.url, "the renshuu.org link is already direct");
+    assert.equal(schedule.directUrl, schedule.url, "the renshuu.org link is already direct");
   }
 });
 

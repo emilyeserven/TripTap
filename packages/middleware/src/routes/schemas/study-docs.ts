@@ -36,7 +36,7 @@ const option = obj("One proposed thing to do today.", {
   area: nullableStr("Learning area it trains (`Speaking`, `Listening`, `Reading`, `Writing`, `Grammar`, `Vocabulary`), or null."),
   title: str("What to tell the learner."),
   url: str("Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."),
-  direct_url: directUrl,
+  directUrl: directUrl,
   estMinutes: int("Rough time it takes; a per-kind guess."),
   rank: int("1-based position in the ranked pool; lower is the engine's stronger pick."),
   reasons: arr("Why it was proposed.", reason),
@@ -60,7 +60,7 @@ const fixedItem = obj("A fixed item for today. Its calls: `markDone` / `notToday
   title: str("What it is."),
   done: bool("Whether it is already done today."),
   url: str("Link to it in TripTap."),
-  direct_url: directUrl,
+  directUrl: directUrl,
 });
 
 const questionOfTheDay = obj("The next exercise question to ask, or null when the queue is empty.", {
@@ -100,7 +100,7 @@ const goal = obj("A learner goal, resolved.", {
     itemId: str("Pass to `followUp` (`GET /api/study/items/{id}`) for its sections and calls."),
     resourceId: str("Bookmark id."),
     title: nullableStr("Title, or null when the bookmarks app is unreachable."),
-    direct_url: nullableStr("Where to continue in the resource's own app: the next unfinished attached section's link, "
+    directUrl: nullableStr("Where to continue in the resource's own app: the next unfinished attached section's link, "
       + "else the bookmark's link; null when neither has one."),
     contentStatus: nullableStr("Content Status in the bookmarks app."),
     progress: {
@@ -185,7 +185,7 @@ const dailyOptions = obj("Everything needed to propose today's study (the compac
       title: str("Title."),
       done: bool("Whether it is done."),
       url: str("Link to do it in TripTap."),
-      direct_url: directUrl,
+      directUrl: directUrl,
     })),
     exclusions: obj("What the learner excluded from today's suggestions.", {
       mediaTypes: strings("Media types to avoid (e.g. `Book` when away from home)."),
@@ -217,7 +217,7 @@ const dailyOptions = obj("Everything needed to propose today's study (the compac
       newToday: int("New terms scheduled for today."),
       isLoadSchedule: bool("True for the schedule the `renshuu-load` signal watches."),
       url: str("Where to study it on renshuu.org (already direct, never a TripTap redirect)."),
-      direct_url: str("The same renshuu.org link, so every study item has a `direct_url`."),
+      directUrl: str("The same renshuu.org link, so every study item has a `directUrl`."),
     })),
   }, true),
   signals: arr("Notes to mention to the learner.", obj("One signal.", {
@@ -232,7 +232,7 @@ const studyItem = obj("One item with its full detail and pre-filled calls.", {
   source: str("Where it was found: `lineup`, `carried-over`, `option`, `daily-task`, `scheduled` or `goal-resource`."),
   title: str("Title."),
   url: nullableStr("The full TripTap link (a goal resource's own link)."),
-  direct_url: directUrl,
+  directUrl: directUrl,
   done: {
     ...bool("Done today, or null for options and goal resources."),
     nullable: true,

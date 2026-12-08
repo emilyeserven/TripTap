@@ -78,8 +78,8 @@ export interface RenshuuScheduleReport {
   isLoadSchedule: boolean;
   /** Where to study it on renshuu.org (already a direct link, never a TripTap redirect). */
   url: string;
-  /** The same renshuu.org link, so every study item has a `direct_url` to read. */
-  direct_url: string;
+  /** The same renshuu.org link, so every study item has a `directUrl` to read. */
+  directUrl: string;
 }
 
 /** The `renshuu` block of `GET /api/study/daily-options`. */
@@ -222,7 +222,7 @@ export function buildRenshuuDailyStats(
     newToday: schedule.newToday,
     isLoadSchedule: schedule.id === settings.loadScheduleId,
     url: renshuuScheduleUrl(schedule),
-    direct_url: renshuuScheduleUrl(schedule),
+    directUrl: renshuuScheduleUrl(schedule),
   }));
   return {
     todayVocab: profile.todayVocab,

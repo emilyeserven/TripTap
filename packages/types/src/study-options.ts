@@ -2,7 +2,7 @@
  * The LLM-facing daily study options (`GET /api/study/daily-options`): the Start page's ranked pool,
  * re-shaped for a model that chooses what to show. The API stays the engine (it ranks, filters and
  * explains with structured `reasons`); the LLM is the presenter that narrows the pool. Every item
- * carries an absolute `url` to do it in TripTap, a `direct_url` to open it straight in the app it lives
+ * carries an absolute `url` to do it in TripTap, a `directUrl` to open it straight in the app it lives
  * in (Renshuu, Bunpro, a video site…), and `actions` — filled-in example calls — to do it from the
  * chat, so the model never has to search the API surface.
  *
@@ -81,7 +81,7 @@ export interface StudyOption {
    * page), skipping TripTap and its `/api/study/go/{id}` redirects. Null when the item has no outside
    * link (it is done in TripTap itself, or its bookmark has no URL): use `url` then.
    */
-  direct_url: string | null;
+  directUrl: string | null;
   /** Rough time it takes — a per-kind default until session durations are tracked. */
   estMinutes: number;
   /** 1-based position in the ranked pool (lower = the engine's stronger pick). */
@@ -122,7 +122,7 @@ export interface StudyLineupItem extends LineupItem {
    * page), skipping TripTap and its `/api/study/go/{id}` redirects. Null when the item has no outside
    * link (it is done in TripTap itself, or its bookmark has no URL): use `url` then.
    */
-  direct_url: string | null;
+  directUrl: string | null;
   actions: StudyAction[];
 }
 
@@ -158,7 +158,7 @@ export interface StudyGoalResource {
    * Where to continue in the resource's own app: the next unfinished attached section's link, else the
    * bookmark's link. Null when neither has one.
    */
-  direct_url: string | null;
+  directUrl: string | null;
   contentStatus: string | null;
   progress: { current: number;
     total: number; } | null;
@@ -199,7 +199,7 @@ export interface StudyFixedItem {
    * page), skipping TripTap and its `/api/study/go/{id}` redirects. Null when the item has no outside
    * link (it is done in TripTap itself, or its bookmark has no URL): use `url` then.
    */
-  direct_url: string | null;
+  directUrl: string | null;
   actions: StudyAction[];
 }
 
@@ -384,7 +384,7 @@ function externalLink(value: string | null | undefined): string | null {
   return trimmed && /^https?:\/\//i.test(trimmed) ? trimmed : null;
 }
 
-/** What {@link directUrl} can go on: the item's bookmark and section, its exercise, or its link search. */
+/** What {@link resolveDirectUrl} can go on: the item's bookmark and section, its exercise, or its link search. */
 interface DirectUrlRef {
   resourceId?: string;
   sectionId?: string;
@@ -397,7 +397,7 @@ interface DirectUrlRef {
  * lesson page; a `url`-type section's position is its link), then the bookmark's link, then the
  * exercise's textbook bookmark. Null when the item lives only in TripTap.
  */
-function directUrl(ctx: Context, ref: DirectUrlRef): string | null {
+function resolveDirectUrl(ctx: Context, ref: DirectUrlRef): string | null {
   const match = ref.sectionId ? ctx.sectionsById.get(ref.sectionId) : undefined;
   const section = match?.section;
   const sheet = ref.questionSheetId
@@ -787,7 +787,7 @@ function toOption(ctx: Context, s: StartSuggestion, rank: number): StudyOption {
     area: s.area,
     title: s.title,
     url: studyUrl(ctx.input.baseUrl, s.to, s.params, s.search),
-    direct_url: directUrl(ctx, suggestionRef(s)),
+    directUrl: resolveDirectUrl(ctx, suggestionRef(s)),
     estMinutes: EST_MINUTES[s.to] ?? DEFAULT_MINUTES,
     rank,
     reasons: reasonsFor(ctx, s, resource),
@@ -937,7 +937,7 @@ function fixedFromLineupItem(ctx: Context, item: LineupItem, actions: StudyActio
     title: item.title,
     done: item.done,
     url: studyUrl(ctx.input.baseUrl, item.to, item.params, item.search),
-    direct_url: directUrl(ctx, suggestionRef(item)),
+    directUrl: resolveDirectUrl(ctx, suggestionRef(item)),
     actions,
   };
 }
@@ -949,7 +949,7 @@ function dailyTaskItem(ctx: Context, task: DailyTask, doneIds: Set<string>): Stu
     title: task.label ?? resource?.title ?? task.resourceTitle,
     done: doneIds.has(task.id),
     url: studyUrl(ctx.input.baseUrl, "/"),
-    direct_url: directUrl(ctx, {
+    directUrl: resolveDirectUrl(ctx, {
       resourceId: task.resourceId,
     }),
     actions: [...planItemActions(ctx, task.id, false), ...bookmarkActions({
@@ -983,7 +983,7 @@ function scheduledItem(ctx: Context, task: ScheduledTask): StudyFixedItem {
     title,
     done: task.done,
     url,
-    direct_url: directUrl(ctx, target.kind === "resource"
+    directUrl: resolveDirectUrl(ctx, target.kind === "resource"
       ? {
         resourceId: target.resourceId,
         sectionId: target.section?.id,
@@ -1025,7 +1025,7 @@ function goalResource(ctx: Context, ref: LearnerGoal["resources"][number]): Stud
     resourceId: ref.resourceId,
     title: resource?.title ?? all[0]?.bookmarkTitle ?? null,
     url: resource?.url ?? all[0]?.bookmarkUrl ?? null,
-    direct_url: directUrl(ctx, {
+    directUrl: resolveDirectUrl(ctx, {
       resourceId: ref.resourceId,
       sectionId: next?.id,
     }) ?? externalLink(all[0]?.bookmarkUrl),
@@ -1241,7 +1241,7 @@ export function buildDailyStudyOptions(input: StudyOptionsInput, now: Date): Dai
       items: lineup.items.map(item => ({
         ...item,
         url: studyUrl(input.baseUrl, item.to, item.params, item.search),
-        direct_url: directUrl(ctx, suggestionRef(item)),
+        directUrl: resolveDirectUrl(ctx, suggestionRef(item)),
         actions: planItemActions(ctx, item.id, true),
       })),
     },
@@ -1265,7 +1265,7 @@ export interface StudyItemFollowUp {
    * page), skipping TripTap and its `/api/study/go/{id}` redirects. Null when the item has no outside
    * link (it is done in TripTap itself, or its bookmark has no URL): use `url` then.
    */
-  direct_url: string | null;
+  directUrl: string | null;
   /** Null for options and goal resources, which have no done state. */
   done: boolean | null;
   resource: StudyOptionResource | null;
@@ -1294,7 +1294,7 @@ export function studyItemFollowUp(input: StudyOptionsInput, id: string): StudyIt
     source,
     title: s.title,
     url: studyUrl(input.baseUrl, s.to, s.params, s.search),
-    direct_url: directUrl(ctx, suggestionRef(s)),
+    directUrl: resolveDirectUrl(ctx, suggestionRef(s)),
     done,
     ...itemTarget(ctx, s),
     actions,
@@ -1356,7 +1356,7 @@ export function studyItemFollowUp(input: StudyOptionsInput, id: string): StudyIt
       source: "goal-resource",
       title: resource.title ?? goalRef.resourceId,
       url: resource.url,
-      direct_url: resource.direct_url,
+      directUrl: resource.directUrl,
       done: null,
       ...itemTarget(ctx, {
         resourceId: goalRef.resourceId,
