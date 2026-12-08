@@ -1,4 +1,5 @@
 import type { DrillMistake, DrillReasonCategory } from "@sentence-bank/types";
+
 import type { ReactElement } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,10 +19,12 @@ const categories: DrillReasonCategory[] = [
     id: "cat-1",
     name: "Grammar",
     subcategories: null,
-    reasons: [{
-      id: "r-1",
-      name: "Wrong tense",
-    }],
+    reasons: [
+      {
+        id: "r-1",
+        name: "Wrong tense",
+      },
+    ],
     createdAt: "2026-01-01T00:00:00Z",
     updatedAt: "2026-01-01T00:00:00Z",
   },
@@ -76,8 +79,9 @@ describe("DrillMistakeCard", () => {
         categories={categories}
       />,
     );
-    expect(screen.getByLabelText<HTMLInputElement>("Tatoeba search").value)
-      .toBe("昨日、何をしましたか");
+    expect(screen.getByLabelText<HTMLInputElement>("Tatoeba search").value).toBe(
+      "昨日、何をしましたか",
+    );
   });
 
   it("falls back to the correct answer, then the prompt, when there is no question", () => {

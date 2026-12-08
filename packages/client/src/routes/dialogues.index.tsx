@@ -12,9 +12,7 @@ export const Route = createFileRoute("/dialogues/")({
 
 function DialoguesIndexPage() {
   usePageTitle("Dialogues");
-  const {
-    data, isLoading, error,
-  } = useDialogues();
+  const { data, isLoading, error } = useDialogues();
 
   return (
     <section className="max-w-4xl space-y-6">
@@ -38,12 +36,7 @@ function DialoguesIndexPage() {
         <p className="text-muted-foreground">No dialogues yet. Create your first one.</p>
       )}
       {data && data.length > 0 && (
-        <div
-          className="
-            grid gap-4
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-4 sm:grid-cols-2">
           {data.map(dialogue => (
             <DialogueCard
               key={dialogue.id}

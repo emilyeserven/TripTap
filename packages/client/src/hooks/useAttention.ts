@@ -65,19 +65,20 @@ export function useAttention(): UseAttentionResult {
   const hidden = attentionSettings.data ?? NO_HIDDEN;
 
   const groups = useMemo(
-    () => buildAttention({
-      mySentences: mySentences.data ?? [],
-      questionSheets: questionSheets.data ?? [],
-      answerSheets: answerSheets.data ?? [],
-      readingSessions: readingSessions.data ?? [],
-      lessons: lessons.data ?? [],
-      drillSessions: drillSessions.data ?? [],
-      correctionLog: correctionLog.data ?? null,
-      ruleGroups: ruleGroups.data ?? [],
-      writings: writings.data ?? [],
-      now: new Date(),
-      hidden,
-    }),
+    () =>
+      buildAttention({
+        mySentences: mySentences.data ?? [],
+        questionSheets: questionSheets.data ?? [],
+        answerSheets: answerSheets.data ?? [],
+        readingSessions: readingSessions.data ?? [],
+        lessons: lessons.data ?? [],
+        drillSessions: drillSessions.data ?? [],
+        correctionLog: correctionLog.data ?? null,
+        ruleGroups: ruleGroups.data ?? [],
+        writings: writings.data ?? [],
+        now: new Date(),
+        hidden,
+      }),
     [
       mySentences.data,
       questionSheets.data,
@@ -92,39 +93,49 @@ export function useAttention(): UseAttentionResult {
     ],
   );
 
-  const {
-    mutate: saveHidden,
-  } = updateAttentionSettings;
+  const { mutate: saveHidden } = updateAttentionSettings;
 
-  const hideItem = useCallback((item: AttentionItem) => {
-    const key = hiddenItemKey(item);
-    saveHidden({
-      hiddenItems: [
-        ...hidden.hiddenItems.filter(h => hiddenItemKey(h) !== key),
-        toHiddenItem(item, new Date()),
-      ],
-    });
-  }, [hidden.hiddenItems, saveHidden]);
+  const hideItem = useCallback(
+    (item: AttentionItem) => {
+      const key = hiddenItemKey(item);
+      saveHidden({
+        hiddenItems: [
+          ...hidden.hiddenItems.filter(h => hiddenItemKey(h) !== key),
+          toHiddenItem(item, new Date()),
+        ],
+      });
+    },
+    [hidden.hiddenItems, saveHidden],
+  );
 
-  const unhideItem = useCallback((entry: Pick<HiddenAttentionItem, "kind" | "id">) => {
-    const key = hiddenItemKey(entry);
-    saveHidden({
-      hiddenItems: hidden.hiddenItems.filter(h => hiddenItemKey(h) !== key),
-    });
-  }, [hidden.hiddenItems, saveHidden]);
+  const unhideItem = useCallback(
+    (entry: Pick<HiddenAttentionItem, "kind" | "id">) => {
+      const key = hiddenItemKey(entry);
+      saveHidden({
+        hiddenItems: hidden.hiddenItems.filter(h => hiddenItemKey(h) !== key),
+      });
+    },
+    [hidden.hiddenItems, saveHidden],
+  );
 
-  const hideKind = useCallback((kind: AttentionKind) => {
-    if (hidden.hiddenKinds.includes(kind)) return;
-    saveHidden({
-      hiddenKinds: [...hidden.hiddenKinds, kind],
-    });
-  }, [hidden.hiddenKinds, saveHidden]);
+  const hideKind = useCallback(
+    (kind: AttentionKind) => {
+      if (hidden.hiddenKinds.includes(kind)) return;
+      saveHidden({
+        hiddenKinds: [...hidden.hiddenKinds, kind],
+      });
+    },
+    [hidden.hiddenKinds, saveHidden],
+  );
 
-  const unhideKind = useCallback((kind: AttentionKind) => {
-    saveHidden({
-      hiddenKinds: hidden.hiddenKinds.filter(k => k !== kind),
-    });
-  }, [hidden.hiddenKinds, saveHidden]);
+  const unhideKind = useCallback(
+    (kind: AttentionKind) => {
+      saveHidden({
+        hiddenKinds: hidden.hiddenKinds.filter(k => k !== kind),
+      });
+    },
+    [hidden.hiddenKinds, saveHidden],
+  );
 
   const unhideAll = useCallback(() => {
     saveHidden({

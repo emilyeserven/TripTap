@@ -9,16 +9,16 @@
  */
 
 /** Which feature a usage came from. */
-export type TermUsageKind
-  = | "sentence"
-    | "my_sentence"
-    | "practice_sentence"
-    | "writing"
-    | "question_sheet"
-    | "listening_session"
-    | "shadowing_session"
-    | "ai_lesson_grammar"
-    | "ai_lesson_sentence";
+export type TermUsageKind =
+  | "sentence"
+  | "my_sentence"
+  | "practice_sentence"
+  | "writing"
+  | "question_sheet"
+  | "listening_session"
+  | "shadowing_session"
+  | "ai_lesson_grammar"
+  | "ai_lesson_sentence";
 
 /** One entity tagged with the requested term. */
 export interface TermUsage {

@@ -15,14 +15,12 @@ export const Route = createFileRoute("/drill-log/")({
 
 function DrillSessionsPage() {
   usePageTitle("Drill Log");
-  const {
-    data: sessions, isLoading, error,
-  } = useDrillSessions();
+  const { data: sessions, isLoading, error } = useDrillSessions();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (sessions ?? []).filter((s) => {
+    return (sessions ?? []).filter(s => {
       if (!q) return true;
       return (s.title ?? "").toLowerCase().includes(q) || s.date.includes(q);
     });
@@ -35,8 +33,8 @@ function DrillSessionsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            A journal of your drilling: log what you got wrong, tag why, and reflect. Open one to review
-            it, or check your Statistics to see where mistakes cluster.
+            A journal of your drilling: log what you got wrong, tag why, and reflect. Open one to
+            review it, or check your Statistics to see where mistakes cluster.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -77,13 +75,11 @@ function DrillSessionsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No drill sessions yet. Create one with “New session”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">
+          No drill sessions yet. Create one with “New session”.
+        </p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(session => (

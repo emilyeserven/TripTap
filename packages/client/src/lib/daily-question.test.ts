@@ -39,37 +39,43 @@ function sheet(overrides: Partial<QuestionSheet> = {}): QuestionSheet {
     grammarTerms: [],
     dailyQuestionEnabled: true,
     layout: "list",
-    questions: [{
-      id: "q1",
-      prompt: "Fill in the blank with the correct particle.",
-      parts: [
-        {
-          id: "p1",
-          label: "(a)",
-          text: "東京＿＿行きます。",
-        },
-        {
-          id: "p2",
-          label: "(b)",
-        },
-        {
-          id: "p3",
-          label: "(c)",
-          text: "Pick one:",
-          parts: [{
-            id: "p3i",
-            label: "(i)",
-            text: "私＿＿学生です。",
-          }],
-        },
-      ],
-    }, {
-      id: "q2",
-      prompt: "週末に何をしましたか。",
-    }, {
-      id: "q3",
-      prompt: "C",
-    }],
+    questions: [
+      {
+        id: "q1",
+        prompt: "Fill in the blank with the correct particle.",
+        parts: [
+          {
+            id: "p1",
+            label: "(a)",
+            text: "東京＿＿行きます。",
+          },
+          {
+            id: "p2",
+            label: "(b)",
+          },
+          {
+            id: "p3",
+            label: "(c)",
+            text: "Pick one:",
+            parts: [
+              {
+                id: "p3i",
+                label: "(i)",
+                text: "私＿＿学生です。",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "q2",
+        prompt: "週末に何をしましたか。",
+      },
+      {
+        id: "q3",
+        prompt: "C",
+      },
+    ],
     grid: null,
     createdAt: "2026-11-01T00:00:00.000Z",
     updatedAt: "2026-11-01T00:00:00.000Z",
@@ -92,12 +98,12 @@ function attempt(overrides: Partial<AnswerSheet> = {}): AnswerSheet {
 }
 
 describe("isLabelOnlyPrompt", () => {
-  it.each(["", "A", "3", "(ii)", "iv.", "①", "Question 4", "（2）"])("treats %j as a label", (p) => {
+  it.each(["", "A", "3", "(ii)", "iv.", "①", "Question 4", "（2）"])("treats %j as a label", p => {
     expect(isLabelOnlyPrompt(p)).toBe(true);
   });
   it.each(["週末に何をしましたか。", "Fill in the blanks", "Translate: I went home."])(
     "treats %j as a question",
-    (p) => {
+    p => {
       expect(isLabelOnlyPrompt(p)).toBe(false);
     },
   );
@@ -136,17 +142,21 @@ describe("dailyQuestionSlots", () => {
   });
 
   it("uses grid cell ids matching the attempt", () => {
-    const slots = dailyQuestionSlots(sheet({
-      layout: "grid",
-      questions: [],
-      grid: {
-        columns: ["te-form", "past"],
-        rows: [{
-          id: "r1",
-          label: "食べる",
-        }],
-      },
-    }));
+    const slots = dailyQuestionSlots(
+      sheet({
+        layout: "grid",
+        questions: [],
+        grid: {
+          columns: ["te-form", "past"],
+          rows: [
+            {
+              id: "r1",
+              label: "食べる",
+            },
+          ],
+        },
+      }),
+    );
     expect(slots.map(s => [s.slotId, s.label, s.text])).toEqual([
       ["r1:0", "食べる", "te-form"],
       ["r1:1", "食べる", "past"],
@@ -226,8 +236,9 @@ describe("dailyQuestionQueue", () => {
       questionSheetId: "started",
       entries: [entry("p1", "に")],
     });
-    const order = dailyQuestionQueue([undated, dueLater, dueSoon, startedUndated], [started])
-      .map(q => q.sheet.id);
+    const order = dailyQuestionQueue([undated, dueLater, dueSoon, startedUndated], [started]).map(
+      q => q.sheet.id,
+    );
     expect([...new Set(order)]).toEqual(["soon", "later", "started", "undated"]);
   });
 });
@@ -235,10 +246,13 @@ describe("dailyQuestionQueue", () => {
 describe("entriesWithAnswer", () => {
   it("adds or replaces the slot's answer in sheet order, keeping review fields", () => {
     const qs = sheet();
-    const existing = [{
-      ...entry("q2", "old"),
-      correct: false,
-    }, entry("p3i", "は")];
+    const existing = [
+      {
+        ...entry("q2", "old"),
+        correct: false,
+      },
+      entry("p3i", "は"),
+    ];
     const next = entriesWithAnswer(qs, existing, "p1", "に");
     expect(next.map(e => [e.slotId, e.value])).toEqual([
       ["p1", "に"],

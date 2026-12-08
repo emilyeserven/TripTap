@@ -12,8 +12,5 @@ import { recurringQuestions } from "@/lib/drill-recurring";
 export function useRecurringDrillQuestions() {
   const sessions = useDrillSessions();
   const data = sessions.data;
-  return useMemo(
-    () => recurringQuestions(data ?? [], new Date()),
-    [data],
-  );
+  return useMemo(() => recurringQuestions(data ?? [], new Date()), [data]);
 }

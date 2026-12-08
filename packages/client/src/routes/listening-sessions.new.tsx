@@ -7,7 +7,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 export const Route = createFileRoute("/listening-sessions/new")({
   component: NewListeningSessionPage,
-  validateSearch: (search: Record<string, unknown>): {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     bookmarkId?: string;
     bookmarkTitle?: string;
     bookmarkUrl?: string;
@@ -21,15 +23,13 @@ export const Route = createFileRoute("/listening-sessions/new")({
 function NewListeningSessionPage() {
   usePageTitle("New listening session");
   const navigate = useNavigate();
-  const {
-    bookmarkId, bookmarkTitle, bookmarkUrl,
-  } = Route.useSearch();
+  const { bookmarkId, bookmarkTitle, bookmarkUrl } = Route.useSearch();
   const initialBookmark = bookmarkId
     ? {
-      id: bookmarkId,
-      title: bookmarkTitle ?? "",
-      url: bookmarkUrl ?? null,
-    }
+        id: bookmarkId,
+        title: bookmarkTitle ?? "",
+        url: bookmarkUrl ?? null,
+      }
     : undefined;
 
   return (
@@ -57,7 +57,8 @@ function NewListeningSessionPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

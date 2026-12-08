@@ -5,12 +5,15 @@
  * auto-generation that the normal create path would do).
  */
 
+import type { StoredMigakuCandidate } from "@/services/migaku/types";
 import type {
   CommitMigakuImportInput,
   CommitMigakuImportResult,
   FuriToken,
 } from "@sentence-bank/types";
+
 import { deckTag } from "@sentence-bank/types";
+
 import { db } from "@/db";
 import { sentences, sentenceVocab, vocab } from "@/db/schema";
 import { newId } from "@/lib/id";
@@ -18,7 +21,6 @@ import { generateFurigana, getFuriganaOverrides } from "@/services/furigana";
 import { MEDIA_PREFIX, putMedia } from "@/services/media";
 import { extractApkgMedia, mimeForFilename } from "@/services/migaku/apkg";
 import { getExistingIdsForLanguage, getExistingKeysForLanguage } from "@/services/migaku/dedup";
-import type { StoredMigakuCandidate } from "@/services/migaku/types";
 
 /** Object-storage key for a piece of imported media, namespaced under the app's media prefix. */
 function mediaKey(filename: string): string {
@@ -28,7 +30,10 @@ function mediaKey(filename: string): string {
 
 /** Merge a deck tag into a comma-separated `tags` string, deduped. */
 function withDeckTag(tags: string, deck: string): string {
-  const list = tags.split(",").map(t => t.trim()).filter(Boolean);
+  const list = tags
+    .split(",")
+    .map(t => t.trim())
+    .filter(Boolean);
   if (!list.includes(deck)) list.push(deck);
   return list.join(", ");
 }
@@ -131,11 +136,11 @@ async function commitFlat(
     const media = source
       ? await storeMedia(apkg, source)
       : {
-        audioKey: null,
-        audioMime: null,
-        imageKey: null,
-        imageMime: null,
-      };
+          audioKey: null,
+          audioMime: null,
+          imageKey: null,
+          imageMime: null,
+        };
     const baseTags = item.tags ?? source?.tags ?? "migaku";
     const tags = deck ? withDeckTag(baseTags, deck) : baseTags;
 
@@ -159,8 +164,7 @@ async function commitFlat(
         ...media,
       });
       sentencesCreated += 1;
-    }
-    else {
+    } else {
       // Vocab readings are a plain kana string, not a segmentation — flatten the furigana.
       const readingStr = source?.reading?.length
         ? source.reading.map(t => t.r ?? t.t).join("")
@@ -197,9 +201,7 @@ interface CommitGroup {
 
 /** Flatten a vocab candidate's furigana tokens to the plain kana string the vocab column stores. */
 function flattenReading(candidate: StoredMigakuCandidate | undefined): string | null {
-  return candidate?.reading?.length
-    ? candidate.reading.map(t => t.r ?? t.t).join("")
-    : null;
+  return candidate?.reading?.length ? candidate.reading.map(t => t.r ?? t.t).join("") : null;
 }
 
 /**
@@ -261,7 +263,8 @@ async function commitMigakuGroups(
     const imageFile = group.sentences.find(s => s.imageFile)?.imageFile ?? null;
     let sharedImage: StoredFile | null | undefined;
     const resolveImage = async (): Promise<StoredFile | null> => {
-      if (sharedImage === undefined) sharedImage = imageFile ? await storeMediaFile(apkg, imageFile) : null;
+      if (sharedImage === undefined)
+        sharedImage = imageFile ? await storeMediaFile(apkg, imageFile) : null;
       return sharedImage;
     };
 
@@ -275,28 +278,33 @@ async function commitMigakuGroups(
         const exists = existing.vocabTerms.has(term);
         if (exists && action === "skip") {
           skipped += 1;
-        }
-        else if (exists && action === "link") {
+        } else if (exists && action === "link") {
           vocabId = existingIds.vocabIds.get(term) ?? null;
         }
         if (!vocabId && !(exists && action === "skip")) {
-          const wordAudio = group.vocab.audioFile ? await storeMediaFile(apkg, group.vocab.audioFile) : null;
-          const image = imageTarget === "vocab" || imageTarget === "both" ? await resolveImage() : null;
-          const [row] = await db.insert(vocab).values({
-            term,
-            reading: flattenReading(group.vocab),
-            meaning: item.meaning ?? group.vocab.meaning ?? null,
-            notes: item.notes ?? group.vocab.notes ?? null,
-            language: input.language,
-            tags: tagsFor(item, group.vocab),
-            migakuImportId: importId,
-            audioKey: wordAudio?.key ?? null,
-            audioMime: wordAudio?.mime ?? null,
-            imageKey: image?.key ?? null,
-            imageMime: image?.mime ?? null,
-          }).returning({
-            id: vocab.id,
-          });
+          const wordAudio = group.vocab.audioFile
+            ? await storeMediaFile(apkg, group.vocab.audioFile)
+            : null;
+          const image =
+            imageTarget === "vocab" || imageTarget === "both" ? await resolveImage() : null;
+          const [row] = await db
+            .insert(vocab)
+            .values({
+              term,
+              reading: flattenReading(group.vocab),
+              meaning: item.meaning ?? group.vocab.meaning ?? null,
+              notes: item.notes ?? group.vocab.notes ?? null,
+              language: input.language,
+              tags: tagsFor(item, group.vocab),
+              migakuImportId: importId,
+              audioKey: wordAudio?.key ?? null,
+              audioMime: wordAudio?.mime ?? null,
+              imageKey: image?.key ?? null,
+              imageMime: image?.mime ?? null,
+            })
+            .returning({
+              id: vocab.id,
+            });
           vocabId = row.id;
           vocabCreated += 1;
           existing.vocabTerms.add(term);
@@ -329,25 +337,31 @@ async function commitMigakuGroups(
           reading = generated.tokens;
           readingError = generated.error;
         }
-        const sentenceAudio = sentence.audioFile ? await storeMediaFile(apkg, sentence.audioFile) : null;
-        const image = imageTarget === "sentence" || imageTarget === "both" ? await resolveImage() : null;
-        const [row] = await db.insert(sentences).values({
-          text: item.text,
-          translation: item.meaning ?? sentence.meaning ?? null,
-          reading,
-          readingError,
-          language: input.language,
-          tags: tagsFor(item, sentence),
-          // A Migaku card is mined from real media the learner was watching or reading.
-          authorship: "published",
-          migakuImportId: importId,
-          audioKey: sentenceAudio?.key ?? null,
-          audioMime: sentenceAudio?.mime ?? null,
-          imageKey: image?.key ?? null,
-          imageMime: image?.mime ?? null,
-        }).returning({
-          id: sentences.id,
-        });
+        const sentenceAudio = sentence.audioFile
+          ? await storeMediaFile(apkg, sentence.audioFile)
+          : null;
+        const image =
+          imageTarget === "sentence" || imageTarget === "both" ? await resolveImage() : null;
+        const [row] = await db
+          .insert(sentences)
+          .values({
+            text: item.text,
+            translation: item.meaning ?? sentence.meaning ?? null,
+            reading,
+            readingError,
+            language: input.language,
+            tags: tagsFor(item, sentence),
+            // A Migaku card is mined from real media the learner was watching or reading.
+            authorship: "published",
+            migakuImportId: importId,
+            audioKey: sentenceAudio?.key ?? null,
+            audioMime: sentenceAudio?.mime ?? null,
+            imageKey: image?.key ?? null,
+            imageMime: image?.mime ?? null,
+          })
+          .returning({
+            id: sentences.id,
+          });
         sentenceId = row.id;
         sentencesCreated += 1;
         existing.sentenceTexts.add(text);
@@ -355,10 +369,13 @@ async function commitMigakuGroups(
       }
 
       if (wantLink && vocabId && sentenceId) {
-        await db.insert(sentenceVocab).values({
-          sentenceId,
-          vocabId,
-        }).onConflictDoNothing();
+        await db
+          .insert(sentenceVocab)
+          .values({
+            sentenceId,
+            vocabId,
+          })
+          .onConflictDoNothing();
         linksCreated += 1;
       }
     }

@@ -35,9 +35,7 @@ export function formatAnswerSheetForTeacher(
   as: AnswerSheet,
   options: TeacherShareOptions,
 ): string {
-  const answers = new Map(
-    as.entries.map(e => [e.slotId, e.value.trim()] as const),
-  );
+  const answers = new Map(as.entries.map(e => [e.slotId, e.value.trim()] as const));
   const answerOf = (slotId: string): string | null => {
     const value = answers.get(slotId);
     if (value) return value;
@@ -47,13 +45,13 @@ export function formatAnswerSheetForTeacher(
   const heading = [
     `${questionSheetDisplayTitle(qs)}${qs.page ? ` (${qs.page})` : ""}`,
     as.date ? formatDueDate(as.date) : null,
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const blocks: string[] = [];
   if (qs.layout === "grid" && qs.grid) {
-    const {
-      columns, rows,
-    } = qs.grid;
+    const { columns, rows } = qs.grid;
     for (const row of rows) {
       const lines = columns.flatMap((column, i) => {
         const value = answerOf(`${row.id}:${i}`);
@@ -61,8 +59,7 @@ export function formatAnswerSheetForTeacher(
       });
       if (lines.length > 0) blocks.push([row.label, ...lines].join("\n"));
     }
-  }
-  else {
+  } else {
     const hidden = new Set(as.hiddenPartIds ?? []);
     const firstNumber = qs.firstQuestionNumber ?? 1;
     qs.questions.forEach((q, index) => {
@@ -71,8 +68,14 @@ export function formatAnswerSheetForTeacher(
       const number = `${firstNumber + index}.`;
       // A label-only prompt ("A", "(ii)") *is* the printed number, so it replaces the positional one.
       const header = isLabelOnlyPrompt(prompt)
-        ? (prompt ? (/[.)）．]$/.test(prompt) ? prompt : `${prompt}.`) : number)
-        : (options.includeQuestions ? `${number} ${prompt}` : number);
+        ? prompt
+          ? /[.)）．]$/.test(prompt)
+            ? prompt
+            : `${prompt}.`
+          : number
+        : options.includeQuestions
+          ? `${number} ${prompt}`
+          : number;
       const parts = q.parts ?? [];
       if (parts.length === 0) {
         const value = answerOf(q.id);
@@ -94,7 +97,7 @@ function partLines(
   answerOf: (slotId: string) => string | null,
   includeQuestions: boolean,
 ): string[] {
-  return parts.flatMap((part) => {
+  return parts.flatMap(part => {
     const text = includeQuestions ? part.text?.trim() : undefined;
     const line = `${indent}${[part.label.trim(), text].filter(Boolean).join(" ")}`;
     const kids = part.parts ?? [];

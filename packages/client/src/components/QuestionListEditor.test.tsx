@@ -16,12 +16,16 @@ vi.mock("@/components/PartsEditor", () => ({
 vi.mock("@/components/QuestionAnswerTypeEditor", () => ({
   QuestionAnswerTypeEditor: ({
     onChange,
-  }: { onChange: (patch: { answerType?: string }) => void }) => (
+  }: {
+    onChange: (patch: { answerType?: string }) => void;
+  }) => (
     <button
       type="button"
-      onClick={() => onChange({
-        answerType: "boolean",
-      })}
+      onClick={() =>
+        onChange({
+          answerType: "boolean",
+        })
+      }
     >
       mock-answer-type
     </button>
@@ -32,13 +36,15 @@ vi.mock("@/components/QuestionAnswerTypeEditor", () => ({
 function Harness({
   onQuestions,
   initial = [],
-}: { onQuestions: (q: QuestionSheetQuestion[]) => void;
-  initial?: QuestionSheetQuestion[]; }) {
+}: {
+  onQuestions: (q: QuestionSheetQuestion[]) => void;
+  initial?: QuestionSheetQuestion[];
+}) {
   const [questions, setQuestions] = useState<QuestionSheetQuestion[]>(initial);
   return (
     <QuestionListEditor
       questions={questions}
-      onChange={(next) => {
+      onChange={next => {
         setQuestions(next);
         onQuestions(next);
       }}
@@ -56,9 +62,11 @@ describe("QuestionListEditor quick-fill", () => {
         value: "3",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: "Set questions",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Set questions",
+      }),
+    );
 
     const last = onQuestions.mock.calls.at(-1)?.[0] as QuestionSheetQuestion[];
     expect(last).toHaveLength(3);
@@ -78,9 +86,11 @@ describe("QuestionListEditor quick-fill", () => {
         value: "0",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: "Set questions",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Set questions",
+      }),
+    );
     expect(onQuestions).not.toHaveBeenCalled();
   });
 });
@@ -93,9 +103,11 @@ describe("QuestionListEditor sheet-wide answer type", () => {
         value: String(n),
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: "Set questions",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Set questions",
+      }),
+    );
   }
 
   it("shows no answer-type control until there are questions", () => {
@@ -126,10 +138,12 @@ describe("QuestionListEditor sheet-wide answer type", () => {
           {
             id: "q1",
             prompt: "One",
-            parts: [{
-              id: "pa",
-              label: "(a)",
-            }],
+            parts: [
+              {
+                id: "pa",
+                label: "(a)",
+              },
+            ],
           },
           {
             id: "q2",

@@ -69,10 +69,8 @@ export function useRestoreVocab() {
 export function useSetRenshuuStatus() {
   const onSuccess = useQueueInvalidator();
   return useMutation({
-    mutationFn: ({
-      id, status,
-    }: { id: string;
-      status: RenshuuWordStatus; }) => vocabQueueApi.setRenshuuStatus(id, status),
+    mutationFn: ({ id, status }: { id: string; status: RenshuuWordStatus }) =>
+      vocabQueueApi.setRenshuuStatus(id, status),
     onSuccess,
   });
 }

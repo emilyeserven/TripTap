@@ -4,10 +4,6 @@ import { useMemo, useState } from "react";
 
 import { useNavigate } from "@tanstack/react-router";
 
-import { useAiLessonContent } from "../hooks/useAiLessons";
-import { useCreateSentence, useSentences } from "../hooks/useSentences";
-import { useSources } from "../hooks/useSources";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
@@ -15,6 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+
+import { useAiLessonContent } from "../hooks/useAiLessons";
+import { useCreateSentence, useSentences } from "../hooks/useSentences";
+import { useSources } from "../hooks/useSources";
 
 /**
  * Begins a new practice sentence. You either type a sentence, or search the existing sentences — both
@@ -80,7 +80,9 @@ function TypeTab({
   return (
     <div className="space-y-4 pt-2">
       <div className="space-y-1.5">
-        <Label className="text-xs tracking-wide text-muted-foreground uppercase">The sentence</Label>
+        <Label className="text-xs tracking-wide text-muted-foreground uppercase">
+          The sentence
+        </Label>
         <Textarea
           value={text}
           onChange={e => setText(e.target.value)}
@@ -89,17 +91,9 @@ function TypeTab({
           rows={2}
         />
       </div>
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label
-            className="text-xs tracking-wide text-muted-foreground uppercase"
-          >Language
-          </Label>
+          <Label className="text-xs tracking-wide text-muted-foreground uppercase">Language</Label>
           <Input
             value={language}
             onChange={e => setLanguage(e.target.value)}
@@ -136,17 +130,11 @@ function SearchTab({
   pending: boolean;
   onStart: (input: CreateSentenceInput) => Promise<void>;
 }) {
-  const {
-    data: sentences,
-  } = useSentences({
+  const { data: sentences } = useSentences({
     kind: "bank",
   });
-  const {
-    data: aiLessonContent,
-  } = useAiLessonContent();
-  const {
-    data: sources,
-  } = useSources();
+  const { data: aiLessonContent } = useAiLessonContent();
+  const { data: sources } = useSources();
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
 
@@ -186,27 +174,32 @@ function SearchTab({
     return [...bank, ...aiLessons];
   }, [sentences, aiLessonContent]);
 
-  const sourceOptions = useMemo(() => [
-    {
-      value: "all",
-      label: "All origins",
-    },
-    ...(sources ?? []).map(s => ({
-      value: s.id,
-      label: s.name,
-    })),
-  ], [sources]);
+  const sourceOptions = useMemo(
+    () => [
+      {
+        value: "all",
+        label: "All origins",
+      },
+      ...(sources ?? []).map(s => ({
+        value: s.id,
+        label: s.name,
+      })),
+    ],
+    [sources],
+  );
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     // AI-Lesson-mined candidates carry no source, so a specific source filter hides them.
     const bySource = (c: Candidate) => sourceFilter === "all" || c.sourceId === sourceFilter;
-    const matched = candidates.filter((c) => {
+    const matched = candidates.filter(c => {
       if (!bySource(c)) return false;
       if (!q) return true;
-      return c.text.toLowerCase().includes(q)
-        || (c.translation ?? "").toLowerCase().includes(q)
-        || (c.aiLesson ?? "").toLowerCase().includes(q);
+      return (
+        c.text.toLowerCase().includes(q) ||
+        (c.translation ?? "").toLowerCase().includes(q) ||
+        (c.aiLesson ?? "").toLowerCase().includes(q)
+      );
     });
     return matched.slice(0, 50);
   }, [candidates, search, sourceFilter]);
@@ -219,50 +212,45 @@ function SearchTab({
         placeholder="Search your bank and AI Lesson sentences…"
         aria-label="Search sentences"
       />
-      {sourceOptions.length > 1
-        ? (
-          <Combobox
-            value={sourceFilter}
-            onChange={setSourceFilter}
-            options={sourceOptions}
-            ariaLabel="Filter by source"
-            searchPlaceholder="Search sources…"
-            className="w-52"
-          />
-        )
-        : null}
+      {sourceOptions.length > 1 ? (
+        <Combobox
+          value={sourceFilter}
+          onChange={setSourceFilter}
+          options={sourceOptions}
+          ariaLabel="Filter by source"
+          searchPlaceholder="Search sources…"
+          className="w-52"
+        />
+      ) : null}
       <div className="max-h-96 space-y-1 overflow-y-auto rounded-md border p-2">
-        {shown.length === 0
-          ? <p className="p-2 text-sm text-muted-foreground">No matching sentences.</p>
-          : shown.map(c => (
+        {shown.length === 0 ? (
+          <p className="p-2 text-sm text-muted-foreground">No matching sentences.</p>
+        ) : (
+          shown.map(c => (
             <button
               key={c.key}
               type="button"
               disabled={pending}
               onClick={() => void onStart(c.input)}
-              className="
-                block w-full rounded-sm px-2 py-1.5 text-left text-sm
-                hover:bg-muted
-                disabled:opacity-50
-              "
+              className="block w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50"
             >
               <span className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate">{c.text}</span>
-                {c.aiLesson
-                  ? (
-                    <Badge
-                      variant="secondary"
-                      className="shrink-0 text-xs font-normal"
-                    >{c.aiLesson}
-                    </Badge>
-                  )
-                  : null}
+                {c.aiLesson ? (
+                  <Badge
+                    variant="secondary"
+                    className="shrink-0 text-xs font-normal"
+                  >
+                    {c.aiLesson}
+                  </Badge>
+                ) : null}
               </span>
-              {c.translation
-                ? <span className="block text-xs text-muted-foreground">{c.translation}</span>
-                : null}
+              {c.translation ? (
+                <span className="block text-xs text-muted-foreground">{c.translation}</span>
+              ) : null}
             </button>
-          ))}
+          ))
+        )}
       </div>
     </div>
   );

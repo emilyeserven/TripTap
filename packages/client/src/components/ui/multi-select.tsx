@@ -72,9 +72,7 @@ export function MultiSelect({
       return;
     }
     onChange(
-      selectedSet.has(optionValue)
-        ? value.filter(v => v !== optionValue)
-        : [...value, optionValue],
+      selectedSet.has(optionValue) ? value.filter(v => v !== optionValue) : [...value, optionValue],
     );
   }
 
@@ -92,10 +90,7 @@ export function MultiSelect({
               <button
                 type="button"
                 aria-label={`Remove ${o.label}`}
-                className="
-                  rounded-full
-                  hover:bg-black/10
-                "
+                className="rounded-full hover:bg-black/10"
                 onClick={() => toggle(o.value)}
                 disabled={disabled}
               >
@@ -107,7 +102,7 @@ export function MultiSelect({
       )}
       <Popover
         open={open}
-        onOpenChange={(next) => {
+        onOpenChange={next => {
           setOpen(next);
           if (!next) setQuery("");
         }}
@@ -122,9 +117,7 @@ export function MultiSelect({
             disabled={disabled}
             className="w-full justify-between gap-2 font-normal"
           >
-            <span className="truncate text-muted-foreground">
-              {placeholder}
-            </span>
+            <span className="truncate text-muted-foreground">{placeholder}</span>
             <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -142,52 +135,43 @@ export function MultiSelect({
             />
           </div>
           <div className="max-h-64 overflow-y-auto p-1">
-            {filtered.length === 0 && !showCreate
-              ? <p className="px-2 py-1.5 text-sm text-muted-foreground">{emptyText}</p>
-              : filtered.map((o, i) => {
+            {filtered.length === 0 && !showCreate ? (
+              <p className="px-2 py-1.5 text-sm text-muted-foreground">{emptyText}</p>
+            ) : (
+              filtered.map((o, i) => {
                 const on = selectedSet.has(o.value);
                 return (
                   <React.Fragment key={o.value}>
-                    {o.section && o.section !== filtered[i - 1]?.section
-                      ? <SectionHeader title={o.section} />
-                      : null}
+                    {o.section && o.section !== filtered[i - 1]?.section ? (
+                      <SectionHeader title={o.section} />
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => toggle(o.value)}
                       className={cn(
-                        `
-                          flex w-full items-center gap-2 rounded-sm px-2 py-1.5
-                          text-left text-sm
-                          hover:bg-accent
-                        `,
+                        `flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent`,
                         on && "font-medium",
                       )}
                     >
-                      <Check
-                        className={cn("size-4 shrink-0", on
-                          ? "opacity-100"
-                          : "opacity-0")}
-                      />
+                      <Check className={cn("size-4 shrink-0", on ? "opacity-100" : "opacity-0")} />
                       <span className="truncate">{o.label}</span>
                     </button>
                   </React.Fragment>
                 );
-              })}
+              })
+            )}
             {showCreate && (
               <button
                 type="button"
                 onClick={create}
                 disabled={creating}
-                className="
-                  flex w-full items-center gap-2 rounded-sm px-2 py-1.5
-                  text-left text-sm
-                  hover:bg-accent
-                  disabled:opacity-60
-                "
+                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent disabled:opacity-60"
               >
-                {creating
-                  ? <Loader2 className="size-4 shrink-0 animate-spin" />
-                  : <Plus className="size-4 shrink-0" />}
+                {creating ? (
+                  <Loader2 className="size-4 shrink-0 animate-spin" />
+                ) : (
+                  <Plus className="size-4 shrink-0" />
+                )}
                 <span className="truncate">
                   {creating ? "Creating…" : `Create “${trimmedQuery}”`}
                 </span>

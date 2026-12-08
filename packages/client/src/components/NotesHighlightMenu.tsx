@@ -42,10 +42,7 @@ export function NotesHighlightMenu({
     <div
       ref={menuRef}
       onMouseDown={e => e.preventDefault()}
-      className="
-        absolute z-20 -mt-1 flex -translate-y-full items-center gap-1 rounded-md
-        border bg-popover p-1 shadow-md
-      "
+      className="absolute z-20 -mt-1 flex -translate-y-full items-center gap-1 rounded-md border bg-popover p-1 shadow-md"
       style={{
         top: menu.top,
         left: menu.left,

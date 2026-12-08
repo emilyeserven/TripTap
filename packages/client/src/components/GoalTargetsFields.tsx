@@ -32,15 +32,16 @@ export function GoalGrammarPointsField({
       ...(p.status === "settled"
         ? {}
         : {
-          muted: true,
-        }),
+            muted: true,
+          }),
     }));
   const known = new Set(options.map(o => o.value));
   for (const id of value) {
-    if (!known.has(id)) options.push({
-      value: id,
-      label: points.isLoading ? "Loading…" : "Missing grammar point",
-    });
+    if (!known.has(id))
+      options.push({
+        value: id,
+        label: points.isLoading ? "Loading…" : "Missing grammar point",
+      });
   }
   return (
     <div className="space-y-1.5">
@@ -77,8 +78,7 @@ function GoalResourceRow({
   onRemove,
 }: {
   value: GoalResource;
-  options: { value: string;
-    label: string; }[];
+  options: { value: string; label: string }[];
   onChange: (next: GoalResource) => void;
   onRemove: () => void;
 }) {
@@ -89,10 +89,12 @@ function GoalResourceRow({
       <div className="flex items-center gap-2">
         <Combobox
           value={value.resourceId}
-          onChange={resourceId => onChange({
-            resourceId,
-            sectionIds: [],
-          })}
+          onChange={resourceId =>
+            onChange({
+              resourceId,
+              sectionIds: [],
+            })
+          }
           options={options}
           className="w-full"
           ariaLabel="Resource"
@@ -112,10 +114,12 @@ function GoalResourceRow({
         <BookmarkSectionMultiSelect
           nodes={tree}
           value={value.sectionIds.map(sectionRef)}
-          onChange={refs => onChange({
-            ...value,
-            sectionIds: refs.map(r => r.id),
-          })}
+          onChange={refs =>
+            onChange({
+              ...value,
+              sectionIds: refs.map(r => r.id),
+            })
+          }
           ariaLabel="Sections"
         />
       )}
@@ -175,10 +179,15 @@ export function GoalResourcesField({
         type="button"
         size="sm"
         variant="outline"
-        onClick={() => onChange([...value, {
-          resourceId: "",
-          sectionIds: [],
-        }])}
+        onClick={() =>
+          onChange([
+            ...value,
+            {
+              resourceId: "",
+              sectionIds: [],
+            },
+          ])
+        }
       >
         <Plus className="size-4" />
         Add resource

@@ -88,7 +88,7 @@ describe("lineup item helpers", () => {
       id: "section-x",
       kind: "area",
       area: "Reading",
-      title: "Read \"Ch. 1\" of Book",
+      title: 'Read "Ch. 1" of Book',
       description: null,
       to: "/reading-sessions/new",
       resourceId: "bk1",
@@ -110,12 +110,14 @@ describe("lineup item helpers", () => {
     expect(custom.done).toBe(false);
     expect(custom.title).toBe("Review yesterday's mistakes");
     // Two custom items never share an id (so reroll dedupe can't clobber one).
-    expect(customLineupItem({
-      title: "a",
-      description: null,
-      area: null,
-      to: "/reading-sessions/new",
-    }).id).not.toBe(custom.id);
+    expect(
+      customLineupItem({
+        title: "a",
+        description: null,
+        area: null,
+        to: "/reading-sessions/new",
+      }).id,
+    ).not.toBe(custom.id);
   });
 
   it("renames an item by id, ignoring blank titles", () => {

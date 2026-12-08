@@ -26,24 +26,24 @@ export const Route = createFileRoute("/sentences/new")({
 const BLURBS: Record<SentenceKind, string> = {
   bank: "Add a reference example to your bank — provenance, tags, notes, and linked vocab.",
   mine: "Log a sentence you wrote — its intended meaning, what it actually says, and (optionally) a correction with an explanation.",
-  practice: "Type a sentence, or pull one from your bank. It saves as soon as you start — everything after that autosaves.",
+  practice:
+    "Type a sentence, or pull one from your bank. It saves as soon as you start — everything after that autosaves.",
 };
 
 /** One "new sentence" page for every kind; the picker swaps which form is shown. */
 function NewSentencePage() {
   usePageTitle("New sentence");
-  const {
-    kind: kindParam,
-  } = Route.useSearch();
+  const { kind: kindParam } = Route.useSearch();
   const [kind, setKind] = useState<SentenceKind>(kindParam ?? "bank");
   const navigate = useNavigate();
 
-  const done = (id: string) => void navigate({
-    to: "/sentences/$id",
-    params: {
-      id,
-    },
-  });
+  const done = (id: string) =>
+    void navigate({
+      to: "/sentences/$id",
+      params: {
+        id,
+      },
+    });
 
   return (
     <section className="max-w-3xl space-y-6">
@@ -72,18 +72,18 @@ function NewSentencePage() {
 
       <p className="text-sm text-muted-foreground">{BLURBS[kind]}</p>
 
-      {kind === "bank"
-        ? (
-          <SentenceForm
-            onSuccess={() => void navigate({
+      {kind === "bank" ? (
+        <SentenceForm
+          onSuccess={() =>
+            void navigate({
               to: "/sentences",
               search: {
                 view: "bank",
               },
-            })}
-          />
-        )
-        : null}
+            })
+          }
+        />
+      ) : null}
       {kind === "mine" ? <MySentenceForm onSuccess={done} /> : null}
       {kind === "practice" ? <PracticeSentenceStart /> : null}
     </section>

@@ -4,8 +4,6 @@ import { useState } from "react";
 
 import { ICON_KEYS } from "@sentence-bank/types";
 
-import { CultureTopicPicker } from "./CultureTopicPicker";
-
 import { AiLessonIcon } from "@/components/ai-lesson/icon-map";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +17,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateCultureNote, useUpdateCultureNote } from "@/hooks/useCultureNotes";
+
+import { CultureTopicPicker } from "./CultureTopicPicker";
 
 // Radix Select forbids empty-string values, hence the sentinel (the NewDrillReasonForm pattern).
 const NO_ICON = "__none";
@@ -58,15 +58,18 @@ export function CultureNoteForm({
       titleEn: titleEn.trim() || null,
       bodyJa: bodyJa.trim() || null,
       bodyEn: bodyEn.trim() || null,
-      icon: icon === NO_ICON ? null : icon as IconKey,
-      terms: terms.split(/[,、]/).map(t => t.trim()).filter(Boolean),
+      icon: icon === NO_ICON ? null : (icon as IconKey),
+      terms: terms
+        .split(/[,、]/)
+        .map(t => t.trim())
+        .filter(Boolean),
       topicIds,
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: note.id,
-        input,
-      })
+          id: note.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -74,17 +77,12 @@ export function CultureNoteForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="culture-note-body-ja">Japanese</Label>
           <Textarea
@@ -113,12 +111,7 @@ export function CultureNoteForm({
         </p>
       )}
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="culture-note-title-jp">Japanese heading (optional)</Label>
           <Input
@@ -148,12 +141,7 @@ export function CultureNoteForm({
         />
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="culture-note-icon">Icon (optional)</Label>
           <Select
@@ -203,11 +191,7 @@ export function CultureNoteForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create note"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create note"}
         </Button>
       </div>
     </form>

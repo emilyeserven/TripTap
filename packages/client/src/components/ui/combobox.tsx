@@ -17,16 +17,9 @@ export interface ComboboxOption {
 }
 
 /** A non-selectable group heading shown above the first option of a section. */
-export function SectionHeader({
-  title,
-}: { title: string }) {
+export function SectionHeader({ title }: { title: string }) {
   return (
-    <div
-      className="
-        px-2 pt-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground
-        uppercase
-      "
-    >
+    <div className="px-2 pt-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
       {title}
     </div>
   );
@@ -67,7 +60,7 @@ export function Combobox({
   return (
     <Popover
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) setQuery("");
       }}
@@ -80,18 +73,11 @@ export function Combobox({
           aria-expanded={open}
           aria-label={ariaLabel}
           className={cn(
-            `
-              h-auto min-h-9 justify-between gap-2 py-2 text-left font-normal
-              whitespace-normal
-            `,
+            `h-auto min-h-9 justify-between gap-2 py-2 text-left font-normal whitespace-normal`,
             className,
           )}
         >
-          <span
-            className={cn("min-w-0 wrap-break-word", !selected && `
-              text-muted-foreground
-            `)}
-          >
+          <span className={cn("min-w-0 wrap-break-word", !selected && `text-muted-foreground`)}>
             {selected ? selected.label : placeholder}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
@@ -111,13 +97,14 @@ export function Combobox({
           />
         </div>
         <div className="max-h-64 overflow-y-auto p-1">
-          {filtered.length === 0
-            ? <p className="px-2 py-1.5 text-sm text-muted-foreground">No matches.</p>
-            : filtered.map((o, i) => (
+          {filtered.length === 0 ? (
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">No matches.</p>
+          ) : (
+            filtered.map((o, i) => (
               <React.Fragment key={o.value}>
-                {o.section && o.section !== filtered[i - 1]?.section
-                  ? <SectionHeader title={o.section} />
-                  : null}
+                {o.section && o.section !== filtered[i - 1]?.section ? (
+                  <SectionHeader title={o.section} />
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {
@@ -126,26 +113,22 @@ export function Combobox({
                     setQuery("");
                   }}
                   className={cn(
-                    `
-                      flex w-full items-start gap-2 rounded-sm px-2 py-1.5
-                      text-left text-sm
-                      hover:bg-accent
-                    `,
+                    `flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent`,
                     o.value === value && "font-medium",
-                    o.muted && o.value !== value && `
-                      text-muted-foreground opacity-60
-                    `,
+                    o.muted && o.value !== value && `text-muted-foreground opacity-60`,
                   )}
                 >
                   <Check
-                    className={cn("mt-0.5 size-4 shrink-0", o.value === value
-                      ? "opacity-100"
-                      : "opacity-0")}
+                    className={cn(
+                      "mt-0.5 size-4 shrink-0",
+                      o.value === value ? "opacity-100" : "opacity-0",
+                    )}
                   />
                   <span className="min-w-0 wrap-break-word">{o.label}</span>
                 </button>
               </React.Fragment>
-            ))}
+            ))
+          )}
         </div>
       </PopoverContent>
     </Popover>

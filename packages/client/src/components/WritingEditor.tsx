@@ -1,15 +1,13 @@
-import type { SentenceTermCategory, SentenceTermRef, UpdateWritingInput, Writing } from "@sentence-bank/types";
+import type {
+  SentenceTermCategory,
+  SentenceTermRef,
+  UpdateWritingInput,
+  Writing,
+} from "@sentence-bank/types";
 
 import { useEffect, useRef, useState } from "react";
 
 import { Check, LightbulbIcon, SparklesIcon } from "lucide-react";
-
-import { BasketPracticePanel } from "./BasketPracticePanel";
-import { CorrectedVersionView } from "./CorrectedVersionView";
-import { ShowOriginalToggle } from "./ShowOriginalToggle";
-import { TermPicker } from "./TermPicker";
-import { WritingCorrections } from "./WritingCorrections";
-import { useUpdateWriting } from "../hooks/useWritings";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +16,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { formatWritingDate } from "@/lib/writing-label";
+
+import { useUpdateWriting } from "../hooks/useWritings";
+import { BasketPracticePanel } from "./BasketPracticePanel";
+import { CorrectedVersionView } from "./CorrectedVersionView";
+import { ShowOriginalToggle } from "./ShowOriginalToggle";
+import { TermPicker } from "./TermPicker";
+import { WritingCorrections } from "./WritingCorrections";
 
 /** The autosaved fields of a writing (corrections are managed separately in correction mode). */
 interface Draft {
@@ -135,19 +140,15 @@ export function WritingEditor({
         <div className="flex items-center gap-2">
           <Badge variant="secondary">{draft.language}</Badge>
           {draft.readyToReview ? <Badge variant="outline">Ready to review</Badge> : null}
-          {correctionCount > 0
-            ? (
-              <Badge
-                variant="outline"
-                className="gap-1"
-              >
-                <SparklesIcon className="size-3" />
-                {correctionCount}
-                {" "}
-                corrected
-              </Badge>
-            )
-            : null}
+          {correctionCount > 0 ? (
+            <Badge
+              variant="outline"
+              className="gap-1"
+            >
+              <SparklesIcon className="size-3" />
+              {correctionCount} corrected
+            </Badge>
+          ) : null}
         </div>
         <span
           className="flex items-center gap-1.5 text-sm text-muted-foreground"
@@ -158,12 +159,7 @@ export function WritingEditor({
         </span>
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-[1fr_auto]
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
         <div className="space-y-1.5">
           <Label
             className="text-sm"
@@ -194,56 +190,40 @@ export function WritingEditor({
         </div>
       </div>
 
-      {correcting
-        ? (
-          <WritingCorrections
-            writing={writing}
-            text={draft.text}
-          />
-        )
-        : (
-          <div className="space-y-3">
-            <BasketPracticePanel />
-            {writing.promptText
-              ? (
-                <div
-                  className="rounded-md border border-dashed bg-muted/40 p-3"
-                >
-                  <p
-                    className="
-                      flex items-center gap-1.5 text-xs font-medium
-                      text-muted-foreground
-                    "
-                  >
-                    <LightbulbIcon className="size-3.5" />
-                    Prompt
-                    {writing.promptTitle ? `: ${writing.promptTitle}` : null}
-                  </p>
-                  <p className="mt-1 text-sm whitespace-pre-wrap">{writing.promptText}</p>
-                </div>
-              )
-              : null}
-            {correctionCount > 0
-              ? (
-                <>
-                  <CorrectedVersionView writing={writing} />
-                  <ShowOriginalToggle
-                    open={showOriginal}
-                    onToggle={() => setShowOriginal(o => !o)}
-                  />
-                  {showOriginal ? yourWritingField : null}
-                </>
-              )
-              : yourWritingField}
-          </div>
-        )}
+      {correcting ? (
+        <WritingCorrections
+          writing={writing}
+          text={draft.text}
+        />
+      ) : (
+        <div className="space-y-3">
+          <BasketPracticePanel />
+          {writing.promptText ? (
+            <div className="rounded-md border border-dashed bg-muted/40 p-3">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <LightbulbIcon className="size-3.5" />
+                Prompt
+                {writing.promptTitle ? `: ${writing.promptTitle}` : null}
+              </p>
+              <p className="mt-1 text-sm whitespace-pre-wrap">{writing.promptText}</p>
+            </div>
+          ) : null}
+          {correctionCount > 0 ? (
+            <>
+              <CorrectedVersionView writing={writing} />
+              <ShowOriginalToggle
+                open={showOriginal}
+                onToggle={() => setShowOriginal(o => !o)}
+              />
+              {showOriginal ? yourWritingField : null}
+            </>
+          ) : (
+            yourWritingField
+          )}
+        </div>
+      )}
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label className="text-sm">Intended meaning</Label>
           <Textarea
@@ -264,12 +244,7 @@ export function WritingEditor({
         </div>
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-3
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-3">
         <TermPicker
           category="vocabulary"
           label="Vocabulary tags"
@@ -296,11 +271,7 @@ export function WritingEditor({
         />
       </div>
 
-      <div
-        className="
-          flex flex-wrap items-center justify-between gap-3 border-t pt-3
-        "
-      >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex items-center gap-4">
           <label className="flex items-center gap-2 text-sm">
             <Switch
@@ -319,21 +290,16 @@ export function WritingEditor({
             Correction mode
           </label>
         </div>
-        {onDelete
-          ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="
-                text-destructive
-                hover:text-destructive
-              "
-              onClick={() => onDelete(writing.id)}
-            >
-              Delete
-            </Button>
-          )
-          : null}
+        {onDelete ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+            onClick={() => onDelete(writing.id)}
+          >
+            Delete
+          </Button>
+        ) : null}
       </div>
     </div>
   );

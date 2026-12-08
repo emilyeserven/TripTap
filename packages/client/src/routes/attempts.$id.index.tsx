@@ -10,12 +10,8 @@ export const Route = createFileRoute("/attempts/$id/")({
 });
 
 function ViewAnswerSheetPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useAnswerSheet(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useAnswerSheet(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

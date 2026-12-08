@@ -27,14 +27,12 @@ import { VocabCard } from "@/components/ai-lesson/VocabCard";
 import { SentenceCard } from "@/components/SentenceCard";
 import { TermPicker } from "@/components/TermPicker";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useCaptureSentences, useCaptureVocab, useReorderCaptureSentences } from "@/hooks/useCaptures";
+  useCaptureSentences,
+  useCaptureVocab,
+  useReorderCaptureSentences,
+} from "@/hooks/useCaptures";
 import { useDeleteSentence, useUpdateSentence } from "@/hooks/useSentences";
 import { useSources } from "@/hooks/useSources";
 import { useDeleteVocab, useUpdateVocab } from "@/hooks/useVocab";
@@ -42,25 +40,21 @@ import { groupTermsByCategory, termsChanged } from "@/lib/terms";
 import { cn } from "@/lib/utils";
 import { vocabToCardItem } from "@/lib/vocab-card";
 
-const fieldClass
-  = "w-full rounded-md border border-input bg-background px-2 py-1 text-sm focus:border-ring focus:outline-none";
-const saveBtn
-  = "rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50";
+const fieldClass =
+  "w-full rounded-md border border-input bg-background px-2 py-1 text-sm focus:border-ring focus:outline-none";
+const saveBtn =
+  "rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50";
 const delBtn = "text-xs text-destructive hover:underline";
 
 /** The sentences and vocab mined from a capture — viewable as cards or editable in place. */
-export function CaptureCreatedItems({
-  captureId,
-}: { captureId: string }) {
+export function CaptureCreatedItems({ captureId }: { captureId: string }) {
   const sentences = useCaptureSentences(captureId);
   const vocab = useCaptureVocab(captureId);
-  const {
-    data: sources,
-  } = useSources();
+  const { data: sources } = useSources();
   const [mode, setMode] = useState<"view" | "edit">("view");
 
   const sourceName = (id: string | null) =>
-    (id ? sources?.find(s => s.id === id)?.name ?? null : null);
+    id ? (sources?.find(s => s.id === id)?.name ?? null) : null;
 
   const sentenceItems = sentences.data ?? [];
   const vocabItems = vocab.data ?? [];
@@ -103,123 +97,93 @@ export function CaptureCreatedItems({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {mode === "view"
-          ? (
-            <FuriganaScope>
-              {vocabItems.length > 0 && (
-                <div className="mb-2 flex justify-end">
-                  <FuriganaToggle />
-                </div>
-              )}
-              {sentenceItems.length > 0 && (
-                <div className="space-y-3">
-                  <p className="text-sm font-medium text-foreground">
-                    Sentences (
-                    {sentenceItems.length}
-                    )
-                  </p>
-                  <div className="space-y-4">
-                    {sentenceItems.map(s => (
-                      <SentenceCard
-                        key={s.id}
-                        sentence={s}
-                        sourceName={sourceName(s.sourceId)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {vocabItems.length > 0 && (
-                <div className="mt-4 space-y-3">
-                  <p className="text-sm font-medium text-foreground">
-                    Vocab (
-                    {vocabItems.length}
-                    )
-                  </p>
-                  <div
-                    className="
-                      grid gap-3
-                      sm:grid-cols-2
-                      lg:grid-cols-3
-                    "
-                  >
-                    {vocabItems.map(v => (
-                      <VocabCard
-                        key={v.id}
-                        vocab={vocabToCardItem(v)}
-                        basketKind="vocab"
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </FuriganaScope>
-          )
-          : (
-            <>
-              {sentenceItems.length > 0 && (
-                <div className="space-y-2">
-                  <div
-                    className="
-                      flex flex-wrap items-baseline justify-between gap-x-2
-                    "
-                  >
-                    <p className="text-sm font-medium text-foreground">
-                      Sentences (
-                      {sentenceItems.length}
-                      )
-                    </p>
-                    {sentenceItems.length > 1 && (
-                      <p className="text-xs text-muted-foreground">Drag the handle to reorder.</p>
-                    )}
-                  </div>
-                  {sentenceItems.length > 1
-                    ? (
-                      <SortableSentences
-                        captureId={captureId}
-                        sentences={sentenceItems}
-                      />
-                    )
-                    : (
-                      sentenceItems.map(s => (
-                        <SentenceRow
-                          key={s.id}
-                          sentence={s}
-                        />
-                      ))
-                    )}
-                </div>
-              )}
-
-              {vocabItems.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-foreground">
-                    Vocab (
-                    {vocabItems.length}
-                    )
-                  </p>
-                  {vocabItems.map(v => (
-                    <VocabRow
-                      key={v.id}
-                      vocab={v}
+        {mode === "view" ? (
+          <FuriganaScope>
+            {vocabItems.length > 0 && (
+              <div className="mb-2 flex justify-end">
+                <FuriganaToggle />
+              </div>
+            )}
+            {sentenceItems.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-foreground">
+                  Sentences ({sentenceItems.length})
+                </p>
+                <div className="space-y-4">
+                  {sentenceItems.map(s => (
+                    <SentenceCard
+                      key={s.id}
+                      sentence={s}
+                      sourceName={sourceName(s.sourceId)}
                     />
                   ))}
                 </div>
-              )}
-            </>
-          )}
+              </div>
+            )}
+
+            {vocabItems.length > 0 && (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm font-medium text-foreground">Vocab ({vocabItems.length})</p>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {vocabItems.map(v => (
+                    <VocabCard
+                      key={v.id}
+                      vocab={vocabToCardItem(v)}
+                      basketKind="vocab"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </FuriganaScope>
+        ) : (
+          <>
+            {sentenceItems.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <p className="text-sm font-medium text-foreground">
+                    Sentences ({sentenceItems.length})
+                  </p>
+                  {sentenceItems.length > 1 && (
+                    <p className="text-xs text-muted-foreground">Drag the handle to reorder.</p>
+                  )}
+                </div>
+                {sentenceItems.length > 1 ? (
+                  <SortableSentences
+                    captureId={captureId}
+                    sentences={sentenceItems}
+                  />
+                ) : (
+                  sentenceItems.map(s => (
+                    <SentenceRow
+                      key={s.id}
+                      sentence={s}
+                    />
+                  ))
+                )}
+              </div>
+            )}
+
+            {vocabItems.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-foreground">Vocab ({vocabItems.length})</p>
+                {vocabItems.map(v => (
+                  <VocabRow
+                    key={v.id}
+                    vocab={v}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </CardContent>
     </Card>
   );
 }
 
 /** Drag-and-drop wrapper around the edit-mode sentence rows; persists the new order on drop. */
-function SortableSentences({
-  captureId,
-  sentences,
-}: { captureId: string;
-  sentences: Sentence[]; }) {
+function SortableSentences({ captureId, sentences }: { captureId: string; sentences: Sentence[] }) {
   const reorder = useReorderCaptureSentences(captureId);
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -234,9 +198,7 @@ function SortableSentences({
   const ids = sentences.map(s => s.id);
 
   function onDragEnd(event: DragEndEvent) {
-    const {
-      active, over,
-    } = event;
+    const { active, over } = event;
     if (!over || active.id === over.id) return;
     const oldIndex = ids.indexOf(String(active.id));
     const newIndex = ids.indexOf(String(over.id));
@@ -268,12 +230,8 @@ function SortableSentences({
 }
 
 /** One draggable sentence: a grip handle beside the in-place editor. */
-function SortableSentenceRow({
-  sentence,
-}: { sentence: Sentence }) {
-  const {
-    attributes, listeners, setNodeRef, transform, transition, isDragging,
-  } = useSortable({
+function SortableSentenceRow({ sentence }: { sentence: Sentence }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: sentence.id,
   });
 
@@ -284,20 +242,11 @@ function SortableSentenceRow({
         transform: CSS.Transform.toString(transform),
         transition,
       }}
-      className={cn("flex items-stretch gap-2", isDragging && `
-        relative z-10 opacity-70
-      `)}
+      className={cn("flex items-stretch gap-2", isDragging && `relative z-10 opacity-70`)}
     >
       <button
         type="button"
-        className="
-          flex shrink-0 cursor-grab touch-none items-center rounded-md px-1
-          text-muted-foreground
-          hover:text-foreground
-          focus:outline-none
-          focus-visible:ring-2 focus-visible:ring-ring
-          active:cursor-grabbing
-        "
+        className="flex shrink-0 cursor-grab touch-none items-center rounded-md px-1 text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
         aria-label="Drag to reorder sentence"
         {...attributes}
         {...listeners}
@@ -311,9 +260,7 @@ function SortableSentenceRow({
   );
 }
 
-function SentenceRow({
-  sentence,
-}: { sentence: Sentence }) {
+function SentenceRow({ sentence }: { sentence: Sentence }) {
   const update = useUpdateSentence();
   const remove = useDeleteSentence();
   const [text, setText] = useState(sentence.text);
@@ -332,19 +279,14 @@ function SentenceRow({
   );
   const terms = [...vocabTerms, ...grammarTerms, ...generalTerms, ...resourceTerms];
 
-  const dirty
-    = text !== sentence.text
-      || translation !== (sentence.translation ?? "")
-      || termsChanged(terms, sentence.terms ?? []);
+  const dirty =
+    text !== sentence.text ||
+    translation !== (sentence.translation ?? "") ||
+    termsChanged(terms, sentence.terms ?? []);
 
   return (
     <div className="space-y-2 rounded-md border border-input p-2">
-      <div
-        className="
-          grid gap-2
-          sm:grid-cols-[1fr_1fr_auto]
-        "
-      >
+      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <input
           className={fieldClass}
           aria-label="Sentence text"
@@ -363,14 +305,16 @@ function SentenceRow({
             type="button"
             className={saveBtn}
             disabled={!dirty || !text.trim() || update.isPending}
-            onClick={() => update.mutate({
-              id: sentence.id,
-              input: {
-                text: text.trim(),
-                translation: translation.trim() || null,
-                terms: terms.length > 0 ? terms : null,
-              },
-            })}
+            onClick={() =>
+              update.mutate({
+                id: sentence.id,
+                input: {
+                  text: text.trim(),
+                  translation: translation.trim() || null,
+                  terms: terms.length > 0 ? terms : null,
+                },
+              })
+            }
           >
             {update.isPending ? "…" : "Save"}
           </button>
@@ -383,12 +327,7 @@ function SentenceRow({
           </button>
         </div>
       </div>
-      <div
-        className="
-          grid gap-3
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-3 sm:grid-cols-2">
         <TermPicker
           category="vocabulary"
           label="Vocabulary tags"
@@ -418,27 +357,18 @@ function SentenceRow({
   );
 }
 
-function VocabRow({
-  vocab,
-}: { vocab: Vocab }) {
+function VocabRow({ vocab }: { vocab: Vocab }) {
   const update = useUpdateVocab();
   const remove = useDeleteVocab();
   const [term, setTerm] = useState(vocab.term);
   const [reading, setReading] = useState(vocab.reading ?? "");
   const [meaning, setMeaning] = useState(vocab.meaning ?? "");
 
-  const dirty
-    = term !== vocab.term
-      || reading !== (vocab.reading ?? "")
-      || meaning !== (vocab.meaning ?? "");
+  const dirty =
+    term !== vocab.term || reading !== (vocab.reading ?? "") || meaning !== (vocab.meaning ?? "");
 
   return (
-    <div
-      className="
-        grid gap-2 rounded-md border border-input p-2
-        sm:grid-cols-[1fr_1fr_1fr_auto]
-      "
-    >
+    <div className="grid gap-2 rounded-md border border-input p-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
       <input
         className={fieldClass}
         aria-label="Term"
@@ -464,14 +394,16 @@ function VocabRow({
           type="button"
           className={saveBtn}
           disabled={!dirty || !term.trim() || update.isPending}
-          onClick={() => update.mutate({
-            id: vocab.id,
-            input: {
-              term: term.trim(),
-              reading: reading.trim() || null,
-              meaning: meaning.trim() || null,
-            },
-          })}
+          onClick={() =>
+            update.mutate({
+              id: vocab.id,
+              input: {
+                term: term.trim(),
+                reading: reading.trim() || null,
+                meaning: meaning.trim() || null,
+              },
+            })
+          }
         >
           {update.isPending ? "…" : "Save"}
         </button>

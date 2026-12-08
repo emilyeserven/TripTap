@@ -28,10 +28,7 @@ export function ShowOriginalToggle({
       variant="ghost"
       size="sm"
       onClick={onToggle}
-      className="
-        h-auto gap-1 px-0 py-0.5 text-xs font-normal text-muted-foreground
-        hover:bg-transparent hover:text-foreground
-      "
+      className="h-auto gap-1 px-0 py-0.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
     >
       {open ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
       {open ? hideLabel : showLabel}

@@ -20,12 +20,8 @@ export const Route = createFileRoute("/grammar/$id/")({
  * the plain point view.
  */
 function ViewGrammarNotePage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data: point, isLoading, error,
-  } = useGrammarPoint(id);
+  const { id } = Route.useParams();
+  const { data: point, isLoading, error } = useGrammarPoint(id);
   usePageTitle(point ? point.title : "");
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
@@ -45,25 +41,23 @@ function ViewGrammarNotePage() {
             All grammar
           </Link>
         </Button>
-        {point.origin === "note"
-          ? (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
+        {point.origin === "note" ? (
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+          >
+            <Link
+              to="/grammar/$id/edit"
+              params={{
+                id,
+              }}
             >
-              <Link
-                to="/grammar/$id/edit"
-                params={{
-                  id,
-                }}
-              >
-                <Pencil className="size-4" />
-                Edit
-              </Link>
-            </Button>
-          )
-          : null}
+              <Pencil className="size-4" />
+              Edit
+            </Link>
+          </Button>
+        ) : null}
       </div>
 
       {point.origin === "note" ? <NoteBody id={id} /> : <GrammarPointView point={point} />}
@@ -73,12 +67,8 @@ function ViewGrammarNotePage() {
 }
 
 /** The full note view for a note-backed point. Its own component so the note query stays unconditional. */
-function NoteBody({
-  id,
-}: { id: string }) {
-  const {
-    data, isLoading, error,
-  } = useGrammarNote(id);
+function NoteBody({ id }: { id: string }) {
+  const { data, isLoading, error } = useGrammarNote(id);
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
   if (!data) return <p className="text-muted-foreground">Grammar note not found.</p>;

@@ -22,8 +22,7 @@ export const Route = createFileRoute("/speaking-listening/")({
 
 const PREVIEW_LIMIT = 6;
 
-const MEDIA_FILTERS: { value: ResourceMediaKind;
-  label: string; }[] = [
+const MEDIA_FILTERS: { value: ResourceMediaKind; label: string }[] = [
   {
     value: "all",
     label: "All",
@@ -51,10 +50,11 @@ function SpeakingListeningPage() {
 
   const areaTags = useMemo(() => settings.data?.learningAreaTags ?? {}, [settings.data]);
   const areaResources = useMemo(
-    () => (resources.data?.resources ?? []).filter((r) => {
-      const areas = resourceLearningAreas(r.tagIds, areaTags);
-      return areas.includes("Listening") || areas.includes("Speaking");
-    }),
+    () =>
+      (resources.data?.resources ?? []).filter(r => {
+        const areas = resourceLearningAreas(r.tagIds, areaTags);
+        return areas.includes("Listening") || areas.includes("Speaking");
+      }),
     [resources.data, areaTags],
   );
   const rowResources = useMemo(
@@ -68,9 +68,7 @@ function SpeakingListeningPage() {
       role="group"
       aria-label="Filter resources by type"
     >
-      {MEDIA_FILTERS.map(({
-        value, label,
-      }) => (
+      {MEDIA_FILTERS.map(({ value, label }) => (
         <Button
           key={value}
           type="button"
@@ -165,112 +163,100 @@ function SpeakingListeningPage() {
         title="Listening Sessions"
         action={listeningViewAll}
       >
-        {(listeningSessions.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No listening sessions yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(listeningSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(ls => (
-                <li key={ls.id}>
-                  <Link
-                    to="/listening-sessions/$id"
-                    params={{
-                      id: ls.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {ls.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(listeningSessions.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No listening sessions yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(listeningSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(ls => (
+              <li key={ls.id}>
+                <Link
+                  to="/listening-sessions/$id"
+                  params={{
+                    id: ls.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {ls.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
 
       <HubSection
         title="Shadowing Sessions"
         action={shadowingViewAll}
       >
-        {(shadowingSessions.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No shadowing sessions yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(shadowingSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(ss => (
-                <li key={ss.id}>
-                  <Link
-                    to="/shadowing-sessions/$id"
-                    params={{
-                      id: ss.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {ss.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(shadowingSessions.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No shadowing sessions yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(shadowingSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(ss => (
+              <li key={ss.id}>
+                <Link
+                  to="/shadowing-sessions/$id"
+                  params={{
+                    id: ss.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {ss.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
 
       <HubSection
         title="Sentence Lists"
         action={sentenceListsViewAll}
       >
-        {(sentenceLists.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No sentence lists yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(sentenceLists.data ?? []).slice(0, PREVIEW_LIMIT).map(sl => (
-                <li key={sl.id}>
-                  <Link
-                    to="/sentence-lists/$id"
-                    params={{
-                      id: sl.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {sl.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(sentenceLists.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No sentence lists yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(sentenceLists.data ?? []).slice(0, PREVIEW_LIMIT).map(sl => (
+              <li key={sl.id}>
+                <Link
+                  to="/sentence-lists/$id"
+                  params={{
+                    id: sl.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {sl.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
 
       <HubSection
         title="Dialogues"
         action={dialoguesViewAll}
       >
-        {(dialogues.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No dialogues yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(dialogues.data ?? []).slice(0, PREVIEW_LIMIT).map(d => (
-                <li key={d.id}>
-                  <Link
-                    to="/dialogues/$id"
-                    params={{
-                      id: d.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {d.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(dialogues.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No dialogues yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(dialogues.data ?? []).slice(0, PREVIEW_LIMIT).map(d => (
+              <li key={d.id}>
+                <Link
+                  to="/dialogues/$id"
+                  params={{
+                    id: d.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {d.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
     </section>
   );

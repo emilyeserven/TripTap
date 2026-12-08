@@ -44,24 +44,28 @@ describe("AiLessonFilterChips", () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByRole("button", {
-      name: "All",
-    })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", {
-      name: "AI Lesson B",
-    }));
+    expect(
+      screen.getByRole("button", {
+        name: "All",
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "AI Lesson B",
+      }),
+    );
     expect(onChange).toHaveBeenCalledWith("b");
   });
 
   it("hides itself when there is only one AI Lesson", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <AiLessonFilterChips
-        aiLessons={[{
-          slug: "a",
-          title: "AI Lesson A",
-        }]}
+        aiLessons={[
+          {
+            slug: "a",
+            title: "AI Lesson A",
+          },
+        ]}
         value="all"
         onChange={vi.fn()}
       />,

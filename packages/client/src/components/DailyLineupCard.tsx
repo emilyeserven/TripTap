@@ -7,12 +7,21 @@ import type {
   LearningArea,
   LineupItem,
 } from "@sentence-bank/types";
-import type * as React from "react";
 
+import type * as React from "react";
 import { useState } from "react";
 
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, CalendarArrowUp, Check, ListChecksIcon, Pencil, Plus, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CalendarArrowUp,
+  Check,
+  ListChecksIcon,
+  Pencil,
+  Plus,
+  X,
+} from "lucide-react";
 
 import { BookmarkPicker } from "@/components/BookmarkPicker";
 import { LearningAreaBadges } from "@/components/LearningAreaBadges";
@@ -25,7 +34,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { customLineupItem, moveItem, removeItem, renameItem, toggleItemDone } from "@/lib/daily-lineup";
+import {
+  customLineupItem,
+  moveItem,
+  removeItem,
+  renameItem,
+  toggleItemDone,
+} from "@/lib/daily-lineup";
 import { retargetLineupItem, sessionLinkFor, sessionSearch } from "@/lib/start-recommendations";
 import { formatXp, XP_FEATURE_LABELS } from "@/lib/xp";
 
@@ -69,16 +84,14 @@ function LineupItemEditor({
 }) {
   const [title, setTitle] = useState(item.title);
   const resource = item.resourceId ? resources.find(r => r.id === item.resourceId) : undefined;
-  const sections = resource ? sectionsByResource[resource.id] ?? [] : [];
+  const sections = resource ? (sectionsByResource[resource.id] ?? []) : [];
 
   const commitTitle = () => {
     if (title.trim() && title.trim() !== item.title) onRename(title);
   };
 
   return (
-    <Popover
-      onOpenChange={open => open && setTitle(item.title)}
-    >
+    <Popover onOpenChange={open => open && setTitle(item.title)}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -100,7 +113,7 @@ function LineupItemEditor({
             value={title}
             onChange={e => setTitle(e.target.value)}
             onBlur={commitTitle}
-            onKeyDown={(e) => {
+            onKeyDown={e => {
               if (e.key === "Enter") {
                 e.preventDefault();
                 commitTitle();
@@ -115,7 +128,7 @@ function LineupItemEditor({
               <Label>Resource</Label>
               <Combobox
                 value={resource.id}
-                onChange={(id) => {
+                onChange={id => {
                   const next = resources.find(r => r.id === id);
                   if (next && next.id !== resource.id) onRetarget(next, null);
                 }}
@@ -133,7 +146,7 @@ function LineupItemEditor({
                 <Label>Section</Label>
                 <Combobox
                   value={item.sectionId ?? WHOLE_RESOURCE}
-                  onChange={(id) => {
+                  onChange={id => {
                     if (id === WHOLE_RESOURCE) {
                       onRetarget(resource, null);
                       return;
@@ -169,11 +182,7 @@ function LineupItemEditor({
  * the link target (via {@link sessionLinkFor}); an optional resource/section fills the link's search
  * params and auto-suggests the title (still overridable). Emits a finished {@link LineupItem}.
  */
-function AddCustomItem({
-  onAdd,
-}: {
-  onAdd: (item: LineupItem) => void;
-}) {
+function AddCustomItem({ onAdd }: { onAdd: (item: LineupItem) => void }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -193,9 +202,7 @@ function AddCustomItem({
     setSection(null);
   };
 
-  const {
-    to, verb,
-  } = sessionLinkFor(area);
+  const { to, verb } = sessionLinkFor(area);
   // A resource (and section) suggests a title; a typed title always wins.
   const suggestedTitle = bookmarkTitle
     ? section
@@ -207,17 +214,19 @@ function AddCustomItem({
 
   const submit = () => {
     if (!canSubmit) return;
-    onAdd(customLineupItem({
-      title: effectiveTitle,
-      description: description.trim() || null,
-      area,
-      to,
-      search: bookmarkId
-        ? sessionSearch(to, bookmarkId, bookmarkTitle ?? "", bookmarkUrl)
-        : undefined,
-      resourceId: bookmarkId ?? undefined,
-      sectionId: section?.id,
-    }));
+    onAdd(
+      customLineupItem({
+        title: effectiveTitle,
+        description: description.trim() || null,
+        area,
+        to,
+        search: bookmarkId
+          ? sessionSearch(to, bookmarkId, bookmarkTitle ?? "", bookmarkUrl)
+          : undefined,
+        resourceId: bookmarkId ?? undefined,
+        sectionId: section?.id,
+      }),
+    );
     reset();
     setOpen(false);
   };
@@ -225,7 +234,7 @@ function AddCustomItem({
   return (
     <Popover
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) reset();
       }}
@@ -274,7 +283,7 @@ function AddCustomItem({
           selectedBookmarkId={bookmarkId}
           selectedBookmarkTitle={bookmarkTitle}
           label="Resource (optional)"
-          onPick={(record) => {
+          onPick={record => {
             setBookmarkId(record?.id ?? null);
             setBookmarkTitle(record?.title ?? null);
             setBookmarkUrl(record?.url ?? null);
@@ -343,134 +352,134 @@ export function DailyLineupCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle
-          className="flex items-center justify-between gap-2 text-base"
-        >
+        <CardTitle className="flex items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">
             <ListChecksIcon className="size-4" />
             Today&apos;s plan
           </span>
           {lineup.items.length > 0 && (
-            <span
-              className="text-sm font-normal text-muted-foreground tabular-nums"
-            >
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">
               {doneCount}/{lineup.items.length} done
             </span>
           )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {lineup.items.length === 0
-          ? (
-            <p className="text-sm text-muted-foreground">
-              Nothing locked in yet — add suggestions below to build today&apos;s sequence.
-            </p>
-          )
-          : (
-            <ol className="space-y-2">
-              {lineup.items.map((item, index) => (
-                <li
-                  key={item.id}
-                  className="
-                    flex items-center gap-2 rounded-md border p-2 text-sm
-                  "
-                >
-                  <Checkbox
-                    checked={item.done}
-                    aria-label={item.done ? `Mark "${item.title}" not done` : `Mark "${item.title}" done`}
-                    onCheckedChange={() => onChange({
+        {lineup.items.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Nothing locked in yet — add suggestions below to build today&apos;s sequence.
+          </p>
+        ) : (
+          <ol className="space-y-2">
+            {lineup.items.map((item, index) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-2 rounded-md border p-2 text-sm"
+              >
+                <Checkbox
+                  checked={item.done}
+                  aria-label={
+                    item.done ? `Mark "${item.title}" not done` : `Mark "${item.title}" done`
+                  }
+                  onCheckedChange={() =>
+                    onChange({
                       ...lineup,
                       items: toggleItemDone(lineup.items, item.id),
-                    })}
-                  />
-                  <Link
-                    {...itemLinkProps(item)}
-                    className={`
-                      flex-1 font-medium
-                      hover:underline
-                      ${item.done ? "text-muted-foreground line-through" : ""}
-                    `}
-                  >
-                    {item.title}
-                  </Link>
-                  {item.area && <LearningAreaBadges areas={[item.area]} />}
-                  <LineupItemEditor
-                    item={item}
-                    resources={resources}
-                    sectionsByResource={sectionsByResource}
-                    onRename={title => onChange({
+                    })
+                  }
+                />
+                <Link
+                  {...itemLinkProps(item)}
+                  className={`flex-1 font-medium hover:underline ${item.done ? "text-muted-foreground line-through" : ""} `}
+                >
+                  {item.title}
+                </Link>
+                {item.area && <LearningAreaBadges areas={[item.area]} />}
+                <LineupItemEditor
+                  item={item}
+                  resources={resources}
+                  sectionsByResource={sectionsByResource}
+                  onRename={title =>
+                    onChange({
                       ...lineup,
                       items: renameItem(lineup.items, item.id, title),
-                    })}
-                    onRetarget={(resource, section) => retarget(item, resource, section)}
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Move "${item.title}" up`}
-                    disabled={index === 0}
-                    onClick={() => onChange({
+                    })
+                  }
+                  onRetarget={(resource, section) => retarget(item, resource, section)}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Move "${item.title}" up`}
+                  disabled={index === 0}
+                  onClick={() =>
+                    onChange({
                       ...lineup,
                       items: moveItem(lineup.items, index, -1),
-                    })}
-                  >
-                    <ArrowUp className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Move "${item.title}" down`}
-                    disabled={index === lineup.items.length - 1}
-                    onClick={() => onChange({
+                    })
+                  }
+                >
+                  <ArrowUp className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Move "${item.title}" down`}
+                  disabled={index === lineup.items.length - 1}
+                  onClick={() =>
+                    onChange({
                       ...lineup,
                       items: moveItem(lineup.items, index, 1),
-                    })}
-                  >
-                    <ArrowDown className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Defer "${item.title}" to tomorrow`}
-                    title="Defer to tomorrow"
-                    onClick={() => onDefer(item)}
-                  >
-                    <CalendarArrowUp className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Remove "${item.title}" from the plan`}
-                    onClick={() => onChange({
+                    })
+                  }
+                >
+                  <ArrowDown className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Defer "${item.title}" to tomorrow`}
+                  title="Defer to tomorrow"
+                  onClick={() => onDefer(item)}
+                >
+                  <CalendarArrowUp className="size-4" />
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Remove "${item.title}" from the plan`}
+                  onClick={() =>
+                    onChange({
                       ...lineup,
                       items: removeItem(lineup.items, item.id),
-                    })}
-                  >
-                    <X className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ol>
-          )}
+                    })
+                  }
+                >
+                  <X className="size-4" />
+                </Button>
+              </li>
+            ))}
+          </ol>
+        )}
 
         <AddCustomItem
-          onAdd={item => onChange({
-            ...lineup,
-            items: [...lineup.items, item],
-          })}
+          onAdd={item =>
+            onChange({
+              ...lineup,
+              items: [...lineup.items, item],
+            })
+          }
         />
 
         {completedToday.length > 0 && (
           <div className="space-y-2 border-t pt-3">
-            <p className="text-xs font-medium text-muted-foreground">
-              Completed today
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Completed today</p>
             <ul className="space-y-2">
-              {completedToday.map((item) => {
+              {completedToday.map(item => {
                 const typeLabel = XP_FEATURE_LABELS[item.type];
                 // Fall back to the activity type when the source has no title (else every untitled
                 // item just read "Activity"); show the type alongside a real title for context.
@@ -478,32 +487,23 @@ export function DailyLineupCard({
                 return (
                   <li
                     key={`${item.to ?? ""}-${item.id ?? item.title ?? item.type}`}
-                    className="
-                      flex items-center gap-2 rounded-md border p-2 text-sm
-                    "
+                    className="flex items-center gap-2 rounded-md border p-2 text-sm"
                   >
                     <Check className="size-4 shrink-0 text-green-600" />
-                    {item.to
-                      ? (
-                        <Link
-                          {...activityLinkProps(item)}
-                          className="
-                            font-medium
-                            hover:underline
-                          "
-                        >
-                          {label}
-                        </Link>
-                      )
-                      : <span className="font-medium">{label}</span>}
-                    {item.title
-                      ? <span className="text-xs text-muted-foreground">{typeLabel}</span>
-                      : null}
-                    <span
-                      className="
-                        ml-auto text-xs text-muted-foreground tabular-nums
-                      "
-                    >
+                    {item.to ? (
+                      <Link
+                        {...activityLinkProps(item)}
+                        className="font-medium hover:underline"
+                      >
+                        {label}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">{label}</span>
+                    )}
+                    {item.title ? (
+                      <span className="text-xs text-muted-foreground">{typeLabel}</span>
+                    ) : null}
+                    <span className="ml-auto text-xs text-muted-foreground tabular-nums">
                       +{formatXp(item.xp)} XP
                     </span>
                   </li>

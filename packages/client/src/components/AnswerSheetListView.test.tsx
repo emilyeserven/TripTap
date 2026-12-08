@@ -3,21 +3,19 @@ import type { AnswerSheetEntry, QuestionSheetQuestion } from "@sentence-bank/typ
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnswerSheetListView } from "./AnswerSheetListView";
-
 import { emptyAnswerEntry } from "@/lib/answer-sheets";
+
+import { AnswerSheetListView } from "./AnswerSheetListView";
 
 // Stub AnswerEntry to a marker exposing the slotId + label it was handed, so we can assert which
 // slots the list actually renders (the real one pulls in TipTap via SentenceCorrector).
 vi.mock("@/components/AnswerEntry", () => ({
-  AnswerEntry: ({
-    slotId, label,
-  }: { slotId: string;
-    label: string | null; }) => (
+  AnswerEntry: ({ slotId, label }: { slotId: string; label: string | null }) => (
     <div
       data-testid="entry"
       data-slot={slotId}
-    >{label}
+    >
+      {label}
     </div>
   ),
 }));
@@ -30,24 +28,30 @@ const NESTED: QuestionSheetQuestion = {
     {
       id: "h1",
       label: "(1)",
-      parts: [{
-        id: "l1i",
-        label: "(i)",
-      }, {
-        id: "l1ii",
-        label: "(ii)",
-      }],
+      parts: [
+        {
+          id: "l1i",
+          label: "(i)",
+        },
+        {
+          id: "l1ii",
+          label: "(ii)",
+        },
+      ],
     },
     {
       id: "h2",
       label: "(2)",
-      parts: [{
-        id: "l2i",
-        label: "(i)",
-      }, {
-        id: "l2ii",
-        label: "(ii)",
-      }],
+      parts: [
+        {
+          id: "l2i",
+          label: "(i)",
+        },
+        {
+          id: "l2ii",
+          label: "(ii)",
+        },
+      ],
     },
   ],
 };

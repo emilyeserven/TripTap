@@ -72,13 +72,18 @@ export const createRuleGroupSchema = z.object({
   ruleTagKey: z.string().min(1),
   // A single named axis (spec §6 inv.10) — structurally forced alongside a/b/options below.
   axis: z.string().min(1),
-  items: z.array(z.object({
-    id: z.string(),
-    a: contrastSideSchema,
-    b: contrastSideSchema,
-    // Both options on the front — the discrimination point (spec §6 inv.4).
-    options: z.array(z.string()).min(2).max(2),
-  })).min(MIN_GROUP_PAIRS).max(MAX_GROUP_PAIRS),
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        a: contrastSideSchema,
+        b: contrastSideSchema,
+        // Both options on the front — the discrimination point (spec §6 inv.4).
+        options: z.array(z.string()).min(2).max(2),
+      }),
+    )
+    .min(MIN_GROUP_PAIRS)
+    .max(MAX_GROUP_PAIRS),
   seedCorrectionIds: z.array(z.string()).optional(),
   status: z.enum(["proposed", "active", "suspended"]).optional(),
 });

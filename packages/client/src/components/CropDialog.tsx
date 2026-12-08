@@ -39,17 +39,22 @@ const ASPECTS = [
 /** Center a starting crop covering ~80% of the image, optionally constrained to an aspect ratio. */
 function initialCrop(width: number, height: number, aspect: number | undefined): Crop {
   const base: PercentCrop = aspect
-    ? makeAspectCrop({
-      unit: "%",
-      width: 80,
-    }, aspect, width, height)
+    ? makeAspectCrop(
+        {
+          unit: "%",
+          width: 80,
+        },
+        aspect,
+        width,
+        height,
+      )
     : {
-      unit: "%",
-      x: 10,
-      y: 10,
-      width: 80,
-      height: 80,
-    };
+        unit: "%",
+        x: 10,
+        y: 10,
+        width: 80,
+        height: 80,
+      };
   return centerCrop(base, width, height);
 }
 
@@ -80,9 +85,7 @@ export function CropDialog({
   const [error, setError] = useState<string | null>(null);
 
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
-    const {
-      width, height,
-    } = e.currentTarget;
+    const { width, height } = e.currentTarget;
     setCrop(initialCrop(width, height, aspect));
   }
 
@@ -108,11 +111,9 @@ export function CropDialog({
         height: completedCrop.height * scaleY,
       });
       onConfirm(blob);
-    }
-    catch (err) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : "Could not crop image");
-    }
-    finally {
+    } finally {
       setBusy(false);
     }
   }
@@ -120,7 +121,7 @@ export function CropDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onCancel();
       }}
     >
@@ -128,15 +129,12 @@ export function CropDialog({
         <DialogHeader>
           <DialogTitle>Crop image</DialogTitle>
           <DialogDescription>
-            Drag to frame just the text you want to read — this improves accuracy and shrinks the upload.
+            Drag to frame just the text you want to read — this improves accuracy and shrinks the
+            upload.
           </DialogDescription>
         </DialogHeader>
 
-        <div
-          className="
-            flex max-h-[60vh] justify-center overflow-auto rounded-md bg-muted
-          "
-        >
+        <div className="flex max-h-[60vh] justify-center overflow-auto rounded-md bg-muted">
           <ReactCrop
             crop={crop}
             onChange={c => setCrop(c)}

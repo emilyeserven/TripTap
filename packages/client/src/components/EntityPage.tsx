@@ -28,15 +28,15 @@ export interface EntityQuery<T> {
  * message. `noun` names the entity in the not-found message, e.g. "Tutor".
  */
 export function EntityPageState<T>({
-  query, noun, children,
+  query,
+  noun,
+  children,
 }: {
   query: EntityQuery<T>;
   noun: string;
   children: (data: T) => ReactNode;
 }) {
-  const {
-    data, isLoading, error,
-  } = query;
+  const { data, isLoading, error } = query;
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
   if (!data) return <p className="text-muted-foreground">{noun} not found.</p>;
@@ -44,9 +44,7 @@ export function EntityPageState<T>({
 }
 
 /** A ghost "back" button wrapping a caller-supplied, route-typed `<Link>`. */
-export function BackButton({
-  children,
-}: { children: ReactNode }) {
+export function BackButton({ children }: { children: ReactNode }) {
   return (
     <Button
       asChild
@@ -88,19 +86,17 @@ export function EntityDetailPage<T>({
         <section className="max-w-3xl space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <BackButton>{backLink}</BackButton>
-            {editLink
-              ? (
-                <div className="flex items-center gap-2">
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                  >
-                    {editLink}
-                  </Button>
-                </div>
-              )
-              : null}
+            {editLink ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                >
+                  {editLink}
+                </Button>
+              </div>
+            ) : null}
           </div>
           {children(data)}
         </section>

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { matchesShadowableFilter } from "./shadowable-filter";
 
-const row = (kind: "bank" | "mine", shadowable: boolean | null, correction: string | null = null) => ({
+const row = (
+  kind: "bank" | "mine",
+  shadowable: boolean | null,
+  correction: string | null = null,
+) => ({
   kind,
   shadowable,
   correction,

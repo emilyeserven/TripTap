@@ -1,9 +1,8 @@
+import type { CultureFilters } from "./culture-filter";
 // @vitest-environment node
 import type { CultureItem, CultureNote, WithAiLesson } from "@sentence-bank/types";
 
 import { describe, expect, it } from "vitest";
-
-import type { CultureFilters } from "./culture-filter";
 
 import { filterAiLessonCulture, filterCultureNotes } from "./culture-filter";
 
@@ -82,10 +81,12 @@ describe("filterCultureNotes", () => {
   });
 
   it("hides notes when the scope is lessons", () => {
-    expect(filterCultureNotes(notes, {
-      ...ALL,
-      scope: "lessons",
-    })).toEqual([]);
+    expect(
+      filterCultureNotes(notes, {
+        ...ALL,
+        scope: "lessons",
+      }),
+    ).toEqual([]);
   });
 
   it("hides notes when narrowed to one AI Lesson, unless the scope is yours", () => {
@@ -94,28 +95,36 @@ describe("filterCultureNotes", () => {
       aiLesson: "lesson-1",
     };
     expect(filterCultureNotes(notes, narrowed)).toEqual([]);
-    expect(filterCultureNotes(notes, {
-      ...narrowed,
-      scope: "yours",
-    }).length).toBe(2);
+    expect(
+      filterCultureNotes(notes, {
+        ...narrowed,
+        scope: "yours",
+      }).length,
+    ).toBe(2);
   });
 
   it("filters by topic id", () => {
-    expect(filterCultureNotes(notes, {
-      ...ALL,
-      topic: "t-food",
-    }).map(n => n.id)).toEqual(["n1"]);
+    expect(
+      filterCultureNotes(notes, {
+        ...ALL,
+        topic: "t-food",
+      }).map(n => n.id),
+    ).toEqual(["n1"]);
   });
 
   it("matches the search against titles and both bodies", () => {
-    expect(filterCultureNotes(notes, {
-      ...ALL,
-      search: "genkan",
-    }).map(n => n.id)).toEqual(["n2"]);
-    expect(filterCultureNotes(notes, {
-      ...ALL,
-      search: "麺",
-    }).map(n => n.id)).toEqual(["n1"]);
+    expect(
+      filterCultureNotes(notes, {
+        ...ALL,
+        search: "genkan",
+      }).map(n => n.id),
+    ).toEqual(["n2"]);
+    expect(
+      filterCultureNotes(notes, {
+        ...ALL,
+        search: "麺",
+      }).map(n => n.id),
+    ).toEqual(["n1"]);
   });
 });
 
@@ -125,34 +134,44 @@ describe("filterAiLessonCulture", () => {
   });
 
   it("hides cards when the scope is yours", () => {
-    expect(filterAiLessonCulture(cards, {
-      ...ALL,
-      scope: "yours",
-    })).toEqual([]);
+    expect(
+      filterAiLessonCulture(cards, {
+        ...ALL,
+        scope: "yours",
+      }),
+    ).toEqual([]);
   });
 
   it("narrows to one AI Lesson", () => {
-    expect(filterAiLessonCulture(cards, {
-      ...ALL,
-      aiLesson: "lesson-2",
-    }).map(c => c.id)).toEqual(["c2"]);
+    expect(
+      filterAiLessonCulture(cards, {
+        ...ALL,
+        aiLesson: "lesson-2",
+      }).map(c => c.id),
+    ).toEqual(["c2"]);
   });
 
   it("filters by topic id, treating never-tagged (null) as no topics", () => {
-    expect(filterAiLessonCulture(cards, {
-      ...ALL,
-      topic: "t-etiquette",
-    }).map(c => c.id)).toEqual(["c1"]);
-    expect(filterAiLessonCulture(cards, {
-      ...ALL,
-      topic: "t-food",
-    })).toEqual([]);
+    expect(
+      filterAiLessonCulture(cards, {
+        ...ALL,
+        topic: "t-etiquette",
+      }).map(c => c.id),
+    ).toEqual(["c1"]);
+    expect(
+      filterAiLessonCulture(cards, {
+        ...ALL,
+        topic: "t-food",
+      }),
+    ).toEqual([]);
   });
 
   it("matches the search against headings and body", () => {
-    expect(filterAiLessonCulture(cards, {
-      ...ALL,
-      search: "bowing",
-    }).map(c => c.id)).toEqual(["c1"]);
+    expect(
+      filterAiLessonCulture(cards, {
+        ...ALL,
+        search: "bowing",
+      }).map(c => c.id),
+    ).toEqual(["c1"]);
   });
 });

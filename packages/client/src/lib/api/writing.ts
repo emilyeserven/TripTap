@@ -50,12 +50,17 @@ export const writingPromptsApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/writing-prompts/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/writing-prompts/${id}`, {
+      method: "DELETE",
+    }),
 };
 
-export const questionSheetsApi = crudApi<QuestionSheet, CreateQuestionSheetInput, UpdateQuestionSheetInput>("/question-sheets");
+export const questionSheetsApi = crudApi<
+  QuestionSheet,
+  CreateQuestionSheetInput,
+  UpdateQuestionSheetInput
+>("/question-sheets");
 
 export const answerSheetsApi = {
   ...crudApi<AnswerSheet, CreateAnswerSheetInput, UpdateAnswerSheetInput>("/answer-sheets"),
@@ -107,7 +112,8 @@ export const grammarNotesApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/grammar-notes/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/grammar-notes/${id}`, {
+      method: "DELETE",
+    }),
 };

@@ -38,7 +38,10 @@ export interface UpdateStudyPlanItemInput {
 
 /** A plan write the API refuses, with the status it maps to. */
 export class StudyPlanError extends Error {
-  constructor(message: string, readonly statusCode: 400 | 404) {
+  constructor(
+    message: string,
+    readonly statusCode: 400 | 404,
+  ) {
     super(message);
   }
 }
@@ -89,23 +92,23 @@ export function suggestionToPlanItem(s: StartSuggestion): LineupItem {
     to: s.to,
     ...(s.params
       ? {
-        params: s.params,
-      }
+          params: s.params,
+        }
       : {}),
     ...(s.search
       ? {
-        search: s.search,
-      }
+          search: s.search,
+        }
       : {}),
     ...(s.resourceId
       ? {
-        resourceId: s.resourceId,
-      }
+          resourceId: s.resourceId,
+        }
       : {}),
     ...(s.sectionId
       ? {
-        sectionId: s.sectionId,
-      }
+          sectionId: s.sectionId,
+        }
       : {}),
     done: false,
   };
@@ -120,9 +123,7 @@ export function toDeferredItem(item: LineupItem, deferredTo: string): DeferredLi
 }
 
 export function fromDeferredItem(item: DeferredLineupItem): LineupItem {
-  const {
-    deferredTo: _deferredTo, ...rest
-  } = item;
+  const { deferredTo: _deferredTo, ...rest } = item;
   return {
     ...rest,
     done: false,
@@ -139,8 +140,7 @@ export function commitPlan(
   pool: StartSuggestion[],
   input: CommitStudyPlanInput,
   today: string,
-): { patch: UpdateStartSettingsInput;
-  added: string[]; } {
+): { patch: UpdateStartSettingsInput; added: string[] } {
   const deferred = harvestStaleLineup(settings, today);
   const current = lineupFor(settings, today);
   const base: DailyLineup = {
@@ -164,7 +164,11 @@ export function commitPlan(
     if (items.some(item => item.id === id)) continue;
     const fromPool = byId.get(id);
     const fromCarried = carried.get(id);
-    items.push(fromPool ? suggestionToPlanItem(fromPool) : fromDeferredItem(fromCarried as DeferredLineupItem));
+    items.push(
+      fromPool
+        ? suggestionToPlanItem(fromPool)
+        : fromDeferredItem(fromCarried as DeferredLineupItem),
+    );
     if (fromCarried) takenFromDeferred.add(id);
     added.push(id);
   }
@@ -220,24 +224,29 @@ export function updatePlanItem(
     return {
       lineup: {
         ...lineup,
-        items: lineup.items.map(item => (item.id === id
-          ? {
-            ...item,
-            done: input.done as boolean,
-          }
-          : item)),
+        items: lineup.items.map(item =>
+          item.id === id
+            ? {
+                ...item,
+                done: input.done as boolean,
+              }
+            : item,
+        ),
       },
       ...(deferred !== settings.deferred
         ? {
-          deferred,
-        }
+            deferred,
+          }
         : {}),
     };
   }
 
   if (settings.dailyTasks.some(task => task.id === id)) {
     if (input.deferTo !== undefined) {
-      throw new StudyPlanError("A daily task recurs every day, so it can't be deferred. Leave it unticked.", 400);
+      throw new StudyPlanError(
+        "A daily task recurs every day, so it can't be deferred. Leave it unticked.",
+        400,
+      );
     }
     const doneIds = settings.dailyTaskDone?.date === today ? settings.dailyTaskDone.doneIds : [];
     return {
@@ -253,19 +262,21 @@ export function updatePlanItem(
   const scheduled = settings.scheduledTasks.find(task => task.id === id && task.date === today);
   if (scheduled) {
     return {
-      scheduledTasks: settings.scheduledTasks.map(task => (task.id === id
-        ? {
-          ...task,
-          ...(input.deferTo !== undefined
-            ? {
-              date: input.deferTo,
-              done: false,
+      scheduledTasks: settings.scheduledTasks.map(task =>
+        task.id === id
+          ? {
+              ...task,
+              ...(input.deferTo !== undefined
+                ? {
+                    date: input.deferTo,
+                    done: false,
+                  }
+                : {
+                    done: input.done as boolean,
+                  }),
             }
-            : {
-              done: input.done as boolean,
-            }),
-        }
-        : task)),
+          : task,
+      ),
     };
   }
 
@@ -273,12 +284,14 @@ export function updatePlanItem(
   if (carried) {
     if (input.deferTo !== undefined) {
       return {
-        deferred: deferred.map(d => (d.id === id
-          ? {
-            ...d,
-            deferredTo: input.deferTo as string,
-          }
-          : d)),
+        deferred: deferred.map(d =>
+          d.id === id
+            ? {
+                ...d,
+                deferredTo: input.deferTo as string,
+              }
+            : d,
+        ),
       };
     }
     return {
@@ -286,5 +299,8 @@ export function updatePlanItem(
     };
   }
 
-  throw new StudyPlanError(`No item ${id} in today's plan, daily tasks, scheduled tasks or carried-over items.`, 404);
+  throw new StudyPlanError(
+    `No item ${id} in today's plan, daily tasks, scheduled tasks or carried-over items.`,
+    404,
+  );
 }

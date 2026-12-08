@@ -1,9 +1,9 @@
+import type { DrillReasonCategoryRow } from "@/db/schema";
+import type { CreateDrillReasonCategoryInput, DrillReasonCategory } from "@sentence-bank/types";
+
 import { asc } from "drizzle-orm";
-import type {
-  CreateDrillReasonCategoryInput,
-  DrillReasonCategory,
-} from "@sentence-bank/types";
-import { drillReasonCategories, type DrillReasonCategoryRow } from "@/db/schema";
+
+import { drillReasonCategories } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

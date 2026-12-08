@@ -8,8 +8,7 @@ export function speak(text: string): void {
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     }
-  }
-  catch {
+  } catch {
     // Speech synthesis is best-effort; ignore failures.
   }
 }

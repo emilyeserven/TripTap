@@ -28,16 +28,20 @@ export const usePwaStore = create<PwaState>(set => ({
     toast("Update checks aren't available right now");
   },
   applyUpdate: () => undefined,
-  setNeedRefresh: needRefresh => set({
-    needRefresh,
-  }),
-  setChecking: checking => set({
-    checking,
-  }),
-  setCheckForUpdate: checkForUpdate => set({
-    checkForUpdate,
-  }),
-  setApplyUpdate: applyUpdate => set({
-    applyUpdate,
-  }),
+  setNeedRefresh: needRefresh =>
+    set({
+      needRefresh,
+    }),
+  setChecking: checking =>
+    set({
+      checking,
+    }),
+  setCheckForUpdate: checkForUpdate =>
+    set({
+      checkForUpdate,
+    }),
+  setApplyUpdate: applyUpdate =>
+    set({
+      applyUpdate,
+    }),
 }));

@@ -26,7 +26,9 @@ export const idParams = {
  * Generic over the create body so the emitted object keeps its literal type — the routes pass these
  * straight to Fastify, and a widened `Record<string, unknown>` would lose the schema's shape.
  */
-export function updateBodyOf<const T extends { properties: Record<string, unknown> }>(createBody: T) {
+export function updateBodyOf<const T extends { properties: Record<string, unknown> }>(
+  createBody: T,
+) {
   return {
     type: "object",
     additionalProperties: false,

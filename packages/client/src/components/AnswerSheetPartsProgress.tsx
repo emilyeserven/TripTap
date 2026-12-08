@@ -48,23 +48,21 @@ export function AnswerSheetPartsProgress({
           id={`part-${part.questionId}`}
           onClick={() => jumpToSlot(part.firstSlotId)}
           className={cn(
-            `
-              inline-flex items-center gap-1 rounded-full border px-2.5 py-1
-              text-xs
-              hover:bg-muted
-            `,
-            part.complete && `
-              border-emerald-500/50 bg-emerald-500/10 text-emerald-700
-              dark:text-emerald-300
-            `,
+            `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs hover:bg-muted`,
+            part.complete &&
+              `border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300`,
             activePart === part.questionId && "ring-2 ring-primary",
           )}
           title={part.label}
         >
           <span className="font-medium">Part {part.number}</span>
-          {part.complete
-            ? <Check className="size-3" />
-            : <span className="text-muted-foreground tabular-nums">{part.filled}/{part.total}</span>}
+          {part.complete ? (
+            <Check className="size-3" />
+          ) : (
+            <span className="text-muted-foreground tabular-nums">
+              {part.filled}/{part.total}
+            </span>
+          )}
         </button>
       ))}
     </div>

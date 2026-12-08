@@ -7,27 +7,19 @@ import { useAnswerSheetsForQuestionSheet } from "@/hooks/useAnswerSheets";
  * this sheet, each linking to its own view. Read-only — a new attempt is started from the header's
  * "Answer this sheet" action, and deleting happens on an answer sheet's own edit page.
  */
-export function QuestionSheetAnswerSheets({
-  questionSheetId,
-}: {
-  questionSheetId: string;
-}) {
-  const {
-    data, isLoading,
-  } = useAnswerSheetsForQuestionSheet(questionSheetId);
+export function QuestionSheetAnswerSheets({ questionSheetId }: { questionSheetId: string }) {
+  const { data, isLoading } = useAnswerSheetsForQuestionSheet(questionSheetId);
   const shown = data ?? [];
   const nothing = !isLoading && shown.length === 0;
 
   return (
     <CollapsibleSection title="Attempts">
       {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-sm text-muted-foreground">
-            No attempts yet. Start one with “Answer this sheet”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-sm text-muted-foreground">
+          No attempts yet. Start one with “Answer this sheet”.
+        </p>
+      ) : null}
       <div className="space-y-3">
         {shown.map(as => (
           <AnswerSheetCard

@@ -1,4 +1,5 @@
-import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import type { SentenceRow } from "@/db/schema";
+import type { StoredMedia } from "@/services/media";
 import type {
   CreateSentenceInput,
   Sentence,
@@ -8,16 +9,19 @@ import type {
   ShadowableState,
   UpdateSentenceInput,
 } from "@sentence-bank/types";
+
 import { defaultAuthorship, defaultSortState, shadowableFromState } from "@sentence-bank/types";
+import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
+
 import { db } from "@/db";
-import { sentenceImages, sentences, sentenceVocab, type SentenceRow } from "@/db/schema";
+import { sentenceImages, sentences, sentenceVocab } from "@/db/schema";
 import {
   furiganaColumns,
   furiganaColumnsMany,
   generateFurigana,
   getFuriganaOverrides,
 } from "@/services/furigana";
-import { deleteMedia, getMedia, type StoredMedia } from "@/services/media";
+import { deleteMedia, getMedia } from "@/services/media";
 import { toIso } from "@/services/rows";
 
 /** Optional list filters; every one narrows, none is required. */
@@ -152,12 +156,13 @@ async function toSentences(rows: SentenceRow[]): Promise<Sentence[]> {
 /** Drizzle insert shape for one sentence row, from the create input. */
 function toInsert(input: CreateSentenceInput) {
   const kind = input.kind ?? "bank";
-  const bankLink = input.externalProvider && input.externalId
-    ? {
-      provider: input.externalProvider,
-      id: input.externalId,
-    }
-    : null;
+  const bankLink =
+    input.externalProvider && input.externalId
+      ? {
+          provider: input.externalProvider,
+          id: input.externalId,
+        }
+      : null;
   return {
     kind,
     text: input.text,
@@ -169,13 +174,14 @@ function toInsert(input: CreateSentenceInput) {
     captureId: input.captureId ?? null,
     derivedFromId: input.derivedFromId ?? null,
     // An explicit null is a real answer ("unknown"); only an omitted field is inferred.
-    authorship: input.authorship !== undefined
-      ? input.authorship
-      : defaultAuthorship({
-        ...input,
-        kind,
-        externalProvider: bankLink?.provider,
-      }),
+    authorship:
+      input.authorship !== undefined
+        ? input.authorship
+        : defaultAuthorship({
+            ...input,
+            kind,
+            externalProvider: bankLink?.provider,
+          }),
     textLevel: input.textLevel ?? null,
     sortState: input.sortState ?? defaultSortState(kind, input.derivedFromId),
     // The pair travels together: an id without a provider (or the reverse) links to nothing.
@@ -220,7 +226,9 @@ function shadowableCondition(state: ShadowableState | undefined) {
 /** The WHERE condition for the `authorship` filter; `unknown` matches the unset rows. */
 function authorshipCondition(authorship: SentenceFilters["authorship"]) {
   if (authorship === undefined) return undefined;
-  return authorship === "unknown" ? isNull(sentences.authorship) : eq(sentences.authorship, authorship);
+  return authorship === "unknown"
+    ? isNull(sentences.authorship)
+    : eq(sentences.authorship, authorship);
 }
 
 /** Build the WHERE conditions for a filtered list. */
@@ -282,7 +290,7 @@ export async function reorderCaptureSentences(
   captureId: string,
   orderedIds: string[],
 ): Promise<Sentence[]> {
-  await db.transaction(async (tx) => {
+  await db.transaction(async tx => {
     await Promise.all(
       orderedIds.map((id, index) =>
         tx
@@ -290,7 +298,8 @@ export async function reorderCaptureSentences(
           .set({
             sortOrder: index,
           })
-          .where(and(eq(sentences.id, id), eq(sentences.captureId, captureId)))),
+          .where(and(eq(sentences.id, id), eq(sentences.captureId, captureId))),
+      ),
     );
   });
   return listSentencesByCapture(captureId);
@@ -311,9 +320,9 @@ function linkRows(sentenceId: string, vocabIds: string[] | undefined) {
  */
 async function inheritAuthorship(inputs: CreateSentenceInput[]): Promise<CreateSentenceInput[]> {
   const needsParent = (input: CreateSentenceInput) =>
-    input.authorship === undefined
-    && Boolean(input.derivedFromId)
-    && defaultAuthorship({
+    input.authorship === undefined &&
+    Boolean(input.derivedFromId) &&
+    defaultAuthorship({
       ...input,
       kind: input.kind ?? "bank",
     }) === null;
@@ -327,23 +336,28 @@ async function inheritAuthorship(inputs: CreateSentenceInput[]): Promise<CreateS
     .from(sentences)
     .where(inArray(sentences.id, parentIds));
   const byId = new Map(parents.map(p => [p.id, p.authorship]));
-  return inputs.map(input => (needsParent(input)
-    ? {
-      ...input,
-      authorship: byId.get(input.derivedFromId as string) ?? undefined,
-    }
-    : input));
+  return inputs.map(input =>
+    needsParent(input)
+      ? {
+          ...input,
+          authorship: byId.get(input.derivedFromId as string) ?? undefined,
+        }
+      : input,
+  );
 }
 
 export async function createSentence(raw: CreateSentenceInput): Promise<Sentence> {
   const [input = raw] = await inheritAuthorship([raw]);
   // Generate furigana before the transaction so analysis never holds a DB lock open.
   const furigana = await furiganaColumns(input.text);
-  return db.transaction(async (tx) => {
-    const [row] = await tx.insert(sentences).values({
-      ...toInsert(input),
-      ...furigana,
-    }).returning();
+  return db.transaction(async tx => {
+    const [row] = await tx
+      .insert(sentences)
+      .values({
+        ...toInsert(input),
+        ...furigana,
+      })
+      .returning();
     const links = linkRows(row.id, input.vocabIds);
     if (links.length > 0) await tx.insert(sentenceVocab).values(links);
     return toSentence(row, links.length);
@@ -355,13 +369,15 @@ export async function createSentencesMany(raw: CreateSentenceInput[]): Promise<S
   if (raw.length === 0) return [];
   const inputs = await inheritAuthorship(raw);
   const furigana = await furiganaColumnsMany(inputs.map(i => i.text));
-  return db.transaction(async (tx) => {
+  return db.transaction(async tx => {
     const rows = await tx
       .insert(sentences)
-      .values(inputs.map((input, i) => ({
-        ...toInsert(input),
-        ...furigana[i],
-      })))
+      .values(
+        inputs.map((input, i) => ({
+          ...toInsert(input),
+          ...furigana[i],
+        })),
+      )
       .returning();
     const links = rows.flatMap((row, i) => linkRows(row.id, inputs[i].vocabIds));
     if (links.length > 0) await tx.insert(sentenceVocab).values(links);
@@ -369,11 +385,12 @@ export async function createSentencesMany(raw: CreateSentenceInput[]): Promise<S
   });
 }
 
-export async function updateSentence(id: string, input: UpdateSentenceInput): Promise<Sentence | null> {
+export async function updateSentence(
+  id: string,
+  input: UpdateSentenceInput,
+): Promise<Sentence | null> {
   // `vocabIds` is managed via PUT /api/sentences/:id/vocab, not as a sentence column.
-  const {
-    vocabIds, ...columns
-  } = input;
+  const { vocabIds, ...columns } = input;
   if (vocabIds !== undefined) {
     // Intentionally ignored here — links are set through the dedicated endpoint.
   }
@@ -385,11 +402,8 @@ export async function updateSentence(id: string, input: UpdateSentenceInput): Pr
       ...columns,
       readingError: null,
     };
-  }
-  else if (typeof columns.text === "string") {
-    const {
-      tokens, error,
-    } = await generateFurigana(columns.text, await getFuriganaOverrides());
+  } else if (typeof columns.text === "string") {
+    const { tokens, error } = await generateFurigana(columns.text, await getFuriganaOverrides());
     patch = {
       ...columns,
       reading: tokens,
@@ -411,13 +425,14 @@ export async function regenerateSentenceFurigana(id: string): Promise<Sentence |
     .from(sentences)
     .where(eq(sentences.id, id));
   if (!existing) return null;
-  const {
-    tokens, error,
-  } = await generateFurigana(existing.text, await getFuriganaOverrides());
-  await db.update(sentences).set({
-    reading: tokens,
-    readingError: error,
-  }).where(eq(sentences.id, id));
+  const { tokens, error } = await generateFurigana(existing.text, await getFuriganaOverrides());
+  await db
+    .update(sentences)
+    .set({
+      reading: tokens,
+      readingError: error,
+    })
+    .where(eq(sentences.id, id));
   return getSentence(id);
 }
 
@@ -425,8 +440,7 @@ export async function regenerateSentenceFurigana(id: string): Promise<Sentence |
  * Generate furigana for every sentence that still lacks it (rows created before furigana existed, or
  * where a prior attempt failed). Returns how many were filled and how many errored.
  */
-export async function backfillFurigana(): Promise<{ updated: number;
-  errors: number; }> {
+export async function backfillFurigana(): Promise<{ updated: number; errors: number }> {
   const overrides = await getFuriganaOverrides();
   const rows = await db
     .select({
@@ -438,21 +452,25 @@ export async function backfillFurigana(): Promise<{ updated: number;
   let updated = 0;
   let errors = 0;
   for (const row of rows) {
-    const {
-      tokens, error,
-    } = await generateFurigana(row.text, overrides);
+    const { tokens, error } = await generateFurigana(row.text, overrides);
     if (error) {
       errors += 1;
-      await db.update(sentences).set({
-        readingError: error,
-      }).where(eq(sentences.id, row.id));
+      await db
+        .update(sentences)
+        .set({
+          readingError: error,
+        })
+        .where(eq(sentences.id, row.id));
       continue;
     }
     if (!tokens) continue;
-    await db.update(sentences).set({
-      reading: tokens,
-      readingError: null,
-    }).where(eq(sentences.id, row.id));
+    await db
+      .update(sentences)
+      .set({
+        reading: tokens,
+        readingError: null,
+      })
+      .where(eq(sentences.id, row.id));
     updated += 1;
   }
   return {
@@ -482,9 +500,9 @@ export async function getSentenceMedia(
   const media = await getMedia(key);
   return media
     ? {
-      body: media.body,
-      contentType: mime ?? media.contentType,
-    }
+        body: media.body,
+        contentType: mime ?? media.contentType,
+      }
     : null;
 }
 
@@ -509,8 +527,7 @@ export async function deleteSentence(id: string): Promise<boolean> {
  */
 export async function getSentenceImage(
   id: string,
-): Promise<{ image: Buffer;
-  mime: string | null; } | null> {
+): Promise<{ image: Buffer; mime: string | null } | null> {
   const stored = await getSentenceMedia(id, "image");
   if (stored) {
     return {
@@ -527,9 +544,9 @@ export async function getSentenceImage(
     .where(eq(sentenceImages.sentenceId, id));
   return row
     ? {
-      image: row.image,
-      mime: row.imageMime,
-    }
+        image: row.image,
+        mime: row.imageMime,
+      }
     : null;
 }
 
@@ -571,11 +588,8 @@ export async function setSentenceImage(
  * (Migaku-imported) image is managed by that pipeline and is not touched here.
  */
 export async function deleteSentenceImage(id: string): Promise<boolean> {
-  const rows = await db
-    .delete(sentenceImages)
-    .where(eq(sentenceImages.sentenceId, id))
-    .returning({
-      id: sentenceImages.sentenceId,
-    });
+  const rows = await db.delete(sentenceImages).where(eq(sentenceImages.sentenceId, id)).returning({
+    id: sentenceImages.sentenceId,
+  });
   return rows.length > 0;
 }

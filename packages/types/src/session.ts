@@ -70,13 +70,15 @@ export interface SessionXpInput {
  * mirrors the *validator*, not the type — widening it to the full type would start accepting fields
  * the API currently drops.
  */
-export const bookmarkSectionRefWriteSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  type: z.enum(["name", "url", "page", "timestamp"]),
-  startValue: z.string().nullable().optional(),
-  endValue: z.string().nullable().optional(),
-}).nullable();
+export const bookmarkSectionRefWriteSchema = z
+  .object({
+    id: z.string(),
+    label: z.string(),
+    type: z.enum(["name", "url", "page", "timestamp"]),
+    startValue: z.string().nullable().optional(),
+    endValue: z.string().nullable().optional(),
+  })
+  .nullable();
 
 /** JSON Schema (draft-07) for a stored section reference — the routes' `section` field. */
 export const bookmarkSectionRefJsonSchema = fieldJsonSchema(bookmarkSectionRefWriteSchema);

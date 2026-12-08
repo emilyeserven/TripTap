@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+
 import { exampleSearchRoute } from "@/routes/example-search";
 import { renshuuExampleDocs, renshuuGrammarSearchDocs } from "@/routes/schemas/lookup-docs";
 import { searchExampleSentences } from "@/services/renshuu";
@@ -15,8 +16,9 @@ export async function renshuuRoutes(app: FastifyInstance): Promise<void> {
     tag: "renshuu",
     search: searchExampleSentences,
     summary: "Find example sentences on Renshuu",
-    description: "Read-only search of renshuu.org's example-sentence bank with the stored API key. Text is "
-      + "normalized toward common kana spellings and furigana is generated here. Default `limit` 10. Nothing is saved.",
+    description:
+      "Read-only search of renshuu.org's example-sentence bank with the stored API key. Text is " +
+      "normalized toward common kana spellings and furigana is generated here. Default `limit` 10. Nothing is saved.",
     docs: renshuuExampleDocs,
   });
 
@@ -26,12 +28,13 @@ export async function renshuuRoutes(app: FastifyInstance): Promise<void> {
     tag: "renshuu",
     search: searchRenshuuGrammar,
     summary: "Find grammar entries on Renshuu (to link a grammar point)",
-    description: "Read-only search of renshuu.org's grammar dictionary with the stored API key. Use it to find the "
-      + "`id` for a grammar point's `renshuuGrammarId`: search the point's pattern (e.g. `ましょう`) or an English "
-      + "gloss (`without`), pick the entry whose title and meaning match the point's usage, then PATCH "
-      + "/api/grammar-points/{id} `{ \"renshuuGrammarId\": \"…\" }` **only when the learner asks** to link it. When "
-      + "several entries could fit, show the learner their titles and `url`s and let them choose. Default `limit` 10. "
-      + "Nothing is saved.",
+    description:
+      "Read-only search of renshuu.org's grammar dictionary with the stored API key. Use it to find the " +
+      "`id` for a grammar point's `renshuuGrammarId`: search the point's pattern (e.g. `ましょう`) or an English " +
+      "gloss (`without`), pick the entry whose title and meaning match the point's usage, then PATCH " +
+      '/api/grammar-points/{id} `{ "renshuuGrammarId": "…" }` **only when the learner asks** to link it. When ' +
+      "several entries could fit, show the learner their titles and `url`s and let them choose. Default `limit` 10. " +
+      "Nothing is saved.",
     docs: renshuuGrammarSearchDocs,
   });
 }

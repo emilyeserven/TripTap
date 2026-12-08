@@ -258,8 +258,7 @@ export interface AiLessonRecord extends AiLessonMetaInput {
 }
 
 /** A persisted child item carries its own id and its position within the AI Lesson. */
-type Persisted<T> = T & { id: string;
-  sortOrder: number; };
+type Persisted<T> = T & { id: string; sortOrder: number };
 
 /**
  * A persisted vocab item. Carries the user's Renshuu annotation (whether it's been added to a Renshuu
@@ -337,8 +336,7 @@ export interface AiLessonSummary {
 }
 
 /** An item tagged with the AI Lesson it belongs to, for cross-AI-Lesson browse views. */
-export type WithAiLesson<T> = T & { aiLessonSlug: string;
-  aiLessonTitle: string; };
+export type WithAiLesson<T> = T & { aiLessonSlug: string; aiLessonTitle: string };
 
 /** All AI Lesson content flattened across AI Lessons, for the global Culture/Vocab/Grammar/Sentences pages. */
 export interface AiLessonContent {

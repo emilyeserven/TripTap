@@ -43,8 +43,7 @@ export interface BookmarkReadingState {
     propertySlug: string | null;
     propertyName: string;
     values: string[];
-    options: { value: string;
-      label: string; }[];
+    options: { value: string; label: string }[];
   }[];
 }
 

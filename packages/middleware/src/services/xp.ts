@@ -22,8 +22,10 @@ import type {
   XpRates,
   XpSummary,
 } from "@sentence-bank/types";
+
 import { DEFAULT_XP_RATES, LEARNING_AREAS } from "@sentence-bank/types";
 import { eq } from "drizzle-orm";
+
 import { db } from "@/db";
 import {
   answerSheets,
@@ -88,7 +90,7 @@ const GOAL_ALIGNMENT_BONUS = 0.25;
 export function applyGoalBonus(grants: XpGrant[], goals: LearnerGoal[]): XpGrant[] {
   const goalAreas = new Set<LearningArea>(goals.flatMap(goal => goal.learningAreas));
   if (goalAreas.size === 0) return grants;
-  return grants.map((grant) => {
+  return grants.map(grant => {
     if (!goalAreas.has(grant.area) || grant.xp <= 0) return grant;
     return {
       ...grant,
@@ -101,10 +103,7 @@ export function applyGoalBonus(grants: XpGrant[], goals: LearnerGoal[]): XpGrant
 /** Count the sentences in a free-text block: split on Japanese/latin terminators and newlines. */
 export function countSentences(text: string | null): number {
   if (!text) return 0;
-  return text
-    .split(/[。．！？.!?\n]+/)
-    .filter(part => part.trim().length > 0)
-    .length;
+  return text.split(/[。．！？.!?\n]+/).filter(part => part.trim().length > 0).length;
 }
 
 /** A lesson word note counts as "fully filled out" once word, reading, and meaning are all present. */
@@ -212,12 +211,11 @@ function translationEarnsFullCredit(
  * way the session's XP is scaled by its difficulty modifier (see {@link readingDifficultyMultiplier}).
  */
 export function readingXp(rows: ReadingXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+  return rows.flatMap(row => {
     let base: number;
     if (row.passive) {
       base = Math.max(0, row.timeSpentMinutes) * rates.readingPassiveMinute;
-    }
-    else {
+    } else {
       const full = rates.readingTranslatedSentence;
       const partial = full * PARTIAL_TRANSLATION_CREDIT;
       let translatedXp: number;
@@ -226,13 +224,19 @@ export function readingXp(rows: ReadingXpRow[], rates: XpRates = DEFAULT_XP_RATE
           .filter(line => line.translation?.trim())
           .reduce(
             (sum, line) =>
-              sum + (translationEarnsFullCredit(line.verdict, line.correction, line.note) ? full : partial),
+              sum +
+              (translationEarnsFullCredit(line.verdict, line.correction, line.note)
+                ? full
+                : partial),
             0,
           );
-      }
-      else {
+      } else {
         const sentences = countSentences(row.freeformTranslation);
-        const rate = translationEarnsFullCredit(row.freeformVerdict, row.freeformCorrection, row.freeformNote)
+        const rate = translationEarnsFullCredit(
+          row.freeformVerdict,
+          row.freeformCorrection,
+          row.freeformNote,
+        )
           ? full
           : partial;
         translatedXp = sentences * rate;
@@ -242,19 +246,21 @@ export function readingXp(rows: ReadingXpRow[], rates: XpRates = DEFAULT_XP_RATE
     }
     const xp = earnsXp(row) ? base * readingDifficultyMultiplier(row.difficulty) : 0;
     return xp > 0
-      ? [{
-        area: sessionArea(row, "Reading"),
-        feature: "reading" as const,
-        xp,
-        at: new Date(row.date),
-        dateOnly: row.date,
-        sourceId: row.id,
-        title: row.title,
-        to: "/reading-sessions/$id",
-        params: {
-          id: row.id,
-        },
-      }]
+      ? [
+          {
+            area: sessionArea(row, "Reading"),
+            feature: "reading" as const,
+            xp,
+            at: new Date(row.date),
+            dateOnly: row.date,
+            sourceId: row.id,
+            title: row.title,
+            to: "/reading-sessions/$id",
+            params: {
+              id: row.id,
+            },
+          },
+        ]
       : [];
   });
 }
@@ -283,23 +289,26 @@ export function writingXp(
   sentences: MySentenceXpRow[],
   rates: XpRates = DEFAULT_XP_RATES,
 ): XpGrant[] {
-  const fromWritings = rows.flatMap((row) => {
-    const xp = countSentences(row.text) * rates.writingSentence
-      + (row.corrections?.length ?? 0) * rates.writingCorrection;
+  const fromWritings = rows.flatMap(row => {
+    const xp =
+      countSentences(row.text) * rates.writingSentence +
+      (row.corrections?.length ?? 0) * rates.writingCorrection;
     return xp > 0
-      ? [{
-        area: "Writing" as const,
-        feature: "writing" as const,
-        xp,
-        at: new Date(row.date),
-        dateOnly: row.date,
-        sourceId: row.id,
-        title: null,
-        to: "/my-writing/$id",
-        params: {
-          id: row.id,
-        },
-      }]
+      ? [
+          {
+            area: "Writing" as const,
+            feature: "writing" as const,
+            xp,
+            at: new Date(row.date),
+            dateOnly: row.date,
+            sourceId: row.id,
+            title: null,
+            to: "/my-writing/$id",
+            params: {
+              id: row.id,
+            },
+          },
+        ]
       : [];
   });
   const fromSentences = sentences
@@ -354,27 +363,30 @@ export function bookExercisesXp(
   rates: XpRates = DEFAULT_XP_RATES,
 ): XpGrant[] {
   const byId = new Map(sheets.map(sheet => [sheet.id, sheet]));
-  const authored = sheets.flatMap(sheet => splitAcrossAreas(
-    sheet.learningAreas,
-    "bookExercises",
-    rates.questionSheetAuthored,
-    sheet.createdAt,
-    {
-      sourceId: sheet.id,
-      title: sheet.title,
-      to: "/exercises/$id",
-      params: {
-        id: sheet.id,
+  const authored = sheets.flatMap(sheet =>
+    splitAcrossAreas(
+      sheet.learningAreas,
+      "bookExercises",
+      rates.questionSheetAuthored,
+      sheet.createdAt,
+      {
+        sourceId: sheet.id,
+        title: sheet.title,
+        to: "/exercises/$id",
+        params: {
+          id: sheet.id,
+        },
       },
-    },
-  ));
-  const answered = answers.flatMap((answer) => {
+    ),
+  );
+  const answered = answers.flatMap(answer => {
     const entryCount = answer.entries?.length ?? 0;
     if (entryCount === 0) return [];
     const sheet = byId.get(answer.questionSheetId);
-    const rate = (sheet?.layout as QuestionSheetLayout) === "grid"
-      ? rates.answerEntryGrid
-      : rates.answerEntryList;
+    const rate =
+      (sheet?.layout as QuestionSheetLayout) === "grid"
+        ? rates.answerEntryGrid
+        : rates.answerEntryList;
     // Credit the day the work was done: the attempt's date, else when it was last edited (not the
     // day the empty attempt was created). A dated attempt passes its calendar day as `dateOnly`.
     const when = answer.date ?? answer.updatedAt;
@@ -416,25 +428,27 @@ interface ListeningXpRow {
  * duration; a normal session earns per typed note. A session is one or the other.
  */
 export function listeningXp(rows: ListeningXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+  return rows.flatMap(row => {
     const base = row.passive
       ? row.durationMinutes * rates.listeningPassiveMinute
       : (row.entries?.length ?? 0) * rates.listeningEntry;
     const xp = earnsXp(row) ? base : 0;
     return xp > 0
-      ? [{
-        area: sessionArea(row, "Listening"),
-        feature: "listening" as const,
-        xp,
-        at: new Date(row.date),
-        dateOnly: row.date,
-        sourceId: row.id,
-        title: row.title,
-        to: "/listening-sessions/$id",
-        params: {
-          id: row.id,
-        },
-      }]
+      ? [
+          {
+            area: sessionArea(row, "Listening"),
+            feature: "listening" as const,
+            xp,
+            at: new Date(row.date),
+            dateOnly: row.date,
+            sourceId: row.id,
+            title: row.title,
+            to: "/listening-sessions/$id",
+            params: {
+              id: row.id,
+            },
+          },
+        ]
       : [];
   });
 }
@@ -453,21 +467,25 @@ interface ShadowingXpRow {
 
 /** 0.25xp per completed segment loop → Speaking. */
 export function shadowingXp(rows: ShadowingXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap(row => (row.completedLoops > 0 && earnsXp(row)
-    ? [{
-      area: sessionArea(row, "Speaking"),
-      feature: "shadowing" as const,
-      xp: row.completedLoops * rates.shadowingLoop,
-      at: new Date(row.date),
-      dateOnly: row.date,
-      sourceId: row.id,
-      title: row.title,
-      to: "/shadowing-sessions/$id",
-      params: {
-        id: row.id,
-      },
-    }]
-    : []));
+  return rows.flatMap(row =>
+    row.completedLoops > 0 && earnsXp(row)
+      ? [
+          {
+            area: sessionArea(row, "Speaking"),
+            feature: "shadowing" as const,
+            xp: row.completedLoops * rates.shadowingLoop,
+            at: new Date(row.date),
+            dateOnly: row.date,
+            sourceId: row.id,
+            title: row.title,
+            to: "/shadowing-sessions/$id",
+            params: {
+              id: row.id,
+            },
+          },
+        ]
+      : [],
+  );
 }
 
 interface DialogueXpRow {
@@ -485,22 +503,24 @@ interface DialogueXpRow {
  * learner marks it as theirs.
  */
 export function dialoguesXp(rows: DialogueXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+  return rows.flatMap(row => {
     const lines = row.lines?.length ?? 0;
     if (!earnsXp(row) || lines === 0) return [];
-    return [{
-      area: sessionArea(row, "Speaking"),
-      feature: "dialogues" as const,
-      xp: lines * rates.dialogueLine,
-      at: new Date(row.date),
-      dateOnly: row.date,
-      sourceId: row.id,
-      title: row.title,
-      to: "/dialogues/$id",
-      params: {
-        id: row.id,
+    return [
+      {
+        area: sessionArea(row, "Speaking"),
+        feature: "dialogues" as const,
+        xp: lines * rates.dialogueLine,
+        at: new Date(row.date),
+        dateOnly: row.date,
+        sourceId: row.id,
+        title: row.title,
+        to: "/dialogues/$id",
+        params: {
+          id: row.id,
+        },
       },
-    }];
+    ];
   });
 }
 
@@ -516,7 +536,9 @@ interface DrillXpRow {
 
 /** A mistake is "corrected" (its penalty regained) once it has a correct answer and at least one reason. */
 function isMistakeCorrected(mistake: DrillMistake): boolean {
-  return Boolean(mistake.correctAnswer && mistake.correctAnswer.trim()) && mistake.reasons.length > 0;
+  return (
+    Boolean(mistake.correctAnswer && mistake.correctAnswer.trim()) && mistake.reasons.length > 0
+  );
 }
 
 /**
@@ -526,29 +548,32 @@ function isMistakeCorrected(mistake: DrillMistake): boolean {
  * session with only uncorrected mistakes yields negative XP.
  */
 export function drillXp(rows: DrillXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+  return rows.flatMap(row => {
     const mistakes = row.mistakes ?? [];
     if (row.questions <= 0 && mistakes.length === 0) return [];
-    const questionXp = row.questions * (row.type === "multiple-choice"
-      ? rates.drillQuestionMultipleChoice
-      : rates.drillQuestion);
+    const questionXp =
+      row.questions *
+      (row.type === "multiple-choice" ? rates.drillQuestionMultipleChoice : rates.drillQuestion);
     const mistakeXp = mistakes.reduce(
-      (sum, m) => sum - rates.drillMistakePenalty + (isMistakeCorrected(m) ? rates.drillMistakeCorrected : 0),
+      (sum, m) =>
+        sum - rates.drillMistakePenalty + (isMistakeCorrected(m) ? rates.drillMistakeCorrected : 0),
       0,
     );
-    return [{
-      area: sessionArea(row, "Grammar"),
-      feature: "drills" as const,
-      xp: questionXp + mistakeXp,
-      at: new Date(row.date),
-      dateOnly: row.date,
-      sourceId: row.id,
-      title: row.title,
-      to: "/drill-log/$id",
-      params: {
-        id: row.id,
+    return [
+      {
+        area: sessionArea(row, "Grammar"),
+        feature: "drills" as const,
+        xp: questionXp + mistakeXp,
+        at: new Date(row.date),
+        dateOnly: row.date,
+        sourceId: row.id,
+        title: row.title,
+        to: "/drill-log/$id",
+        params: {
+          id: row.id,
+        },
       },
-    }];
+    ];
   });
 }
 
@@ -578,7 +603,7 @@ const LESSON_MINUTE_AREAS = ["Speaking", "Listening", "Grammar"] as const;
  * note *is* rather than how the hour was spent.
  */
 export function lessonXp(rows: LessonXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+  return rows.flatMap(row => {
     if (!earnsXp(row)) return [];
     const at = new Date(row.date);
     const meta = {
@@ -652,7 +677,10 @@ export function ceilToQuarter(x: number): number {
  * quarter) at the per-250-words rate. Either way, plus a flat rate per self-reported note. Density
  * defaults to medium when unset.
  */
-export function theoryStudyXp(rows: TheoryStudyXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
+export function theoryStudyXp(
+  rows: TheoryStudyXpRow[],
+  rates: XpRates = DEFAULT_XP_RATES,
+): XpGrant[] {
   const densityRate = (density: TheoryDensity | null): number => {
     switch (density) {
       case "dense":
@@ -663,25 +691,28 @@ export function theoryStudyXp(rows: TheoryStudyXpRow[], rates: XpRates = DEFAULT
         return rates.theoryStudyPageMedium;
     }
   };
-  return rows.flatMap((row) => {
-    const base = row.entryMode === "pages"
-      ? (row.pages ?? 0) * densityRate(row.density)
-      : ceilToQuarter((row.wordCount ?? 0) / 250 * rates.theoryStudyPer250Words);
+  return rows.flatMap(row => {
+    const base =
+      row.entryMode === "pages"
+        ? (row.pages ?? 0) * densityRate(row.density)
+        : ceilToQuarter(((row.wordCount ?? 0) / 250) * rates.theoryStudyPer250Words);
     const xp = base + (row.notesCount ?? 0) * rates.theoryStudyNote;
     return xp > 0
-      ? [{
-        area: sessionArea(row, "Grammar"),
-        feature: "theoryStudy" as const,
-        xp,
-        at: new Date(row.date),
-        dateOnly: row.date,
-        sourceId: row.id,
-        title: row.title,
-        to: "/theory-sessions/$id",
-        params: {
-          id: row.id,
-        },
-      }]
+      ? [
+          {
+            area: sessionArea(row, "Grammar"),
+            feature: "theoryStudy" as const,
+            xp,
+            at: new Date(row.date),
+            dateOnly: row.date,
+            sourceId: row.id,
+            title: row.title,
+            to: "/theory-sessions/$id",
+            params: {
+              id: row.id,
+            },
+          },
+        ]
       : [];
   });
 }
@@ -699,24 +730,29 @@ interface PracticePassXpRow {
  * timestamp, legacy `true` (or an unparsable string) falls back to the sentence's `createdAt`.
  * Grants share the sentence's `sourceId` so a card's passes merge into one activity item.
  */
-export function practicePassXp(rows: PracticePassXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+export function practicePassXp(
+  rows: PracticePassXpRow[],
+  rates: XpRates = DEFAULT_XP_RATES,
+): XpGrant[] {
+  return rows.flatMap(row => {
     const passes = row.passes ?? {};
-    return Object.values(passes).flatMap((value) => {
+    return Object.values(passes).flatMap(value => {
       if (!value) return [];
       const stamped = typeof value === "string" ? new Date(value) : row.createdAt;
-      return [{
-        area: "Vocabulary" as const,
-        feature: "practice" as const,
-        xp: rates.practicePass,
-        at: Number.isNaN(stamped.getTime()) ? row.createdAt : stamped,
-        sourceId: row.id,
-        title: row.text,
-        to: "/sentences/$id",
-        params: {
-          id: row.id,
+      return [
+        {
+          area: "Vocabulary" as const,
+          feature: "practice" as const,
+          xp: rates.practicePass,
+          at: Number.isNaN(stamped.getTime()) ? row.createdAt : stamped,
+          sourceId: row.id,
+          title: row.text,
+          to: "/sentences/$id",
+          params: {
+            id: row.id,
+          },
         },
-      }];
+      ];
     });
   });
 }
@@ -733,20 +769,25 @@ interface CorrectionTriageXpRow {
  * deletes the row outright (see triageCorrection), so slips intentionally never earn XP — and, per
  * the derived model, deleting a triaged correction retroactively removes its grant.
  */
-export function correctionTriageXp(rows: CorrectionTriageXpRow[], rates: XpRates = DEFAULT_XP_RATES): XpGrant[] {
-  return rows.flatMap((row) => {
+export function correctionTriageXp(
+  rows: CorrectionTriageXpRow[],
+  rates: XpRates = DEFAULT_XP_RATES,
+): XpGrant[] {
+  return rows.flatMap(row => {
     if (!row.triage) return [];
     const at = new Date(row.triage.triagedAt);
     if (Number.isNaN(at.getTime())) return [];
-    return [{
-      area: "Writing" as const,
-      feature: "corrections" as const,
-      xp: rates.correctionTriaged,
-      at,
-      sourceId: row.id,
-      title: row.original,
-      to: "/mistake-review/log",
-    }];
+    return [
+      {
+        area: "Writing" as const,
+        feature: "corrections" as const,
+        xp: rates.correctionTriaged,
+        at,
+        sourceId: row.id,
+        title: row.original,
+        to: "/mistake-review/log",
+      },
+    ];
   });
 }
 
@@ -791,29 +832,38 @@ export function summarizeGrants(
   // whole learner-entered dates); the rolling `recent` window is unaffected.
   const dayOffset = tzOffsetMinutes + dayStartHour * 60;
   const areas = new Map<LearningArea, XpAreaSummary>(
-    LEARNING_AREAS.map(area => [area, {
+    LEARNING_AREAS.map(area => [
       area,
-      xp: 0,
-      byFeature: {},
-      goalBonusXp: 0,
-    }]),
+      {
+        area,
+        xp: 0,
+        byFeature: {},
+        goalBonusXp: 0,
+      },
+    ]),
   );
   const recentAreas = new Map<LearningArea, number>();
   const todayAreas = new Map<LearningArea, XpAreaSummary>(
-    LEARNING_AREAS.map(area => [area, {
+    LEARNING_AREAS.map(area => [
       area,
-      xp: 0,
-      byFeature: {},
-      goalBonusXp: 0,
-    }]),
+      {
+        area,
+        xp: 0,
+        byFeature: {},
+        goalBonusXp: 0,
+      },
+    ]),
   );
   const yesterdayAreas = new Map<LearningArea, XpAreaSummary>(
-    LEARNING_AREAS.map(area => [area, {
+    LEARNING_AREAS.map(area => [
       area,
-      xp: 0,
-      byFeature: {},
-      goalBonusXp: 0,
-    }]),
+      {
+        area,
+        xp: 0,
+        byFeature: {},
+        goalBonusXp: 0,
+      },
+    ]),
   );
   const cutoff = now.getTime() - days * 24 * 60 * 60 * 1000;
   const today = localDateString(now, dayOffset);
@@ -849,13 +899,12 @@ export function summarizeGrants(
         todayArea.byFeature[grant.feature] = (todayArea.byFeature[grant.feature] ?? 0) + grant.xp;
         todayArea.goalBonusXp = (todayArea.goalBonusXp ?? 0) + bonus;
       }
-    }
-    else if (grantDay === yesterday) {
+    } else if (grantDay === yesterday) {
       const yesterdayArea = yesterdayAreas.get(grant.area);
       if (yesterdayArea) {
         yesterdayArea.xp += grant.xp;
-        yesterdayArea.byFeature[grant.feature]
-          = (yesterdayArea.byFeature[grant.feature] ?? 0) + grant.xp;
+        yesterdayArea.byFeature[grant.feature] =
+          (yesterdayArea.byFeature[grant.feature] ?? 0) + grant.xp;
         yesterdayArea.goalBonusXp = (yesterdayArea.goalBonusXp ?? 0) + bonus;
       }
     }
@@ -870,7 +919,7 @@ export function summarizeGrants(
     const rounded = roundXp(area.goalBonusXp ?? 0);
     return rounded > 0 ? rounded : undefined;
   };
-  const summaries = [...areas.values()].map((area) => {
+  const summaries = [...areas.values()].map(area => {
     const goalBonusXp = bonusOf(area);
     return {
       area: area.area,
@@ -880,22 +929,20 @@ export function summarizeGrants(
       ) as XpAreaSummary["byFeature"],
       ...(goalBonusXp !== undefined
         ? {
-          goalBonusXp,
-        }
+            goalBonusXp,
+          }
         : {}),
     };
   });
-  const recent = LEARNING_AREAS
-    .filter(area => (recentAreas.get(area) ?? 0) > 0)
-    .map(area => ({
-      area,
-      xp: roundXp(recentAreas.get(area) ?? 0),
-    }));
+  const recent = LEARNING_AREAS.filter(area => (recentAreas.get(area) ?? 0) > 0).map(area => ({
+    area,
+    xp: roundXp(recentAreas.get(area) ?? 0),
+  }));
   // Collapse a per-area day bucket to the sparse, rounded shape the wire type uses (areas with no XP dropped).
   const toDayAreas = (bucket: Map<LearningArea, XpAreaSummary>) =>
     [...bucket.values()]
       .filter(area => area.xp > 0)
-      .map((area) => {
+      .map(area => {
         const goalBonusXp = bonusOf(area);
         return {
           area: area.area,
@@ -905,8 +952,8 @@ export function summarizeGrants(
           ) as XpAreaSummary["byFeature"],
           ...(goalBonusXp !== undefined
             ? {
-              goalBonusXp,
-            }
+                goalBonusXp,
+              }
             : {}),
         };
       });
@@ -929,8 +976,8 @@ export function summarizeGrants(
     totalXp: roundXp(summaries.reduce((sum, area) => sum + area.xp, 0)),
     ...(goalBonusTotal > 0
       ? {
-        goalBonusXp: goalBonusTotal,
-      }
+          goalBonusXp: goalBonusTotal,
+        }
       : {}),
     areas: summaries,
     recent: {
@@ -977,122 +1024,150 @@ export async function loadXpGrants(): Promise<XpGrant[]> {
   ] = await Promise.all([
     getXpRates(),
     getLearnerProfile(),
-    db.select({
-      id: readingSessions.id,
-      title: readingSessions.title,
-      mode: readingSessions.mode,
-      difficulty: readingSessions.difficulty,
-      passive: readingSessions.passive,
-      timeSpentMinutes: readingSessions.timeSpentMinutes,
-      freeformTranslation: readingSessions.freeformTranslation,
-      freeformCorrection: readingSessions.freeformCorrection,
-      freeformNote: readingSessions.freeformNote,
-      freeformVerdict: readingSessions.freeformVerdict,
-      lines: readingSessions.lines,
-      wordNotes: readingSessions.wordNotes,
-      date: readingSessions.date,
-      learningArea: readingSessions.learningArea,
-      countsTowardXp: readingSessions.countsTowardXp,
-      createdAt: readingSessions.createdAt,
-    }).from(readingSessions),
-    db.select({
-      id: writings.id,
-      text: writings.text,
-      corrections: writings.corrections,
-      date: writings.date,
-      createdAt: writings.createdAt,
-    }).from(writings),
-    db.select({
-      id: sentences.id,
-      writingId: sentences.writingId,
-      correction: sentences.correction,
-      createdAt: sentences.createdAt,
-    }).from(sentences).where(eq(sentences.kind, "mine")),
-    db.select({
-      id: questionSheets.id,
-      title: questionSheets.title,
-      layout: questionSheets.layout,
-      learningAreas: questionSheets.learningAreas,
-      createdAt: questionSheets.createdAt,
-    }).from(questionSheets),
-    db.select({
-      id: answerSheets.id,
-      title: answerSheets.title,
-      questionSheetId: answerSheets.questionSheetId,
-      entries: answerSheets.entries,
-      date: answerSheets.date,
-      createdAt: answerSheets.createdAt,
-      updatedAt: answerSheets.updatedAt,
-    }).from(answerSheets),
-    db.select({
-      id: listeningSessions.id,
-      title: listeningSessions.title,
-      entries: listeningSessions.entries,
-      passive: listeningSessions.passive,
-      durationMinutes: listeningSessions.durationMinutes,
-      date: listeningSessions.date,
-      learningArea: listeningSessions.learningArea,
-      countsTowardXp: listeningSessions.countsTowardXp,
-      createdAt: listeningSessions.createdAt,
-    }).from(listeningSessions),
-    db.select({
-      id: shadowingSessions.id,
-      title: shadowingSessions.title,
-      completedLoops: shadowingSessions.completedLoops,
-      date: shadowingSessions.date,
-      learningArea: shadowingSessions.learningArea,
-      countsTowardXp: shadowingSessions.countsTowardXp,
-      createdAt: shadowingSessions.createdAt,
-    }).from(shadowingSessions),
-    db.select({
-      id: dialogues.id,
-      title: dialogues.title,
-      date: dialogues.date,
-      lines: dialogues.lines,
-      countsTowardXp: dialogues.countsTowardXp,
-      learningArea: dialogues.learningArea,
-    }).from(dialogues),
-    db.select({
-      id: drillSessions.id,
-      title: drillSessions.title,
-      date: drillSessions.date,
-      questions: drillSessions.questions,
-      type: drillSessions.type,
-      learningArea: drillSessions.learningArea,
-      mistakes: drillSessions.mistakes,
-    }).from(drillSessions),
-    db.select({
-      id: lessons.id,
-      title: lessons.title,
-      date: lessons.date,
-      listeningNotes: lessons.listeningNotes,
-      wordNotes: lessons.wordNotes,
-      durationMinutes: lessons.durationMinutes,
-      learningArea: lessons.learningArea,
-      countsTowardXp: lessons.countsTowardXp,
-    }).from(lessons),
-    db.select({
-      id: theorySessions.id,
-      title: theorySessions.title,
-      date: theorySessions.date,
-      entryMode: theorySessions.entryMode,
-      pages: theorySessions.pages,
-      density: theorySessions.density,
-      wordCount: theorySessions.wordCount,
-      notesCount: theorySessions.notesCount,
-      learningArea: theorySessions.learningArea,
-    }).from(theorySessions),
-    db.select({
-      id: sentences.id,
-      text: sentences.text,
-      passes: sentences.passes,
-      createdAt: sentences.createdAt,
-    }).from(sentences).where(eq(sentences.kind, "practice")),
-    db.select({
-      id: corrections.id,
-      original: corrections.original,
-      triage: corrections.triage,
-    }).from(corrections),
+    db
+      .select({
+        id: readingSessions.id,
+        title: readingSessions.title,
+        mode: readingSessions.mode,
+        difficulty: readingSessions.difficulty,
+        passive: readingSessions.passive,
+        timeSpentMinutes: readingSessions.timeSpentMinutes,
+        freeformTranslation: readingSessions.freeformTranslation,
+        freeformCorrection: readingSessions.freeformCorrection,
+        freeformNote: readingSessions.freeformNote,
+        freeformVerdict: readingSessions.freeformVerdict,
+        lines: readingSessions.lines,
+        wordNotes: readingSessions.wordNotes,
+        date: readingSessions.date,
+        learningArea: readingSessions.learningArea,
+        countsTowardXp: readingSessions.countsTowardXp,
+        createdAt: readingSessions.createdAt,
+      })
+      .from(readingSessions),
+    db
+      .select({
+        id: writings.id,
+        text: writings.text,
+        corrections: writings.corrections,
+        date: writings.date,
+        createdAt: writings.createdAt,
+      })
+      .from(writings),
+    db
+      .select({
+        id: sentences.id,
+        writingId: sentences.writingId,
+        correction: sentences.correction,
+        createdAt: sentences.createdAt,
+      })
+      .from(sentences)
+      .where(eq(sentences.kind, "mine")),
+    db
+      .select({
+        id: questionSheets.id,
+        title: questionSheets.title,
+        layout: questionSheets.layout,
+        learningAreas: questionSheets.learningAreas,
+        createdAt: questionSheets.createdAt,
+      })
+      .from(questionSheets),
+    db
+      .select({
+        id: answerSheets.id,
+        title: answerSheets.title,
+        questionSheetId: answerSheets.questionSheetId,
+        entries: answerSheets.entries,
+        date: answerSheets.date,
+        createdAt: answerSheets.createdAt,
+        updatedAt: answerSheets.updatedAt,
+      })
+      .from(answerSheets),
+    db
+      .select({
+        id: listeningSessions.id,
+        title: listeningSessions.title,
+        entries: listeningSessions.entries,
+        passive: listeningSessions.passive,
+        durationMinutes: listeningSessions.durationMinutes,
+        date: listeningSessions.date,
+        learningArea: listeningSessions.learningArea,
+        countsTowardXp: listeningSessions.countsTowardXp,
+        createdAt: listeningSessions.createdAt,
+      })
+      .from(listeningSessions),
+    db
+      .select({
+        id: shadowingSessions.id,
+        title: shadowingSessions.title,
+        completedLoops: shadowingSessions.completedLoops,
+        date: shadowingSessions.date,
+        learningArea: shadowingSessions.learningArea,
+        countsTowardXp: shadowingSessions.countsTowardXp,
+        createdAt: shadowingSessions.createdAt,
+      })
+      .from(shadowingSessions),
+    db
+      .select({
+        id: dialogues.id,
+        title: dialogues.title,
+        date: dialogues.date,
+        lines: dialogues.lines,
+        countsTowardXp: dialogues.countsTowardXp,
+        learningArea: dialogues.learningArea,
+      })
+      .from(dialogues),
+    db
+      .select({
+        id: drillSessions.id,
+        title: drillSessions.title,
+        date: drillSessions.date,
+        questions: drillSessions.questions,
+        type: drillSessions.type,
+        learningArea: drillSessions.learningArea,
+        mistakes: drillSessions.mistakes,
+      })
+      .from(drillSessions),
+    db
+      .select({
+        id: lessons.id,
+        title: lessons.title,
+        date: lessons.date,
+        listeningNotes: lessons.listeningNotes,
+        wordNotes: lessons.wordNotes,
+        durationMinutes: lessons.durationMinutes,
+        learningArea: lessons.learningArea,
+        countsTowardXp: lessons.countsTowardXp,
+      })
+      .from(lessons),
+    db
+      .select({
+        id: theorySessions.id,
+        title: theorySessions.title,
+        date: theorySessions.date,
+        entryMode: theorySessions.entryMode,
+        pages: theorySessions.pages,
+        density: theorySessions.density,
+        wordCount: theorySessions.wordCount,
+        notesCount: theorySessions.notesCount,
+        learningArea: theorySessions.learningArea,
+      })
+      .from(theorySessions),
+    db
+      .select({
+        id: sentences.id,
+        text: sentences.text,
+        passes: sentences.passes,
+        createdAt: sentences.createdAt,
+      })
+      .from(sentences)
+      .where(eq(sentences.kind, "practice")),
+    db
+      .select({
+        id: corrections.id,
+        original: corrections.original,
+        triage: corrections.triage,
+      })
+      .from(corrections),
   ]);
 
   const grants = [

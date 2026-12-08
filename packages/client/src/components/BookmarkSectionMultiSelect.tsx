@@ -67,24 +67,25 @@ export function BookmarkSectionMultiSelect({
     label: buildRef(n.id)?.label ?? sectionNodeLabel(n),
     ...(usedSectionIds?.has(n.id)
       ? {
-        muted: true,
-      }
+          muted: true,
+        }
       : {}),
   }));
   // An attached section missing from the current tree (e.g. removed upstream) still needs an option so
   // its chip renders and stays removable — MultiSelect derives badges from the option list.
   const known = new Set(options.map(o => o.value));
   for (const ref of value) {
-    if (!known.has(ref.id)) options.push({
-      value: ref.id,
-      label: ref.label,
-    });
+    if (!known.has(ref.id))
+      options.push({
+        value: ref.id,
+        label: ref.label,
+      });
   }
 
   return (
     <MultiSelect
       value={value.map(s => s.id)}
-      onChange={(ids) => {
+      onChange={ids => {
         // For an id outside the current tree keep its existing ref so an attached-but-missing section
         // survives toggling something else, rather than silently dropping.
         const existing = new Map(value.map(s => [s.id, s]));

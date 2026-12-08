@@ -23,10 +23,12 @@ const SENTENCE_MODEL_HINT = /\b(sentence|文|例文)\b/i;
  */
 export function isMigakuModel(fieldNames: string[]): boolean {
   const names = new Set(fieldNames.map(n => n.trim().toLowerCase()));
-  return names.has("word")
-    && names.has("sentence")
-    && names.has("translated sentence")
-    && names.has("definitions");
+  return (
+    names.has("word") &&
+    names.has("sentence") &&
+    names.has("translated sentence") &&
+    names.has("definitions")
+  );
 }
 
 export function detectKind(text: string, modelName: string | null): MigakuCandidateKind {

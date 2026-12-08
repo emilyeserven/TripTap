@@ -43,22 +43,19 @@ export function TranslationVerdictEditor({
         verdict: v,
         note: n.trim() || null,
       });
-    }
-    finally {
+    } finally {
       setSaving(false);
     }
   };
 
   return (
     <div className="space-y-2 pt-1">
-      {referenceTranslation
-        ? (
-          <div className="space-y-0.5">
-            <p className="text-xs font-medium text-muted-foreground">Reference translation</p>
-            <p className="text-sm whitespace-pre-wrap">{referenceTranslation}</p>
-          </div>
-        )
-        : null}
+      {referenceTranslation ? (
+        <div className="space-y-0.5">
+          <p className="text-xs font-medium text-muted-foreground">Reference translation</p>
+          <p className="text-sm whitespace-pre-wrap">{referenceTranslation}</p>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">How did you do?</span>
         <TranslationVerdictPicker
@@ -66,29 +63,25 @@ export function TranslationVerdictEditor({
           onChange={setV}
         />
       </div>
-      {showComment
-        ? (
-          <Textarea
-            value={n}
-            onChange={e => setN(e.target.value)}
-            placeholder="Comment on your translation (optional)"
-            rows={2}
-            aria-label="Translation comment"
-          />
-        )
-        : null}
-      {dirty
-        ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => void save()}
-            disabled={saving}
-          >
-            {saving ? "Saving…" : "Save"}
-          </Button>
-        )
-        : null}
+      {showComment ? (
+        <Textarea
+          value={n}
+          onChange={e => setN(e.target.value)}
+          placeholder="Comment on your translation (optional)"
+          rows={2}
+          aria-label="Translation comment"
+        />
+      ) : null}
+      {dirty ? (
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => void save()}
+          disabled={saving}
+        >
+          {saving ? "Saving…" : "Save"}
+        </Button>
+      ) : null}
     </div>
   );
 }

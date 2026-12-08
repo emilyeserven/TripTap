@@ -1,18 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { AiLessonTemplate } from "./AiLessonTemplate";
-
 import { aiLessonDetailFixture } from "@/test-utils/aiLessonFixture";
+
+import { AiLessonTemplate } from "./AiLessonTemplate";
 
 describe("AiLessonTemplate", () => {
   it("renders the AI Lesson chrome and the default Culture pane", () => {
     render(<AiLessonTemplate aiLesson={aiLessonDetailFixture} />);
 
     // Header chrome from the AI Lesson meta.
-    expect(screen.getByRole("heading", {
-      name: "カフェで注文",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "カフェで注文",
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Ordering drinks and paying.")).toBeInTheDocument();
     expect(screen.getByText("Everyday Japanese")).toBeInTheDocument();
 
@@ -20,33 +22,41 @@ describe("AiLessonTemplate", () => {
     expect(screen.getByText("Café culture")).toBeInTheDocument();
 
     // The five tabs are present.
-    expect(screen.getByRole("tab", {
-      name: /Culture/,
-    })).toBeInTheDocument();
-    expect(screen.getByRole("tab", {
-      name: /Vocabulary/,
-    })).toBeInTheDocument();
-    expect(screen.getByRole("tab", {
-      name: /Practice/,
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Culture/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Vocabulary/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Practice/,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("normalizes the source tab label to 'Sentences'", () => {
     render(<AiLessonTemplate aiLesson={aiLessonDetailFixture} />);
-    expect(screen.getByRole("tab", {
-      name: /Sentences/,
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Sentences/,
+      }),
+    ).toBeInTheDocument();
     // The per-AI-Lesson sourceLabel ("Examples") is no longer shown as the tab title.
-    expect(screen.queryByRole("tab", {
-      name: /Examples/,
-    })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("tab", {
+        name: /Examples/,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the reading-level toggle when only grammar carries an easy layer", () => {
     // The base fixture has no dual-level content, so no toggle.
-    const {
-      rerender,
-    } = render(<AiLessonTemplate aiLesson={aiLessonDetailFixture} />);
+    const { rerender } = render(<AiLessonTemplate aiLesson={aiLessonDetailFixture} />);
     expect(screen.queryByText(/くわしい|やさしい/)).not.toBeInTheDocument();
 
     // Grammar easyEx alone should surface the 易/難 toggle.
@@ -56,10 +66,12 @@ describe("AiLessonTemplate", () => {
           ...aiLessonDetailFixture,
           grammar: aiLessonDetailFixture.grammar.map(g => ({
             ...g,
-            easyEx: [{
-              jp: "コーヒー、ください。",
-              en: "Coffee, please.",
-            }],
+            easyEx: [
+              {
+                jp: "コーヒー、ください。",
+                en: "Coffee, please.",
+              },
+            ],
           })),
         }}
       />,
@@ -87,18 +99,32 @@ describe("AiLessonTemplate", () => {
     );
 
     // Each custom section becomes its own tab, alongside the built-in ones.
-    expect(screen.getByRole("tab", {
-      name: /Kanji/,
-    })).toBeInTheDocument();
-    expect(screen.getByRole("tab", {
-      name: /Listening/,
-    })).toBeInTheDocument();
-    expect(screen.getByRole("tab", {
-      name: /Practice/,
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Kanji/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Listening/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: /Practice/,
+      }),
+    ).toBeInTheDocument();
 
     // Custom tabs come after the five built-ins.
     const tabNames = screen.getAllByRole("tab").map(t => t.textContent);
-    expect(tabNames).toEqual(["Culture", "Vocabulary", "Grammar", "Sentences", "Practice", "Kanji", "Listening"]);
+    expect(tabNames).toEqual([
+      "Culture",
+      "Vocabulary",
+      "Grammar",
+      "Sentences",
+      "Practice",
+      "Kanji",
+      "Listening",
+    ]);
   });
 });

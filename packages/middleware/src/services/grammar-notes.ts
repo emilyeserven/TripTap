@@ -1,11 +1,14 @@
-import { asc, eq } from "drizzle-orm";
+import type { GrammarNoteRow } from "@/db/schema";
 import type {
   CreateGrammarNoteInput,
   GrammarNote,
   UpdateGrammarNoteInput,
 } from "@sentence-bank/types";
+
+import { asc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { grammarNotes, type GrammarNoteRow } from "@/db/schema";
+import { grammarNotes } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 
@@ -52,11 +55,20 @@ function toInsert(input: CreateGrammarNoteInput) {
 
 /** True when a Postgres error is a unique-violation (SQLSTATE 23505). */
 function isUniqueViolation(err: unknown): boolean {
-  return typeof err === "object" && err !== null && "code" in err && (err as { code?: string }).code === "23505";
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    (err as { code?: string }).code === "23505"
+  );
 }
 
-const crud = crudService<typeof grammarNotes, GrammarNote, CreateGrammarNoteInput,
-  UpdateGrammarNoteInput>(grammarNotes, {
+const crud = crudService<
+  typeof grammarNotes,
+  GrammarNote,
+  CreateGrammarNoteInput,
+  UpdateGrammarNoteInput
+>(grammarNotes, {
   toWire: toGrammarNote,
   toInsert,
   orderBy: [asc(grammarNotes.title)],
@@ -78,8 +90,7 @@ export async function getGrammarNoteByTagId(tagId: string): Promise<GrammarNote 
 export async function createGrammarNote(input: CreateGrammarNoteInput): Promise<GrammarNote> {
   try {
     return await crud.create(input);
-  }
-  catch (err) {
+  } catch (err) {
     if (isUniqueViolation(err)) throw new GrammarNoteExistsError();
     throw err;
   }

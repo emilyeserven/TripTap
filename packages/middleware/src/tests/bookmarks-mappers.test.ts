@@ -36,26 +36,42 @@ describe("bookmarks mappers", () => {
   it("toOption rejects shapes without a string id/name", () => {
     assert.equal(toOption(null), null);
     assert.equal(toOption("nope"), null);
-    assert.equal(toOption({
-      id: 1,
-      name: "x",
-    }), null);
-    assert.equal(toOption({
-      id: "x",
-    }), null);
+    assert.equal(
+      toOption({
+        id: 1,
+        name: "x",
+      }),
+      null,
+    );
+    assert.equal(
+      toOption({
+        id: "x",
+      }),
+      null,
+    );
   });
 
   it("toOptions filters unreadable entries and tolerates non-arrays", () => {
-    const options = toOptions([{
-      id: "a",
-      name: "A",
-    }, null, {
-      id: 2,
-    }]);
-    assert.deepEqual(options.map(o => o.id), ["a"]);
-    assert.deepEqual(toOptions({
-      not: "an array",
-    }), []);
+    const options = toOptions([
+      {
+        id: "a",
+        name: "A",
+      },
+      null,
+      {
+        id: 2,
+      },
+    ]);
+    assert.deepEqual(
+      options.map(o => o.id),
+      ["a"],
+    );
+    assert.deepEqual(
+      toOptions({
+        not: "an array",
+      }),
+      [],
+    );
   });
 
   it("toTaxonomy defaults optional fields", () => {
@@ -110,7 +126,10 @@ describe("bookmarks mappers", () => {
         ],
       },
     ]);
-    assert.deepEqual(sections.map(s => s.id), ["s1", "s2"]);
+    assert.deepEqual(
+      sections.map(s => s.id),
+      ["s1", "s2"],
+    );
     assert.equal(sections[0].label, "Intro");
     assert.equal(sections[1].label, null);
   });
@@ -125,12 +144,14 @@ describe("bookmarks mappers", () => {
       },
       sectionsValues: [
         {
-          sections: [{
-            type: "timestamp",
-            id: "s1",
-            startValue: "0:00",
-            endValue: "1:00",
-          }],
+          sections: [
+            {
+              type: "timestamp",
+              id: "s1",
+              startValue: "0:00",
+              endValue: "1:00",
+            },
+          ],
         },
       ],
     };
@@ -140,13 +161,25 @@ describe("bookmarks mappers", () => {
     assert.equal(toBookmarkRecord(raw, true)?.sectionTree.length, 1);
     // Media type surfaces for grouping the picker; absent/unreadable → null.
     assert.equal(toBookmarkRecord(raw, false)?.mediaType, "Video");
-    assert.equal(toBookmarkRecord({
-      id: "b2",
-      title: "Untyped",
-    }, false)?.mediaType, null);
-    assert.equal(toBookmarkRecord({
-      title: "no id",
-    }, true), null);
+    assert.equal(
+      toBookmarkRecord(
+        {
+          id: "b2",
+          title: "Untyped",
+        },
+        false,
+      )?.mediaType,
+      null,
+    );
+    assert.equal(
+      toBookmarkRecord(
+        {
+          title: "no id",
+        },
+        true,
+      ),
+      null,
+    );
   });
 
   it("toSectionNodes keeps every entry type, preserving hierarchy via parentId", () => {
@@ -185,12 +218,15 @@ describe("bookmarks mappers", () => {
         ],
       },
     ]);
-    assert.deepEqual(nodes.map(n => [n.id, n.parentId, n.type]), [
-      ["ch1", null, "name"],
-      ["l1", "ch1", "page"],
-      ["l2", "ch1", "timestamp"],
-      ["ext", null, "url"],
-    ]);
+    assert.deepEqual(
+      nodes.map(n => [n.id, n.parentId, n.type]),
+      [
+        ["ch1", null, "name"],
+        ["l1", "ch1", "page"],
+        ["l2", "ch1", "timestamp"],
+        ["ext", null, "url"],
+      ],
+    );
     // Positional values + tagIds (non-strings dropped) carried through; empty strings become null.
     assert.equal(nodes[1].startValue, "12");
     assert.deepEqual(nodes[1].tagIds, ["g1", "g2"]);
@@ -219,10 +255,13 @@ describe("bookmarks mappers", () => {
         ],
       },
     ]);
-    assert.deepEqual(nodes.map(n => [n.id, n.completed]), [
-      ["done", true],
-      ["todo", false],
-    ]);
+    assert.deepEqual(
+      nodes.map(n => [n.id, n.completed]),
+      [
+        ["done", true],
+        ["todo", false],
+      ],
+    );
   });
 
   it("allSectionRefs returns every positioned section regardless of tag", () => {
@@ -255,38 +294,47 @@ describe("bookmarks mappers", () => {
         ],
       },
     ]);
-    assert.deepEqual(refs.map(r => [r.id, r.completed]), [
-      ["p1", false],
-      ["t1", true],
-    ]);
+    assert.deepEqual(
+      refs.map(r => [r.id, r.completed]),
+      [
+        ["p1", false],
+        ["t1", true],
+      ],
+    );
     // Breadcrumb includes the container ancestor.
     assert.equal(refs[0].label, "Chapter › One");
   });
 
   it("matchSectionsByTag carries the completed flag through", () => {
-    const matches = matchSectionsByTag([
-      {
-        sections: [
-          {
-            type: "page",
-            id: "s1",
-            name: "One",
-            tagIds: ["t"],
-            completed: true,
-          },
-          {
-            type: "page",
-            id: "s2",
-            name: "Two",
-            tagIds: ["t"],
-          },
-        ],
-      },
-    ], "t");
-    assert.deepEqual(matches.map(m => [m.id, m.completed]), [
-      ["s1", true],
-      ["s2", false],
-    ]);
+    const matches = matchSectionsByTag(
+      [
+        {
+          sections: [
+            {
+              type: "page",
+              id: "s1",
+              name: "One",
+              tagIds: ["t"],
+              completed: true,
+            },
+            {
+              type: "page",
+              id: "s2",
+              name: "Two",
+              tagIds: ["t"],
+            },
+          ],
+        },
+      ],
+      "t",
+    );
+    assert.deepEqual(
+      matches.map(m => [m.id, m.completed]),
+      [
+        ["s1", true],
+        ["s2", false],
+      ],
+    );
   });
 
   it("section refs carry the section's own link", () => {
@@ -309,10 +357,13 @@ describe("bookmarks mappers", () => {
         ],
       },
     ]);
-    assert.deepEqual(refs.map(r => [r.id, r.url]), [
-      ["s1", "https://app.renshuu.org/lesson/c/abc"],
-      ["s2", null],
-    ]);
+    assert.deepEqual(
+      refs.map(r => [r.id, r.url]),
+      [
+        ["s1", "https://app.renshuu.org/lesson/c/abc"],
+        ["s2", null],
+      ],
+    );
   });
 
   it("toBookmarkResource reads Content Status from choicesValues", () => {
@@ -345,10 +396,12 @@ describe("bookmarks mappers", () => {
       {
         id: "b1",
         title: "X",
-        choicesValues: [{
-          propertyId: "cs",
-          values: ["reading"],
-        }],
+        choicesValues: [
+          {
+            propertyId: "cs",
+            values: ["reading"],
+          },
+        ],
       },
       {
         runtimePropId: null,
@@ -386,7 +439,10 @@ describe("bookmarks mappers", () => {
         ],
       },
     ]);
-    assert.deepEqual(nodes.map(n => n.id), ["ok"]);
+    assert.deepEqual(
+      nodes.map(n => n.id),
+      ["ok"],
+    );
     assert.equal(nodes[0].type, "name");
   });
 
@@ -425,10 +481,13 @@ describe("bookmarks mappers", () => {
       },
     ];
     const matches = matchSectionsByTag(sectionsValues, "grammar-x");
-    assert.deepEqual(matches.map(m => [m.id, m.label]), [
-      ["l1", "Chapter 1 › Lesson 1"],
-      ["ch2", "Chapter 2"],
-    ]);
+    assert.deepEqual(
+      matches.map(m => [m.id, m.label]),
+      [
+        ["l1", "Chapter 1 › Lesson 1"],
+        ["ch2", "Chapter 2"],
+      ],
+    );
     assert.equal(matches[0].type, "page");
     assert.equal(matches[0].startValue, "12");
     assert.deepEqual(matchSectionsByTag(sectionsValues, "missing"), []);
@@ -461,6 +520,9 @@ describe("bookmarks mappers", () => {
         sectionTree: [],
       },
     ]);
-    assert.deepEqual(deduped.map(b => b.title), ["Alpha", "Zeta"]);
+    assert.deepEqual(
+      deduped.map(b => b.title),
+      ["Alpha", "Zeta"],
+    );
   });
 });

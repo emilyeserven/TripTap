@@ -1,12 +1,10 @@
-import type {
-  CommitStudyPlanInput,
-  UpdateStudyPlanItemInput,
-} from "@sentence-bank/types";
+import type { DailyOptionsQuery, DailyStudyResponse } from "@/services/study-plan";
+import type { CommitStudyPlanInput, UpdateStudyPlanItemInput } from "@sentence-bank/types";
 
 import { commitPlan, planPool, updatePlanItem } from "@sentence-bank/types";
 
 import { getStartSettings, updateStartSettings } from "@/services/settings";
-import { type DailyOptionsQuery, type DailyStudyResponse, gatherStudyInput, getDailyStudyOptions } from "@/services/study-plan";
+import { gatherStudyInput, getDailyStudyOptions } from "@/services/study-plan";
 
 /**
  * Plan writes for the LLM: commit chosen options to today's plan, tick or defer one item. The rules
@@ -16,14 +14,13 @@ import { type DailyOptionsQuery, type DailyStudyResponse, gatherStudyInput, getD
  */
 
 /** Commit option ids (from the latest daily-options) to today's plan. */
-export async function commitStudyPlan(query: DailyOptionsQuery, body: CommitStudyPlanInput): Promise<DailyStudyResponse> {
-  const {
-    input,
-  } = await gatherStudyInput(query);
+export async function commitStudyPlan(
+  query: DailyOptionsQuery,
+  body: CommitStudyPlanInput,
+): Promise<DailyStudyResponse> {
+  const { input } = await gatherStudyInput(query);
   const pool = planPool(input, body.exclusions);
-  const {
-    patch,
-  } = commitPlan(input.startSettings, pool, body, input.date);
+  const { patch } = commitPlan(input.startSettings, pool, body, input.date);
   await updateStartSettings(patch);
   return getDailyStudyOptions(query);
 }

@@ -1,12 +1,11 @@
-import { desc, eq } from "drizzle-orm";
-import type {
-  ChunkCard,
-  CreateChunkCardInput,
-  UpdateChunkCardInput,
-} from "@sentence-bank/types";
+import type { ChunkCardRow } from "@/db/schema";
+import type { ChunkCard, CreateChunkCardInput, UpdateChunkCardInput } from "@sentence-bank/types";
+
 import { BATCH_CARD_CAP } from "@sentence-bank/types";
+import { desc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { chunkCards, type ChunkCardRow } from "@/db/schema";
+import { chunkCards } from "@/db/schema";
 import { linkProducedCards } from "@/services/corrections";
 import { crudService } from "@/services/crud";
 import { toIsoOrNull } from "@/services/rows";
@@ -71,8 +70,8 @@ export async function createChunkCard(input: CreateChunkCardInput): Promise<Chun
   const existing = await batchCardCount(input.batchId);
   if (existing >= BATCH_CARD_CAP) {
     throw new VolumeCapError(
-      `This batch already has ${BATCH_CARD_CAP} cards — the cap that keeps triage a deletion tool. `
-      + "Retire one before adding another, or leave the rest as log entries.",
+      `This batch already has ${BATCH_CARD_CAP} cards — the cap that keeps triage a deletion tool. ` +
+        "Retire one before adding another, or leave the rest as log entries.",
     );
   }
 
@@ -93,7 +92,8 @@ export async function updateChunkCard(
   if (input.prompt !== undefined) set.prompt = input.prompt;
   if (input.answer !== undefined) set.answer = input.answer;
   if (input.wrongForm !== undefined) set.wrongForm = input.wrongForm ?? null;
-  if (input.exportedAt !== undefined) set.exportedAt = input.exportedAt ? new Date(input.exportedAt) : null;
+  if (input.exportedAt !== undefined)
+    set.exportedAt = input.exportedAt ? new Date(input.exportedAt) : null;
 
   const [row] = await db.update(chunkCards).set(set).where(eq(chunkCards.id, id)).returning();
   return row ? toChunkCard(row) : null;

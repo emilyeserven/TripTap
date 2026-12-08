@@ -5,10 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { blockEnterSubmit } from "./forms";
 
-function keyEvent(
-  key: string,
-  isComposing = false,
-): KeyboardEvent<HTMLInputElement> {
+function keyEvent(key: string, isComposing = false): KeyboardEvent<HTMLInputElement> {
   return {
     key,
     nativeEvent: {

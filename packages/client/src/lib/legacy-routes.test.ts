@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import { currentPagePath, RENAMED_ROUTE_PREFIXES, resolveLegacyRoute } from "@sentence-bank/types";
 import { describe, expect, it } from "vitest";
 
-const at = (pathname: string, search: Record<string, string> = {}) => resolveLegacyRoute({
-  pathname,
-  search,
-});
+const at = (pathname: string, search: Record<string, string> = {}) =>
+  resolveLegacyRoute({
+    pathname,
+    search,
+  });
 
 /** Every URL the generated route tree serves, without trailing slashes. */
 const routePaths = (() => {
@@ -22,15 +23,23 @@ const routePaths = (() => {
 
 describe("resolveLegacyRoute", () => {
   it("leaves current addresses alone", () => {
-    for (const path of ["/", "/library", "/tutor-lessons/abc", "/sentences", "/shadowing-sessions/new"]) {
+    for (const path of [
+      "/",
+      "/library",
+      "/tutor-lessons/abc",
+      "/sentences",
+      "/shadowing-sessions/new",
+    ]) {
       expect(at(path), path).toBeNull();
     }
   });
 
   it("renames a whole family, keeping the rest of the path and the query", () => {
-    expect(at("/lessons/abc/edit", {
-      from: "x",
-    })).toEqual({
+    expect(
+      at("/lessons/abc/edit", {
+        from: "x",
+      }),
+    ).toEqual({
       pathname: "/tutor-lessons/abc/edit",
       search: {
         from: "x",
@@ -82,9 +91,11 @@ describe("resolveLegacyRoute", () => {
   });
 
   it("keeps a filter the old link carried", () => {
-    expect(at("/my-sentences", {
-      needsCorrection: "true",
-    })).toEqual({
+    expect(
+      at("/my-sentences", {
+        needsCorrection: "true",
+      }),
+    ).toEqual({
       pathname: "/sentences",
       search: {
         needsCorrection: "true",
@@ -114,12 +125,16 @@ describe("the legacy table against the real routes", () => {
 
   it("never shadows a live route with an old name", () => {
     // A prefix in the table is rewritten before matching, so a real route under it would be unreachable.
-    const shadowed = RENAMED_ROUTE_PREFIXES.map(([old]) => old).filter(old => firstSegments.has(old));
+    const shadowed = RENAMED_ROUTE_PREFIXES.map(([old]) => old).filter(old =>
+      firstSegments.has(old),
+    );
     expect(shadowed).toEqual([]);
   });
 
   it("only points at routes that exist", () => {
-    const missing = RENAMED_ROUTE_PREFIXES.map(([, next]) => next).filter(next => !firstSegments.has(next));
+    const missing = RENAMED_ROUTE_PREFIXES.map(([, next]) => next).filter(
+      next => !firstSegments.has(next),
+    );
     expect(missing).toEqual([]);
   });
 });

@@ -9,11 +9,7 @@ import { useActivity } from "@/hooks/useActivity";
 import { formatXp, XP_FEATURE_LABELS } from "@/lib/xp";
 
 /** The title cell for one activity item: a link when the source is addressable, else plain text. */
-function ItemTitle({
-  item,
-}: {
-  item: ActivityItem;
-}) {
+function ItemTitle({ item }: { item: ActivityItem }) {
   const label = item.title || XP_FEATURE_LABELS[item.type];
   if (item.to) {
     return (
@@ -21,10 +17,7 @@ function ItemTitle({
         // The stored `to`/`params` come from the server's typed routes; the router types can't know that.
         to={item.to as never}
         params={item.params as never}
-        className="
-          text-primary
-          hover:underline
-        "
+        className="text-primary hover:underline"
       >
         {label}
       </Link>
@@ -34,35 +27,21 @@ function ItemTitle({
 }
 
 /** One day's table: a row per XP-earning item, with a per-day total in the header. */
-function ActivityDayTable({
-  day,
-}: {
-  day: ActivityDay;
-}) {
+function ActivityDayTable({ day }: { day: ActivityDay }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{day.date}</h3>
-        <span
-          className="
-            flex items-center gap-2 text-sm text-muted-foreground tabular-nums
-          "
-        >
-          {day.goalBonusXp
-            ? (
-              <Badge
-                variant="secondary"
-                className="gap-1 text-[10px] font-medium"
-                title="Includes a goal-alignment bonus"
-              >
-                <Target className="size-3" />
-                +
-                {formatXp(day.goalBonusXp)}
-                {" "}
-                goal
-              </Badge>
-            )
-            : null}
+        <span className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
+          {day.goalBonusXp ? (
+            <Badge
+              variant="secondary"
+              className="gap-1 text-[10px] font-medium"
+              title="Includes a goal-alignment bonus"
+            >
+              <Target className="size-3" />+{formatXp(day.goalBonusXp)} goal
+            </Badge>
+          ) : null}
           {formatXp(day.totalXp)} xp
         </span>
       </div>
@@ -72,43 +51,26 @@ function ActivityDayTable({
             {day.items.map((item, i) => (
               <tr
                 key={`${item.type}-${item.id ?? i}`}
-                className="
-                  border-b
-                  last:border-b-0
-                "
+                className="border-b last:border-b-0"
               >
-                <td
-                  className="
-                    px-3 py-2 text-xs whitespace-nowrap text-muted-foreground
-                  "
-                >
+                <td className="px-3 py-2 text-xs whitespace-nowrap text-muted-foreground">
                   {XP_FEATURE_LABELS[item.type]}
                 </td>
                 <td className="px-3 py-2">
                   <span className="flex flex-wrap items-center gap-2">
                     <ItemTitle item={item} />
-                    {item.goalBonusXp
-                      ? (
-                        <Badge
-                          variant="secondary"
-                          className="gap-1 text-[10px] font-medium"
-                          title="Includes a goal-alignment bonus"
-                        >
-                          <Target className="size-3" />
-                          +
-                          {formatXp(item.goalBonusXp)}
-                          {" "}
-                          goal
-                        </Badge>
-                      )
-                      : null}
+                    {item.goalBonusXp ? (
+                      <Badge
+                        variant="secondary"
+                        className="gap-1 text-[10px] font-medium"
+                        title="Includes a goal-alignment bonus"
+                      >
+                        <Target className="size-3" />+{formatXp(item.goalBonusXp)} goal
+                      </Badge>
+                    ) : null}
                   </span>
                 </td>
-                <td
-                  className="
-                    px-3 py-2 text-right whitespace-nowrap tabular-nums
-                  "
-                >
+                <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                   {formatXp(item.xp)} xp
                 </td>
               </tr>
@@ -125,9 +87,7 @@ function ActivityDayTable({
  * source. Server-computed from the same derived XP as the summary, so the numbers always agree.
  */
 export function ActivityLogCard() {
-  const {
-    data, isLoading, error,
-  } = useActivity();
+  const { data, isLoading, error } = useActivity();
 
   return (
     <Card>
@@ -137,13 +97,11 @@ export function ActivityLogCard() {
       <CardContent className="space-y-6">
         {isLoading ? <p className="text-sm text-muted-foreground">Loading activity…</p> : null}
         {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
-        {data && data.length === 0
-          ? (
-            <p className="text-sm text-muted-foreground">
-              No activity yet. Log some practice and it’ll show up here, grouped by day.
-            </p>
-          )
-          : null}
+        {data && data.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No activity yet. Log some practice and it’ll show up here, grouped by day.
+          </p>
+        ) : null}
         {data?.map(day => (
           <ActivityDayTable
             key={day.date}

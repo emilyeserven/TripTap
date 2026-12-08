@@ -30,14 +30,18 @@ export function DailyXpGoalCard() {
       toast.error("The daily goal needs a positive number (or empty to clear)");
       return;
     }
-    update.mutate({
-      dailyXpGoal: value,
-    }, {
-      onSuccess: () => toast.success(value === null ? "Daily goal cleared" : "Daily goal saved"),
-      onError: err => toast.error("Couldn't save the daily goal", {
-        description: err instanceof Error ? err.message : undefined,
-      }),
-    });
+    update.mutate(
+      {
+        dailyXpGoal: value,
+      },
+      {
+        onSuccess: () => toast.success(value === null ? "Daily goal cleared" : "Daily goal saved"),
+        onError: err =>
+          toast.error("Couldn't save the daily goal", {
+            description: err instanceof Error ? err.message : undefined,
+          }),
+      },
+    );
   };
 
   return (

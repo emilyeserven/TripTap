@@ -11,21 +11,19 @@ export const Route = createFileRoute("/culture/$id/")({
 
 function CultureNotePage() {
   usePageTitle("Culture note");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
 
   return (
     <EntityDetailPage
       query={useCultureNote(id)}
       noun="Culture note"
-      backLink={(
+      backLink={
         <Link to="/culture">
           <BackIcon className="size-4" />
           All culture notes
         </Link>
-      )}
-      editLink={(
+      }
+      editLink={
         <Link
           to="/culture/$id/edit"
           params={{
@@ -35,7 +33,7 @@ function CultureNotePage() {
           <EditIcon className="size-4" />
           Edit
         </Link>
-      )}
+      }
     >
       {note => <CultureNoteView note={note} />}
     </EntityDetailPage>

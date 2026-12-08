@@ -14,8 +14,7 @@ function line(
   id: string,
   speaker: string | null,
   text: string,
-  extra: { translation?: string;
-    hint?: string; } = {},
+  extra: { translation?: string; hint?: string } = {},
 ): DialogueLine {
   return {
     id,
@@ -36,40 +35,46 @@ const LINES = [
 
 /** The stepped line's wrapper — the element the fade class lands on. */
 function wrapperFor(text: string): HTMLElement {
-  return screen.getByText(text).closest("[data-slot='chat-bubble']")
-    ?.parentElement as HTMLElement;
+  return screen.getByText(text).closest("[data-slot='chat-bubble']")?.parentElement as HTMLElement;
 }
 
 function advance(): void {
-  fireEvent.click(screen.getByRole("button", {
-    name: "Next line",
-  }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "Next line",
+    }),
+  );
 }
 
 function back(): void {
-  fireEvent.click(screen.getByRole("button", {
-    name: "Back",
-  }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "Back",
+    }),
+  );
 }
 
 /** One recorded `Element.animate()` call: which bubble moved, and how. */
-interface Move { line: string;
-  keyframes: Keyframe[]; }
+interface Move {
+  line: string;
+  keyframes: Keyframe[];
+}
 
 let moves: Move[] = [];
 
 /** The keyframes the step animation gave a line. Fails the test if the line wasn't animated at all. */
 function moveOf(id: string): Keyframe[] {
   const move = moves.find(m => m.line === id);
-  if (!move) throw new Error(`line ${id} was not animated (moved: ${moves.map(m => m.line).join(", ") || "none"})`);
+  if (!move)
+    throw new Error(
+      `line ${id} was not animated (moved: ${moves.map(m => m.line).join(", ") || "none"})`,
+    );
   return move.keyframes;
 }
 
 /** The px offset an animation starts from — positive means it rises into place. */
 function startsAt(keyframes: Keyframe[]): number {
-  const [{
-    transform,
-  }] = keyframes;
+  const [{ transform }] = keyframes;
   return Number(/-?\d+(\.\d+)?/.exec(String(transform ?? ""))?.[0] ?? 0);
 }
 
@@ -138,12 +143,16 @@ describe("DialogueStepper", () => {
     advance();
     advance();
 
-    expect(screen.queryByRole("button", {
-      name: "Next line",
-    })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Start over",
-    }));
+    expect(
+      screen.queryByRole("button", {
+        name: "Next line",
+      }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Start over",
+      }),
+    );
     expect(screen.getByText("Line 1 of 3")).toBeInTheDocument();
     expect(screen.getByText("こんにちは、元気ですか？")).toBeInTheDocument();
   });
@@ -222,9 +231,7 @@ describe("DialogueStepper", () => {
   });
 
   it("reads the current non-self line when autoRead turns on mid-run", () => {
-    const {
-      rerender,
-    } = render(<DialogueStepper lines={LINES} />);
+    const { rerender } = render(<DialogueStepper lines={LINES} />);
     expect(speak).not.toHaveBeenCalled();
 
     rerender(
@@ -247,18 +254,22 @@ describe("DialogueStepper", () => {
     advance();
 
     expect(screen.queryByText("はい、元気です。")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+    );
     expect(screen.getByText("はい、元気です。")).toBeInTheDocument();
   });
 
   it("shows a hidden line's hint in place of the words", () => {
     render(
       <DialogueStepper
-        lines={[line("1", "私", "はい、元気です。", {
-          hint: "say you're fine",
-        })]}
+        lines={[
+          line("1", "私", "はい、元気です。", {
+            hint: "say you're fine",
+          }),
+        ]}
         hiddenSpeakers={["私"]}
       />,
     );
@@ -278,24 +289,26 @@ describe("DialogueStepper", () => {
     advance();
 
     expect(screen.queryByText("はい、元気です。")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("re-hides revealed lines when the hidden set changes", () => {
-    const {
-      rerender,
-    } = render(
+    const { rerender } = render(
       <DialogueStepper
         lines={[line("1", "私", "はい、元気です。")]}
         hiddenSpeakers={["私"]}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+    );
     expect(screen.getByText("はい、元気です。")).toBeInTheDocument();
 
     rerender(
@@ -326,9 +339,11 @@ describe("DialogueStepper", () => {
     // Speaking a hidden line would hand over the answer the learner is meant to produce.
     expect(speak).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal 田中さん's line",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal 田中さん's line",
+      }),
+    );
     expect(speak).toHaveBeenCalledWith("こんにちは、元気ですか？");
   });
 
@@ -383,9 +398,11 @@ describe("DialogueStepper", () => {
     advance();
     advance();
     moves = [];
-    fireEvent.click(screen.getByRole("button", {
-      name: "Start over",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Start over",
+      }),
+    );
 
     expect(startsAt(moveOf("1"))).toBeLessThan(0);
   });
@@ -400,9 +417,11 @@ describe("DialogueStepper", () => {
     advance();
     moves = [];
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal 私's line",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal 私's line",
+      }),
+    );
 
     // Revealing is not a step. Moving the transcript under the learner's own click would read as a
     // flash, so a re-render that isn't a step animates nothing.
@@ -410,9 +429,7 @@ describe("DialogueStepper", () => {
   });
 
   it("renders nothing for an empty dialogue", () => {
-    const {
-      container,
-    } = render(<DialogueStepper lines={[]} />);
+    const { container } = render(<DialogueStepper lines={[]} />);
 
     expect(container).toBeEmptyDOMElement();
   });

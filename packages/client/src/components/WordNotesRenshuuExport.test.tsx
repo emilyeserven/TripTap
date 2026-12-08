@@ -32,11 +32,13 @@ describe("WordNotesRenshuuExport", () => {
   it("renders nothing when no note is flashcard-marked", () => {
     render(
       <WordNotesRenshuuExport
-        wordNotes={[note({
-          word: "行く",
-          reading: "いく",
-          flashcard: false,
-        })]}
+        wordNotes={[
+          note({
+            word: "行く",
+            reading: "いく",
+            flashcard: false,
+          }),
+        ]}
       />,
     );
     expect(screen.queryByRole("button", TRIGGER)).not.toBeInTheDocument();
@@ -45,11 +47,13 @@ describe("WordNotesRenshuuExport", () => {
   it("renders nothing when the only flashcard note has no word", () => {
     render(
       <WordNotesRenshuuExport
-        wordNotes={[note({
-          word: "  ",
-          reading: "いく",
-          flashcard: true,
-        })]}
+        wordNotes={[
+          note({
+            word: "  ",
+            reading: "いく",
+            flashcard: true,
+          }),
+        ]}
       />,
     );
     expect(screen.queryByRole("button", TRIGGER)).not.toBeInTheDocument();
@@ -58,11 +62,13 @@ describe("WordNotesRenshuuExport", () => {
   it("shows the trigger when a flashcard note has a word", () => {
     render(
       <WordNotesRenshuuExport
-        wordNotes={[note({
-          word: "行く",
-          reading: "いく",
-          flashcard: true,
-        })]}
+        wordNotes={[
+          note({
+            word: "行く",
+            reading: "いく",
+            flashcard: true,
+          }),
+        ]}
       />,
     );
     expect(screen.getByRole("button", TRIGGER)).toBeInTheDocument();
@@ -71,11 +77,13 @@ describe("WordNotesRenshuuExport", () => {
   it("links out to the Renshuu study page next to the trigger", () => {
     render(
       <WordNotesRenshuuExport
-        wordNotes={[note({
-          word: "行く",
-          reading: "いく",
-          flashcard: true,
-        })]}
+        wordNotes={[
+          note({
+            word: "行く",
+            reading: "いく",
+            flashcard: true,
+          }),
+        ]}
       />,
     );
     const link = screen.getByRole("link", {
@@ -123,21 +131,27 @@ describe("WordNotesRenshuuExport", () => {
     });
     render(
       <WordNotesRenshuuExport
-        wordNotes={[note({
-          word: "行く",
-          reading: "いく",
-          flashcard: true,
-        })]}
+        wordNotes={[
+          note({
+            word: "行く",
+            reading: "いく",
+            flashcard: true,
+          }),
+        ]}
       />,
     );
     fireEvent.click(screen.getByRole("button", TRIGGER));
-    fireEvent.click(screen.getByRole("button", {
-      name: "Copy",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Copy",
+      }),
+    );
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("行く/いく"));
-    expect(await screen.findByRole("button", {
-      name: "Copied!",
-    })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Copied!",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("reports the exported note ids after a successful copy", async () => {
@@ -166,9 +180,11 @@ describe("WordNotesRenshuuExport", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", TRIGGER));
-    fireEvent.click(screen.getByRole("button", {
-      name: "Copy",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Copy",
+      }),
+    );
     await waitFor(() => expect(onExported).toHaveBeenCalledWith(["a"]));
   });
 });

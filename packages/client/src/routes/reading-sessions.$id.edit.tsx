@@ -11,9 +11,7 @@ export const Route = createFileRoute("/reading-sessions/$id/edit")({
 
 function EditReadingSessionPage() {
   usePageTitle("Edit reading session");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteReadingSession();
 
@@ -21,7 +19,7 @@ function EditReadingSessionPage() {
     <EntityEditPage
       query={useReadingSession(id)}
       noun="Reading session"
-      backLink={(
+      backLink={
         <Link
           to="/reading-sessions/$id"
           params={{
@@ -31,14 +29,16 @@ function EditReadingSessionPage() {
           <BackIcon className="size-4" />
           Back to reading session
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/reading-sessions",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/reading-sessions",
+            }),
+        })
+      }
     >
       {entity => (
         <ReadingSessionForm
@@ -49,7 +49,8 @@ function EditReadingSessionPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

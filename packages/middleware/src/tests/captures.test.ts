@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // Schema-validation tests for the capture routes — they run without a live database because

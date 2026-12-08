@@ -7,7 +7,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 export const Route = createFileRoute("/drill-log/new")({
   component: NewDrillSessionPage,
-  validateSearch: (search: Record<string, unknown>): {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     bookmarkId?: string;
     bookmarkTitle?: string;
     bookmarkUrl?: string;
@@ -21,15 +23,13 @@ export const Route = createFileRoute("/drill-log/new")({
 function NewDrillSessionPage() {
   usePageTitle("New drill session");
   const navigate = useNavigate();
-  const {
-    bookmarkId, bookmarkTitle, bookmarkUrl,
-  } = Route.useSearch();
+  const { bookmarkId, bookmarkTitle, bookmarkUrl } = Route.useSearch();
   const initialBookmark = bookmarkId
     ? {
-      id: bookmarkId,
-      title: bookmarkTitle ?? "",
-      url: bookmarkUrl ?? null,
-    }
+        id: bookmarkId,
+        title: bookmarkTitle ?? "",
+        url: bookmarkUrl ?? null,
+      }
     : undefined;
 
   return (
@@ -52,7 +52,8 @@ function NewDrillSessionPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

@@ -61,17 +61,19 @@ function nounParticle(
   return {
     slug,
     title,
-    patterns: [[
-      {
-        lemma: noun,
-        pos: "noun",
-        feature: slug,
-      },
-      {
-        surface: particle,
-        optional: optionalParticle,
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: noun,
+          pos: "noun",
+          feature: slug,
+        },
+        {
+          surface: particle,
+          optional: optionalParticle,
+        },
+      ],
+    ],
   };
 }
 
@@ -80,40 +82,49 @@ function stemHelper(slug: string, title: string, lemma: string): GrammarRule {
   return {
     slug,
     title,
-    patterns: [[
-      {
-        ...VERB,
-        form: "continuative",
-      },
-      {
-        lemma,
-        pos: "verb",
-        posDetail: "非自立",
-        feature: slug,
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB,
+          form: "continuative",
+        },
+        {
+          lemma,
+          pos: "verb",
+          posDetail: "非自立",
+          feature: slug,
+        },
+      ],
+    ],
   };
 }
 
 /** A non-independent helper verb after the te-form: 〜てしまう, 〜ておく, 〜てみる… */
-function teHelper(slug: string, title: string, lemma: string | RegExp, feature: string): GrammarRule {
+function teHelper(
+  slug: string,
+  title: string,
+  lemma: string | RegExp,
+  feature: string,
+): GrammarRule {
   return {
     slug,
     title,
-    patterns: [[
-      {
-        ...VERB,
-      },
-      {
-        ...TE,
-      },
-      {
-        lemma,
-        pos: "verb",
-        posDetail: "非自立",
-        feature,
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB,
+        },
+        {
+          ...TE,
+        },
+        {
+          lemma,
+          pos: "verb",
+          posDetail: "非自立",
+          feature,
+        },
+      ],
+    ],
   };
 }
 
@@ -216,67 +227,74 @@ export const RULES: GrammarRule[] = [
   {
     slug: "te-kara",
     title: "〜てから (after doing)",
-    patterns: [[
-      {
-        ...VERB,
-      },
-      {
-        ...TE,
-      },
-      {
-        surface: "から",
-        pos: "particle",
-        feature: "kara",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB,
+        },
+        {
+          ...TE,
+        },
+        {
+          surface: "から",
+          pos: "particle",
+          feature: "kara",
+        },
+      ],
+    ],
   },
   {
     slug: "te-mo-ii",
     title: "〜てもいい (permission)",
-    patterns: [[
-      {
-        ...TE,
-      },
-      {
-        surface: "も",
-        pos: "particle",
-      },
-      {
-        ...GOOD,
-        feature: "ii",
-      },
-    ], [
-      {
-        ...TE,
-      },
-      {
-        surface: "も",
-        pos: "particle",
-      },
-      {
-        lemma: /^(かまう|構う)$/,
-        pos: "verb",
-        feature: "kamawanai",
-      },
-      {
-        lemma: "ない",
-        pos: "auxiliary",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...TE,
+        },
+        {
+          surface: "も",
+          pos: "particle",
+        },
+        {
+          ...GOOD,
+          feature: "ii",
+        },
+      ],
+      [
+        {
+          ...TE,
+        },
+        {
+          surface: "も",
+          pos: "particle",
+        },
+        {
+          lemma: /^(かまう|構う)$/,
+          pos: "verb",
+          feature: "kamawanai",
+        },
+        {
+          lemma: "ない",
+          pos: "auxiliary",
+        },
+      ],
+    ],
   },
   {
     slug: "te-mo",
     title: "〜ても (even if)",
-    patterns: [[
-      {
-        ...TE,
-      },
-      {
-        surface: "も",
-        pos: "particle",
-        feature: "mo",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...TE,
+        },
+        {
+          surface: "も",
+          pos: "particle",
+          feature: "mo",
+        },
+      ],
+    ],
     notFollowedBy: {
       lemma: /^(いい|よい|良い|かまう|構う)$/,
     },
@@ -284,33 +302,36 @@ export const RULES: GrammarRule[] = [
   {
     slug: "te-wa-ikenai",
     title: "〜てはいけない (must not)",
-    patterns: [[
-      {
-        ...TE,
-      },
-      {
-        surface: "は",
-        pos: "particle",
-      },
-      {
-        lemma: /^(いける|なる)$/,
-        pos: "verb",
-        feature: "ikenai",
-      },
-      ...NEGATIVE_END,
-    ], [
-      {
-        surface: /^(ちゃ|じゃ)$/,
-        pos: "particle",
-        feature: "cha-contraction",
-      },
-      {
-        lemma: /^(いける|なる)$/,
-        pos: "verb",
-        feature: "ikenai",
-      },
-      ...NEGATIVE_END,
-    ]],
+    patterns: [
+      [
+        {
+          ...TE,
+        },
+        {
+          surface: "は",
+          pos: "particle",
+        },
+        {
+          lemma: /^(いける|なる)$/,
+          pos: "verb",
+          feature: "ikenai",
+        },
+        ...NEGATIVE_END,
+      ],
+      [
+        {
+          surface: /^(ちゃ|じゃ)$/,
+          pos: "particle",
+          feature: "cha-contraction",
+        },
+        {
+          lemma: /^(いける|なる)$/,
+          pos: "verb",
+          feature: "ikenai",
+        },
+        ...NEGATIVE_END,
+      ],
+    ],
     // なくてはいけない is "must", a different point; don't report "must not" inside it.
     notPrecededBy: {
       lemma: "ない",
@@ -384,142 +405,158 @@ export const RULES: GrammarRule[] = [
   {
     slug: "tai",
     title: "〜たい (want to)",
-    patterns: [[
-      {
-        ...VERB,
-      },
-      {
-        lemma: "たい",
-        pos: "auxiliary",
-        feature: "tai",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB,
+        },
+        {
+          lemma: "たい",
+          pos: "auxiliary",
+          feature: "tai",
+        },
+      ],
+    ],
   },
   {
     slug: "nagara",
     title: "〜ながら (while doing)",
-    patterns: [[
-      {
-        ...VERB,
-      },
-      {
-        surface: "ながら",
-        pos: "particle",
-        feature: "nagara",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB,
+        },
+        {
+          surface: "ながら",
+          pos: "particle",
+          feature: "nagara",
+        },
+      ],
+    ],
   },
   {
     slug: "ta-koto-ga-aru",
     title: "〜たことがある (have done before)",
-    patterns: [[
-      {
-        ...AUX_TA,
-      },
-      {
-        lemma: "こと",
-        pos: "noun",
-      },
-      {
-        surface: /^[がも]$/,
-        pos: "particle",
-        optional: true,
-      },
-      {
-        lemma: "ある",
-        pos: "verb",
-        feature: "aru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...AUX_TA,
+        },
+        {
+          lemma: "こと",
+          pos: "noun",
+        },
+        {
+          surface: /^[がも]$/,
+          pos: "particle",
+          optional: true,
+        },
+        {
+          lemma: "ある",
+          pos: "verb",
+          feature: "aru",
+        },
+      ],
+    ],
   },
   {
     slug: "koto-ga-dekiru",
     title: "〜ことができる (can do)",
-    patterns: [[
-      {
-        ...VERB_PLAIN,
-      },
-      {
-        lemma: "こと",
-        pos: "noun",
-      },
-      {
-        surface: /^[がも]$/,
-        pos: "particle",
-        optional: true,
-      },
-      {
-        lemma: "できる",
-        pos: "verb",
-        feature: "dekiru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB_PLAIN,
+        },
+        {
+          lemma: "こと",
+          pos: "noun",
+        },
+        {
+          surface: /^[がも]$/,
+          pos: "particle",
+          optional: true,
+        },
+        {
+          lemma: "できる",
+          pos: "verb",
+          feature: "dekiru",
+        },
+      ],
+    ],
   },
   {
     slug: "volitional",
     title: "Volitional 〜う/〜よう (let's / I'll)",
-    patterns: [[
-      {
-        pos: "verb",
-        form: "irrealis",
-      },
-      {
-        lemma: /^(う|よう)$/,
-        pos: "auxiliary",
-        feature: "volitional-u",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: "verb",
+          form: "irrealis",
+        },
+        {
+          lemma: /^(う|よう)$/,
+          pos: "auxiliary",
+          feature: "volitional-u",
+        },
+      ],
+    ],
   },
   {
     slug: "you-to-omou",
     title: "〜(よ)うと思う (I'm thinking of doing)",
-    patterns: [[
-      {
-        pos: "verb",
-        form: "irrealis",
-      },
-      {
-        lemma: /^(う|よう)$/,
-        pos: "auxiliary",
-        feature: "volitional-u",
-      },
-      {
-        surface: "と",
-        pos: "particle",
-      },
-      {
-        lemma: /^(思う|考える)$/,
-        pos: "verb",
-        feature: "omou",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: "verb",
+          form: "irrealis",
+        },
+        {
+          lemma: /^(う|よう)$/,
+          pos: "auxiliary",
+          feature: "volitional-u",
+        },
+        {
+          surface: "と",
+          pos: "particle",
+        },
+        {
+          lemma: /^(思う|考える)$/,
+          pos: "verb",
+          feature: "omou",
+        },
+      ],
+    ],
   },
   {
     slug: "tara",
     title: "〜たら (if / when)",
-    patterns: [[
-      {
-        lemma: "た",
-        pos: "auxiliary",
-        form: "conditional",
-        feature: "tara",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "た",
+          pos: "auxiliary",
+          form: "conditional",
+          feature: "tara",
+        },
+      ],
+    ],
   },
   {
     slug: "ba-conditional",
     title: "〜ば (if)",
-    patterns: [[
-      {
-        pos: ["verb", "adjective", "auxiliary"],
-        form: "conditional",
-        feature: "conditional-form",
-      },
-      {
-        surface: "ば",
-        pos: "particle",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: ["verb", "adjective", "auxiliary"],
+          form: "conditional",
+          feature: "conditional-form",
+        },
+        {
+          surface: "ば",
+          pos: "particle",
+        },
+      ],
+    ],
     // Part of なければならない, which is its own point.
     notFollowedBy: {
       lemma: /^(いける|なる)$/,
@@ -528,286 +565,328 @@ export const RULES: GrammarRule[] = [
   {
     slug: "kara-reason",
     title: "〜から (because)",
-    patterns: [[
-      {
-        surface: "から",
-        pos: "particle",
-        posDetail: "接続助詞",
-        feature: "conjunctive-kara",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: "から",
+          pos: "particle",
+          posDetail: "接続助詞",
+          feature: "conjunctive-kara",
+        },
+      ],
+    ],
   },
   {
     slug: "node",
     title: "〜ので (because)",
-    patterns: [[
-      {
-        surface: "ので",
-        pos: "particle",
-        feature: "node",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: "ので",
+          pos: "particle",
+          feature: "node",
+        },
+      ],
+    ],
   },
   {
     slug: "mae-ni",
     title: "〜前に (before doing)",
-    patterns: [[
-      {
-        ...VERB_PLAIN,
-      },
-      {
-        lemma: "前",
-        pos: "noun",
-        feature: "mae",
-      },
-      {
-        surface: "に",
-        pos: "particle",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB_PLAIN,
+        },
+        {
+          lemma: "前",
+          pos: "noun",
+          feature: "mae",
+        },
+        {
+          surface: "に",
+          pos: "particle",
+        },
+      ],
+    ],
   },
   {
     slug: "ta-ato-de",
     title: "〜た後で (after doing)",
-    patterns: [[
-      {
-        ...AUX_TA,
-      },
-      {
-        lemma: /^(後|あと)$/,
-        pos: "noun",
-        feature: "ato",
-      },
-      {
-        surface: "で",
-        pos: "particle",
-        optional: true,
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...AUX_TA,
+        },
+        {
+          lemma: /^(後|あと)$/,
+          pos: "noun",
+          feature: "ato",
+        },
+        {
+          surface: "で",
+          pos: "particle",
+          optional: true,
+        },
+      ],
+    ],
   },
   {
     slug: "tsumori",
     title: "〜つもり (intend to)",
-    patterns: [[
-      {
-        pos: ["verb", "auxiliary"],
-        form: "plain",
-      },
-      {
-        lemma: "つもり",
-        pos: "noun",
-        feature: "tsumori",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: ["verb", "auxiliary"],
+          form: "plain",
+        },
+        {
+          lemma: "つもり",
+          pos: "noun",
+          feature: "tsumori",
+        },
+      ],
+    ],
   },
   {
     slug: "hou-ga-ii",
     title: "〜た方がいい (you'd better)",
-    patterns: [[
-      {
-        lemma: /^(た|ない)$/,
-        pos: "auxiliary",
-        form: "plain",
-      },
-      {
-        lemma: /^(方|ほう)$/,
-        pos: "noun",
-        feature: "hou",
-      },
-      {
-        surface: "が",
-        pos: "particle",
-      },
-      {
-        ...GOOD,
-        feature: "ii",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: /^(た|ない)$/,
+          pos: "auxiliary",
+          form: "plain",
+        },
+        {
+          lemma: /^(方|ほう)$/,
+          pos: "noun",
+          feature: "hou",
+        },
+        {
+          surface: "が",
+          pos: "particle",
+        },
+        {
+          ...GOOD,
+          feature: "ii",
+        },
+      ],
+    ],
   },
   {
     slug: "kamoshirenai",
     title: "〜かもしれない (might)",
-    patterns: [[
-      {
-        surface: "かも",
-        pos: "particle",
-        feature: "kamo",
-      },
-      {
-        lemma: "しれる",
-        pos: "verb",
-      },
-      ...NEGATIVE_END,
-    ]],
+    patterns: [
+      [
+        {
+          surface: "かも",
+          pos: "particle",
+          feature: "kamo",
+        },
+        {
+          lemma: "しれる",
+          pos: "verb",
+        },
+        ...NEGATIVE_END,
+      ],
+    ],
   },
   {
     slug: "deshou",
     title: "〜でしょう / 〜だろう (probably)",
-    patterns: [[
-      {
-        lemma: /^(です|だ)$/,
-        pos: "auxiliary",
-        form: "irrealis",
-        feature: "deshou",
-      },
-      {
-        lemma: "う",
-        pos: "auxiliary",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: /^(です|だ)$/,
+          pos: "auxiliary",
+          form: "irrealis",
+          feature: "deshou",
+        },
+        {
+          lemma: "う",
+          pos: "auxiliary",
+        },
+      ],
+    ],
   },
   {
     slug: "sugiru",
     title: "〜すぎる (too much)",
-    patterns: [[
-      {
-        pos: ["verb", "adjective", "adjectival-noun"],
-      },
-      {
-        lemma: "すぎる",
-        pos: "verb",
-        posDetail: "非自立",
-        feature: "sugiru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: ["verb", "adjective", "adjectival-noun"],
+        },
+        {
+          lemma: "すぎる",
+          pos: "verb",
+          posDetail: "非自立",
+          feature: "sugiru",
+        },
+      ],
+    ],
   },
   {
     slug: "yasui-nikui",
     title: "〜やすい / 〜にくい (easy / hard to do)",
-    patterns: [[
-      {
-        ...VERB,
-        form: "continuative",
-      },
-      {
-        lemma: /^(やすい|にくい|づらい)$/,
-        pos: "adjective",
-        feature: "ease-adjective",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...VERB,
+          form: "continuative",
+        },
+        {
+          lemma: /^(やすい|にくい|づらい)$/,
+          pos: "adjective",
+          feature: "ease-adjective",
+        },
+      ],
+    ],
   },
   {
     slug: "hazu",
     title: "〜はず (should / expected to)",
-    patterns: [[
-      {
-        lemma: "はず",
-        pos: "noun",
-        posDetail: "非自立",
-        feature: "hazu",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "はず",
+          pos: "noun",
+          posDetail: "非自立",
+          feature: "hazu",
+        },
+      ],
+    ],
   },
   {
     slug: "you-ni-naru",
     title: "〜ようになる (come to be able / start to)",
-    patterns: [[
-      {
-        pos: ["verb", "auxiliary"],
-        form: "plain",
-      },
-      {
-        lemma: "よう",
-        pos: "noun",
-        feature: "you",
-      },
-      {
-        surface: "に",
-        pos: "particle",
-      },
-      {
-        lemma: "なる",
-        pos: "verb",
-        feature: "naru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: ["verb", "auxiliary"],
+          form: "plain",
+        },
+        {
+          lemma: "よう",
+          pos: "noun",
+          feature: "you",
+        },
+        {
+          surface: "に",
+          pos: "particle",
+        },
+        {
+          lemma: "なる",
+          pos: "verb",
+          feature: "naru",
+        },
+      ],
+    ],
   },
   {
     slug: "rashii",
     title: "〜らしい (apparently)",
-    patterns: [[
-      {
-        lemma: "らしい",
-        pos: "auxiliary",
-        feature: "rashii",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "らしい",
+          pos: "auxiliary",
+          feature: "rashii",
+        },
+      ],
+    ],
   },
   {
     slug: "tari-tari",
     title: "〜たり〜たりする (doing things like)",
-    patterns: [[
-      {
-        surface: /^(たり|だり)$/,
-        pos: "particle",
-        feature: "tari",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: /^(たり|だり)$/,
+          pos: "particle",
+          feature: "tari",
+        },
+      ],
+    ],
   },
   {
     slug: "to-iu",
     title: "〜という (called / that says)",
-    patterns: [[
-      {
-        surface: "という",
-        pos: "particle",
-        feature: "to-iu",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: "という",
+          pos: "particle",
+          feature: "to-iu",
+        },
+      ],
+    ],
   },
   /* ---- N3 and above ---- */
   {
     slug: "ba-hodo",
     title: "〜ば〜ほど (the more…the more)",
-    patterns: [[
-      {
-        pos: ["verb", "adjective"],
-        form: "conditional",
-      },
-      {
-        surface: "ば",
-        pos: "particle",
-      },
-      {
-        pos: ["verb", "adjective"],
-        form: "plain",
-      },
-      {
-        surface: "ほど",
-        pos: "particle",
-        feature: "hodo",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: ["verb", "adjective"],
+          form: "conditional",
+        },
+        {
+          surface: "ば",
+          pos: "particle",
+        },
+        {
+          pos: ["verb", "adjective"],
+          form: "plain",
+        },
+        {
+          surface: "ほど",
+          pos: "particle",
+          feature: "hodo",
+        },
+      ],
+    ],
   },
   {
     slug: "ta-bakari",
     title: "〜たばかり (just did)",
-    patterns: [[
-      {
-        ...AUX_TA,
-      },
-      {
-        surface: "ばかり",
-        pos: "particle",
-        feature: "bakari",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...AUX_TA,
+        },
+        {
+          surface: "ばかり",
+          pos: "particle",
+          feature: "bakari",
+        },
+      ],
+    ],
   },
   {
     slug: "ta-kiri",
     title: "〜たきり (since doing, and no more)",
-    patterns: [[
-      {
-        ...AUX_TA,
-      },
-      {
-        lemma: "きり",
-        pos: "noun",
-        feature: "kiri",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          ...AUX_TA,
+        },
+        {
+          lemma: "きり",
+          pos: "noun",
+          feature: "kiri",
+        },
+      ],
+    ],
   },
-  nounParticle("tokoro-da", "〜ところだ (about to / in the middle of / just did)", "ところ", /^(だ|です)$/, true),
+  nounParticle(
+    "tokoro-da",
+    "〜ところだ (about to / in the middle of / just did)",
+    "ところ",
+    /^(だ|です)$/,
+    true,
+  ),
   nounParticle("uchi-ni", "〜うちに (while / before)", "うち", "に"),
   nounParticle("tabi-ni", "〜たびに (every time)", "たび", "に"),
   nounParticle("sei-de", "〜せいで (because of, blame)", "せい", /^(で|だ)$/, true),
@@ -815,247 +894,275 @@ export const RULES: GrammarRule[] = [
   {
     slug: "koto-ni-suru",
     title: "〜ことにする (decide to)",
-    patterns: [[
-      {
-        lemma: "こと",
-        pos: "noun",
-      },
-      {
-        surface: "に",
-        pos: "particle",
-      },
-      {
-        lemma: "する",
-        pos: "verb",
-        feature: "suru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "こと",
+          pos: "noun",
+        },
+        {
+          surface: "に",
+          pos: "particle",
+        },
+        {
+          lemma: "する",
+          pos: "verb",
+          feature: "suru",
+        },
+      ],
+    ],
   },
   {
     slug: "koto-ni-naru",
     title: "〜ことになる (it's been decided that)",
-    patterns: [[
-      {
-        lemma: "こと",
-        pos: "noun",
-      },
-      {
-        surface: "に",
-        pos: "particle",
-      },
-      {
-        lemma: "なる",
-        pos: "verb",
-        feature: "naru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "こと",
+          pos: "noun",
+        },
+        {
+          surface: "に",
+          pos: "particle",
+        },
+        {
+          lemma: "なる",
+          pos: "verb",
+          feature: "naru",
+        },
+      ],
+    ],
   },
   {
     slug: "you-ni-suru",
     title: "〜ようにする (make sure to)",
-    patterns: [[
-      {
-        lemma: "よう",
-        pos: "noun",
-      },
-      {
-        surface: "に",
-        pos: "particle",
-      },
-      {
-        lemma: "する",
-        pos: "verb",
-        feature: "suru",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "よう",
+          pos: "noun",
+        },
+        {
+          surface: "に",
+          pos: "particle",
+        },
+        {
+          lemma: "する",
+          pos: "verb",
+          feature: "suru",
+        },
+      ],
+    ],
   },
   {
     slug: "wake-dewa-nai",
     title: "〜わけではない (it's not that)",
-    patterns: [[
-      {
-        lemma: "わけ",
-        pos: "noun",
-        feature: "wake",
-      },
-      {
-        lemma: "だ",
-        pos: "auxiliary",
-        form: "continuative",
-      },
-      {
-        surface: "は",
-        pos: "particle",
-      },
-      {
-        lemma: /^(ない|ある)$/,
-      },
-      {
-        lemma: "ます",
-        optional: true,
-      },
-      {
-        lemma: "ん",
-        optional: true,
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "わけ",
+          pos: "noun",
+          feature: "wake",
+        },
+        {
+          lemma: "だ",
+          pos: "auxiliary",
+          form: "continuative",
+        },
+        {
+          surface: "は",
+          pos: "particle",
+        },
+        {
+          lemma: /^(ない|ある)$/,
+        },
+        {
+          lemma: "ます",
+          optional: true,
+        },
+        {
+          lemma: "ん",
+          optional: true,
+        },
+      ],
+    ],
   },
   {
     slug: "wake-da",
     title: "〜わけだ (no wonder / that's why)",
-    patterns: [[
-      {
-        lemma: "わけ",
-        pos: "noun",
-        feature: "wake",
-      },
-      {
-        lemma: /^(だ|です)$/,
-        pos: "auxiliary",
-        form: "plain",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "わけ",
+          pos: "noun",
+          feature: "wake",
+        },
+        {
+          lemma: /^(だ|です)$/,
+          pos: "auxiliary",
+          form: "plain",
+        },
+      ],
+    ],
   },
   {
     slug: "hazu-ga-nai",
     title: "〜はずがない (can't possibly)",
-    patterns: [[
-      {
-        lemma: "はず",
-        pos: "noun",
-        feature: "hazu",
-      },
-      {
-        surface: /^[がは]$/,
-        pos: "particle",
-      },
-      {
-        lemma: "ない",
-        feature: "nai",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "はず",
+          pos: "noun",
+          feature: "hazu",
+        },
+        {
+          surface: /^[がは]$/,
+          pos: "particle",
+        },
+        {
+          lemma: "ない",
+          feature: "nai",
+        },
+      ],
+    ],
   },
   {
     slug: "ni-mo-kakawarazu",
     title: "〜にもかかわらず (despite)",
-    patterns: [[
-      {
-        surface: "に",
-        pos: "particle",
-      },
-      {
-        surface: "も",
-        pos: "particle",
-      },
-      {
-        lemma: /^(かかわる|拘わる|関わる)$/,
-        pos: "verb",
-        feature: "kakawaru",
-      },
-      {
-        lemma: "ぬ",
-        pos: "auxiliary",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: "に",
+          pos: "particle",
+        },
+        {
+          surface: "も",
+          pos: "particle",
+        },
+        {
+          lemma: /^(かかわる|拘わる|関わる)$/,
+          pos: "verb",
+          feature: "kakawaru",
+        },
+        {
+          lemma: "ぬ",
+          pos: "auxiliary",
+        },
+      ],
+    ],
   },
   {
     slug: "ni-yoru-to",
     title: "〜によると (according to)",
-    patterns: [[
-      {
-        surface: "に",
-        pos: "particle",
-      },
-      {
-        lemma: "よる",
-        pos: "verb",
-        feature: "yoru",
-      },
-      {
-        surface: /^(と|ば)$/,
-        pos: "particle",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: "に",
+          pos: "particle",
+        },
+        {
+          lemma: "よる",
+          pos: "verb",
+          feature: "yoru",
+        },
+        {
+          surface: /^(と|ば)$/,
+          pos: "particle",
+        },
+      ],
+    ],
   },
   {
     slug: "zu-ni",
     title: "〜ずに (without doing)",
-    patterns: [[
-      {
-        pos: "verb",
-        form: "irrealis",
-      },
-      {
-        surface: "ず",
-        lemma: "ぬ",
-        pos: "auxiliary",
-        feature: "zu",
-      },
-      {
-        surface: "に",
-        pos: "particle",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: "verb",
+          form: "irrealis",
+        },
+        {
+          surface: "ず",
+          lemma: "ぬ",
+          pos: "auxiliary",
+          feature: "zu",
+        },
+        {
+          surface: "に",
+          pos: "particle",
+        },
+      ],
+    ],
   },
   {
     slug: "sae",
     title: "〜さえ (even)",
-    patterns: [[
-      {
-        surface: "さえ",
-        pos: "particle",
-        feature: "sae",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: "さえ",
+          pos: "particle",
+          feature: "sae",
+        },
+      ],
+    ],
   },
   {
     slug: "beki",
     title: "〜べき (should)",
-    patterns: [[
-      {
-        lemma: "べし",
-        pos: "auxiliary",
-        feature: "beki",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "べし",
+          pos: "auxiliary",
+          feature: "beki",
+        },
+      ],
+    ],
   },
   {
     slug: "causative",
     title: "Causative 〜せる/〜させる (make / let)",
-    patterns: [[
-      {
-        pos: "verb",
-        form: "irrealis",
-      },
-      {
-        lemma: /^(せる|させる)$/,
-        pos: "verb",
-        posDetail: "接尾",
-        feature: "causative-suffix",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          pos: "verb",
+          form: "irrealis",
+        },
+        {
+          lemma: /^(せる|させる)$/,
+          pos: "verb",
+          posDetail: "接尾",
+          feature: "causative-suffix",
+        },
+      ],
+    ],
   },
   {
     slug: "ni-tsuite",
     title: "〜について (about)",
-    patterns: [[
-      {
-        surface: /^(について|につき)$/,
-        pos: "particle",
-        feature: "ni-tsuite",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: /^(について|につき)$/,
+          pos: "particle",
+          feature: "ni-tsuite",
+        },
+      ],
+    ],
   },
   {
     slug: "toshite",
     title: "〜として (as)",
-    patterns: [[
-      {
-        surface: /^(として|としては|としても)$/,
-        pos: "particle",
-        feature: "toshite",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          surface: /^(として|としては|としても)$/,
+          pos: "particle",
+          feature: "toshite",
+        },
+      ],
+    ],
   },
   stemHelper("hajimeru", "〜始める (start doing)", "始める"),
   stemHelper("owaru", "〜終わる (finish doing)", "終わる"),
@@ -1063,12 +1170,14 @@ export const RULES: GrammarRule[] = [
   {
     slug: "masu",
     title: "〜ます (polite)",
-    patterns: [[
-      {
-        lemma: "ます",
-        pos: "auxiliary",
-        feature: "masu",
-      },
-    ]],
+    patterns: [
+      [
+        {
+          lemma: "ます",
+          pos: "auxiliary",
+          feature: "masu",
+        },
+      ],
+    ],
   },
 ];

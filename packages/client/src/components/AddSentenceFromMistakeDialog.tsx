@@ -39,16 +39,14 @@ function prefillFromMistake(mistake: DrillMistake): Prefill {
  * reasons + why-it-was-wrong) for the learner to write in their own words. Tatoeba example lookup
  * lives on the mistake card itself as a read-only reference — those sentences stay Tatoeba's.
  */
-export function AddSentenceFromMistakeDialog({
-  mistake,
-}: { mistake: DrillMistake }) {
+export function AddSentenceFromMistakeDialog({ mistake }: { mistake: DrillMistake }) {
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         // Reset the form to the mistake's defaults each time the dialog opens.
         if (next) setFormKey(k => k + 1);
@@ -68,7 +66,8 @@ export function AddSentenceFromMistakeDialog({
         <DialogHeader>
           <DialogTitle>Add a sentence from this mistake</DialogTitle>
           <DialogDescription>
-            Saves to My Sentences, carrying the reasons from this mistake. Write it in your own words.
+            Saves to My Sentences, carrying the reasons from this mistake. Write it in your own
+            words.
           </DialogDescription>
         </DialogHeader>
 

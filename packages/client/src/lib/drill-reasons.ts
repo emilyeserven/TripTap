@@ -74,28 +74,25 @@ export function resolveReasonRef(
 ): ResolvedReason {
   const category = categories.find(c => c.id === ref.categoryId) ?? null;
   const sub = ref.subcategoryId
-    ? (category?.subcategories ?? []).find(s => s.id === ref.subcategoryId) ?? null
+    ? ((category?.subcategories ?? []).find(s => s.id === ref.subcategoryId) ?? null)
     : null;
   // A reason lives in its subcategory, or (when there's no subcategory) directly on the category.
   const reasonPool = sub ? sub.reasons : (category?.reasons ?? []);
-  const reason = ref.reasonId
-    ? reasonPool.find(r => r.id === ref.reasonId) ?? null
-    : null;
+  const reason = ref.reasonId ? (reasonPool.find(r => r.id === ref.reasonId) ?? null) : null;
 
   const categoryName = category?.name ?? null;
   const subcategoryName = sub?.name ?? null;
   const reasonName = reason?.name ?? null;
 
-  const parts = [categoryName, subcategoryName, reasonName].filter(
-    (p): p is string => p !== null,
-  );
+  const parts = [categoryName, subcategoryName, reasonName].filter((p): p is string => p !== null);
   // How many levels the ref names — if fewer resolved, something upstream was deleted.
   const wantedDepth = 1 + (ref.subcategoryId ? 1 : 0) + (ref.reasonId ? 1 : 0);
-  const label = parts.length === 0 || parts.length < wantedDepth
-    ? parts.length === 0
-      ? "(deleted reason)"
-      : `${parts.join(REASON_PATH_SEP)}${REASON_PATH_SEP}(deleted)`
-    : parts.join(REASON_PATH_SEP);
+  const label =
+    parts.length === 0 || parts.length < wantedDepth
+      ? parts.length === 0
+        ? "(deleted reason)"
+        : `${parts.join(REASON_PATH_SEP)}${REASON_PATH_SEP}(deleted)`
+      : parts.join(REASON_PATH_SEP);
 
   return {
     categoryName,
@@ -107,23 +104,19 @@ export function resolveReasonRef(
 
 /** Where a new reason should live: a brand-new or existing category, with an optional subcategory. */
 export interface ReasonPlacement {
-  category: { kind: "new";
-    name: string; } | { kind: "existing";
-      category: DrillReasonCategory; };
-  sub: { kind: "none" } | { kind: "new";
-    name: string; } | { kind: "existing";
-      id: string; };
+  category: { kind: "new"; name: string } | { kind: "existing"; category: DrillReasonCategory };
+  sub: { kind: "none" } | { kind: "new"; name: string } | { kind: "existing"; id: string };
 }
 
 /** The taxonomy mutation that realises a {@link ReasonPlacement} for one new reason. */
-export type PlannedReasonAddition
-  = { kind: "create";
-    input: CreateDrillReasonCategoryInput;
-    subId: string | null; }
-    | { kind: "update";
+export type PlannedReasonAddition =
+  | { kind: "create"; input: CreateDrillReasonCategoryInput; subId: string | null }
+  | {
+      kind: "update";
       categoryId: string;
       input: UpdateDrillReasonCategoryInput;
-      subId: string | null; };
+      subId: string | null;
+    };
 
 /**
  * Plan how to add one new reason to the taxonomy: create a whole category (optionally holding a new
@@ -142,11 +135,13 @@ export function planReasonAddition(
         kind: "create",
         input: {
           name: placement.category.name.trim(),
-          subcategories: [{
-            id: subId,
-            name: placement.sub.name.trim(),
-            reasons: [reason],
-          }],
+          subcategories: [
+            {
+              id: subId,
+              name: placement.sub.name.trim(),
+              reasons: [reason],
+            },
+          ],
         },
         subId,
       };
@@ -180,11 +175,14 @@ export function planReasonAddition(
       kind: "update",
       categoryId: category.id,
       input: {
-        subcategories: [...existing, {
-          id: subId,
-          name: placement.sub.name.trim(),
-          reasons: [reason],
-        }],
+        subcategories: [
+          ...existing,
+          {
+            id: subId,
+            name: placement.sub.name.trim(),
+            reasons: [reason],
+          },
+        ],
       },
       subId,
     };
@@ -197,10 +195,11 @@ export function planReasonAddition(
       subcategories: existing.map(s =>
         s.id === subId
           ? {
-            ...s,
-            reasons: [...s.reasons, reason],
-          }
-          : s),
+              ...s,
+              reasons: [...s.reasons, reason],
+            }
+          : s,
+      ),
     },
     subId,
   };

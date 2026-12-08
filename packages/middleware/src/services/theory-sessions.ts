@@ -1,9 +1,9 @@
+import type { TheorySessionRow } from "@/db/schema";
+import type { CreateTheorySessionInput, TheorySession } from "@sentence-bank/types";
+
 import { desc } from "drizzle-orm";
-import type {
-  CreateTheorySessionInput,
-  TheorySession,
-} from "@sentence-bank/types";
-import { theorySessions, type TheorySessionRow } from "@/db/schema";
+
+import { theorySessions } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

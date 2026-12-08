@@ -14,14 +14,23 @@ function assetsPrefix(basePath: string): string {
 }
 
 /** The hashed entry bundle this running app booted from, read from its own DOM. */
-export function getLoadedEntry(doc: Document = document, basePath: string = BASE_PATH): string | null {
-  return doc.querySelector(`script[type="module"][src^="${assetsPrefix(basePath)}"]`)?.getAttribute("src") ?? null;
+export function getLoadedEntry(
+  doc: Document = document,
+  basePath: string = BASE_PATH,
+): string | null {
+  return (
+    doc
+      .querySelector(`script[type="module"][src^="${assetsPrefix(basePath)}"]`)
+      ?.getAttribute("src") ?? null
+  );
 }
 
 /** Extract the entry bundle src from a served index.html. */
 export function parseEntryFromHtml(html: string, basePath: string = BASE_PATH): string | null {
   const prefix = assetsPrefix(basePath).replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  return new RegExp(`<script[^>]*type="module"[^>]*src="(${prefix}[^"]+\\.js)"`).exec(html)?.[1] ?? null;
+  return (
+    new RegExp(`<script[^>]*type="module"[^>]*src="(${prefix}[^"]+\\.js)"`).exec(html)?.[1] ?? null
+  );
 }
 
 /** Fetch the currently-deployed index.html and return its entry bundle src. */

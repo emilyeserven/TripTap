@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // Schema validation runs without a database. The volume-cap round-trip needs Postgres and is gated
@@ -72,8 +73,7 @@ test(
         payload: body,
       });
       assert.equal(fourth.statusCode, 400);
-    }
-    finally {
+    } finally {
       await app.close();
     }
   },

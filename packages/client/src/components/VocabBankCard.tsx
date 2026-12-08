@@ -1,4 +1,5 @@
 import type { Vocab } from "@sentence-bank/types";
+
 import type { ReactNode } from "react";
 
 import { Link } from "@tanstack/react-router";
@@ -20,12 +21,8 @@ interface VocabBankCardProps {
 }
 
 /** A single standalone vocab entry (term / reading / meaning), peer of {@link SentenceCard}. */
-export function VocabBankCard({
-  vocab: v, sourceName, onDelete, actions,
-}: VocabBankCardProps) {
-  const meta = [sourceName, v.page ? `p. ${v.page}` : null]
-    .filter(Boolean)
-    .join(" · ");
+export function VocabBankCard({ vocab: v, sourceName, onDelete, actions }: VocabBankCardProps) {
+  const meta = [sourceName, v.page ? `p. ${v.page}` : null].filter(Boolean).join(" · ");
 
   return (
     <Card>
@@ -44,47 +41,33 @@ export function VocabBankCard({
                     meaning: v.meaning,
                   }}
                 />
-                {onDelete
-                  ? (
-                    <button
-                      type="button"
-                      onClick={() => onDelete(v.id)}
-                      className="
-                        text-xs text-destructive
-                        hover:underline
-                      "
-                    >
-                      Delete
-                    </button>
-                  )
-                  : null}
+                {onDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(v.id)}
+                    className="text-xs text-destructive hover:underline"
+                  >
+                    Delete
+                  </button>
+                ) : null}
               </div>
             </div>
             {v.reading ? <p className="text-sm text-muted-foreground">{v.reading}</p> : null}
             {v.meaning ? <p className="text-sm">{v.meaning}</p> : null}
-            <div
-              className="
-                flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-              "
-            >
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {meta ? <span>{meta}</span> : null}
-              {v.captureId
-                ? (
-                  <Link
-                    to="/captures/$id"
-                    params={{
-                      id: v.captureId,
-                    }}
-                    className="
-                      inline-flex items-center gap-1
-                      hover:text-blue-700
-                    "
-                  >
-                    <Camera className="size-3" />
-                    Capture
-                  </Link>
-                )
-                : null}
+              {v.captureId ? (
+                <Link
+                  to="/captures/$id"
+                  params={{
+                    id: v.captureId,
+                  }}
+                  className="inline-flex items-center gap-1 hover:text-blue-700"
+                >
+                  <Camera className="size-3" />
+                  Capture
+                </Link>
+              ) : null}
             </div>
             {actions ? <div className="flex flex-wrap gap-2 pt-1">{actions}</div> : null}
           </div>

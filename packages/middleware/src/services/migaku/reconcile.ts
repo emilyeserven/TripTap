@@ -7,8 +7,10 @@
  * inserted its row isn't reaped mid-flight.
  */
 
-import { isNotNull } from "drizzle-orm";
 import type { MigakuReconcileResult } from "@sentence-bank/types";
+
+import { isNotNull } from "drizzle-orm";
+
 import { db } from "@/db";
 import { migakuImports, sentences, shadowingSessions, vocab } from "@/db/schema";
 import { deleteMedia, listMediaObjects } from "@/services/media";
@@ -19,20 +21,30 @@ const GRACE_MS = 60 * 60 * 1000;
 /** Collect every object key currently referenced by a DB row. */
 async function liveKeys(): Promise<Set<string>> {
   const [sentenceKeys, vocabKeys, importKeys, shadowingKeys] = await Promise.all([
-    db.select({
-      audio: sentences.audioKey,
-      image: sentences.imageKey,
-    }).from(sentences),
-    db.select({
-      audio: vocab.audioKey,
-      image: vocab.imageKey,
-    }).from(vocab),
-    db.select({
-      apkg: migakuImports.apkgKey,
-    }).from(migakuImports).where(isNotNull(migakuImports.apkgKey)),
-    db.select({
-      audio: shadowingSessions.audioKey,
-    }).from(shadowingSessions).where(isNotNull(shadowingSessions.audioKey)),
+    db
+      .select({
+        audio: sentences.audioKey,
+        image: sentences.imageKey,
+      })
+      .from(sentences),
+    db
+      .select({
+        audio: vocab.audioKey,
+        image: vocab.imageKey,
+      })
+      .from(vocab),
+    db
+      .select({
+        apkg: migakuImports.apkgKey,
+      })
+      .from(migakuImports)
+      .where(isNotNull(migakuImports.apkgKey)),
+    db
+      .select({
+        audio: shadowingSessions.audioKey,
+      })
+      .from(shadowingSessions)
+      .where(isNotNull(shadowingSessions.audioKey)),
   ]);
   const set = new Set<string>();
   for (const row of sentenceKeys) {
@@ -56,16 +68,14 @@ async function liveKeys(): Promise<Set<string>> {
  * Delete unreferenced media objects. Pass `dryRun` to only count them. `now` is injectable for tests;
  * objects modified within the grace window before `now` are skipped.
  */
-export async function reconcileMedia(
-  {
-    dryRun = false, now = new Date(),
-  }: { dryRun?: boolean;
-    now?: Date; } = {},
-): Promise<MigakuReconcileResult> {
+export async function reconcileMedia({
+  dryRun = false,
+  now = new Date(),
+}: { dryRun?: boolean; now?: Date } = {}): Promise<MigakuReconcileResult> {
   const [objects, live] = await Promise.all([listMediaObjects(), liveKeys()]);
   const cutoff = now.getTime() - GRACE_MS;
 
-  const orphans = objects.filter((obj) => {
+  const orphans = objects.filter(obj => {
     if (live.has(obj.key)) return false;
     // Within the grace window → not yet safe to reap.
     if (obj.lastModified && obj.lastModified.getTime() > cutoff) return false;

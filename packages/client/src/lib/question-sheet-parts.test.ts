@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { expandLabelRange, partLabel, questionLabel, toLetters, toRoman } from "./question-sheet-parts";
+import {
+  expandLabelRange,
+  partLabel,
+  questionLabel,
+  toLetters,
+  toRoman,
+} from "./question-sheet-parts";
 
 describe("toRoman", () => {
   it("converts small numbers", () => {

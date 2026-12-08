@@ -33,18 +33,16 @@ export function SheetFilters({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {resourceOptions.length > 1
-        ? (
-          <Combobox
-            value={resource}
-            onChange={onResourceChange}
-            options={resourceOptions}
-            ariaLabel="Filter by resource"
-            searchPlaceholder="Search resources…"
-            className="w-52"
-          />
-        )
-        : null}
+      {resourceOptions.length > 1 ? (
+        <Combobox
+          value={resource}
+          onChange={onResourceChange}
+          options={resourceOptions}
+          ariaLabel="Filter by resource"
+          searchPlaceholder="Search resources…"
+          className="w-52"
+        />
+      ) : null}
       <Select
         value={area}
         onValueChange={onAreaChange}

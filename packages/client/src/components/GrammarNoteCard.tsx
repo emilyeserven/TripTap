@@ -6,11 +6,7 @@ import { AddToBasketButton } from "@/components/AddToBasketButton";
 import { Card, CardContent } from "@/components/ui/card";
 
 /** Compact list-item for one grammar note: title + nuance, counts, and a snippet of the summary. */
-export function GrammarNoteCard({
-  note,
-}: {
-  note: GrammarNote;
-}) {
+export function GrammarNoteCard({ note }: { note: GrammarNote }) {
   const counts = [
     note.constructions.length
       ? `${note.constructions.length} construction${note.constructions.length === 1 ? "" : "s"}`
@@ -33,10 +29,7 @@ export function GrammarNoteCard({
               params={{
                 id: note.id,
               }}
-              className="
-                text-lg font-semibold
-                hover:underline
-              "
+              className="text-lg font-semibold hover:underline"
             >
               {note.title}
             </Link>
@@ -49,16 +42,16 @@ export function GrammarNoteCard({
               }}
             />
           </span>
-          {note.nuance
-            ? <span className="text-sm text-muted-foreground">{note.nuance}</span>
-            : null}
+          {note.nuance ? (
+            <span className="text-sm text-muted-foreground">{note.nuance}</span>
+          ) : null}
         </div>
-        {counts.length > 0
-          ? <p className="text-xs text-muted-foreground">{counts.join(" · ")}</p>
-          : null}
-        {note.summary
-          ? <p className="line-clamp-2 text-sm text-muted-foreground">{note.summary}</p>
-          : null}
+        {counts.length > 0 ? (
+          <p className="text-xs text-muted-foreground">{counts.join(" · ")}</p>
+        ) : null}
+        {note.summary ? (
+          <p className="line-clamp-2 text-sm text-muted-foreground">{note.summary}</p>
+        ) : null}
       </CardContent>
     </Card>
   );

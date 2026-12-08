@@ -46,13 +46,15 @@ export interface SentenceListFilters {
 /** The query string for a filtered sentence list ("" when unfiltered). */
 function sentenceListQuery(filters: SentenceListFilters = {}): string {
   const params = new URLSearchParams();
-  const kinds = filters.kind == null ? [] : Array.isArray(filters.kind) ? filters.kind : [filters.kind];
+  const kinds =
+    filters.kind == null ? [] : Array.isArray(filters.kind) ? filters.kind : [filters.kind];
   if (kinds.length > 0) params.set("kind", kinds.join(","));
   if (filters.derivedFromId) params.set("derivedFromId", filters.derivedFromId);
   if (filters.lessonId) params.set("lessonId", filters.lessonId);
   if (filters.writingId) params.set("writingId", filters.writingId);
   if (filters.captureId) params.set("captureId", filters.captureId);
-  if (filters.needsCorrection !== undefined) params.set("needsCorrection", String(filters.needsCorrection));
+  if (filters.needsCorrection !== undefined)
+    params.set("needsCorrection", String(filters.needsCorrection));
   if (filters.shadowable) params.set("shadowable", filters.shadowable);
   const qs = params.toString();
   return qs ? `?${qs}` : "";
@@ -79,9 +81,10 @@ export const sentencesApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/sentences/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/sentences/${id}`, {
+      method: "DELETE",
+    }),
   /** Import a pasted AI breakdown as one practice-kind sentence. */
   import: (input: SentenceImportInput) =>
     request<Sentence>("/sentences/import", {
@@ -97,14 +100,13 @@ export const sentencesApi = {
       }),
     }),
   /** Upload (or replace) the inline context screenshot. */
-  uploadImage: (id: string, file: File) =>
-    uploadFile<Sentence>(`/sentences/${id}/image`, file),
-  removeImage: (id: string) => request<undefined>(`/sentences/${id}/image`, {
-    method: "DELETE",
-  }),
+  uploadImage: (id: string, file: File) => uploadFile<Sentence>(`/sentences/${id}/image`, file),
+  removeImage: (id: string) =>
+    request<undefined>(`/sentences/${id}/image`, {
+      method: "DELETE",
+    }),
   backfillFurigana: () =>
-    request<{ updated: number;
-      errors: number; }>("/sentences/furigana/backfill", {
+    request<{ updated: number; errors: number }>("/sentences/furigana/backfill", {
       method: "POST",
     }),
   regenerateFurigana: (id: string) =>
@@ -135,9 +137,10 @@ export const vocabApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/vocab/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/vocab/${id}`, {
+      method: "DELETE",
+    }),
   sentences: (id: string) => request<Sentence[]>(`/vocab/${id}/sentences`),
   /** Absolute path to a vocab item's stored audio/image (present only when `hasAudio`/`hasImage`). */
   audioUrl: (id: string) => `${BASE}/vocab/${id}/audio`,
@@ -147,9 +150,7 @@ export const vocabApi = {
 /** What `POST /vocab/offer` did with each offered word. */
 export interface OfferWordsResult {
   created: Vocab[];
-  skipped: { term: string;
-    reading: string | null;
-    reason: OfferSkipReason; }[];
+  skipped: { term: string; reading: string | null; reason: OfferSkipReason }[];
 }
 
 /** What `POST /vocab/renshuu-check` established. */
@@ -166,30 +167,36 @@ const post = <T>(path: string, body: unknown) =>
 
 /** The Renshuu vocabulary queue and its blocklist (see `types/src/vocab-queue.ts`). */
 export const vocabQueueApi = {
-  offer: (words: OfferWordInput[]) => post<OfferWordsResult>("/vocab/offer", {
-    words,
-  }),
-  markAdded: (ids: string[]) => post<Vocab[]>("/vocab/mark-added", {
-    ids,
-  }),
-  checkRenshuu: (ids: string[]) => post<RenshuuCheckResult>("/vocab/renshuu-check", {
-    ids,
-  }),
-  eject: (id: string, reason?: string | null) => post<Vocab>(`/vocab/${id}/eject`, {
-    reason: reason ?? null,
-  }),
-  restore: (id: string) => request<Vocab>(`/vocab/${id}/restore`, {
-    method: "POST",
-  }),
+  offer: (words: OfferWordInput[]) =>
+    post<OfferWordsResult>("/vocab/offer", {
+      words,
+    }),
+  markAdded: (ids: string[]) =>
+    post<Vocab[]>("/vocab/mark-added", {
+      ids,
+    }),
+  checkRenshuu: (ids: string[]) =>
+    post<RenshuuCheckResult>("/vocab/renshuu-check", {
+      ids,
+    }),
+  eject: (id: string, reason?: string | null) =>
+    post<Vocab>(`/vocab/${id}/eject`, {
+      reason: reason ?? null,
+    }),
+  restore: (id: string) =>
+    request<Vocab>(`/vocab/${id}/restore`, {
+      method: "POST",
+    }),
   setRenshuuStatus: (id: string, status: RenshuuWordStatus) =>
     post<Vocab>(`/vocab/${id}/renshuu-status`, {
       status,
     }),
   blocklist: () => request<VocabBlocklistEntry[]>("/vocab-blocklist"),
   block: (input: BlockWordInput) => post<VocabBlocklistEntry[]>("/vocab-blocklist", input),
-  unblock: (id: string) => request<undefined>(`/vocab-blocklist/${id}`, {
-    method: "DELETE",
-  }),
+  unblock: (id: string) =>
+    request<undefined>(`/vocab-blocklist/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 export const sourcesApi = {
@@ -204,12 +211,17 @@ export const sourcesApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/sources/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/sources/${id}`, {
+      method: "DELETE",
+    }),
 };
 
-export const sentenceListsApi = crudApi<SentenceList, CreateSentenceListInput, UpdateSentenceListInput>("/sentence-lists");
+export const sentenceListsApi = crudApi<
+  SentenceList,
+  CreateSentenceListInput,
+  UpdateSentenceListInput
+>("/sentence-lists");
 
 /**
  * The Kanji tracker. Not `crudApi()`: there is nothing to create or delete — the grid is derived

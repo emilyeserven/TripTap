@@ -1,6 +1,6 @@
-import { createEntityHooks } from "./createEntityHooks";
-
 import { dialoguesApi } from "@/lib/api";
+
+import { createEntityHooks } from "./createEntityHooks";
 
 const hooks = createEntityHooks({
   key: ["dialogues"] as const,

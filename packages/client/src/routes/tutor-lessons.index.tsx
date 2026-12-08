@@ -26,15 +26,13 @@ export const Route = createFileRoute("/tutor-lessons/")({
 function LessonsPage() {
   usePageTitle("Tutor Lessons");
   const [tutorId, setTutorId] = useState<string | null>(null);
-  const {
-    data: lessons, isLoading, error,
-  } = useLessons(tutorId ?? undefined);
+  const { data: lessons, isLoading, error } = useLessons(tutorId ?? undefined);
   const tutors = useTutors();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (lessons ?? []).filter((l) => {
+    return (lessons ?? []).filter(l => {
       if (!q) return true;
       return (l.title ?? "").toLowerCase().includes(q) || l.date.includes(q);
     });
@@ -47,8 +45,8 @@ function LessonsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            A record of your tutoring lessons: the date, the tutor, notes taken while listening, words
-            you noted, and the attempts you worked through. Open one to review it.
+            A record of your tutoring lessons: the date, the tutor, notes taken while listening,
+            words you noted, and the attempts you worked through. Open one to review it.
           </p>
         </div>
         <Button asChild>
@@ -93,13 +91,9 @@ function LessonsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No lessons yet. Create one with “New lesson”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">No lessons yet. Create one with “New lesson”.</p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(lesson => (

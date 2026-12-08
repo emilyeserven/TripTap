@@ -8,7 +8,11 @@ import { DailyLineupCard } from "./DailyLineupCard";
 // The card only needs Link as a styled anchor; a real router isn't under test here.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
-    to: _to, params: _params, search: _search, children, ...rest
+    to: _to,
+    params: _params,
+    search: _search,
+    children,
+    ...rest
   }: Record<string, unknown> & { children?: React.ReactNode }) => (
     <a
       href="#"
@@ -72,9 +76,11 @@ function renderCard(overrides: Partial<React.ComponentProps<typeof DailyLineupCa
 describe("DailyLineupCard", () => {
   it("checks off an item and hands back the full lineup", () => {
     const onChange = renderCard();
-    fireEvent.click(screen.getByRole("checkbox", {
-      name: "Mark \"Shadow something\" done",
-    }));
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: 'Mark "Shadow something" done',
+      }),
+    );
     const next = onChange.mock.calls[0][0] as DailyLineup;
     expect(next.items[0].done).toBe(true);
     expect(next.items).toHaveLength(2);
@@ -88,13 +94,17 @@ describe("DailyLineupCard", () => {
 
   it("reorders and removes items", () => {
     const onChange = renderCard();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Move \"Review は\" up",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: 'Move "Review は" up',
+      }),
+    );
     expect((onChange.mock.calls[0][0] as DailyLineup).items.map(i => i.id)).toEqual(["b", "a"]);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Remove \"Shadow something\" from the plan",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: 'Remove "Shadow something" from the plan',
+      }),
+    );
     expect((onChange.mock.calls[1][0] as DailyLineup).items.map(i => i.id)).toEqual(["b"]);
   });
 
@@ -105,9 +115,11 @@ describe("DailyLineupCard", () => {
 
   it("renames an item from the edit popover", () => {
     const onChange = renderCard();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Edit \"Shadow something\"",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: 'Edit "Shadow something"',
+      }),
+    );
     const input = screen.getByLabelText("Name") as HTMLInputElement;
     fireEvent.change(input, {
       target: {

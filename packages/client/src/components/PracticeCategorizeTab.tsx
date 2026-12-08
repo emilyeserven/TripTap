@@ -1,10 +1,7 @@
 import type { PracticeDraft, SetPracticeDraft } from "@/lib/practiceEditor";
 import type { SentenceTermCategory, SentenceTermRef } from "@sentence-bank/types";
-import type { ReactNode } from "react";
 
-import { PracticeField } from "./PracticeField";
-import { SourcePicker } from "./SourcePicker";
-import { TermPicker } from "./TermPicker";
+import type { ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import {
@@ -15,6 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { REGISTERS } from "@/lib/practiceEditor";
+
+import { PracticeField } from "./PracticeField";
+import { SourcePicker } from "./SourcePicker";
+import { TermPicker } from "./TermPicker";
 
 /** Step — Categorize: register, page, source, and the four term-channel pickers. */
 export function PracticeCategorizeTab({
@@ -33,12 +34,7 @@ export function PracticeCategorizeTab({
 
   return (
     <>
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <PracticeField label="Register">
           <Select
             value={draft.register}

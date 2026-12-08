@@ -1,16 +1,11 @@
+import type { RuleGroupRow } from "@/db/schema";
+import type { CreateRuleGroupInput, RuleGroup, UpdateRuleGroupInput } from "@sentence-bank/types";
+
+import { DEFAULT_RECURRENCE_GATE, MAX_GROUP_PAIRS, MIN_GROUP_PAIRS } from "@sentence-bank/types";
 import { desc, eq } from "drizzle-orm";
-import type {
-  CreateRuleGroupInput,
-  RuleGroup,
-  UpdateRuleGroupInput,
-} from "@sentence-bank/types";
-import {
-  DEFAULT_RECURRENCE_GATE,
-  MAX_GROUP_PAIRS,
-  MIN_GROUP_PAIRS,
-} from "@sentence-bank/types";
+
 import { db } from "@/db";
-import { ruleGroups, type RuleGroupRow } from "@/db/schema";
+import { ruleGroups } from "@/db/schema";
 import { linkProducedCards, ruleTagOccurrenceCount } from "@/services/corrections";
 import { crudService } from "@/services/crud";
 import { toIsoOrNull } from "@/services/rows";
@@ -117,8 +112,10 @@ export async function updateRuleGroup(
       set.suspendedAt = input.status === "suspended" ? new Date() : null;
     }
   }
-  if (input.suspendedAt !== undefined) set.suspendedAt = input.suspendedAt ? new Date(input.suspendedAt) : null;
-  if (input.exportedAt !== undefined) set.exportedAt = input.exportedAt ? new Date(input.exportedAt) : null;
+  if (input.suspendedAt !== undefined)
+    set.suspendedAt = input.suspendedAt ? new Date(input.suspendedAt) : null;
+  if (input.exportedAt !== undefined)
+    set.exportedAt = input.exportedAt ? new Date(input.exportedAt) : null;
 
   const [row] = await db.update(ruleGroups).set(set).where(eq(ruleGroups.id, id)).returning();
   return row ? toRuleGroup(row) : null;

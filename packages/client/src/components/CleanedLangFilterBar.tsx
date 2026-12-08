@@ -22,24 +22,14 @@ export function CleanedLangFilterBar({
           key={code}
           type="button"
           onClick={() => onToggle(code)}
-          className={`
-            rounded-full border px-2 py-0.5 text-xs
-            ${
-        ignoredLangs.has(code)
-          ? "border-destructive bg-destructive/10 text-destructive line-through"
-          : `
-            border-input text-muted-foreground
-            hover:border-ring
-          `
-        }
-          `}
+          className={`rounded-full border px-2 py-0.5 text-xs ${
+            ignoredLangs.has(code)
+              ? "border-destructive bg-destructive/10 text-destructive line-through"
+              : `border-input text-muted-foreground hover:border-ring`
+          } `}
           title={ignoredLangs.has(code) ? "Include again" : "Exclude these lines"}
         >
-          {code}
-          {" "}
-          (
-          {LANG_NAMES[code] ?? "?"}
-          )
+          {code} ({LANG_NAMES[code] ?? "?"})
         </button>
       ))}
     </div>

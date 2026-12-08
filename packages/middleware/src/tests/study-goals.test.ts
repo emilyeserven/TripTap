@@ -1,7 +1,7 @@
+import type { GrammarPoint, LearnerGoal } from "@sentence-bank/types";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
-import type { GrammarPoint, LearnerGoal } from "@sentence-bank/types";
 
 import {
   advanceGoals,
@@ -19,18 +19,22 @@ const goal: LearnerGoal = {
   notes: null,
   learningAreas: ["Grammar"],
   grammarPointIds: ["p-temo"],
-  resources: [{
-    resourceId: "bk1",
-    sectionIds: ["ch15"],
-  }],
+  resources: [
+    {
+      resourceId: "bk1",
+      sectionIds: ["ch15"],
+    },
+  ],
 };
 
-const points = [{
-  id: "p-temo",
-  title: "〜ても",
-  status: "settled",
-  tagId: "tag-temo",
-}];
+const points = [
+  {
+    id: "p-temo",
+    title: "〜ても",
+    status: "settled",
+    tagId: "tag-temo",
+  },
+];
 
 test("goalProgressDays counts sessions on an attached resource, tagged exercises and note edits", () => {
   const days = goalProgressDays(goal, points, [
@@ -86,40 +90,59 @@ test("advanceGoals archives the main goal and promotes the next; nothing to do w
   };
   const now = new Date("2026-12-04T10:00:00Z");
   const next = advanceGoals([goal, sub], [], now);
-  assert.deepEqual(next.goals.map(g => g.id), ["g2"]);
+  assert.deepEqual(
+    next.goals.map(g => g.id),
+    ["g2"],
+  );
   assert.equal(next.completedGoals[0].id, "g1");
   assert.equal(next.completedGoals[0].completedAt, now.toISOString());
   assert.equal(advanceGoals([], [], now).archived, null);
 });
 
 test("normalizeGoalInput mints ids, trims and dedupes; unknownGrammarPointIds finds dead references", () => {
-  const normalized = normalizeGoalInput({
-    title: "  Read more  ",
-    notes: " ",
-    grammarPointIds: ["a", "a"],
-    resources: [{
-      resourceId: "bk1",
-      sectionIds: ["s1"],
-    }, {
-      resourceId: "bk1",
-      sectionIds: ["s2", "s1"],
-    }],
-  }, () => "new-id");
+  const normalized = normalizeGoalInput(
+    {
+      title: "  Read more  ",
+      notes: " ",
+      grammarPointIds: ["a", "a"],
+      resources: [
+        {
+          resourceId: "bk1",
+          sectionIds: ["s1"],
+        },
+        {
+          resourceId: "bk1",
+          sectionIds: ["s2", "s1"],
+        },
+      ],
+    },
+    () => "new-id",
+  );
   assert.deepEqual(normalized, {
     id: "new-id",
     title: "Read more",
     notes: null,
     learningAreas: [],
     grammarPointIds: ["a"],
-    resources: [{
-      resourceId: "bk1",
-      sectionIds: ["s1", "s2"],
-    }],
+    resources: [
+      {
+        resourceId: "bk1",
+        sectionIds: ["s1", "s2"],
+      },
+    ],
   });
-  assert.deepEqual(unknownGrammarPointIds([{
-    title: "x",
-    grammarPointIds: ["a", "b"],
-  }], new Set(["a"])), ["b"]);
+  assert.deepEqual(
+    unknownGrammarPointIds(
+      [
+        {
+          title: "x",
+          grammarPointIds: ["a", "b"],
+        },
+      ],
+      new Set(["a"]),
+    ),
+    ["b"],
+  );
 });
 
 test("grammarPointMatches ignores 〜, case and spacing and needs every word", () => {
@@ -127,11 +150,13 @@ test("grammarPointMatches ignores 〜, case and spacing and needs every word", (
     title: "〜ても",
     summary: "Even if",
     tagName: null,
-    constructions: [{
-      id: "c1",
-      pattern: "Vて＋も",
-      meaning: "even if V",
-    }],
+    constructions: [
+      {
+        id: "c1",
+        pattern: "Vて＋も",
+        meaning: "even if V",
+      },
+    ],
   } as unknown as GrammarPoint;
   assert.equal(grammarPointMatches(point, "ても"), true);
   assert.equal(grammarPointMatches(point, "〜ても"), true);

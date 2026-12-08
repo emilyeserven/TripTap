@@ -81,8 +81,7 @@ export function parseVideoId(input: string): string | null {
   let url: URL;
   try {
     url = new URL(trimmed);
-  }
-  catch {
+  } catch {
     return null;
   }
   const host = url.hostname.replace(/^www\./, "");
@@ -112,37 +111,38 @@ export function extractCaptionTracks(html: string): CaptionTrack[] {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
-  }
-  catch {
+  } catch {
     return [];
   }
-  const tracks = (parsed as {
-    captions?: {
-      playerCaptionsTracklistRenderer?: {
-        captionTracks?: {
-          baseUrl?: string;
-          languageCode?: string;
-          kind?: string;
-          name?: { simpleText?: string;
-            runs?: { text?: string }[]; };
-        }[];
+  const tracks = (
+    parsed as {
+      captions?: {
+        playerCaptionsTracklistRenderer?: {
+          captionTracks?: {
+            baseUrl?: string;
+            languageCode?: string;
+            kind?: string;
+            name?: { simpleText?: string; runs?: { text?: string }[] };
+          }[];
+        };
       };
-    };
-  })?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+    }
+  )?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
   if (!Array.isArray(tracks)) return [];
 
   return tracks
-    .filter((t): t is { baseUrl: string;
-      languageCode: string; } & typeof t =>
-      typeof t.baseUrl === "string" && typeof t.languageCode === "string")
+    .filter(
+      (t): t is { baseUrl: string; languageCode: string } & typeof t =>
+        typeof t.baseUrl === "string" && typeof t.languageCode === "string",
+    )
     .map(t => ({
       baseUrl: t.baseUrl,
       languageCode: t.languageCode,
       name: t.name?.simpleText ?? t.name?.runs?.map(r => r.text ?? "").join("") ?? "",
       ...(t.kind
         ? {
-          kind: t.kind,
-        }
+            kind: t.kind,
+          }
         : {}),
     }));
 }
@@ -166,33 +166,38 @@ const LANGUAGE_CODES: Record<string, string> = {
  * Prefers a human-authored track in the language, then any track in the language, then a human track in
  * any language, then the first track. Returns null only when there are no tracks at all.
  */
-export function pickCaptionTrack(tracks: CaptionTrack[], lang?: string | null): CaptionTrack | null {
+export function pickCaptionTrack(
+  tracks: CaptionTrack[],
+  lang?: string | null,
+): CaptionTrack | null {
   if (tracks.length === 0) return null;
   const wanted = lang?.trim().toLowerCase();
   const code = wanted ? (LANGUAGE_CODES[wanted] ?? wanted.slice(0, 2)) : null;
-  const inLang = code
-    ? tracks.filter(t => t.languageCode.toLowerCase().startsWith(code))
-    : [];
+  const inLang = code ? tracks.filter(t => t.languageCode.toLowerCase().startsWith(code)) : [];
   return (
-    inLang.find(t => t.kind !== "asr")
-    ?? inLang[0]
-    ?? tracks.find(t => t.kind !== "asr")
-    ?? tracks[0]
+    inLang.find(t => t.kind !== "asr") ??
+    inLang[0] ??
+    tracks.find(t => t.kind !== "asr") ??
+    tracks[0]
   );
 }
 
 /** Parse a `json3` timed-text payload into cues, dropping empty/whitespace-only events. */
 export function json3ToCues(payload: unknown): CaptionCue[] {
-  const events = (payload as {
-    events?: { tStartMs?: number;
-      dDurationMs?: number;
-      segs?: { utf8?: string }[]; }[];
-  })?.events;
+  const events = (
+    payload as {
+      events?: { tStartMs?: number; dDurationMs?: number; segs?: { utf8?: string }[] }[];
+    }
+  )?.events;
   if (!Array.isArray(events)) return [];
   const cues: CaptionCue[] = [];
   for (const ev of events) {
     if (typeof ev.tStartMs !== "number" || !Array.isArray(ev.segs)) continue;
-    const text = ev.segs.map(s => s.utf8 ?? "").join("").replace(/\s+/g, " ").trim();
+    const text = ev.segs
+      .map(s => s.utf8 ?? "")
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
     if (!text) continue;
     const startMs = Math.max(0, Math.round(ev.tStartMs));
     const endMs = startMs + Math.max(0, Math.round(ev.dDurationMs ?? 0));
@@ -208,7 +213,11 @@ export function json3ToCues(payload: unknown): CaptionCue[] {
 /** Merge short adjacent cues into shadowing-sized segments. */
 export function cuesToSegments(cues: CaptionCue[], opts: CueMergeOptions = {}): CaptionSegment[] {
   const {
-    minSegmentMs = 1500, maxSegmentMs = 8000, gapMs = 400, maxMergeGapMs = 1200, maxLabelChars = 120,
+    minSegmentMs = 1500,
+    maxSegmentMs = 8000,
+    gapMs = 400,
+    maxMergeGapMs = 1200,
+    maxLabelChars = 120,
   } = opts;
   const segments: CaptionSegment[] = [];
   let cur: CaptionSegment | null = null;
@@ -228,13 +237,12 @@ export function cuesToSegments(cues: CaptionCue[], opts: CueMergeOptions = {}): 
     // Merge near-contiguous cues always; merge across a bigger gap only to pad out a still-too-short
     // segment, and never across a large gap (a real boundary) or past the max span.
     if (
-      wouldSpan <= maxSegmentMs
-      && (gap <= gapMs || (curDur < minSegmentMs && gap <= maxMergeGapMs))
+      wouldSpan <= maxSegmentMs &&
+      (gap <= gapMs || (curDur < minSegmentMs && gap <= maxMergeGapMs))
     ) {
       cur.endMs = cue.endMs;
       cur.label = `${cur.label} ${cue.text}`;
-    }
-    else {
+    } else {
       segments.push(cur);
       cur = {
         startMs: cue.startMs,
@@ -261,13 +269,11 @@ async function fetchText(url: string, headers?: Record<string, string>): Promise
       signal: controller.signal,
       headers,
     });
-  }
-  catch (err) {
+  } catch (err) {
     throw new CaptionsUnavailableError(
       `YouTube unreachable: ${err instanceof Error ? err.message : String(err)}`,
     );
-  }
-  finally {
+  } finally {
     clearTimeout(timeout);
   }
   if (!res.ok) throw new CaptionsUnavailableError(`YouTube returned ${res.status}`);
@@ -292,15 +298,12 @@ export async function fetchCaptionSegments(
   const track = pickCaptionTrack(tracks, lang);
   if (!track) throw new CaptionsNotFoundError();
 
-  const trackUrl = track.baseUrl.includes("fmt=")
-    ? track.baseUrl
-    : `${track.baseUrl}&fmt=json3`;
+  const trackUrl = track.baseUrl.includes("fmt=") ? track.baseUrl : `${track.baseUrl}&fmt=json3`;
   const body = await fetchText(trackUrl);
   let payload: unknown;
   try {
     payload = JSON.parse(body);
-  }
-  catch {
+  } catch {
     throw new CaptionsNotFoundError();
   }
   const segments = cuesToSegments(json3ToCues(payload), opts);
@@ -321,10 +324,10 @@ function sliceBalancedJson(source: string, start: number): string | null {
     if (inString) {
       if (escaped) escaped = false;
       else if (ch === "\\") escaped = true;
-      else if (ch === "\"") inString = false;
+      else if (ch === '"') inString = false;
       continue;
     }
-    if (ch === "\"") inString = true;
+    if (ch === '"') inString = true;
     else if (ch === "{") depth += 1;
     else if (ch === "}") {
       depth -= 1;

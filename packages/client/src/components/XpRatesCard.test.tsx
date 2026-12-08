@@ -22,20 +22,26 @@ describe("XpRatesCard", () => {
 
     // Each learning area that owns a dedicated rate gets its own subsection heading.
     for (const area of ["Reading", "Writing", "Listening", "Speaking", "Vocabulary"]) {
-      expect(await screen.findByRole("heading", {
-        name: area,
-      })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", {
+          name: area,
+        }),
+      ).toBeInTheDocument();
     }
 
     // No rate feeds Grammar exclusively anymore (drills/theory choose their area), so it has no heading.
-    expect(screen.queryByRole("heading", {
-      name: "Grammar",
-    })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", {
+        name: "Grammar",
+      }),
+    ).not.toBeInTheDocument();
 
     // The book-exercise, drill, and theory rates count toward a per-record area, so they live under "Varies".
-    expect(screen.getByRole("heading", {
-      name: "Varies",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Varies",
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Exercises — exercise created")).toBeInTheDocument();
     expect(screen.getByText("Drills — fill-in-the-blank question")).toBeInTheDocument();
     expect(screen.getByText("Drills — multiple-choice question")).toBeInTheDocument();

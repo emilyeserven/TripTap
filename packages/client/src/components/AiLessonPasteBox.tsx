@@ -4,13 +4,7 @@ import { aiLessonImportSchema } from "@sentence-bank/types";
 import { useNavigate } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useImportAiLesson } from "@/hooks/useAiLessons";
 
@@ -38,8 +32,7 @@ export function AiLessonPasteBox() {
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
-    }
-    catch (err) {
+    } catch (err) {
       setErrors([`Invalid JSON: ${(err as Error).message}`]);
       return;
     }
@@ -47,9 +40,7 @@ export function AiLessonPasteBox() {
     const result = aiLessonImportSchema.safeParse(parsed);
     if (!result.success) {
       setErrors(
-        result.error.issues
-          .slice(0, 8)
-          .map(i => `${i.path.join(".") || "(root)"}: ${i.message}`),
+        result.error.issues.slice(0, 8).map(i => `${i.path.join(".") || "(root)"}: ${i.message}`),
       );
       return;
     }
@@ -63,8 +54,7 @@ export function AiLessonPasteBox() {
           slug: aiLesson.slug,
         },
       });
-    }
-    catch (err) {
+    } catch (err) {
       setErrors([(err as Error).message]);
     }
   }
@@ -88,7 +78,9 @@ export function AiLessonPasteBox() {
         />
         {errors.length > 0 && (
           <ul className="space-y-1 text-sm text-destructive">
-            {errors.map((e, i) => <li key={i}>{e}</li>)}
+            {errors.map((e, i) => (
+              <li key={i}>{e}</li>
+            ))}
           </ul>
         )}
         <Button

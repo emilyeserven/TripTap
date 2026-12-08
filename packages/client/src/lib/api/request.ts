@@ -15,8 +15,8 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: {
       ...(init?.body
         ? {
-          "Content-Type": "application/json",
-        }
+            "Content-Type": "application/json",
+          }
         : {}),
       ...init?.headers,
     },

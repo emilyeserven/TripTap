@@ -30,17 +30,13 @@ export function DialogueTranscript({
   showTranslations?: boolean;
   className?: string;
 }) {
-  const {
-    isHidden, reveal,
-  } = useHiddenDialogueLines(hiddenSpeakers);
+  const { isHidden, reveal } = useHiddenDialogueLines(hiddenSpeakers);
 
   if (!lines || lines.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Nothing to show yet — add lines like
-        {" "}
-        <code className="rounded-sm bg-muted px-1 py-0.5 text-xs">田中さん：こんにちは</code>
-        .
+        Nothing to show yet — add lines like{" "}
+        <code className="rounded-sm bg-muted px-1 py-0.5 text-xs">田中さん：こんにちは</code>.
       </p>
     );
   }

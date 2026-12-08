@@ -1,7 +1,12 @@
-import type { FastifyInstance } from "fastify";
-import { notFound } from "@/routes/handlers";
-import { getRuleTagDocs, listRuleTagsDocs, upsertRuleTagDocs } from "@/routes/schemas/correction-docs";
 import type { UpsertRuleTagInput } from "@sentence-bank/types";
+import type { FastifyInstance } from "fastify";
+
+import { notFound } from "@/routes/handlers";
+import {
+  getRuleTagDocs,
+  listRuleTagsDocs,
+  upsertRuleTagDocs,
+} from "@/routes/schemas/correction-docs";
 import { getRuleTag, listRuleTags, upsertRuleTag } from "@/services/rule-tags";
 
 const ruleTagParams = {
@@ -28,7 +33,8 @@ const upsertRuleTagBody = {
     },
     label: {
       type: "string",
-      description: "Display label. Omitting it (or sending blank) sets the label to the key, even on an existing pattern.",
+      description:
+        "Display label. Omitting it (or sending blank) sets the label to the key, even on an existing pattern.",
     },
     grammarTagId: {
       type: ["string", "null"],
@@ -43,38 +49,49 @@ const upsertRuleTagBody = {
 
 /** CRUD-lite routes for the global rule-tag taxonomy, mounted under `/api/rule-tags`. */
 export async function ruleTagsRoutes(app: FastifyInstance): Promise<void> {
-  app.get("/api/rule-tags", {
-    schema: {
-      tags: ["rule-tags"],
-      summary: "List mistake patterns",
-      description: "Sorted by label.",
+  app.get(
+    "/api/rule-tags",
+    {
+      schema: {
+        tags: ["rule-tags"],
+        summary: "List mistake patterns",
+        description: "Sorted by label.",
+      },
+      config: listRuleTagsDocs,
     },
-    config: listRuleTagsDocs,
-  }, async () => listRuleTags());
+    async () => listRuleTags(),
+  );
 
-  app.get("/api/rule-tags/:key", {
-    schema: {
-      tags: ["rule-tags"],
-      summary: "One mistake pattern",
-      params: ruleTagParams,
+  app.get(
+    "/api/rule-tags/:key",
+    {
+      schema: {
+        tags: ["rule-tags"],
+        summary: "One mistake pattern",
+        params: ruleTagParams,
+      },
+      config: getRuleTagDocs,
     },
-    config: getRuleTagDocs,
-  }, async (req, reply) => {
-    const {
-      key,
-    } = req.params as { key: string };
-    const tag = await getRuleTag(key);
-    if (!tag) return notFound(reply, "Rule tag");
-    return tag;
-  });
+    async (req, reply) => {
+      const { key } = req.params as { key: string };
+      const tag = await getRuleTag(key);
+      if (!tag) return notFound(reply, "Rule tag");
+      return tag;
+    },
+  );
 
-  app.put("/api/rule-tags", {
-    schema: {
-      tags: ["rule-tags"],
-      summary: "Create or update a mistake pattern",
-      description: "Upsert by `key`. Triage (POST /api/corrections/{id}/triage) does this for you.",
-      body: upsertRuleTagBody,
+  app.put(
+    "/api/rule-tags",
+    {
+      schema: {
+        tags: ["rule-tags"],
+        summary: "Create or update a mistake pattern",
+        description:
+          "Upsert by `key`. Triage (POST /api/corrections/{id}/triage) does this for you.",
+        body: upsertRuleTagBody,
+      },
+      config: upsertRuleTagDocs,
     },
-    config: upsertRuleTagDocs,
-  }, async req => upsertRuleTag(req.body as UpsertRuleTagInput));
+    async req => upsertRuleTag(req.body as UpsertRuleTagInput),
+  );
 }

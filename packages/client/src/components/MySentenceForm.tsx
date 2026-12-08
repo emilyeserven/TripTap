@@ -2,8 +2,6 @@ import type { DrillMistakeReasonRef, Sentence, SentenceTermRef } from "@sentence
 
 import { useState } from "react";
 
-import { termCategory } from "../lib/terms";
-
 import { DrillReasonPicker } from "@/components/DrillReasonPicker";
 import { ExplanationSyntaxHint } from "@/components/ExplanationSyntaxHint";
 import { TermPicker } from "@/components/TermPicker";
@@ -14,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateSentence, useUpdateSentence } from "@/hooks/useSentences";
+
+import { termCategory } from "../lib/terms";
 
 /**
  * Create/edit form for a My Sentence — independent of the practice worksheet. Collects the written
@@ -59,13 +59,15 @@ export function MySentenceForm({
   const editing = mySentence !== undefined;
 
   const [text, setText] = useState(mySentence?.text ?? prefill?.text ?? "");
-  const [translation, setTranslation] = useState(mySentence?.translation ?? prefill?.translation ?? "");
+  const [translation, setTranslation] = useState(
+    mySentence?.translation ?? prefill?.translation ?? "",
+  );
   const [correction, setCorrection] = useState(mySentence?.correction ?? prefill?.correction ?? "");
   const [actualMeaning, setActualMeaning] = useState(mySentence?.actualMeaning ?? "");
-  const [explanation, setExplanation] = useState(mySentence?.explanation ?? prefill?.explanation ?? "");
-  const [language, setLanguage] = useState(
-    mySentence?.language ?? defaultLanguage ?? "Japanese",
+  const [explanation, setExplanation] = useState(
+    mySentence?.explanation ?? prefill?.explanation ?? "",
   );
+  const [language, setLanguage] = useState(mySentence?.language ?? defaultLanguage ?? "Japanese");
   const [needsCorrection, setNeedsCorrection] = useState(
     mySentence?.needsCorrection ?? prefill?.needsCorrection ?? true,
   );
@@ -115,9 +117,9 @@ export function MySentenceForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: mySentence.id,
-        input,
-      })
+          id: mySentence.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -136,12 +138,7 @@ export function MySentenceForm({
         />
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="ms-translation">Intended meaning</Label>
           <Textarea
@@ -201,15 +198,8 @@ export function MySentenceForm({
         />
       </div>
 
-      <div
-        className="flex flex-wrap items-end gap-6"
-      >
-        <div
-          className="
-            space-y-1.5
-            sm:max-w-xs
-          "
-        >
+      <div className="flex flex-wrap items-end gap-6">
+        <div className="space-y-1.5 sm:max-w-xs">
           <Label htmlFor="ms-language">Language</Label>
           <Input
             id="ms-language"
@@ -226,12 +216,7 @@ export function MySentenceForm({
         </label>
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <TermPicker
           category="vocabulary"
           label="Vocabulary tags"
@@ -278,11 +263,7 @@ export function MySentenceForm({
           disabled={!canSubmit}
           onClick={embedded ? () => void submit() : undefined}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Add sentence"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Add sentence"}
         </Button>
       </div>
     </>
@@ -295,7 +276,7 @@ export function MySentenceForm({
   return (
     <form
       className="space-y-4"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}

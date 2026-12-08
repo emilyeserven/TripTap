@@ -53,7 +53,7 @@ function ChipRow<T extends string>({
     <div className="space-y-1">
       <p className="text-xs text-muted-foreground">{label}</p>
       <div className="flex flex-wrap gap-1.5">
-        {options.map((option) => {
+        {options.map(option => {
           const active = selected.includes(option);
           return (
             <Button
@@ -94,9 +94,9 @@ export function LineupExclusionsEditor({
   const mediaTypes = [...new Set([...mediaTypeOptions, ...exclusions.mediaTypes])].sort();
   const levels = complexityScale
     ? complexityLevelOptions(
-      complexityScale,
-      complexitySchemeLabels(complexityScale, defaultComplexitySchemeId(complexityScale)),
-    )
+        complexityScale,
+        complexitySchemeLabels(complexityScale, defaultComplexitySchemeId(complexityScale)),
+      )
     : [];
   const min = exclusions.complexityMin ?? complexityScale?.min ?? 0;
   const max = exclusions.complexityMax ?? complexityScale?.max ?? 0;
@@ -104,48 +104,58 @@ export function LineupExclusionsEditor({
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
         Tune today&apos;s suggestions. Turn off activities, learning areas, or media types you
-        can&apos;t do right now (e.g. Book when you won&apos;t be home), and set a complexity range to
-        match your energy. These hold for the rest of today.
+        can&apos;t do right now (e.g. Book when you won&apos;t be home), and set a complexity range
+        to match your energy. These hold for the rest of today.
       </p>
       <ChipRow
         label="Activities"
         options={LINEUP_SESSION_TYPES}
         selected={exclusions.sessionTypes}
         display={type => SESSION_TYPE_LABELS[type]}
-        onToggle={type => onChange({
-          ...exclusions,
-          sessionTypes: toggle(exclusions.sessionTypes, type),
-        })}
+        onToggle={type =>
+          onChange({
+            ...exclusions,
+            sessionTypes: toggle(exclusions.sessionTypes, type),
+          })
+        }
       />
       <ChipRow
         label="Learning areas"
         options={LEARNING_AREAS}
         selected={exclusions.learningAreas}
-        onToggle={(area: LearningArea) => onChange({
-          ...exclusions,
-          learningAreas: toggle(exclusions.learningAreas, area),
-        })}
+        onToggle={(area: LearningArea) =>
+          onChange({
+            ...exclusions,
+            learningAreas: toggle(exclusions.learningAreas, area),
+          })
+        }
       />
       <ChipRow
         label="Resource media types"
         options={mediaTypes}
         selected={exclusions.mediaTypes}
-        onToggle={type => onChange({
-          ...exclusions,
-          mediaTypes: toggle(exclusions.mediaTypes, type),
-        })}
+        onToggle={type =>
+          onChange({
+            ...exclusions,
+            mediaTypes: toggle(exclusions.mediaTypes, type),
+          })
+        }
       />
       {complexityScale && levels.length > 0 && (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Complexity range</p>
-          <p className="text-xs text-muted-foreground">Only suggest resources rated in this range.</p>
+          <p className="text-xs text-muted-foreground">
+            Only suggest resources rated in this range.
+          </p>
           <div className="flex items-center gap-2">
             <Select
               value={String(min)}
-              onValueChange={v => onChange({
-                ...exclusions,
-                complexityMin: Number(v) === complexityScale.min ? null : Number(v),
-              })}
+              onValueChange={v =>
+                onChange({
+                  ...exclusions,
+                  complexityMin: Number(v) === complexityScale.min ? null : Number(v),
+                })
+              }
             >
               <SelectTrigger
                 size="sm"
@@ -168,10 +178,12 @@ export function LineupExclusionsEditor({
             <span className="text-xs text-muted-foreground">to</span>
             <Select
               value={String(max)}
-              onValueChange={v => onChange({
-                ...exclusions,
-                complexityMax: Number(v) === complexityScale.max ? null : Number(v),
-              })}
+              onValueChange={v =>
+                onChange({
+                  ...exclusions,
+                  complexityMax: Number(v) === complexityScale.max ? null : Number(v),
+                })
+              }
             >
               <SelectTrigger
                 size="sm"

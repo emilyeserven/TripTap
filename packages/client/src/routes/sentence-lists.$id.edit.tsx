@@ -11,9 +11,7 @@ export const Route = createFileRoute("/sentence-lists/$id/edit")({
 
 function EditSentenceListPage() {
   usePageTitle("Edit sentence list");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteSentenceList();
 
@@ -21,7 +19,7 @@ function EditSentenceListPage() {
     <EntityEditPage
       query={useSentenceList(id)}
       noun="Sentence list"
-      backLink={(
+      backLink={
         <Link
           to="/sentence-lists/$id"
           params={{
@@ -31,14 +29,16 @@ function EditSentenceListPage() {
           <BackIcon className="size-4" />
           Back to list
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/sentence-lists",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/sentence-lists",
+            }),
+        })
+      }
     >
       {entity => (
         <SentenceListForm
@@ -49,7 +49,8 @@ function EditSentenceListPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

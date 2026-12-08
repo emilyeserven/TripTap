@@ -36,17 +36,7 @@ export async function getCroppedImg(imageSrc: string, crop: PixelCrop): Promise<
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D context unavailable");
 
-  ctx.drawImage(
-    image,
-    crop.x,
-    crop.y,
-    crop.width,
-    crop.height,
-    0,
-    0,
-    outWidth,
-    outHeight,
-  );
+  ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, outWidth, outHeight);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

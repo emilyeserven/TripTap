@@ -32,9 +32,7 @@ vi.mock("@/hooks/useDictionary", () => ({
 // Stand in for the draw pad so this test covers the wiring, not the canvas (which HandwritingPad
 // tests own). The stub exposes one button that inserts a character, as picking a candidate would.
 vi.mock("@/components/HandwritingPad", () => ({
-  HandwritingPad: ({
-    onPick,
-  }: { onPick: (char: string) => void }) => (
+  HandwritingPad: ({ onPick }: { onPick: (char: string) => void }) => (
     <button
       type="button"
       onClick={() => onPick("日")}
@@ -56,26 +54,32 @@ describe("WordLookup", () => {
         onPick={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: /Look up word/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Look up word/,
+      }),
+    );
   };
 
   it("keeps the draw pad hidden until the pencil is toggled on", () => {
     openPopover();
     expect(screen.queryByText("stub-insert")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Draw a character",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Draw a character",
+      }),
+    );
     expect(screen.getByText("stub-insert")).toBeInTheDocument();
   });
 
   it("appends a drawn character to the search box instead of searching for it directly", () => {
     openPopover();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Draw a character",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Draw a character",
+      }),
+    );
 
     const input = screen.getByRole("textbox", {
       name: "Dictionary search",
@@ -89,27 +93,35 @@ describe("WordLookup", () => {
 
   it("builds a multi-character word up one drawn character at a time", () => {
     openPopover();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Draw a character",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Draw a character",
+      }),
+    );
 
     fireEvent.click(screen.getByText("stub-insert"));
     fireEvent.click(screen.getByText("stub-insert"));
-    expect(screen.getByRole("textbox", {
-      name: "Dictionary search",
-    })).toHaveValue("日日");
+    expect(
+      screen.getByRole("textbox", {
+        name: "Dictionary search",
+      }),
+    ).toHaveValue("日日");
   });
 
   it("searches the assembled query through the normal path", () => {
     openPopover();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Draw a character",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Draw a character",
+      }),
+    );
     fireEvent.click(screen.getByText("stub-insert"));
 
-    fireEvent.submit(screen.getByRole("textbox", {
-      name: "Dictionary search",
-    }));
+    fireEvent.submit(
+      screen.getByRole("textbox", {
+        name: "Dictionary search",
+      }),
+    );
     expect(searchMutate).toHaveBeenCalledWith("日");
   });
 
@@ -121,9 +133,11 @@ describe("WordLookup", () => {
         onPick={onPick}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: /Look up word/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Look up word/,
+      }),
+    );
     fireEvent.click(screen.getByText("日曜日"));
     expect(onPick).toHaveBeenCalledWith(entries[0]);
   });

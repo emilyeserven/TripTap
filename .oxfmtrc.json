@@ -1,0 +1,54 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // Replaces the @stylistic rules of the old ESLint setup: 2-space indent, double quotes,
+  // semicolons, trailing commas, `x => x` arrows, one JSX attribute per line once a tag wraps.
+  "printWidth": 100,
+  "arrowParens": "avoid",
+  "quoteProps": "consistent",
+  "singleAttributePerLine": true,
+  // Keep an object multi-line when its first key starts on a new line (the old config put every
+  // property on its own line).
+  "objectWrap": "preserve",
+  // Replaces ESLint's import/order: type imports, then React, built-ins, packages, `@/` aliases,
+  // relative imports — a blank line between groups, case-insensitive A→Z within each.
+  "sortImports": {
+    "ignoreCase": true,
+    "newlinesBetween": true,
+    "customGroups": [
+      {
+        "groupName": "react",
+        "elementNamePattern": ["react"]
+      }
+    ],
+    "groups": [
+      "type-import",
+      "react",
+      "value-builtin",
+      "value-external",
+      "value-internal",
+      ["value-parent", "value-sibling"],
+      "value-index",
+      "unknown"
+    ]
+  },
+  // Replaces better-tailwindcss's class-order and line-wrapping rules.
+  "sortTailwindcss": {
+    "stylesheet": "./packages/client/src/index.css",
+    "functions": ["cn", "cva", "clsx"]
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.gen.ts",
+    "pnpm-lock.yaml",
+    "CHANGELOG.md",
+    ".release-please-manifest.json",
+    "packages/middleware/drizzle/**",
+    // Generated, compared byte-for-byte by openapi-snapshot.test.ts.
+    "packages/middleware/src/tests/fixtures/**",
+    ".claude/skills/fallow/**",
+    "references/**",
+    // Prose and generated docs (CLAUDE.md, skills, the generated endpoint index) stay hand-wrapped.
+    "**/*.md"
+  ]
+}

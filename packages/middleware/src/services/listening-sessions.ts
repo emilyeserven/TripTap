@@ -1,9 +1,9 @@
+import type { ListeningSessionRow } from "@/db/schema";
+import type { CreateListeningSessionInput, ListeningSession } from "@sentence-bank/types";
+
 import { desc } from "drizzle-orm";
-import type {
-  CreateListeningSessionInput,
-  ListeningSession,
-} from "@sentence-bank/types";
-import { listeningSessions, type ListeningSessionRow } from "@/db/schema";
+
+import { listeningSessions } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

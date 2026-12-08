@@ -13,7 +13,8 @@ interface PageTitleState {
 
 export const usePageTitleStore = create<PageTitleState>(set => ({
   title: "",
-  setTitle: title => set({
-    title,
-  }),
+  setTitle: title =>
+    set({
+      title,
+    }),
 }));

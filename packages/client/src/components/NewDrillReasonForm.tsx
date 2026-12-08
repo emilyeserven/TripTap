@@ -52,10 +52,11 @@ export function NewDrillReasonForm({
 
   const newCategory = catChoice === NEW;
   const newSubcategory = subChoice === NEW;
-  const canAdd = reasonName.trim().length > 0
-    && (newCategory ? newCatName.trim().length > 0 : true)
-    && (newSubcategory ? newSubName.trim().length > 0 : true)
-    && !creatingReason;
+  const canAdd =
+    reasonName.trim().length > 0 &&
+    (newCategory ? newCatName.trim().length > 0 : true) &&
+    (newSubcategory ? newSubName.trim().length > 0 : true) &&
+    !creatingReason;
 
   async function addReason() {
     if (!canAdd || (!newCategory && !chosenCategory)) return;
@@ -66,60 +67,56 @@ export function NewDrillReasonForm({
     const placement: ReasonPlacement = {
       category: newCategory
         ? {
-          kind: "new",
-          name: newCatName,
-        }
+            kind: "new",
+            name: newCatName,
+          }
         : {
-          kind: "existing",
-          category: chosenCategory as DrillReasonCategory,
-        },
+            kind: "existing",
+            category: chosenCategory as DrillReasonCategory,
+          },
       sub: newSubcategory
         ? {
-          kind: "new",
-          name: newSubName,
-        }
+            kind: "new",
+            name: newSubName,
+          }
         : subChoice === NONE
           ? {
-            kind: "none",
-          }
+              kind: "none",
+            }
           : {
-            kind: "existing",
-            id: subChoice,
-          },
+              kind: "existing",
+              id: subChoice,
+            },
     };
     const plan = planReasonAddition(placement, reason, newId);
 
     try {
-      const categoryId = plan.kind === "create"
-        ? (await createCategory.mutateAsync(plan.input)).id
-        : (await updateCategory.mutateAsync({
-          id: plan.categoryId,
-          input: plan.input,
-        }), plan.categoryId);
+      const categoryId =
+        plan.kind === "create"
+          ? (await createCategory.mutateAsync(plan.input)).id
+          : (await updateCategory.mutateAsync({
+              id: plan.categoryId,
+              input: plan.input,
+            }),
+            plan.categoryId);
       onCreated({
         categoryId,
         subcategoryId: plan.subId,
         reasonId: reason.id,
       });
-    }
-    catch {
+    } catch {
       // Surfaced via the mutation's onError toast; keep the form for a retry.
     }
   }
 
   return (
     <div className="space-y-3 rounded-md border p-3">
-      <div
-        className="
-          grid gap-2
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-2 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label>Category</Label>
           <Select
             value={catChoice}
-            onValueChange={(next) => {
+            onValueChange={next => {
               setCatChoice(next);
               setSubChoice(NONE);
             }}
@@ -142,16 +139,14 @@ export function NewDrillReasonForm({
               <SelectItem value={NEW}>+ New category…</SelectItem>
             </SelectContent>
           </Select>
-          {newCategory
-            ? (
-              <Input
-                value={newCatName}
-                onChange={e => setNewCatName(e.target.value)}
-                placeholder="New category name"
-                aria-label="New category name"
-              />
-            )
-            : null}
+          {newCategory ? (
+            <Input
+              value={newCatName}
+              onChange={e => setNewCatName(e.target.value)}
+              placeholder="New category name"
+              aria-label="New category name"
+            />
+          ) : null}
         </div>
 
         <div className="space-y-1.5">
@@ -179,16 +174,14 @@ export function NewDrillReasonForm({
               <SelectItem value={NEW}>+ New subcategory…</SelectItem>
             </SelectContent>
           </Select>
-          {newSubcategory
-            ? (
-              <Input
-                value={newSubName}
-                onChange={e => setNewSubName(e.target.value)}
-                placeholder="New subcategory name"
-                aria-label="New subcategory name"
-              />
-            )
-            : null}
+          {newSubcategory ? (
+            <Input
+              value={newSubName}
+              onChange={e => setNewSubName(e.target.value)}
+              placeholder="New subcategory name"
+              aria-label="New subcategory name"
+            />
+          ) : null}
         </div>
       </div>
 

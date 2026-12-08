@@ -1,21 +1,17 @@
 import { useState } from "react";
 
-import { SourcePicker } from "./SourcePicker";
 import { useCreateCapture } from "../hooks/useCaptures";
+import { SourcePicker } from "./SourcePicker";
 
-const fieldClass
-  = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring focus:outline-none";
+const fieldClass =
+  "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring focus:outline-none";
 
 /**
  * Manual capture entry — for text OCR'd elsewhere (another app/service) and pasted in. Unlike the
  * scan flow there are no per-block results, so `blocks` is empty; `engines` records where the text
  * came from (defaults to "manual"). An image is optional.
  */
-export function ManualCaptureForm({
-  onSaved,
-}: {
-  onSaved: (id: string) => void;
-}) {
+export function ManualCaptureForm({ onSaved }: { onSaved: (id: string) => void }) {
   const createCapture = useCreateCapture();
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -46,7 +42,7 @@ export function ManualCaptureForm({
   return (
     <form
       className="grid gap-4"
-      onSubmit={(event) => {
+      onSubmit={event => {
         void submit(event);
       }}
     >
@@ -118,18 +114,13 @@ export function ManualCaptureForm({
       <button
         type="submit"
         disabled={createCapture.isPending || !text.trim()}
-        className="
-          justify-self-start rounded-md bg-primary px-4 py-2 text-sm font-medium
-          text-primary-foreground
-          hover:bg-primary/90
-          disabled:opacity-50
-        "
+        className="justify-self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
       >
         {createCapture.isPending ? "Saving…" : "Save capture"}
       </button>
-      {createCapture.isError
-        ? <p className="text-sm text-destructive">{createCapture.error?.message}</p>
-        : null}
+      {createCapture.isError ? (
+        <p className="text-sm text-destructive">{createCapture.error?.message}</p>
+      ) : null}
     </form>
   );
 }

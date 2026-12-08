@@ -1,12 +1,15 @@
-import { desc, eq } from "drizzle-orm";
+import type { AnswerSheetRow } from "@/db/schema";
 import type {
   AnswerSheet,
   AnswerSheetEntry,
   CreateAnswerSheetInput,
   UpdateAnswerSheetInput,
 } from "@sentence-bank/types";
+
+import { desc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { answerSheets, type AnswerSheetRow } from "@/db/schema";
+import { answerSheets } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso, toIsoOrNull } from "@/services/rows";
 
@@ -68,9 +71,7 @@ export function listAnswerSheets(
   filters: { questionSheetId?: string } = {},
 ): Promise<AnswerSheet[]> {
   return crud.list(
-    filters.questionSheetId
-      ? eq(answerSheets.questionSheetId, filters.questionSheetId)
-      : undefined,
+    filters.questionSheetId ? eq(answerSheets.questionSheetId, filters.questionSheetId) : undefined,
   );
 }
 
@@ -87,7 +88,7 @@ export async function updateAnswerSheet(
     .update(answerSheets)
     .set({
       ...input,
-      date: input.date === undefined ? undefined : (input.date ? new Date(input.date) : null),
+      date: input.date === undefined ? undefined : input.date ? new Date(input.date) : null,
       updatedAt: new Date(),
     })
     .where(eq(answerSheets.id, id))

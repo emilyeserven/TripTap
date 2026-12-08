@@ -4,10 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { nextUncompletedSection, resolveDailyTaskAction } from "./daily-tasks";
 
-function node(
-  id: string,
-  overrides: Partial<BookmarkSectionNode> = {},
-): BookmarkSectionNode {
+function node(id: string, overrides: Partial<BookmarkSectionNode> = {}): BookmarkSectionNode {
   return {
     id,
     name: id,
@@ -67,9 +64,16 @@ describe("nextUncompletedSection", () => {
   });
 
   it("returns null when everything is completed or the tree is empty", () => {
-    expect(nextUncompletedSection([node("a", {
-      completed: true,
-    })], false)).toBeNull();
+    expect(
+      nextUncompletedSection(
+        [
+          node("a", {
+            completed: true,
+          }),
+        ],
+        false,
+      ),
+    ).toBeNull();
     expect(nextUncompletedSection([], false)).toBeNull();
   });
 });
@@ -91,12 +95,15 @@ describe("resolveDailyTaskAction", () => {
   it("links to a reading session prefilled with the next section (sections win)", () => {
     const action = resolveDailyTaskAction({
       resource: RESOURCE,
-      sectionTree: [node("l1", {
-        name: "Lesson 1",
-        completed: true,
-      }), node("l2", {
-        name: "Lesson 2",
-      })],
+      sectionTree: [
+        node("l1", {
+          name: "Lesson 1",
+          completed: true,
+        }),
+        node("l2", {
+          name: "Lesson 2",
+        }),
+      ],
       drillTags: DRILL_TAGS,
       sequential: false,
     });

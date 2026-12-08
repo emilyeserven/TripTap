@@ -3,12 +3,13 @@ import type { BookmarkResource } from "@sentence-bank/types";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ResourceRow } from "./ResourceRow";
-
 import { renderWithQuery } from "@/test-utils/renderWithQuery";
 
-function resource(over: Partial<BookmarkResource> & { id: string;
-  title: string; }): BookmarkResource {
+import { ResourceRow } from "./ResourceRow";
+
+function resource(
+  over: Partial<BookmarkResource> & { id: string; title: string },
+): BookmarkResource {
   return {
     url: null,
     imageUrl: null,
@@ -22,9 +23,7 @@ function resource(over: Partial<BookmarkResource> & { id: string;
 
 describe("ResourceRow", () => {
   it("shows placeholder cards while loading with no resources yet", () => {
-    const {
-      container,
-    } = renderWithQuery(
+    const { container } = renderWithQuery(
       <ResourceRow
         resources={[]}
         areaTags={{}}
@@ -38,9 +37,7 @@ describe("ResourceRow", () => {
   });
 
   it("shows the empty note when not loading and there are no resources", () => {
-    const {
-      container,
-    } = renderWithQuery(
+    const { container } = renderWithQuery(
       <ResourceRow
         resources={[]}
         areaTags={{}}
@@ -52,14 +49,14 @@ describe("ResourceRow", () => {
   });
 
   it("renders resources once loaded, not skeletons", () => {
-    const {
-      container,
-    } = renderWithQuery(
+    const { container } = renderWithQuery(
       <ResourceRow
-        resources={[resource({
-          id: "b1",
-          title: "Genki I",
-        })]}
+        resources={[
+          resource({
+            id: "b1",
+            title: "Genki I",
+          }),
+        ]}
         areaTags={{}}
         loading
       />,

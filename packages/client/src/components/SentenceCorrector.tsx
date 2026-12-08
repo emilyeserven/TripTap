@@ -51,8 +51,7 @@ export function SentenceCorrector({
   startWithNote?: boolean;
 }) {
   const [reasoning, setReasoning] = useState(initialReasoning ?? "");
-  const [derived, setDerived] = useState<{ correction: string;
-    marks: SentenceMark[]; }>(() => ({
+  const [derived, setDerived] = useState<{ correction: string; marks: SentenceMark[] }>(() => ({
     correction: text,
     // Keep the existing marks so a re-opened correction saved without further edits doesn't lose them.
     marks: marks ?? [],
@@ -72,9 +71,7 @@ export function SentenceCorrector({
         class: "outline-none whitespace-pre-wrap min-h-8",
       },
     },
-    onUpdate: ({
-      editor,
-    }) => {
+    onUpdate: ({ editor }) => {
       setDerived(deriveCorrection(editor.getJSON()));
       setHasEdited(true);
     },
@@ -84,120 +81,104 @@ export function SentenceCorrector({
     <div className="space-y-3">
       <div className="space-y-1">
         {showDetails ? <Label>Correct the sentence</Label> : null}
-        {editor
-          ? (
-            <BubbleMenu
-              editor={editor}
-              shouldShow={({
-                from, to,
-              }) => from !== to}
-              className="
-                flex items-center gap-1 rounded-md border bg-popover p-1
-                shadow-md
-              "
+        {editor ? (
+          <BubbleMenu
+            editor={editor}
+            shouldShow={({ from, to }) => from !== to}
+            className="flex items-center gap-1 rounded-md border bg-popover p-1 shadow-md"
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="text-emerald-700 dark:text-emerald-400"
+              onClick={() => editor.chain().focus().toggleMark("correct").run()}
             >
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="
-                  text-emerald-700
-                  dark:text-emerald-400
-                "
-                onClick={() => editor.chain().focus().toggleMark("correct").run()}
-              >
-                Correct
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="text-destructive"
-                onClick={() => editor.chain().focus().toggleMark("incorrect").run()}
-              >
-                Incorrect
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                onClick={() => editor.chain().focus().unsetMark("correct").unsetMark("incorrect").run()}
-              >
-                Clear
-              </Button>
-            </BubbleMenu>
-          )
-          : null}
+              Correct
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="text-destructive"
+              onClick={() => editor.chain().focus().toggleMark("incorrect").run()}
+            >
+              Incorrect
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              onClick={() =>
+                editor.chain().focus().unsetMark("correct").unsetMark("incorrect").run()
+              }
+            >
+              Clear
+            </Button>
+          </BubbleMenu>
+        ) : null}
         <EditorContent
           editor={editor}
-          className="
-            rounded-md border bg-background px-3 py-2 text-xl font-semibold
-            focus-within:ring-2 focus-within:ring-ring
-          "
+          className="rounded-md border bg-background px-3 py-2 text-xl font-semibold focus-within:ring-2 focus-within:ring-ring"
         />
       </div>
 
-      {showDetails
-        ? null
-        : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="
-              h-auto px-0 py-0.5 text-xs font-normal text-muted-foreground
-              hover:bg-transparent hover:text-foreground
-            "
-            onClick={() => setNoChangeNeeded(true)}
-          >
-            <Check className="size-3" />
-            No changes needed — just add a note
-          </Button>
-        )}
+      {showDetails ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-auto px-0 py-0.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
+          onClick={() => setNoChangeNeeded(true)}
+        >
+          <Check className="size-3" />
+          No changes needed — just add a note
+        </Button>
+      )}
 
-      {showDetails
-        ? (
-          <>
-            <div className="space-y-0.5">
-              <span className="text-xs text-muted-foreground">Result</span>
-              <p className="text-base">
-                {derived.correction.trim() || (
-                  <span className="text-muted-foreground italic">(empty)</span>
-                )}
-              </p>
+      {showDetails ? (
+        <>
+          <div className="space-y-0.5">
+            <span className="text-xs text-muted-foreground">Result</span>
+            <p className="text-base">
+              {derived.correction.trim() || (
+                <span className="text-muted-foreground italic">(empty)</span>
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-2 rounded-md border bg-muted/30 p-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="corrector-reason">Explanation</Label>
+              <Textarea
+                id="corrector-reason"
+                value={reasoning}
+                onChange={e => setReasoning(e.target.value)}
+                placeholder="Why it was wrong — optional"
+                rows={2}
+              />
+              <ExplanationSyntaxHint
+                explanation={reasoning}
+                target={derived.correction}
+              />
             </div>
-
-            <div className="space-y-2 rounded-md border bg-muted/30 p-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="corrector-reason">Explanation</Label>
-                <Textarea
-                  id="corrector-reason"
-                  value={reasoning}
-                  onChange={e => setReasoning(e.target.value)}
-                  placeholder="Why it was wrong — optional"
-                  rows={2}
-                />
-                <ExplanationSyntaxHint
-                  explanation={reasoning}
-                  target={derived.correction}
-                />
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => onSave({
+            <Button
+              type="button"
+              size="sm"
+              onClick={() =>
+                onSave({
                   correction: derived.correction,
                   marks: derived.marks,
                   reasoning: reasoning.trim() || null,
-                })}
-              >
-                {saveLabel}
-              </Button>
-            </div>
-          </>
-        )
-        : null}
+                })
+              }
+            >
+              {saveLabel}
+            </Button>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

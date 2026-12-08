@@ -103,32 +103,32 @@ export interface DailyTask {
  * question sheet (optionally focused on one "part" — a top-level question). The `answer-sheet` variant
  * is legacy: scheduling now targets question sheets, but older stored tasks are still read and opened.
  */
-export type ScheduledTaskTarget
-  = | {
-    kind: "resource";
-    resourceId: string;
-    /** Snapshot of the resource title, for display. */
-    resourceTitle: string;
-    /** The specific section to open, or null for the whole resource. */
-    section: BookmarkSectionRef | null;
-  }
+export type ScheduledTaskTarget =
   | {
-    kind: "question-sheet";
-    questionSheetId: string;
-    /** Snapshot of the question sheet's title, for display. */
-    title: string | null;
-    /** A top-level question id to focus ("Part 1"), or null for the whole sheet. */
-    partId: string | null;
-  }
+      kind: "resource";
+      resourceId: string;
+      /** Snapshot of the resource title, for display. */
+      resourceTitle: string;
+      /** The specific section to open, or null for the whole resource. */
+      section: BookmarkSectionRef | null;
+    }
   | {
-    /** Legacy: scheduled against an answer sheet before the switch to question sheets. Still opened. */
-    kind: "answer-sheet";
-    answerSheetId: string;
-    /** Snapshot of the answer sheet's title (or its question sheet's), for display. */
-    title: string | null;
-    /** A top-level question id to focus ("Part 1"), or null for the whole sheet. */
-    partId: string | null;
-  };
+      kind: "question-sheet";
+      questionSheetId: string;
+      /** Snapshot of the question sheet's title, for display. */
+      title: string | null;
+      /** A top-level question id to focus ("Part 1"), or null for the whole sheet. */
+      partId: string | null;
+    }
+  | {
+      /** Legacy: scheduled against an answer sheet before the switch to question sheets. Still opened. */
+      kind: "answer-sheet";
+      answerSheetId: string;
+      /** Snapshot of the answer sheet's title (or its question sheet's), for display. */
+      title: string | null;
+      /** A top-level question id to focus ("Part 1"), or null for the whole sheet. */
+      partId: string | null;
+    };
 
 /**
  * A one-off task scheduled for a specific day (e.g. "tomorrow"): open a resource+section or a question

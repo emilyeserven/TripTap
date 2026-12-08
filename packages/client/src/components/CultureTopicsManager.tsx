@@ -15,9 +15,7 @@ import {
 } from "@/hooks/useCultureTopics";
 
 /** One topic: rename in place or delete. Keyed on `updatedAt` upstream so it remounts after a save. */
-function TopicRow({
-  topic,
-}: { topic: CultureTopic }) {
+function TopicRow({ topic }: { topic: CultureTopic }) {
   const update = useUpdateCultureTopic();
   const remove = useDeleteCultureTopic();
   const [name, setName] = useState(topic.name);
@@ -36,12 +34,14 @@ function TopicRow({
         variant="outline"
         size="sm"
         disabled={!dirty || pending}
-        onClick={() => update.mutate({
-          id: topic.id,
-          input: {
-            name: name.trim(),
-          },
-        })}
+        onClick={() =>
+          update.mutate({
+            id: topic.id,
+            input: {
+              name: name.trim(),
+            },
+          })
+        }
       >
         Save
       </Button>
@@ -51,7 +51,11 @@ function TopicRow({
         className="text-destructive"
         disabled={pending}
         onClick={() => {
-          if (globalThis.confirm(`Delete the topic “${topic.name}”? Notes keep working — they just lose this tag.`)) {
+          if (
+            globalThis.confirm(
+              `Delete the topic “${topic.name}”? Notes keep working — they just lose this tag.`,
+            )
+          ) {
             remove.mutate(topic.id);
           }
         }}
@@ -67,9 +71,7 @@ function TopicRow({
  * AI-lesson cards that reference the topic — their stored ids simply stop resolving.
  */
 export function CultureTopicsManager() {
-  const {
-    data: topics, isLoading, error,
-  } = useCultureTopics();
+  const { data: topics, isLoading, error } = useCultureTopics();
   const create = useCreateCultureTopic();
   const [newName, setNewName] = useState("");
 
@@ -83,14 +85,17 @@ export function CultureTopicsManager() {
 
       <form
         className="flex items-center gap-2"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           if (!canAdd) return;
-          create.mutate({
-            name: newName.trim(),
-          }, {
-            onSuccess: () => setNewName(""),
-          });
+          create.mutate(
+            {
+              name: newName.trim(),
+            },
+            {
+              onSuccess: () => setNewName(""),
+            },
+          );
         }}
       >
         <Input
@@ -119,9 +124,9 @@ export function CultureTopicsManager() {
               topic={topic}
             />
           ))}
-          {!isLoading && (topics ?? []).length === 0
-            ? <p className="text-sm text-muted-foreground">No topics yet.</p>
-            : null}
+          {!isLoading && (topics ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">No topics yet.</p>
+          ) : null}
         </CardContent>
       </Card>
     </div>

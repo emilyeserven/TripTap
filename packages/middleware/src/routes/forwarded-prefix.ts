@@ -10,7 +10,9 @@ import type { FastifyRequest } from "fastify";
  * path is ignored.
  */
 export function forwardedPrefix(req: FastifyRequest): string {
-  const raw = String(req.headers["x-forwarded-prefix"] ?? "").split(",")[0].trim();
+  const raw = String(req.headers["x-forwarded-prefix"] ?? "")
+    .split(",")[0]
+    .trim();
   if (!/^\/[\w\-./~]*$/.test(raw) || raw.startsWith("//") || raw.includes("..")) return "";
   return raw.replace(/\/+$/, "");
 }

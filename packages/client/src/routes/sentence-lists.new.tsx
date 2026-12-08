@@ -32,7 +32,8 @@ function NewSentenceListPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

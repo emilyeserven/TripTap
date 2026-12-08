@@ -56,18 +56,26 @@ describe("fetchJsonWithTimeout", () => {
       return jsonResponse({});
     });
 
-    await fetchJsonWithTimeout("https://host.test/x", {
-      body: {
-        q: "hi",
+    await fetchJsonWithTimeout(
+      "https://host.test/x",
+      {
+        body: {
+          q: "hi",
+        },
       },
-    }, "Host", makeError);
+      "Host",
+      makeError,
+    );
 
     assert.equal(seenInit.method, "POST");
     const headers = seenInit.headers as Record<string, string>;
     assert.equal(headers["Content-Type"], "application/json");
-    assert.equal(seenInit.body, JSON.stringify({
-      q: "hi",
-    }));
+    assert.equal(
+      seenInit.body,
+      JSON.stringify({
+        q: "hi",
+      }),
+    );
   });
 
   it("respects an explicit method and merges caller headers over the defaults", async () => {
@@ -124,14 +132,18 @@ describe("fetchJsonWithTimeout", () => {
   });
 
   it("maps an unparsable JSON body to the caller's error type", async () => {
-    mock.method(globalThis, "fetch", async () =>
-      ({
-        ok: true,
-        status: 200,
-        json: async () => {
-          throw new Error("Unexpected token");
-        },
-      } as unknown as Response));
+    mock.method(
+      globalThis,
+      "fetch",
+      async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => {
+            throw new Error("Unexpected token");
+          },
+        }) as unknown as Response,
+    );
 
     await assert.rejects(
       () => fetchJsonWithTimeout("https://host.test/x", {}, "Host", makeError),

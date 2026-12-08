@@ -74,31 +74,37 @@ export function useDialogueStepMotion(
       if (from === undefined) {
         // A line the learner hasn't seen yet: fade it in, entering from the direction of travel.
         const enter = direction === "forward" ? TRAVEL_PX : -TRAVEL_PX;
-        node.animate([
-          {
-            opacity: "0",
-            transform: `translateY(${enter}px)`,
-          },
-          {
-            // Its resting opacity, not 1 — a line arriving into the faded prior slot stays faded.
-            opacity: getComputedStyle(node).opacity,
-            transform: "none",
-          },
-        ], timing);
+        node.animate(
+          [
+            {
+              opacity: "0",
+              transform: `translateY(${enter}px)`,
+            },
+            {
+              // Its resting opacity, not 1 — a line arriving into the faded prior slot stays faded.
+              opacity: getComputedStyle(node).opacity,
+              transform: "none",
+            },
+          ],
+          timing,
+        );
         continue;
       }
 
       if (Math.round(from) !== Math.round(to)) {
         // Already on screen, only moved. Transform alone: it keeps its node and its opacity, so it
         // glides instead of blinking, and the dimming is left to a CSS transition.
-        node.animate([
-          {
-            transform: `translateY(${from - to}px)`,
-          },
-          {
-            transform: "none",
-          },
-        ], timing);
+        node.animate(
+          [
+            {
+              transform: `translateY(${from - to}px)`,
+            },
+            {
+              transform: "none",
+            },
+          ],
+          timing,
+        );
       }
     }
   });

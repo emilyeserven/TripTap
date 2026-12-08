@@ -24,12 +24,8 @@ export function PwaUpdateItem() {
         disabled={checking}
         onClick={needRefresh ? applyUpdate : checkForUpdate}
         className={cn(
-          needRefresh
-          && `
-            bg-primary text-primary-foreground
-            hover:bg-primary/90 hover:text-primary-foreground
-            active:bg-primary/90 active:text-primary-foreground
-          `,
+          needRefresh &&
+            `bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground`,
         )}
       >
         <RefreshCwIcon className={cn(checking && "animate-spin")} />

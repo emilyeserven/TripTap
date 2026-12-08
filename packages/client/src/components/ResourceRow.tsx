@@ -15,9 +15,7 @@ const SKELETON_COUNT = 4;
 /** A single placeholder card mirroring a resource card's shape (cover + title + badge + progress). */
 function ResourceCardSkeleton() {
   return (
-    <div
-      className="flex w-56 shrink-0 flex-col overflow-hidden rounded-lg border"
-    >
+    <div className="flex w-56 shrink-0 flex-col overflow-hidden rounded-lg border">
       <Skeleton className="aspect-video w-full rounded-none" />
       <div className="flex flex-1 flex-col gap-2 p-3">
         <Skeleton className="h-4 w-3/4" />
@@ -53,9 +51,14 @@ export function ResourceRow({
   if (loading && resources.length === 0) {
     return (
       <div className="flex gap-3 overflow-x-auto pb-2">
-        {Array.from({
-          length: SKELETON_COUNT,
-        }, (_, i) => <ResourceCardSkeleton key={i} />)}
+        {Array.from(
+          {
+            length: SKELETON_COUNT,
+          },
+          (_, i) => (
+            <ResourceCardSkeleton key={i} />
+          ),
+        )}
       </div>
     );
   }
@@ -64,36 +67,27 @@ export function ResourceRow({
   }
   return (
     <div className="flex gap-3 overflow-x-auto pb-2">
-      {resources.map((r) => {
+      {resources.map(r => {
         const areas = resourceLearningAreas(r.tagIds, areaTags);
         return (
           <div
             key={r.id}
-            className="
-              flex w-56 shrink-0 flex-col overflow-hidden rounded-lg border
-            "
+            className="flex w-56 shrink-0 flex-col overflow-hidden rounded-lg border"
           >
-            {r.imageUrl
-              ? (
-                <div className="w-full overflow-hidden bg-muted">
-                  <img
-                    src={r.imageUrl}
-                    alt=""
-                    loading="lazy"
-                    className="h-auto w-full bg-muted"
-                  />
-                </div>
-              )
-              : (
-                <div
-                  className="
-                    flex aspect-video w-full items-center justify-center
-                    bg-muted
-                  "
-                >
-                  <ImageOff className="size-6 text-muted-foreground" />
-                </div>
-              )}
+            {r.imageUrl ? (
+              <div className="w-full overflow-hidden bg-muted">
+                <img
+                  src={r.imageUrl}
+                  alt=""
+                  loading="lazy"
+                  className="h-auto w-full bg-muted"
+                />
+              </div>
+            ) : (
+              <div className="flex aspect-video w-full items-center justify-center bg-muted">
+                <ImageOff className="size-6 text-muted-foreground" />
+              </div>
+            )}
             <div className="flex flex-1 flex-col gap-2 p-3">
               <div className="flex items-center gap-1">
                 <AddToBasketButton
@@ -108,43 +102,34 @@ export function ResourceRow({
                   href={bookmarkAppUrl(endpointUrl, r.id)}
                   target="_blank"
                   rel="noreferrer"
-                  className="
-                    flex min-w-0 items-center gap-1 text-sm font-medium
-                    hover:underline
-                  "
+                  className="flex min-w-0 items-center gap-1 text-sm font-medium hover:underline"
                 >
                   <span className="truncate">{r.title}</span>
-                  <ExternalLink
-                    className="size-3 shrink-0 text-muted-foreground"
-                  />
+                  <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
                 </a>
               </div>
-              {areas.length > 0
-                ? (
-                  <div className="flex flex-wrap gap-1">
-                    {areas.map(area => (
-                      <Badge
-                        key={area}
-                        variant="secondary"
-                        className="text-xs"
-                      >
-                        {area}
-                      </Badge>
-                    ))}
-                  </div>
-                )
-                : null}
-              {r.progress
-                ? (
-                  <div className="mt-auto space-y-1">
-                    <Progress
-                      value={Math.round(r.progress.percent * 100)}
-                      className="h-1.5"
-                    />
-                    <p className="text-xs text-muted-foreground">{r.progress.label}</p>
-                  </div>
-                )
-                : null}
+              {areas.length > 0 ? (
+                <div className="flex flex-wrap gap-1">
+                  {areas.map(area => (
+                    <Badge
+                      key={area}
+                      variant="secondary"
+                      className="text-xs"
+                    >
+                      {area}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
+              {r.progress ? (
+                <div className="mt-auto space-y-1">
+                  <Progress
+                    value={Math.round(r.progress.percent * 100)}
+                    className="h-1.5"
+                  />
+                  <p className="text-xs text-muted-foreground">{r.progress.label}</p>
+                </div>
+              ) : null}
             </div>
           </div>
         );

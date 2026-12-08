@@ -76,7 +76,7 @@ export function useUpdateXpSettings() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateXpSettingsInput) => settingsApi.updateXp(input),
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(XP_SETTINGS_KEY, data);
       // XP is derived, so new rates re-score everything — drop every cached summary.
       queryClient.invalidateQueries({
@@ -90,7 +90,7 @@ export function useUpdateLearnerProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateLearnerProfileInput) => settingsApi.updateProfile(input),
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(LEARNER_PROFILE_KEY, data);
       // The LLM day resolves goals (grammar points, sections, streak), so it goes stale with them.
       void queryClient.invalidateQueries({
@@ -159,7 +159,7 @@ export function useUpdateBookmarksSettings() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateBookmarksSettingsInput) => settingsApi.updateBookmarks(input),
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(BOOKMARKS_SETTINGS_KEY, data);
       // The selectable vocabulary depends on the chosen source — refetch it.
       queryClient.invalidateQueries({

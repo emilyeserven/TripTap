@@ -9,18 +9,17 @@ export function SkillInstallCard() {
       title="AI-Lesson-authoring skill"
       markdown={skillMd}
       ariaLabel="AI Lesson skill (SKILL.md)"
-      description={(
+      description={
         <>
           Copy or download this into Claude so it can generate valid AI Lesson JSON — including
-          dual-level N4/native content, and converting an existing JSX lesson artifact into the JSON.
-          Save it as
-          {" "}
+          dual-level N4/native content, and converting an existing JSX lesson artifact into the
+          JSON. Save it as{" "}
           <code className="rounded-sm bg-muted px-1 py-0.5 text-xs">
             ~/.claude/skills/sentence-bank-lesson/SKILL.md
           </code>
           .
         </>
-      )}
+      }
     />
   );
 }

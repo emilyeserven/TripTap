@@ -1,7 +1,7 @@
+import type { SharedCaptureValues } from "./captureParseInputs";
+
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-
-import type { SharedCaptureValues } from "./captureParseInputs";
 
 import { buildSentenceInputs, buildVocabInputs, parseForMode, pick } from "./captureParseInputs";
 
@@ -65,7 +65,9 @@ describe("buildSentenceInputs", () => {
       boundary: "blank",
       ignoreBlankLines: false,
     }).sentence!;
-    const inputs = buildSentenceInputs(result, shared, (i, text) => (text.includes("猫") ? ["v-1"] : []));
+    const inputs = buildSentenceInputs(result, shared, (i, text) =>
+      text.includes("猫") ? ["v-1"] : [],
+    );
     expect(inputs).toHaveLength(1);
     expect(inputs[0]).toMatchObject({
       text: "猫がいる",

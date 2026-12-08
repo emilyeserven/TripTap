@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // These tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.

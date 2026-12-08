@@ -3,14 +3,18 @@ import type { Sentence } from "@sentence-bank/types";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { PracticeSentenceView } from "./PracticeSentenceView";
-
 import { makeSentence } from "@/test-utils/sentence";
+
+import { PracticeSentenceView } from "./PracticeSentenceView";
 
 // The view only needs Link as a styled anchor; a real router isn't under test here.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
-    to: _to, params: _params, search: _search, children, ...rest
+    to: _to,
+    params: _params,
+    search: _search,
+    children,
+    ...rest
   }: Record<string, unknown> & { children?: React.ReactNode }) => (
     <a
       href="#"
@@ -52,13 +56,17 @@ describe("PracticeSentenceView study passes", () => {
     mutate.mockClear();
     render(<PracticeSentenceView practiceSentence={sentence(null)} />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Read aloud",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Read aloud",
+      }),
+    );
 
     expect(mutate).toHaveBeenCalledTimes(1);
-    const call = mutate.mock.calls[0]?.[0] as { id: string;
-      input: { passes: Record<string, unknown> }; };
+    const call = mutate.mock.calls[0]?.[0] as {
+      id: string;
+      input: { passes: Record<string, unknown> };
+    };
     expect(call.id).toBe("ps-1");
     const value = call.input.passes.read;
     expect(typeof value).toBe("string");
@@ -76,9 +84,11 @@ describe("PracticeSentenceView study passes", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Read aloud",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Read aloud",
+      }),
+    );
 
     const call = mutate.mock.calls[0]?.[0] as { input: { passes: Record<string, unknown> } };
     expect(call.input.passes).toEqual({

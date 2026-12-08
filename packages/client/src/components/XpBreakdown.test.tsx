@@ -7,13 +7,15 @@ import { XpBreakdown } from "./XpBreakdown";
 
 const summary: XpSummary = {
   totalXp: 30,
-  areas: [{
-    area: "Reading",
-    xp: 30,
-    byFeature: {
-      reading: 30,
+  areas: [
+    {
+      area: "Reading",
+      xp: 30,
+      byFeature: {
+        reading: 30,
+      },
     },
-  }],
+  ],
   recent: {
     days: 7,
     totalXp: 0,
@@ -21,23 +23,27 @@ const summary: XpSummary = {
   },
   today: {
     totalXp: 3,
-    areas: [{
-      area: "Reading",
-      xp: 3,
-      byFeature: {
-        reading: 3,
+    areas: [
+      {
+        area: "Reading",
+        xp: 3,
+        byFeature: {
+          reading: 3,
+        },
       },
-    }],
+    ],
   },
   yesterday: {
     totalXp: 5,
-    areas: [{
-      area: "Grammar",
-      xp: 5,
-      byFeature: {
-        drills: 5,
+    areas: [
+      {
+        area: "Grammar",
+        xp: 5,
+        byFeature: {
+          drills: 5,
+        },
       },
-    }],
+    ],
   },
   dailyAreas: [],
   streak: null,
@@ -52,9 +58,11 @@ describe("XpBreakdown", () => {
         onViewChange={vi.fn()}
       />,
     );
-    expect(screen.getByRole("tab", {
-      name: "Yesterday",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", {
+        name: "Yesterday",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("shows yesterday's areas and per-feature breakdown when viewing yesterday", () => {

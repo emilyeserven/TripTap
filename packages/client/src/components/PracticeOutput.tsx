@@ -5,28 +5,22 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
 import {
   useCreateSentence,
   useSentencesForPractice,
   useUpdateSentence,
 } from "../hooks/useSentences";
 
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-
 /**
  * The "Output" step: the learner writes their own sentence reusing the pattern. It's saved (debounced)
  * as a single **My Sentence** linked to this practice sentence — a learner-produced sentence that
  * starts flagged for correction and is corrected later on the /my-sentences page.
  */
-export function PracticeOutput({
-  practiceSentence: ps,
-}: {
-  practiceSentence: Sentence;
-}) {
-  const {
-    data: existing,
-  } = useSentencesForPractice(ps.id);
+export function PracticeOutput({ practiceSentence: ps }: { practiceSentence: Sentence }) {
+  const { data: existing } = useSentencesForPractice(ps.id);
   const createMy = useCreateSentence();
   const updateMy = useUpdateSentence();
 
@@ -64,8 +58,7 @@ export function PracticeOutput({
               text: value,
             },
           });
-        }
-        else if (value.trim()) {
+        } else if (value.trim()) {
           const created = await createMy.mutateAsync({
             kind: "mine",
             text: value,
@@ -74,15 +67,13 @@ export function PracticeOutput({
             needsCorrection: true,
           });
           recordId.current = created.id;
-        }
-        else {
+        } else {
           setStatus("");
           return;
         }
         setStatus("Saved");
         window.setTimeout(() => setStatus(cur => (cur === "Saved" ? "" : cur)), 1400);
-      }
-      catch {
+      } catch {
         setStatus("Not saved — check your connection");
       }
     }, 700);
@@ -109,7 +100,7 @@ export function PracticeOutput({
       </div>
       <Textarea
         value={text ?? ""}
-        onChange={(e) => {
+        onChange={e => {
           dirty.current = true;
           setText(e.target.value);
         }}
@@ -117,28 +108,21 @@ export function PracticeOutput({
         className="text-lg"
         rows={2}
       />
-      {recordId.current
-        ? (
-          <p className="text-xs text-muted-foreground">
-            Saved to
-            {" "}
-            <Link
-              to="/sentences"
-              search={{
-                view: "mine",
-              }}
-              className="
-                underline
-                hover:text-foreground
-              "
-            >
-              My Sentences
-            </Link>
-            {" "}
-            — correct it there when you&apos;re ready.
-          </p>
-        )
-        : null}
+      {recordId.current ? (
+        <p className="text-xs text-muted-foreground">
+          Saved to{" "}
+          <Link
+            to="/sentences"
+            search={{
+              view: "mine",
+            }}
+            className="underline hover:text-foreground"
+          >
+            My Sentences
+          </Link>{" "}
+          — correct it there when you&apos;re ready.
+        </p>
+      ) : null}
     </div>
   );
 }

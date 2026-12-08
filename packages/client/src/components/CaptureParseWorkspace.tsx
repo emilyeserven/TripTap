@@ -1,35 +1,25 @@
 import type { ParseMode } from "@/lib/captureParseInputs";
-import type {
-  Capture,
-  ParseBoundary,
-  ParseTarget,
-} from "@sentence-bank/types";
+import type { Capture, ParseBoundary, ParseTarget } from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useUpdateCapture } from "@/hooks/useCaptures";
+import {
+  useCreateParseTemplate,
+  useDeleteParseTemplate,
+  useParseTemplates,
+} from "@/hooks/useParseTemplates";
+import { useCreateSentencesMany } from "@/hooks/useSentences";
+import { useCreateVocabMany, useVocab } from "@/hooks/useVocab";
+import { buildSentenceInputs, buildVocabInputs, parseForMode } from "@/lib/captureParseInputs";
+import { DEFAULT_DIVIDER, DEFAULT_TEMPLATE, FIELD_CLASS } from "@/lib/captureParseUi";
 
 import { ParsePreviewSection } from "./ParsePreviewSection";
 import { ParseSavedTemplatesBar } from "./ParseSavedTemplatesBar";
 import { ParseTemplateEditor } from "./ParseTemplateEditor";
 import { SharedCaptureFields } from "./SharedCaptureFields";
-
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useUpdateCapture } from "@/hooks/useCaptures";
-import { useCreateParseTemplate, useDeleteParseTemplate, useParseTemplates } from "@/hooks/useParseTemplates";
-import { useCreateSentencesMany } from "@/hooks/useSentences";
-import { useCreateVocabMany, useVocab } from "@/hooks/useVocab";
-import { buildSentenceInputs, buildVocabInputs, parseForMode } from "@/lib/captureParseInputs";
-import {
-  DEFAULT_DIVIDER,
-  DEFAULT_TEMPLATE,
-  FIELD_CLASS,
-} from "@/lib/captureParseUi";
 
 /**
  * Right-hand workspace of the capture detail page: parse the capture text into Sentences and/or
@@ -38,9 +28,7 @@ import {
  * a configurable divider line into a sentence section (above) and a vocab section (below), so both
  * kinds can be created in one pass.
  */
-export function CaptureParseWorkspace({
-  capture,
-}: { capture: Capture }) {
+export function CaptureParseWorkspace({ capture }: { capture: Capture }) {
   const [mode, setMode] = useState<ParseMode>("sentence");
   const [workingText, setWorkingText] = useState(capture.cleanedText ?? capture.text);
   // Separate templates per target so "merged" mode can drive both at once.
@@ -61,9 +49,7 @@ export function CaptureParseWorkspace({
   const [savedId, setSavedId] = useState("");
   const [done, setDone] = useState<string | null>(null);
 
-  const {
-    data: vocab,
-  } = useVocab();
+  const { data: vocab } = useVocab();
   const templatesQuery = useParseTemplates();
   const createTemplate = useCreateParseTemplate();
   const deleteTemplate = useDeleteParseTemplate();
@@ -85,15 +71,19 @@ export function CaptureParseWorkspace({
   const savedForTarget = (templatesQuery.data ?? []).filter(t => t.target === singleTarget);
 
   // Parse each active target's section into items. In merged mode the text is split on the divider.
-  const parsed = useMemo(() => parseForMode({
-    mode,
-    workingText,
-    divider,
-    sentenceTemplate,
-    vocabTemplate,
-    boundary,
-    ignoreBlankLines,
-  }), [mode, workingText, divider, sentenceTemplate, vocabTemplate, boundary, ignoreBlankLines]);
+  const parsed = useMemo(
+    () =>
+      parseForMode({
+        mode,
+        workingText,
+        divider,
+        sentenceTemplate,
+        vocabTemplate,
+        boundary,
+        ignoreBlankLines,
+      }),
+    [mode, workingText, divider, sentenceTemplate, vocabTemplate, boundary, ignoreBlankLines],
+  );
 
   const sentenceValid = parsed.sentence?.validCount ?? 0;
   const vocabValid = parsed.vocab?.validCount ?? 0;
@@ -155,7 +145,9 @@ export function CaptureParseWorkspace({
 
   async function create() {
     setDone(null);
-    const sentenceInputs = parsed.sentence ? buildSentenceInputs(parsed.sentence, sharedValues, linksFor) : [];
+    const sentenceInputs = parsed.sentence
+      ? buildSentenceInputs(parsed.sentence, sharedValues, linksFor)
+      : [];
     const vocabInputs = parsed.vocab ? buildVocabInputs(parsed.vocab, sharedValues) : [];
     if (sentenceInputs.length === 0 && vocabInputs.length === 0) return;
 
@@ -195,11 +187,8 @@ export function CaptureParseWorkspace({
         <CardHeader>
           <CardTitle>Create from text</CardTitle>
           <CardDescription>
-            Split the text into items with a
-            {" "}
-            <code>{"{{tag}}"}</code>
-            {" "}
-            template, then create them. Merged mode creates sentences and vocab together.
+            Split the text into items with a <code>{"{{tag}}"}</code> template, then create them.
+            Merged mode creates sentences and vocab together.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -218,30 +207,25 @@ export function CaptureParseWorkspace({
             ))}
           </div>
 
-          {mode !== "merged"
-            ? (
-              <ParseSavedTemplatesBar
-                templates={savedForTarget}
-                savedId={savedId}
-                savePending={createTemplate.isPending}
-                onLoad={loadSaved}
-                onSave={() => void saveTemplate()}
-                onDelete={(id) => {
-                  void deleteTemplate.mutateAsync(id);
-                  setSavedId("");
-                }}
-              />
-            )
-            : null}
+          {mode !== "merged" ? (
+            <ParseSavedTemplatesBar
+              templates={savedForTarget}
+              savedId={savedId}
+              savePending={createTemplate.isPending}
+              onLoad={loadSaved}
+              onSave={() => void saveTemplate()}
+              onDelete={id => {
+                void deleteTemplate.mutateAsync(id);
+                setSavedId("");
+              }}
+            />
+          ) : null}
 
           {/* Working text */}
           <label className="block text-sm font-medium text-foreground">
             Text to parse
             <textarea
-              className={`
-                ${FIELD_CLASS}
-                font-mono
-              `}
+              className={` ${FIELD_CLASS} font-mono`}
               rows={8}
               value={workingText}
               onChange={e => setWorkingText(e.target.value)}
@@ -249,49 +233,42 @@ export function CaptureParseWorkspace({
           </label>
 
           {/* Section divider (merged only) */}
-          {mode === "merged"
-            ? (
-              <label className="block text-sm font-medium text-foreground">
-                Section divider (sentences above, vocab below)
-                <input
-                  className={`
-                    ${FIELD_CLASS}
-                    font-mono
-                  `}
-                  value={divider}
-                  onChange={e => setDivider(e.target.value)}
-                  placeholder={DEFAULT_DIVIDER}
-                />
-              </label>
-            )
-            : null}
+          {mode === "merged" ? (
+            <label className="block text-sm font-medium text-foreground">
+              Section divider (sentences above, vocab below)
+              <input
+                className={` ${FIELD_CLASS} font-mono`}
+                value={divider}
+                onChange={e => setDivider(e.target.value)}
+                placeholder={DEFAULT_DIVIDER}
+              />
+            </label>
+          ) : null}
 
           {/* Template(s) + tag chips */}
-          {mode === "merged"
-            ? (
-              <div className="space-y-3">
-                <ParseTemplateEditor
-                  target="sentence"
-                  label="Sentence template"
-                  value={sentenceTemplate}
-                  onChange={setSentenceTemplate}
-                />
-                <ParseTemplateEditor
-                  target="vocab"
-                  label="Vocab template"
-                  value={vocabTemplate}
-                  onChange={setVocabTemplate}
-                />
-              </div>
-            )
-            : (
+          {mode === "merged" ? (
+            <div className="space-y-3">
               <ParseTemplateEditor
-                target={singleTarget}
-                label="Template"
-                value={templateFor[singleTarget]}
-                onChange={setTemplateFor[singleTarget]}
+                target="sentence"
+                label="Sentence template"
+                value={sentenceTemplate}
+                onChange={setSentenceTemplate}
               />
-            )}
+              <ParseTemplateEditor
+                target="vocab"
+                label="Vocab template"
+                value={vocabTemplate}
+                onChange={setVocabTemplate}
+              />
+            </div>
+          ) : (
+            <ParseTemplateEditor
+              target={singleTarget}
+              label="Template"
+              value={templateFor[singleTarget]}
+              onChange={setTemplateFor[singleTarget]}
+            />
+          )}
 
           {/* Boundary */}
           <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -339,81 +316,53 @@ export function CaptureParseWorkspace({
       {/* Preview */}
       <Card>
         <CardHeader>
-          <CardTitle>
-            Preview —
-            {" "}
-            {totalValid}
-            {" "}
-            item(s)
-          </CardTitle>
+          <CardTitle>Preview — {totalValid} item(s)</CardTitle>
           <CardDescription>
             Fields set here override the shared values; invalid items are skipped.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {parsed.sentence
-            ? (
-              <div className="space-y-2">
-                {mode === "merged"
-                  ? (
-                    <h3 className="text-sm font-semibold text-foreground">
-                      Sentences —
-                      {" "}
-                      {sentenceValid}
-                      {" "}
-                      item(s)
-                      {parsed.sentence.invalidCount > 0 ? `, ${parsed.sentence.invalidCount} skipped` : ""}
-                    </h3>
-                  )
-                  : null}
-                <ParsePreviewSection
-                  target="sentence"
-                  result={parsed.sentence}
-                  linksFor={linksFor}
-                  onRemoveLink={removeLink}
-                  vocabName={vocabName}
-                />
-              </div>
-            )
-            : null}
+          {parsed.sentence ? (
+            <div className="space-y-2">
+              {mode === "merged" ? (
+                <h3 className="text-sm font-semibold text-foreground">
+                  Sentences — {sentenceValid} item(s)
+                  {parsed.sentence.invalidCount > 0
+                    ? `, ${parsed.sentence.invalidCount} skipped`
+                    : ""}
+                </h3>
+              ) : null}
+              <ParsePreviewSection
+                target="sentence"
+                result={parsed.sentence}
+                linksFor={linksFor}
+                onRemoveLink={removeLink}
+                vocabName={vocabName}
+              />
+            </div>
+          ) : null}
 
-          {parsed.vocab
-            ? (
-              <div className="space-y-2">
-                {mode === "merged"
-                  ? (
-                    <h3 className="text-sm font-semibold text-foreground">
-                      Vocab —
-                      {" "}
-                      {vocabValid}
-                      {" "}
-                      item(s)
-                      {parsed.vocab.invalidCount > 0 ? `, ${parsed.vocab.invalidCount} skipped` : ""}
-                    </h3>
-                  )
-                  : null}
-                <ParsePreviewSection
-                  target="vocab"
-                  result={parsed.vocab}
-                />
-              </div>
-            )
-            : null}
+          {parsed.vocab ? (
+            <div className="space-y-2">
+              {mode === "merged" ? (
+                <h3 className="text-sm font-semibold text-foreground">
+                  Vocab — {vocabValid} item(s)
+                  {parsed.vocab.invalidCount > 0 ? `, ${parsed.vocab.invalidCount} skipped` : ""}
+                </h3>
+              ) : null}
+              <ParsePreviewSection
+                target="vocab"
+                result={parsed.vocab}
+              />
+            </div>
+          ) : null}
 
-          {done
-            ? (
-              <p
-                className="
-                  text-sm font-medium text-green-600
-                  dark:text-green-400
-                "
-              >{done}
-              </p>
-            )
-            : null}
-          {createSentences.isError || createVocab.isError
-            ? <p className="text-sm text-destructive">Could not create items.</p>
-            : null}
+          {done ? (
+            <p className="text-sm font-medium text-green-600 dark:text-green-400">{done}</p>
+          ) : null}
+          {createSentences.isError || createVocab.isError ? (
+            <p className="text-sm text-destructive">Could not create items.</p>
+          ) : null}
 
           <Button
             type="button"

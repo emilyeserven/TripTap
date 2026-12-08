@@ -60,66 +60,56 @@ export function AnswerEntry({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1.5">
-        {entry.correct === true
-          ? <Check className="size-4 shrink-0 text-green-600" />
-          : entry.correct === false || corrected
-            ? <X className="size-4 shrink-0 text-destructive" />
-            : null}
+        {entry.correct === true ? (
+          <Check className="size-4 shrink-0 text-green-600" />
+        ) : entry.correct === false || corrected ? (
+          <X className="size-4 shrink-0 text-destructive" />
+        ) : null}
         {label ? <p className="text-sm font-medium">{label}</p> : null}
       </div>
 
-      {!corrected && !entry.value.trim()
-        ? (
-          <p className="text-base font-normal text-muted-foreground italic">
-            No answer
-          </p>
-        )
-        : (
-          <ExplainedSentence
-            text={corrected ?? entry.value ?? ""}
-            explanation={entry.reasoning}
-            className="text-xl font-semibold"
-          />
-        )}
+      {!corrected && !entry.value.trim() ? (
+        <p className="text-base font-normal text-muted-foreground italic">No answer</p>
+      ) : (
+        <ExplainedSentence
+          text={corrected ?? entry.value ?? ""}
+          explanation={entry.reasoning}
+          className="text-xl font-semibold"
+        />
+      )}
 
       <AnswerEntryCorrections entry={entry} />
 
-      {corrected
-        ? (
-          <div className="space-y-1">
-            <ShowOriginalToggle
-              open={showOriginal}
-              onToggle={() => setShowOriginal(v => !v)}
-            />
-            {showOriginal
-              ? (
-                <div className="space-y-1 rounded-md border bg-muted/30 p-3">
-                  <Label className="text-sm">Your original (with corrections)</Label>
-                  <CorrectionDiff
-                    written={entry.value}
-                    correct={corrected}
-                  />
-                </div>
-              )
-              : null}
-          </div>
-        )
-        : null}
-
-      {correcting
-        ? (
-          <SentenceCorrector
-            text={entry.value}
-            marks={entry.marks}
-            reasoning={entry.reasoning}
-            startWithNote={correcting === "note"}
-            onSave={(r) => {
-              saveCorrection(slotId, r);
-              setCorrecting(false);
-            }}
+      {corrected ? (
+        <div className="space-y-1">
+          <ShowOriginalToggle
+            open={showOriginal}
+            onToggle={() => setShowOriginal(v => !v)}
           />
-        )
-        : null}
+          {showOriginal ? (
+            <div className="space-y-1 rounded-md border bg-muted/30 p-3">
+              <Label className="text-sm">Your original (with corrections)</Label>
+              <CorrectionDiff
+                written={entry.value}
+                correct={corrected}
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {correcting ? (
+        <SentenceCorrector
+          text={entry.value}
+          marks={entry.marks}
+          reasoning={entry.reasoning}
+          startWithNote={correcting === "note"}
+          onSave={r => {
+            saveCorrection(slotId, r);
+            setCorrecting(false);
+          }}
+        />
+      ) : null}
 
       {/* Correction controls, directly under the answer so the list scans vertically. */}
       <div className="flex flex-wrap items-center gap-1.5">
@@ -161,20 +151,18 @@ export function AnswerEntry({
           <Plus className="size-4" />
           Note
         </Button>
-        {hasCorrections
-          ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-1"
-              onClick={() => editCorrections(slotId)}
-            >
-              <Pencil className="size-4" />
-              Edit corrections
-            </Button>
-          )
-          : null}
+        {hasCorrections ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1"
+            onClick={() => editCorrections(slotId)}
+          >
+            <Pencil className="size-4" />
+            Edit corrections
+          </Button>
+        ) : null}
       </div>
     </div>
   );

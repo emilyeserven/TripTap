@@ -29,9 +29,11 @@ function writing(over: Partial<Writing> = {}): Writing {
     language: "Japanese",
     readyToReview: false,
     terms: null,
-    corrections: [correction({
-      note: "います: polite form",
-    })],
+    corrections: [
+      correction({
+        note: "います: polite form",
+      }),
+    ],
     promptTitle: null,
     promptText: null,
     createdAt: "2026-08-04T00:00:00Z",
@@ -50,10 +52,14 @@ describe("CorrectedVersionView", () => {
 
   it("reveals the additions/removals diff when 'Show changes' is toggled", () => {
     render(<CorrectedVersionView writing={writing()} />);
-    fireEvent.click(screen.getByRole("button", {
-      name: /show changes/i,
-    }));
-    expect(screen.getByLabelText("Diff of your sentence against the correction")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /show changes/i,
+      }),
+    );
+    expect(
+      screen.getByLabelText("Diff of your sentence against the correction"),
+    ).toBeInTheDocument();
   });
 
   it("shows an explanation eye only for lines with a note, and toggles the note", () => {
@@ -75,15 +81,19 @@ describe("CorrectedVersionView", () => {
         writing={writing({
           text: "猫がいる。",
           // "no change needed" entry — reviewed but unchanged.
-          corrections: [correction({
-            corrected: "",
-            note: null,
-          })],
+          corrections: [
+            correction({
+              corrected: "",
+              note: null,
+            }),
+          ],
         })}
       />,
     );
-    expect(screen.queryByRole("button", {
-      name: /show changes/i,
-    })).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: /show changes/i,
+      }),
+    ).toBeNull();
   });
 });

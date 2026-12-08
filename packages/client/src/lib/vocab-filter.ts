@@ -35,10 +35,12 @@ export function filterAiLessonVocab(
   f: VocabFilters,
 ): WithAiLesson<VocabItem>[] {
   if (f.scope === "yours") return [];
-  return items.filter(v =>
-    (f.aiLesson === "all" || v.aiLessonSlug === f.aiLesson)
-    && (f.level === "all" || v.lvl === f.level)
-    && (f.category === "all" || v.cat === f.category)
-    && (f.renshuu === "all" || (f.renshuu === "in" ? v.renshuuAdded : !v.renshuuAdded))
-    && matches(f.search, v.jp, v.yomi, v.en));
+  return items.filter(
+    v =>
+      (f.aiLesson === "all" || v.aiLessonSlug === f.aiLesson) &&
+      (f.level === "all" || v.lvl === f.level) &&
+      (f.category === "all" || v.cat === f.category) &&
+      (f.renshuu === "all" || (f.renshuu === "in" ? v.renshuuAdded : !v.renshuuAdded)) &&
+      matches(f.search, v.jp, v.yomi, v.en),
+  );
 }

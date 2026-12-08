@@ -7,15 +7,10 @@ import { useBookmarksSettings } from "@/hooks/useSettings";
 import { bookmarkAppUrl } from "@/lib/bookmarks";
 
 /** Placeholder shown when a resource has no cover image. `wide` matches the non-book aspect-video slot. */
-function ImagePlaceholder({
-  wide,
-}: { wide?: boolean }) {
+function ImagePlaceholder({ wide }: { wide?: boolean }) {
   return (
     <div
-      className={`
-        flex items-center justify-center rounded-sm border bg-muted
-        ${wide ? "aspect-video w-full" : "aspect-3/4 w-16 shrink-0"}
-      `}
+      className={`flex items-center justify-center rounded-sm border bg-muted ${wide ? "aspect-video w-full" : "aspect-3/4 w-16 shrink-0"} `}
     >
       <ImageOff className="size-4 text-muted-foreground" />
     </div>
@@ -42,29 +37,24 @@ export function ResourceGroupCard({
   mediaType: string | null;
   children: ReactNode;
 }) {
-  const {
-    data: bookmarksSettings,
-  } = useBookmarksSettings();
+  const { data: bookmarksSettings } = useBookmarksSettings();
   const isBook = mediaType?.toLowerCase() === "book";
 
   const header = (
     <div className="min-w-0 flex-1 space-y-1">
-      {bookmarkId
-        ? (
-          <a
-            href={bookmarkAppUrl(bookmarksSettings?.endpointUrl, bookmarkId)}
-            target="_blank"
-            rel="noreferrer"
-            className="
-              flex items-center gap-1 font-semibold
-              hover:underline
-            "
-          >
-            <span className="truncate">{bookmarkTitle ?? "Untitled resource"}</span>
-            <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-          </a>
-        )
-        : <p className="font-semibold text-muted-foreground">No resource</p>}
+      {bookmarkId ? (
+        <a
+          href={bookmarkAppUrl(bookmarksSettings?.endpointUrl, bookmarkId)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-1 font-semibold hover:underline"
+        >
+          <span className="truncate">{bookmarkTitle ?? "Untitled resource"}</span>
+          <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
+        </a>
+      ) : (
+        <p className="font-semibold text-muted-foreground">No resource</p>
+      )}
       {mediaType ? <Badge variant="outline">{mediaType}</Badge> : null}
     </div>
   );
@@ -74,16 +64,16 @@ export function ResourceGroupCard({
   if (isBook) {
     return (
       <li className="flex items-start gap-3 rounded-md border p-3">
-        {imageUrl
-          ? (
-            <img
-              src={imageUrl}
-              alt=""
-              loading="lazy"
-              className="w-16 shrink-0 self-start rounded-sm border"
-            />
-          )
-          : <ImagePlaceholder />}
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt=""
+            loading="lazy"
+            className="w-16 shrink-0 self-start rounded-sm border"
+          />
+        ) : (
+          <ImagePlaceholder />
+        )}
         <div className="min-w-0 flex-1 space-y-2">
           {header}
           {children}
@@ -94,18 +84,18 @@ export function ResourceGroupCard({
 
   return (
     <li className="space-y-2 rounded-md border p-3">
-      {bookmarkId
-        ? (imageUrl
-          ? (
-            <img
-              src={imageUrl}
-              alt=""
-              loading="lazy"
-              className="aspect-video w-full rounded-sm border object-cover"
-            />
-          )
-          : <ImagePlaceholder wide />)
-        : null}
+      {bookmarkId ? (
+        imageUrl ? (
+          <img
+            src={imageUrl}
+            alt=""
+            loading="lazy"
+            className="aspect-video w-full rounded-sm border object-cover"
+          />
+        ) : (
+          <ImagePlaceholder wide />
+        )
+      ) : null}
       {header}
       {children}
     </li>

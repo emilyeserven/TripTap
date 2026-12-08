@@ -11,9 +11,7 @@ export const Route = createFileRoute("/culture/$id/edit")({
 
 function EditCultureNotePage() {
   usePageTitle("Edit culture note");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const deleteNote = useDeleteCultureNote();
 
@@ -21,7 +19,7 @@ function EditCultureNotePage() {
     <EntityEditPage
       query={useCultureNote(id)}
       noun="Culture note"
-      backLink={(
+      backLink={
         <Link
           to="/culture/$id"
           params={{
@@ -31,14 +29,15 @@ function EditCultureNotePage() {
           <BackIcon className="size-4" />
           Back to note
         </Link>
-      )}
+      }
       deletePending={deleteNote.isPending}
       onDelete={() => {
         if (globalThis.confirm("Delete this culture note?")) {
           deleteNote.mutate(id, {
-            onSuccess: () => navigate({
-              to: "/culture",
-            }),
+            onSuccess: () =>
+              navigate({
+                to: "/culture",
+              }),
           });
         }
       }}
@@ -52,7 +51,8 @@ function EditCultureNotePage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

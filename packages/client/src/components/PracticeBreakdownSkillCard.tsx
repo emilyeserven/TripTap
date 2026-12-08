@@ -9,17 +9,16 @@ export function PracticeBreakdownSkillCard() {
       title="Sentence-breakdown skill"
       markdown={skillMd}
       ariaLabel="Sentence-breakdown skill (SKILL.md)"
-      description={(
+      description={
         <>
-          Copy or download this into Claude so it can break a single sentence down into valid practice
-          JSON — reading, translation, target, word/grammar notes. Save it as
-          {" "}
+          Copy or download this into Claude so it can break a single sentence down into valid
+          practice JSON — reading, translation, target, word/grammar notes. Save it as{" "}
           <code className="rounded-sm bg-muted px-1 py-0.5 text-xs">
             ~/.claude/skills/sentence-bank-breakdown/SKILL.md
           </code>
           .
         </>
-      )}
+      }
     />
   );
 }

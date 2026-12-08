@@ -8,12 +8,14 @@ vi.mock("@/hooks/useThemes", () => ({
   useThemes,
 }));
 
-const themes = [{
-  id: "t1",
-  name: "Travel",
-  createdAt: "",
-  updatedAt: "",
-}];
+const themes = [
+  {
+    id: "t1",
+    name: "Travel",
+    createdAt: "",
+    updatedAt: "",
+  },
+];
 
 describe("ThemeBadges", () => {
   beforeEach(() => {
@@ -30,9 +32,7 @@ describe("ThemeBadges", () => {
   });
 
   it("renders and fetches nothing for an untagged item", () => {
-    const {
-      container,
-    } = render(<ThemeBadges ids={null} />);
+    const { container } = render(<ThemeBadges ids={null} />);
     expect(container.innerHTML).toBe("");
     expect(useThemes).not.toHaveBeenCalled();
   });

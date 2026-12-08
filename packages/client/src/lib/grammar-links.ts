@@ -1,8 +1,4 @@
-import type {
-  Sentence,
-  SourceSentenceItem,
-  WithAiLesson,
-} from "@sentence-bank/types";
+import type { Sentence, SourceSentenceItem, WithAiLesson } from "@sentence-bank/types";
 
 import { grammarTermsOf } from "@sentence-bank/types";
 

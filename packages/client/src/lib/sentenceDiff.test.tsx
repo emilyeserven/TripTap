@@ -7,13 +7,16 @@ import { CorrectionDiff } from "./sentenceDiff";
  * Classify each rendered span by the styling `CorrectionDiff` gives added / removed / unchanged runs,
  * returning them in DOM order so a test can assert both the text and the correction semantics.
  */
-function readSpans(container: HTMLElement): { text: string;
-  kind: "added" | "removed" | "same"; }[] {
+function readSpans(container: HTMLElement): { text: string; kind: "added" | "removed" | "same" }[] {
   const p = container.querySelector("p");
   if (!p) return [];
-  return Array.from(p.querySelectorAll("span")).map((el) => {
+  return Array.from(p.querySelectorAll("span")).map(el => {
     const cls = el.className;
-    const kind = cls.includes("emerald") ? "added" : cls.includes("line-through") ? "removed" : "same";
+    const kind = cls.includes("emerald")
+      ? "added"
+      : cls.includes("line-through")
+        ? "removed"
+        : "same";
     return {
       text: el.textContent ?? "",
       kind,
@@ -33,30 +36,34 @@ describe("CorrectionDiff", () => {
   });
 
   it("renders nothing when the correction is missing or empty", () => {
-    expect(render(
-      <CorrectionDiff
-        written="hello"
-        correct={null}
-      />,
-    ).container.querySelector("p")).toBeNull();
-    expect(render(
-      <CorrectionDiff
-        written="hello"
-        correct={undefined}
-      />,
-    ).container.querySelector("p")).toBeNull();
-    expect(render(
-      <CorrectionDiff
-        written="hello"
-        correct="   "
-      />,
-    ).container.querySelector("p")).toBeNull();
+    expect(
+      render(
+        <CorrectionDiff
+          written="hello"
+          correct={null}
+        />,
+      ).container.querySelector("p"),
+    ).toBeNull();
+    expect(
+      render(
+        <CorrectionDiff
+          written="hello"
+          correct={undefined}
+        />,
+      ).container.querySelector("p"),
+    ).toBeNull();
+    expect(
+      render(
+        <CorrectionDiff
+          written="hello"
+          correct="   "
+        />,
+      ).container.querySelector("p"),
+    ).toBeNull();
   });
 
   it("marks unchanged text plain and highlights an added word", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <CorrectionDiff
         written="I have cat"
         correct="I have a cat"
@@ -70,9 +77,7 @@ describe("CorrectionDiff", () => {
   });
 
   it("orders the corrected span before the struck-through original on a substitution", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <CorrectionDiff
         written="I like cat"
         correct="I like dog"
@@ -87,9 +92,7 @@ describe("CorrectionDiff", () => {
 
   it("uses a character diff for an explicit Japanese language name", () => {
     // A word diff of spaceless Japanese would replace the whole line; a char diff keeps 食 shared.
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <CorrectionDiff
         written="食べた"
         correct="食べる"
@@ -103,9 +106,7 @@ describe("CorrectionDiff", () => {
   });
 
   it("falls back to a character diff when CJK characters are present without a language hint", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <CorrectionDiff
         written="犬"
         correct="猫"

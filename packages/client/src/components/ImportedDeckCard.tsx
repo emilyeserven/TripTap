@@ -7,9 +7,7 @@ import { Card } from "@/components/ui/card";
 import { useDeleteDeckCards, useDeleteMigakuImport } from "@/hooks/useMigakuImports";
 
 /** A committed Migaku deck in the "Imported decks" list, with remove / delete-cards actions. */
-export function ImportedDeckCard({
-  imp,
-}: { imp: MigakuImport }) {
+export function ImportedDeckCard({ imp }: { imp: MigakuImport }) {
   const remove = useDeleteMigakuImport();
   const deleteCards = useDeleteDeckCards();
   const busy = remove.isPending || deleteCards.isPending;
@@ -18,7 +16,9 @@ export function ImportedDeckCard({
     imp.sentencesCreated != null ? `${imp.sentencesCreated} sentences` : null,
     imp.vocabCreated != null ? `${imp.vocabCreated} vocab` : null,
     imp.skipped ? `${imp.skipped} skipped` : null,
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -37,7 +37,11 @@ export function ImportedDeckCard({
           size="sm"
           disabled={busy}
           onClick={() => {
-            if (globalThis.confirm(`Remove "${imp.deckName}" from this list? The imported cards are kept.`)) {
+            if (
+              globalThis.confirm(
+                `Remove "${imp.deckName}" from this list? The imported cards are kept.`,
+              )
+            ) {
               remove.mutate(imp.id);
             }
           }}
@@ -50,12 +54,16 @@ export function ImportedDeckCard({
           size="sm"
           disabled={busy}
           onClick={() => {
-            if (globalThis.confirm(
-              `Delete every card this import of "${imp.deckName}" created? This permanently removes those sentences and vocab (and their media). This can't be undone.`,
-            )) {
+            if (
+              globalThis.confirm(
+                `Delete every card this import of "${imp.deckName}" created? This permanently removes those sentences and vocab (and their media). This can't be undone.`,
+              )
+            ) {
               deleteCards.mutate(imp.id, {
-                onSuccess: (r) => {
-                  toast.success(`Deleted ${r.sentencesDeleted} sentence(s) and ${r.vocabDeleted} vocab item(s)`);
+                onSuccess: r => {
+                  toast.success(
+                    `Deleted ${r.sentencesDeleted} sentence(s) and ${r.vocabDeleted} vocab item(s)`,
+                  );
                   const kept = r.legacySentencesKept + r.legacyVocabKept;
                   if (kept > 0) {
                     toast.warning(

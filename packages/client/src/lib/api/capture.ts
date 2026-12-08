@@ -38,9 +38,10 @@ export const capturesApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/captures/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/captures/${id}`, {
+      method: "DELETE",
+    }),
   /** Sentences and vocab mined from this capture. */
   sentences: (id: string) => request<Sentence[]>(`/captures/${id}/sentences`),
   vocab: (id: string) => request<Vocab[]>(`/captures/${id}/vocab`),
@@ -84,9 +85,10 @@ export const parseTemplatesApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/parse-templates/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/parse-templates/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 export const migakuImportsApi = {
@@ -97,9 +99,10 @@ export const migakuImportsApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/migaku-imports/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/migaku-imports/${id}`, {
+      method: "DELETE",
+    }),
   /** Destructive: delete every bank row imported under this deck, plus the import record. */
   deleteCards: (id: string) =>
     request<DeleteDeckCardsResult>(`/migaku-imports/${id}/cards`, {

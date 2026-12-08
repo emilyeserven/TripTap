@@ -8,6 +8,7 @@
 import type { RenshuuProfileStats, RenshuuScheduleStats } from "@sentence-bank/types";
 
 import { readRenshuuProfile, readRenshuuSchedules } from "@sentence-bank/types";
+
 import { fetchJsonWithTimeout } from "@/services/http";
 import { RenshuuUnavailableError } from "@/services/renshuu/errors";
 

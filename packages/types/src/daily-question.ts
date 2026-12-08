@@ -54,7 +54,9 @@ export function isLabelOnlyPrompt(prompt: string): boolean {
   const p = prompt.trim();
   if (p.length === 0) return true;
   if (/^question\s*\d+$/i.test(p)) return true;
-  return /^[(（]?(?:[0-9０-９]{1,3}|[A-Za-z]{1,3}|[ivxlcIVXLC]{1,6}|[①-⑳]|[一二三四五六七八九十]{1,3})[)）.．:：]?$/.test(p);
+  return /^[(（]?(?:[0-9０-９]{1,3}|[A-Za-z]{1,3}|[ivxlcIVXLC]{1,6}|[①-⑳]|[一二三四五六七八九十]{1,3})[)）.．:：]?$/.test(
+    p,
+  );
 }
 
 /** Leaf slots of a part subtree with the chain of heading parts above each. */
@@ -67,12 +69,19 @@ function collectParts(
   for (const part of parts) {
     const text = part.text?.trim() || null;
     if (part.parts && part.parts.length > 0) {
-      collectParts(part.parts, [...context, {
-        label: part.label,
-        text,
-      }], choices, out);
-    }
-    else {
+      collectParts(
+        part.parts,
+        [
+          ...context,
+          {
+            label: part.label,
+            text,
+          },
+        ],
+        choices,
+        out,
+      );
+    } else {
       out.push({
         slotId: part.id,
         context,
@@ -94,14 +103,16 @@ export function dailyQuestionSlots(qs: QuestionSheet): DailyQuestionSlot[] {
   if (qs.layout === "grid") {
     const grid = qs.grid;
     if (!grid) return [];
-    return grid.rows.flatMap(row => grid.columns.map((column, colIndex) => ({
-      slotId: `${row.id}:${colIndex}`,
-      context: [],
-      label: row.label,
-      text: column,
-      choices: null,
-      selfContained: row.label.trim().length > 0 && column.trim().length > 0,
-    })));
+    return grid.rows.flatMap(row =>
+      grid.columns.map((column, colIndex) => ({
+        slotId: `${row.id}:${colIndex}`,
+        context: [],
+        label: row.label,
+        text: column,
+        choices: null,
+        selfContained: row.label.trim().length > 0 && column.trim().length > 0,
+      })),
+    );
   }
 
   const out: DailyQuestionSlot[] = [];
@@ -109,16 +120,16 @@ export function dailyQuestionSlots(qs: QuestionSheet): DailyQuestionSlot[] {
   qs.questions.forEach((question, index) => {
     const labelOnly = isLabelOnlyPrompt(question.prompt);
     const step: DailyQuestionStep = {
-      label: labelOnly && question.prompt.trim()
-        ? question.prompt.trim()
-        : `Question ${firstNumber + index}`,
+      label:
+        labelOnly && question.prompt.trim()
+          ? question.prompt.trim()
+          : `Question ${firstNumber + index}`,
       text: labelOnly ? null : question.prompt.trim(),
     };
     const choices = questionAnswerChoices(question);
     if (question.parts && question.parts.length > 0) {
       collectParts(question.parts, [step], choices, out);
-    }
-    else {
+    } else {
       out.push({
         slotId: question.id,
         context: [],
@@ -162,33 +173,39 @@ export function dailyQuestionQueue(
   sheets: QuestionSheet[],
   answerSheets: AnswerSheet[],
 ): DailyQuestion[] {
-  const pending = sheets.filter(sheet => sheet.dailyQuestionEnabled).flatMap((sheet) => {
-    const answerSheet = workingAnswerSheet(sheet, answerSheets);
-    if (answerSheet === undefined) return [];
-    const hidden = answerSheet ? hiddenSlotIds(sheet, answerSheet) : new Set<string>();
-    const answered = new Set(
-      (answerSheet?.entries ?? []).filter(e => e.value.trim().length > 0).map(e => e.slotId),
-    );
-    const questions = dailyQuestionSlots(sheet)
-      .filter(s => s.selfContained && !hidden.has(s.slotId) && !answered.has(s.slotId))
-      .map(s => ({
-        ...s,
-        sheet,
-        answerSheet,
-      }));
-    return questions.length > 0
-      ? [{
-        sheet,
-        started: answered.size > 0,
-        questions,
-      }]
-      : [];
-  });
+  const pending = sheets
+    .filter(sheet => sheet.dailyQuestionEnabled)
+    .flatMap(sheet => {
+      const answerSheet = workingAnswerSheet(sheet, answerSheets);
+      if (answerSheet === undefined) return [];
+      const hidden = answerSheet ? hiddenSlotIds(sheet, answerSheet) : new Set<string>();
+      const answered = new Set(
+        (answerSheet?.entries ?? []).filter(e => e.value.trim().length > 0).map(e => e.slotId),
+      );
+      const questions = dailyQuestionSlots(sheet)
+        .filter(s => s.selfContained && !hidden.has(s.slotId) && !answered.has(s.slotId))
+        .map(s => ({
+          ...s,
+          sheet,
+          answerSheet,
+        }));
+      return questions.length > 0
+        ? [
+            {
+              sheet,
+              started: answered.size > 0,
+              questions,
+            },
+          ]
+        : [];
+    });
 
-  pending.sort((a, b) =>
-    timeOr(a.sheet.dueDate, Infinity) - timeOr(b.sheet.dueDate, Infinity)
-    || Number(b.started) - Number(a.started)
-    || timeOr(a.sheet.createdAt, 0) - timeOr(b.sheet.createdAt, 0));
+  pending.sort(
+    (a, b) =>
+      timeOr(a.sheet.dueDate, Infinity) - timeOr(b.sheet.dueDate, Infinity) ||
+      Number(b.started) - Number(a.started) ||
+      timeOr(a.sheet.createdAt, 0) - timeOr(b.sheet.createdAt, 0),
+  );
 
   return pending.flatMap(p => p.questions);
 }

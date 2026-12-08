@@ -12,13 +12,15 @@ function sheet(
   page: string | null = null,
 ): QuestionSheet {
   const sections: BookmarkSectionRef[] = sectionId
-    ? [{
-      id: sectionId,
-      label: sectionId,
-      type: "name",
-      startValue: null,
-      endValue: null,
-    }]
+    ? [
+        {
+          id: sectionId,
+          label: sectionId,
+          type: "name",
+          startValue: null,
+          endValue: null,
+        },
+      ]
     : [];
   return {
     id,
@@ -55,7 +57,12 @@ describe("buildTocIndex", () => {
       match("book-b", "s1"),
       match("book-a", "s1"), // duplicate keeps its first position
     ]);
-    expect(index.get("book-a")).toEqual(new Map([["s1", 0], ["s2", 1]]));
+    expect(index.get("book-a")).toEqual(
+      new Map([
+        ["s1", 0],
+        ["s2", 1],
+      ]),
+    );
     expect(index.get("book-b")).toEqual(new Map([["s1", 0]]));
   });
 });

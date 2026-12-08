@@ -1,10 +1,9 @@
-import { handleUpstreamError } from "@/routes/upstream-errors";
 import type { RecognizeHandwritingInput } from "@sentence-bank/types";
 import type { FastifyInstance } from "fastify";
-import {
-  recognizeHandwriting,
-} from "@/services/handwriting";
+
 import { handwritingDocs } from "@/routes/schemas/lookup-docs";
+import { handleUpstreamError } from "@/routes/upstream-errors";
+import { recognizeHandwriting } from "@/services/handwriting";
 
 const coordinates = {
   type: "array",
@@ -38,7 +37,8 @@ const recognizeBody = {
       type: "array",
       minItems: 1,
       maxItems: 64,
-      description: "Strokes in draw order (1–64), each `{ x: number[], y: number[] }` with matching lengths (1–512 points).",
+      description:
+        "Strokes in draw order (1–64), each `{ x: number[], y: number[] }` with matching lengths (1–512 points).",
       items: {
         type: "object",
         required: ["x", "y"],
@@ -65,20 +65,24 @@ const recognizeBody = {
  * than GET because stroke data doesn't fit in a querystring.
  */
 export async function handwritingRoutes(app: FastifyInstance): Promise<void> {
-  app.post("/api/handwriting/recognize", {
-    schema: {
-      tags: ["handwriting"],
-      summary: "Recognize a hand-drawn character",
-      description: "Sends canvas strokes to the recognizer and returns candidate characters. POST because strokes do not fit in a query string. The upstream is unofficial, so an unknown reply yields no candidates rather than an error.",
-      body: recognizeBody,
+  app.post(
+    "/api/handwriting/recognize",
+    {
+      schema: {
+        tags: ["handwriting"],
+        summary: "Recognize a hand-drawn character",
+        description:
+          "Sends canvas strokes to the recognizer and returns candidate characters. POST because strokes do not fit in a query string. The upstream is unofficial, so an unknown reply yields no candidates rather than an error.",
+        body: recognizeBody,
+      },
+      config: handwritingDocs,
     },
-    config: handwritingDocs,
-  }, async (req, reply) => {
-    try {
-      return await recognizeHandwriting(req.body as RecognizeHandwritingInput);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      try {
+        return await recognizeHandwriting(req.body as RecognizeHandwritingInput);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 }

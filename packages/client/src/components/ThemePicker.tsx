@@ -15,9 +15,7 @@ export function ThemePicker({
   onChange: (themeIds: string[]) => void;
   ariaLabel?: string;
 }) {
-  const {
-    data: themes, isLoading,
-  } = useThemes();
+  const { data: themes, isLoading } = useThemes();
   const createTheme = useCreateTheme();
 
   const options = (themes ?? []).map(t => ({
@@ -31,8 +29,7 @@ export function ThemePicker({
         name,
       });
       onChange([...value, created.id]);
-    }
-    catch {
+    } catch {
       // The hook already toasts; the typed name is preserved for a retry.
     }
   }

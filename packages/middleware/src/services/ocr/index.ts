@@ -1,7 +1,8 @@
-import type { OcrResult } from "@sentence-bank/types";
 import type { OcrConfig, OcrProvider } from "@/services/ocr/types";
-import { getOcrSecrets } from "@/services/settings";
+import type { OcrResult } from "@sentence-bank/types";
+
 import { OcrNotConfiguredError, OcrUnavailableError } from "@/services/ocr/errors";
+import { getOcrSecrets } from "@/services/settings";
 
 // Re-exported for the provider tests, which assert the specific failure type per backend.
 export { OcrNotConfiguredError, OcrUnavailableError } from "@/services/ocr/errors";
@@ -18,11 +19,7 @@ const DEFAULT_GOOGLE_VISION_URL = "https://vision.googleapis.com/v1/images:annot
  * All known OCR backends, in the default fallback order: the self-hosted service first (fast, local,
  * no per-request cost), then cloud providers as a safety net. Order is overridable via `OCR_PROVIDERS`.
  */
-const PROVIDERS: OcrProvider[] = [
-  selfHostedProvider,
-  ocrSpaceProvider,
-  googleVisionProvider,
-];
+const PROVIDERS: OcrProvider[] = [selfHostedProvider, ocrSpaceProvider, googleVisionProvider];
 
 /**
  * Resolve the effective OCR configuration for one request. Cloud API keys come from the DB Settings
@@ -33,15 +30,13 @@ const PROVIDERS: OcrProvider[] = [
  * OCR keeps working (and so unit tests need no database).
  */
 async function resolveOcrConfig(): Promise<OcrConfig> {
-  let dbSecrets: { ocrSpaceApiKey: string | null;
-    googleVisionApiKey: string | null; } = {
+  let dbSecrets: { ocrSpaceApiKey: string | null; googleVisionApiKey: string | null } = {
     ocrSpaceApiKey: null,
     googleVisionApiKey: null,
   };
   try {
     dbSecrets = await getOcrSecrets();
-  }
-  catch {
+  } catch {
     // Database unavailable — fall back to environment variables only.
   }
 
@@ -60,7 +55,10 @@ async function resolveOcrConfig(): Promise<OcrConfig> {
       url: process.env.GOOGLE_VISION_URL || DEFAULT_GOOGLE_VISION_URL,
     },
     providersOrder: providersRaw
-      ? providersRaw.split(",").map(id => id.trim()).filter(Boolean)
+      ? providersRaw
+          .split(",")
+          .map(id => id.trim())
+          .filter(Boolean)
       : null,
   };
 }
@@ -74,8 +72,8 @@ async function resolveOcrConfig(): Promise<OcrConfig> {
 function selectedProviders(config: OcrConfig): OcrProvider[] {
   const ordered = config.providersOrder
     ? config.providersOrder
-      .map(id => PROVIDERS.find(p => p.id === id))
-      .filter((p): p is OcrProvider => p !== undefined)
+        .map(id => PROVIDERS.find(p => p.id === id))
+        .filter((p): p is OcrProvider => p !== undefined)
     : PROVIDERS;
   return ordered.filter(p => p.isConfigured(config));
 }
@@ -100,8 +98,7 @@ export async function runOcr(
   for (const provider of providers) {
     try {
       return await provider.recognize(config, buffer, filename, mimetype);
-    }
-    catch (err) {
+    } catch (err) {
       if (err instanceof OcrUnavailableError) {
         failures.push(`${provider.id}: ${err.message}`);
         continue; // fall back to the next configured provider

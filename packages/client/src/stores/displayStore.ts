@@ -77,49 +77,63 @@ export const useDisplayStore = create<DisplayState>()(
   persist(
     set => ({
       theme: "system",
-      setTheme: theme => set({
-        theme,
-      }),
+      setTheme: theme =>
+        set({
+          theme,
+        }),
       textSize: "regular",
-      setTextSize: size => set({
-        textSize: size,
-      }),
+      setTextSize: size =>
+        set({
+          textSize: size,
+        }),
       focusMode: false,
-      setFocusMode: on => set({
-        focusMode: on,
-      }),
+      setFocusMode: on =>
+        set({
+          focusMode: on,
+        }),
       superFocus: false,
-      setSuperFocus: on => set({
-        superFocus: on,
-      }),
+      setSuperFocus: on =>
+        set({
+          superFocus: on,
+        }),
       superFocusSpace: "s",
-      setSuperFocusSpace: space => set({
-        superFocusSpace: space,
-      }),
+      setSuperFocusSpace: space =>
+        set({
+          superFocusSpace: space,
+        }),
       slideMode: false,
-      setSlideMode: on => set({
-        slideMode: on,
-      }),
+      setSlideMode: on =>
+        set({
+          slideMode: on,
+        }),
       slideProgress: "line",
-      setSlideProgress: progress => set({
-        slideProgress: progress,
-      }),
+      setSlideProgress: progress =>
+        set({
+          slideProgress: progress,
+        }),
       containerWidth: "normal",
-      setContainerWidth: width => set({
-        containerWidth: width,
-      }),
+      setContainerWidth: width =>
+        set({
+          containerWidth: width,
+        }),
       lessonSectionLayout: "cards",
-      setLessonSectionLayout: layout => set({
-        lessonSectionLayout: layout,
-      }),
+      setLessonSectionLayout: layout =>
+        set({
+          lessonSectionLayout: layout,
+        }),
       lessonWordColumns: 1,
-      setLessonWordColumns: columns => set({
-        lessonWordColumns: columns,
-      }),
+      setLessonWordColumns: columns =>
+        set({
+          lessonWordColumns: columns,
+        }),
       pinnedVideoWidth: 256,
-      setPinnedVideoWidth: width => set({
-        pinnedVideoWidth: Math.min(PINNED_VIDEO_MAX, Math.max(PINNED_VIDEO_MIN, Math.round(width))),
-      }),
+      setPinnedVideoWidth: width =>
+        set({
+          pinnedVideoWidth: Math.min(
+            PINNED_VIDEO_MAX,
+            Math.max(PINNED_VIDEO_MIN, Math.round(width)),
+          ),
+        }),
     }),
     {
       name: "triptap-display",

@@ -23,8 +23,7 @@ import { newSheetItemId, questionLabel } from "@/lib/question-sheet-parts";
 /** Quick-fill prompt styles: "blank" leaves prompts empty, the rest prefill a plain running label. */
 type QuickFillStyle = "blank" | QuestionLabelStyle;
 
-const QUICK_FILL_STYLES: { value: QuickFillStyle;
-  label: string; }[] = [
+const QUICK_FILL_STYLES: { value: QuickFillStyle; label: string }[] = [
   {
     value: "blank",
     label: "Blank",
@@ -72,10 +71,13 @@ export function QuestionListEditor({
   const [quickStyle, setQuickStyle] = useState<QuickFillStyle>("decimal");
 
   function addQuestion() {
-    onChange([...questions, {
-      id: newSheetItemId("q"),
-      prompt: "",
-    }]);
+    onChange([
+      ...questions,
+      {
+        id: newSheetItemId("q"),
+        prompt: "",
+      },
+    ]);
   }
   /**
    * Quick-fill: replace the questions with `n` slots. Lets the user say "there are 12 questions"
@@ -88,32 +90,40 @@ export function QuestionListEditor({
     const n = Math.floor(Number(quickCount));
     if (!Number.isFinite(n) || n < 1) return;
     onChange(
-      Array.from({
-        length: Math.min(n, 200),
-      }, (_, i) => ({
-        id: newSheetItemId("q"),
-        prompt: quickStyle === "blank" ? "" : questionLabel(quickStyle, i),
-      })),
+      Array.from(
+        {
+          length: Math.min(n, 200),
+        },
+        (_, i) => ({
+          id: newSheetItemId("q"),
+          prompt: quickStyle === "blank" ? "" : questionLabel(quickStyle, i),
+        }),
+      ),
     );
   }
   function updateQuestion(id: string, patch: Partial<QuestionSheetQuestion>) {
-    onChange(questions.map(q => (q.id === id
-      ? {
-        ...q,
-        ...patch,
-      }
-      : q)));
+    onChange(
+      questions.map(q =>
+        q.id === id
+          ? {
+              ...q,
+              ...patch,
+            }
+          : q,
+      ),
+    );
   }
   function removeQuestion(id: string) {
     onChange(questions.filter(q => q.id !== id));
   }
   /** Apply one answer-type patch to every question — the sheet-wide control for a sub-part-less sheet. */
-  function setAllAnswerType(patch: { answerType?: QuestionAnswerType;
-    choices?: string[]; }) {
-    onChange(questions.map(q => ({
-      ...q,
-      ...patch,
-    })));
+  function setAllAnswerType(patch: { answerType?: QuestionAnswerType; choices?: string[] }) {
+    onChange(
+      questions.map(q => ({
+        ...q,
+        ...patch,
+      })),
+    );
   }
   function moveQuestion(index: number, delta: number) {
     const next = [...questions];
@@ -132,11 +142,7 @@ export function QuestionListEditor({
 
   return (
     <div className="space-y-4">
-      <div
-        className="
-          flex flex-wrap items-end gap-2 rounded-md border border-dashed p-3
-        "
-      >
+      <div className="flex flex-wrap items-end gap-2 rounded-md border border-dashed p-3">
         <div className="space-y-1.5">
           <Label htmlFor="qs-quick-count">Quick fill — number of questions</Label>
           <Input
@@ -181,30 +187,28 @@ export function QuestionListEditor({
           Set questions
         </Button>
         <p className="w-full text-xs text-muted-foreground">
-          Generates that many questions so the attempt has the right number of inputs — you
-          don’t have to type each one. Pick a label style (A, B, C / I, II, III / 1, 2, 3…) to
-          prefill each question’s prompt, or “Blank” for empty prompts. Editing below still works.
+          Generates that many questions so the attempt has the right number of inputs — you don’t
+          have to type each one. Pick a label style (A, B, C / I, II, III / 1, 2, 3…) to prefill
+          each question’s prompt, or “Blank” for empty prompts. Editing below still works.
         </p>
       </div>
 
-      {questions.length > 0 && !hasSubparts
-        ? (
-          <div className="space-y-1.5 rounded-md border border-dashed p-3">
-            <p className="text-xs font-medium text-muted-foreground">
-              Answer type — applies to every question
-            </p>
-            <QuestionAnswerTypeEditor
-              answerType={first?.answerType}
-              choices={first?.choices ?? []}
-              onChange={setAllAnswerType}
-            />
-            <p className="text-xs text-muted-foreground">
-              Every question answers the same way. Add sub-parts to a question to give it its own
-              answer type.
-            </p>
-          </div>
-        )
-        : null}
+      {questions.length > 0 && !hasSubparts ? (
+        <div className="space-y-1.5 rounded-md border border-dashed p-3">
+          <p className="text-xs font-medium text-muted-foreground">
+            Answer type — applies to every question
+          </p>
+          <QuestionAnswerTypeEditor
+            answerType={first?.answerType}
+            choices={first?.choices ?? []}
+            onChange={setAllAnswerType}
+          />
+          <p className="text-xs text-muted-foreground">
+            Every question answers the same way. Add sub-parts to a question to give it its own
+            answer type.
+          </p>
+        </div>
+      ) : null}
 
       {questions.map((q, index) => (
         <div
@@ -217,9 +221,11 @@ export function QuestionListEditor({
               <Textarea
                 id={`q-${q.id}`}
                 value={q.prompt}
-                onChange={e => updateQuestion(q.id, {
-                  prompt: e.target.value,
-                })}
+                onChange={e =>
+                  updateQuestion(q.id, {
+                    prompt: e.target.value,
+                  })
+                }
                 placeholder="The question as written, or the instructions its parts share…"
                 rows={2}
               />
@@ -260,21 +266,21 @@ export function QuestionListEditor({
 
           {/* Per-question answer type only once some question has sub-parts; a flat sheet uses the
               single sheet-wide control above instead. */}
-          {hasSubparts
-            ? (
-              <QuestionAnswerTypeEditor
-                answerType={q.answerType}
-                choices={q.choices ?? []}
-                onChange={patch => updateQuestion(q.id, patch)}
-              />
-            )
-            : null}
+          {hasSubparts ? (
+            <QuestionAnswerTypeEditor
+              answerType={q.answerType}
+              choices={q.choices ?? []}
+              onChange={patch => updateQuestion(q.id, patch)}
+            />
+          ) : null}
 
           <PartsEditor
             parts={q.parts ?? []}
-            onChange={parts => updateQuestion(q.id, {
-              parts,
-            })}
+            onChange={parts =>
+              updateQuestion(q.id, {
+                parts,
+              })
+            }
           />
         </div>
       ))}

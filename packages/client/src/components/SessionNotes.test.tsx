@@ -3,9 +3,9 @@ import type { ListeningEntry } from "@sentence-bank/types";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SessionNotes } from "./SessionNotes";
-
 import { useUiStore } from "@/stores/uiStore";
+
+import { SessionNotes } from "./SessionNotes";
 
 const KANA_PLACEHOLDER = "Type romaji — converts to kana — and press Enter…";
 const CONTEXT_PLACEHOLDER = "English context (optional, kept as-is)";
@@ -20,10 +20,7 @@ afterEach(() => {
   });
 });
 
-function renderNotes(overrides?: {
-  entries?: ListeningEntry[];
-  getCurrentTimeMs?: () => number;
-}) {
+function renderNotes(overrides?: { entries?: ListeningEntry[]; getCurrentTimeMs?: () => number }) {
   const onChange = vi.fn();
   render(
     <SessionNotes
@@ -88,9 +85,7 @@ describe("SessionNotes kana-only entry", () => {
       kanaEntry: true,
       kanaScript: "hiragana",
     });
-    const {
-      onChange,
-    } = renderNotes();
+    const { onChange } = renderNotes();
     const kana = screen.getByPlaceholderText(KANA_PLACEHOLDER) as HTMLInputElement;
     const context = screen.getByPlaceholderText(CONTEXT_PLACEHOLDER) as HTMLInputElement;
 
@@ -126,9 +121,7 @@ describe("SessionNotes kana-only entry", () => {
       timestampMode: "typing-start",
     });
     let now = 1000;
-    const {
-      onChange,
-    } = renderNotes({
+    const { onChange } = renderNotes({
       getCurrentTimeMs: () => now,
     });
     const kana = screen.getByPlaceholderText(KANA_PLACEHOLDER) as HTMLInputElement;

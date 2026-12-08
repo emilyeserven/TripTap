@@ -18,9 +18,7 @@ import { fullyCorrectedText } from "@/lib/writing-corrections";
  * attempt, then diff it against the corrected version. What breaks a second time is the real gap. The
  * fresh attempt can be saved as a new writing (same prompt) to keep the loop going.
  */
-export function RewriteBlindPanel({
-  writing,
-}: { writing: Writing }) {
+export function RewriteBlindPanel({ writing }: { writing: Writing }) {
   const createWriting = useCreateWriting();
   const [attempt, setAttempt] = useState("");
   const [revealed, setRevealed] = useState(false);
@@ -53,27 +51,20 @@ export function RewriteBlindPanel({
         <CardTitle className="text-base">Rewrite blind</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {writing.promptText
-          ? (
-            <div className="rounded-md border border-dashed bg-muted/40 p-3">
-              <p
-                className="
-                  flex items-center gap-1.5 text-xs font-medium
-                  text-muted-foreground
-                "
-              >
-                <LightbulbIcon className="size-3.5" />
-                Prompt
-                {writing.promptTitle ? `: ${writing.promptTitle}` : null}
-              </p>
-              <p className="mt-1 text-sm whitespace-pre-wrap">{writing.promptText}</p>
-            </div>
-          )
-          : (
-            <p className="text-sm text-muted-foreground">
-              No saved prompt — write again from memory on the same topic.
+        {writing.promptText ? (
+          <div className="rounded-md border border-dashed bg-muted/40 p-3">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <LightbulbIcon className="size-3.5" />
+              Prompt
+              {writing.promptTitle ? `: ${writing.promptTitle}` : null}
             </p>
-          )}
+            <p className="mt-1 text-sm whitespace-pre-wrap">{writing.promptText}</p>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No saved prompt — write again from memory on the same topic.
+          </p>
+        )}
 
         <div className="space-y-1.5">
           <p className="text-sm font-medium">Fresh attempt (don’t peek)</p>
@@ -86,55 +77,47 @@ export function RewriteBlindPanel({
           />
         </div>
 
-        {revealed
-          ? (
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium">Diff vs your corrected version</p>
-                <p className="rounded-md border p-3 text-lg/relaxed">
-                  {diff.map((seg, i) => (
-                    <span
-                      key={i}
-                      className={
-                        seg.type === "added"
-                          ? `
-                            rounded-sm bg-emerald-500/20 text-emerald-700
-                            dark:text-emerald-300
-                          `
-                          : seg.type === "removed"
-                            ? `
-                              rounded-sm bg-destructive/20 text-destructive
-                              line-through
-                            `
-                            : ""
-                      }
-                    >
-                      {seg.value}
-                    </span>
-                  ))}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Green = in your corrected version but not your attempt; struck = only in your attempt.
-                  What broke again is the real gap.
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                onClick={saveAsNew}
-                disabled={!attempt.trim() || createWriting.isPending}
-              >
-                Save as a new writing
-              </Button>
+        {revealed ? (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium">Diff vs your corrected version</p>
+              <p className="rounded-md border p-3 text-lg/relaxed">
+                {diff.map((seg, i) => (
+                  <span
+                    key={i}
+                    className={
+                      seg.type === "added"
+                        ? `rounded-sm bg-emerald-500/20 text-emerald-700 dark:text-emerald-300`
+                        : seg.type === "removed"
+                          ? `rounded-sm bg-destructive/20 text-destructive line-through`
+                          : ""
+                    }
+                  >
+                    {seg.value}
+                  </span>
+                ))}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Green = in your corrected version but not your attempt; struck = only in your
+                attempt. What broke again is the real gap.
+              </p>
             </div>
-          )
-          : (
             <Button
-              onClick={() => setRevealed(true)}
-              disabled={!attempt.trim()}
+              variant="outline"
+              onClick={saveAsNew}
+              disabled={!attempt.trim() || createWriting.isPending}
             >
-              Reveal &amp; compare
+              Save as a new writing
             </Button>
-          )}
+          </div>
+        ) : (
+          <Button
+            onClick={() => setRevealed(true)}
+            disabled={!attempt.trim()}
+          >
+            Reveal &amp; compare
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

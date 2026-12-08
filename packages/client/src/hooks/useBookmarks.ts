@@ -2,8 +2,8 @@ import type { SentenceTermCategory, TagTermOption } from "@sentence-bank/types";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useBookmarksSettings } from "./useSettings";
 import { bookmarksApi } from "../lib/api";
+import { useBookmarksSettings } from "./useSettings";
 
 const BOOKMARKS_KEY = ["bookmarks"] as const;
 
@@ -219,8 +219,7 @@ export function useBookmarkRecord(id: string | null) {
 export function useCreateBookmarkTerm() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { name: string;
-      category: SentenceTermCategory; }) =>
+    mutationFn: (input: { name: string; category: SentenceTermCategory }) =>
       bookmarksApi.createTerm(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({

@@ -6,23 +6,14 @@ import { CaptureExtractedText } from "@/components/CaptureExtractedText";
 import { CaptureForm } from "@/components/CaptureForm";
 import { CaptureImagePicker } from "@/components/CaptureImagePicker";
 import { CropDialog } from "@/components/CropDialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useOcr } from "@/hooks/useOcr";
 
 /**
  * The capture page's OCR workbench: pick/drop an image, crop it, run OCR, edit the extracted text,
  * and save it as a capture. The route stays a thin wrapper; `onSaved` receives the new capture id.
  */
-export function CaptureOcrWorkbench({
-  onSaved,
-}: {
-  onSaved: (id: string) => void;
-}) {
+export function CaptureOcrWorkbench({ onSaved }: { onSaved: (id: string) => void }) {
   // The originally selected image: source for both the preview and the crop dialog. Kept alive
   // (not revoked on crop) so the user can re-open the cropper and try a different region.
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
@@ -60,7 +51,7 @@ export function CaptureOcrWorkbench({
     setResult(null);
     setCapturedBlob(null);
     ocr.reset();
-    setSourceUrl((prev) => {
+    setSourceUrl(prev => {
       if (prev) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
     });
@@ -70,9 +61,11 @@ export function CaptureOcrWorkbench({
 
   function onCropConfirm(blob: Blob) {
     setCropOpen(false);
-    runOcr(new File([blob], "capture.jpg", {
-      type: "image/jpeg",
-    }));
+    runOcr(
+      new File([blob], "capture.jpg", {
+        type: "image/jpeg",
+      }),
+    );
   }
 
   function onUseFull() {
@@ -103,9 +96,9 @@ export function CaptureOcrWorkbench({
         text={text}
         onTextChange={setText}
         pending={ocr.isPending}
-        errorMessage={ocr.isError
-          ? (ocr.error instanceof Error ? ocr.error.message : "OCR failed.")
-          : null}
+        errorMessage={
+          ocr.isError ? (ocr.error instanceof Error ? ocr.error.message : "OCR failed.") : null
+        }
         engines={engines}
         canSave={Boolean(result)}
         onSave={() => setSaveOpen(true)}
@@ -126,7 +119,7 @@ export function CaptureOcrWorkbench({
               blocks={result.blocks}
               engines={engines}
               image={capturedBlob}
-              onSaved={(id) => {
+              onSaved={id => {
                 setSaveOpen(false);
                 onSaved(id);
               }}

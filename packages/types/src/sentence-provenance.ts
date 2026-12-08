@@ -35,8 +35,10 @@ export type SentenceAuthorship = (typeof SENTENCE_AUTHORSHIPS)[number];
 export const sentenceAuthorshipSchema = z.enum(SENTENCE_AUTHORSHIPS);
 
 /** UI copy for each authorship: the badge/picker label and a one-line explanation. */
-export const SENTENCE_AUTHORSHIP_INFO: Record<SentenceAuthorship, { label: string;
-  description: string; }> = {
+export const SENTENCE_AUTHORSHIP_INFO: Record<
+  SentenceAuthorship,
+  { label: string; description: string }
+> = {
   me: {
     label: "You",
     description: "You wrote it. It may be unnatural even when it is correct.",
@@ -83,7 +85,9 @@ export function sourceTextLevel(
   if (!own) return null;
   if (own.textLevel) return own.textLevel;
   // `sourceAncestors` lists root-first, so the nearest ancestor is the last one with a level.
-  const inherited = sourceAncestors<LevelledSource>(sources, sourceId).filter(s => s.textLevel).at(-1);
+  const inherited = sourceAncestors<LevelledSource>(sources, sourceId)
+    .filter(s => s.textLevel)
+    .at(-1);
   return inherited?.textLevel ?? null;
 }
 
@@ -129,7 +133,8 @@ export const SENTENCE_BANK_PROVIDER_LABELS: Record<SentenceBankProvider, string>
  * is shown as a plain id.
  */
 export function sentenceBankUrl(provider: SentenceBankProvider, id: string): string | null {
-  if (provider === "tatoeba" && /^\d+$/.test(id)) return `https://tatoeba.org/en/sentences/show/${id}`;
+  if (provider === "tatoeba" && /^\d+$/.test(id))
+    return `https://tatoeba.org/en/sentences/show/${id}`;
   return null;
 }
 
@@ -179,6 +184,9 @@ export function defaultAuthorship(hints: ProvenanceHints): SentenceAuthorship | 
  * study, or deliberately derived from another sentence (a promotion to the bank) is kept by
  * definition; any other bank row arrives unsorted until they look at it.
  */
-export function defaultSortState(kind: SentenceKind, derivedFromId?: string | null): SentenceSortState {
+export function defaultSortState(
+  kind: SentenceKind,
+  derivedFromId?: string | null,
+): SentenceSortState {
   return kind === "bank" && !derivedFromId ? "unsorted" : "kept";
 }

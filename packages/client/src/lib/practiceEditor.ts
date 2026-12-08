@@ -23,8 +23,7 @@ export const REGISTERS = [
 ] as const;
 
 /** Target kinds, paired with their display labels. */
-export const TARGET_KINDS: { value: PracticeTargetKind;
-  label: string; }[] = [
+export const TARGET_KINDS: { value: PracticeTargetKind; label: string }[] = [
   {
     value: "word",
     label: "word",
@@ -48,9 +47,11 @@ export const TARGET_KINDS: { value: PracticeTargetKind;
 ];
 
 /** Comprehension buckets (Tofugu's curation gate), with their guidance. */
-export const COMPREHENSION_OPTIONS: { value: PracticeComprehension;
+export const COMPREHENSION_OPTIONS: {
+  value: PracticeComprehension;
   label: string;
-  hint: string; }[] = [
+  hint: string;
+}[] = [
   {
     value: "ready",
     label: "Ready to card",
@@ -101,7 +102,10 @@ export interface PracticeDraft {
 }
 
 /** Setter for one draft field; children call this instead of owning state. */
-export type SetPracticeDraft = <K extends keyof PracticeDraft>(key: K, value: PracticeDraft[K]) => void;
+export type SetPracticeDraft = <K extends keyof PracticeDraft>(
+  key: K,
+  value: PracticeDraft[K],
+) => void;
 
 export function toDraft(ps: Sentence): PracticeDraft {
   return {
@@ -161,8 +165,7 @@ export function speakSlow(text: string) {
       globalThis.speechSynthesis.cancel();
       globalThis.speechSynthesis.speak(u);
     }
-  }
-  catch {
+  } catch {
     // ignore — TTS is best-effort
   }
 }

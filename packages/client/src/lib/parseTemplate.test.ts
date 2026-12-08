@@ -4,7 +4,8 @@ import { parseTemplate, splitOnDivider } from "./parseTemplate";
 
 describe("splitOnDivider", () => {
   it("splits on the first line equal to the divider and drops that line", () => {
-    const text = "毎朝コーヒーを飲みます。\nI drink coffee every morning.\n---\n毎朝\tevery morning\nコーヒー\tcoffee";
+    const text =
+      "毎朝コーヒーを飲みます。\nI drink coffee every morning.\n---\n毎朝\tevery morning\nコーヒー\tcoffee";
     const [sentences, vocab] = splitOnDivider(text, "---");
     expect(sentences).toBe("毎朝コーヒーを飲みます。\nI drink coffee every morning.");
     expect(vocab).toBe("毎朝\tevery morning\nコーヒー\tcoffee");
@@ -31,7 +32,8 @@ describe("splitOnDivider", () => {
 
 describe("parseTemplate", () => {
   it("fixed mode: every 2 lines is one item ({{text}} / {{translation}})", () => {
-    const text = "毎朝コーヒーを飲みます。\nI drink coffee every morning.\n犬が好きです。\nI like dogs.";
+    const text =
+      "毎朝コーヒーを飲みます。\nI drink coffee every morning.\n犬が好きです。\nI like dogs.";
     const result = parseTemplate(text, "{{text}}\n{{translation}}", {
       boundary: "fixed",
       ignoreBlankLines: true,

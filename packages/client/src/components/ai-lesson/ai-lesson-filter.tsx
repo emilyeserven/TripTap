@@ -13,8 +13,7 @@ export function AiLessonFilterChips({
   value: string;
   onChange: (value: string) => void;
   /** Optional extra chips (e.g. a "Mine" bucket), rendered after "All". */
-  extra?: { value: string;
-    label: string; }[];
+  extra?: { value: string; label: string }[];
 }) {
   if (aiLessons.length + (extra?.length ?? 0) < 2) return null;
   return (

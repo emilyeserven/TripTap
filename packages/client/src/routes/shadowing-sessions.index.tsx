@@ -12,9 +12,7 @@ export const Route = createFileRoute("/shadowing-sessions/")({
 
 function ShadowingIndexPage() {
   usePageTitle("Shadowing Sessions");
-  const {
-    data, isLoading, error,
-  } = useShadowingSessions();
+  const { data, isLoading, error } = useShadowingSessions();
 
   return (
     <section className="max-w-4xl space-y-6">
@@ -38,12 +36,7 @@ function ShadowingIndexPage() {
         <p className="text-muted-foreground">No sessions yet. Create your first one.</p>
       )}
       {data && data.length > 0 && (
-        <div
-          className="
-            grid gap-4
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-4 sm:grid-cols-2">
           {data.map(session => (
             <ShadowingSessionCard
               key={session.id}

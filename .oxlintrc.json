@@ -1,0 +1,328 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Ported from the old ESLint setup (`@emilyeserven/eslint-config` + the repo's eslint.config.js).
+  // Formatting rules (@stylistic, import/order, Tailwind class order/wrapping) moved to oxfmt; see
+  // `.oxfmtrc.json`. Rules oxlint can't run are listed in CLAUDE.md under "Conventions".
+  "plugins": ["eslint", "typescript", "import", "react"],
+  // Only the rules listed below run, as with the old config (no oxlint category defaults).
+  "categories": {
+    "correctness": "off"
+  },
+  "env": {
+    "builtin": true,
+    "es2022": true
+  },
+  "settings": {
+    "react": {
+      "version": "19"
+    },
+    // Resolved from the repo root, where lint runs.
+    "better-tailwindcss": {
+      "entryPoint": "packages/client/src/index.css"
+    }
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/coverage/**",
+    "**/*.gen.ts",
+    "packages/middleware/drizzle/**",
+    ".claude/skills/fallow/**",
+    // Raw single-file lesson prototypes — kept for reference, not part of the build.
+    "references/**"
+  ],
+  "rules": {
+    // eslint:recommended
+    "constructor-super": "error",
+    "for-direction": "error",
+    "getter-return": "error",
+    "no-async-promise-executor": "error",
+    "no-case-declarations": "error",
+    "no-class-assign": "error",
+    "no-compare-neg-zero": "error",
+    "no-cond-assign": "error",
+    "no-const-assign": "error",
+    "no-constant-binary-expression": "error",
+    "no-constant-condition": "error",
+    "no-control-regex": "error",
+    "no-debugger": "error",
+    "no-delete-var": "error",
+    "no-dupe-class-members": "error",
+    "no-dupe-else-if": "error",
+    "no-dupe-keys": "error",
+    "no-duplicate-case": "error",
+    "no-empty": "error",
+    "no-empty-character-class": "error",
+    "no-empty-pattern": "error",
+    "no-empty-static-block": "error",
+    "no-ex-assign": "error",
+    "no-extra-boolean-cast": "error",
+    "no-fallthrough": "error",
+    "no-func-assign": "error",
+    "no-global-assign": "error",
+    "no-import-assign": "error",
+    "no-invalid-regexp": "error",
+    "no-irregular-whitespace": "error",
+    "no-loss-of-precision": "error",
+    "no-misleading-character-class": "error",
+    "no-new-native-nonconstructor": "error",
+    "no-nonoctal-decimal-escape": "error",
+    "no-obj-calls": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-self-assign": "error",
+    "no-setter-return": "error",
+    "no-shadow-restricted-names": "error",
+    "no-sparse-arrays": "error",
+    "no-this-before-super": "error",
+    "no-unexpected-multiline": "error",
+    "no-unreachable": "error",
+    "no-unsafe-finally": "error",
+    "no-unsafe-negation": "error",
+    "no-unsafe-optional-chaining": "error",
+    "no-unused-labels": "error",
+    "no-unused-private-class-members": "error",
+    "no-unused-vars": "error",
+    "no-useless-backreference": "error",
+    "no-useless-catch": "error",
+    "no-useless-escape": "error",
+    "no-with": "error",
+    "require-yield": "error",
+    "use-isnan": "error",
+    "valid-typeof": "error",
+    // Catch console statements left after debugging.
+    "no-console": "warn",
+
+    // eslint-plugin-import (import/order is now oxfmt's `sortImports`)
+    "import/namespace": "error",
+    "import/no-named-as-default": "warn",
+    "import/no-duplicates": "error",
+    // Prefer `import type { X }` over inline `import { type X }`.
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    // Imports should use what they bring in; CSS is the exception since it just applies styles.
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "import/newline-after-import": "error",
+    "import/no-absolute-path": "error",
+    "import/no-self-import": "error",
+    // ESM only — no require() or module.exports.
+    "import/no-commonjs": "error",
+    // Flag files with too many dependencies as a complexity signal.
+    "import/max-dependencies": ["warn", { "max": 10, "ignoreTypeImports": true }],
+
+    // typescript-eslint stylistic (non-formatting rules)
+    "no-empty-function": "error",
+    "typescript/adjacent-overload-signatures": "error",
+    "typescript/array-type": "error",
+    "typescript/ban-tslint-comment": "error",
+    "typescript/class-literal-property-style": "error",
+    "typescript/consistent-generic-constructors": "error",
+    "typescript/consistent-indexed-object-style": "error",
+    "typescript/consistent-type-assertions": "error",
+    "typescript/consistent-type-definitions": "error",
+    "typescript/no-confusing-non-null-assertion": "error",
+    "typescript/no-inferrable-types": "error",
+    "typescript/prefer-for-of": "error",
+    "typescript/prefer-function-type": "error"
+  },
+  "overrides": [
+    {
+      // typescript-eslint's eslint-recommended adjustments (rules TypeScript already checks) +
+      // recommended + strict.
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "constructor-super": "off",
+        "getter-return": "off",
+        "no-class-assign": "off",
+        "no-const-assign": "off",
+        "no-dupe-class-members": "off",
+        "no-dupe-keys": "off",
+        "no-func-assign": "off",
+        "no-import-assign": "off",
+        "no-new-native-nonconstructor": "off",
+        "no-obj-calls": "off",
+        "no-redeclare": "off",
+        "no-setter-return": "off",
+        "no-this-before-super": "off",
+        "no-unreachable": "off",
+        "no-unsafe-negation": "off",
+        "no-with": "off",
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
+
+        "no-array-constructor": "error",
+        "no-unused-expressions": "error",
+        "no-useless-constructor": "error",
+        // Unused vars prefixed with _ are intentional (e.g. destructuring to omit).
+        "no-unused-vars": [
+          "error",
+          {
+            "args": "all",
+            "argsIgnorePattern": "^_",
+            "caughtErrors": "all",
+            "caughtErrorsIgnorePattern": "^_",
+            "destructuredArrayIgnorePattern": "^_",
+            "varsIgnorePattern": "^_",
+            "ignoreRestSiblings": true
+          }
+        ],
+        // Allow @ts-expect-error only with a description explaining why.
+        "typescript/ban-ts-comment": ["error", { "ts-expect-error": "allow-with-description" }],
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-dynamic-delete": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-extraneous-class": "error",
+        "typescript/no-invalid-void-type": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-nullish-coalescing": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/triple-slash-reference": "error",
+        "typescript/unified-signatures": "error"
+      }
+    },
+    {
+      "files": ["packages/client/src/**/*.{js,jsx,ts,tsx}"],
+      "env": {
+        "browser": true
+      },
+      "jsPlugins": [
+        "@tanstack/eslint-plugin-query",
+        "@tanstack/eslint-plugin-router",
+        "./scripts/oxlint/triptap-plugin.js"
+      ],
+      "rules": {
+        "@tanstack/query/exhaustive-deps": "error",
+        "@tanstack/query/no-rest-destructuring": "warn",
+        "@tanstack/query/stable-query-client": "error",
+        "@tanstack/query/no-unstable-deps": "error",
+        "@tanstack/query/infinite-query-property-order": "error",
+        "@tanstack/query/no-void-query-fn": "error",
+        "@tanstack/query/mutation-property-order": "error",
+        "@tanstack/router/create-route-property-order": "warn",
+        "@tanstack/router/route-param-names": "error",
+        // `crypto.randomUUID` is undefined over plain HTTP; use `newId()` from `@/lib/id`.
+        "triptap/no-random-uuid": "error"
+      }
+    },
+    {
+      // The one place allowed to call `crypto.randomUUID` (behind a secure-context check).
+      "files": ["packages/client/src/lib/id.ts", "packages/client/src/**/*.test.{ts,tsx}"],
+      "jsPlugins": ["./scripts/oxlint/triptap-plugin.js"],
+      "rules": {
+        "triptap/no-random-uuid": "off"
+      }
+    },
+    {
+      "files": ["packages/client/src/**/*.{jsx,tsx}"],
+      "jsPlugins": ["eslint-plugin-better-tailwindcss"],
+      "rules": {
+        // eslint-plugin-react recommended + jsx-runtime
+        "react/display-name": "error",
+        "react/jsx-key": "error",
+        "react/jsx-no-comment-textnodes": "error",
+        "react/jsx-no-duplicate-props": "error",
+        "react/jsx-no-target-blank": "error",
+        "react/jsx-no-undef": "error",
+        // Allow function children for TanStack Form's render-prop pattern.
+        "react/no-children-prop": "error",
+        "react/no-danger-with-children": "error",
+        "react/no-direct-mutation-state": "error",
+        "react/no-find-dom-node": "error",
+        "react/no-is-mounted": "error",
+        "react/no-render-return-value": "error",
+        "react/no-string-refs": "error",
+        "react/no-unescaped-entities": "error",
+        "react/no-unknown-property": "error",
+        // eslint-plugin-react-hooks
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn",
+        // eslint-plugin-react-refresh (vite preset)
+        "react/only-export-components": ["error", { "allowConstantExport": true }],
+
+        // eslint-plugin-better-tailwindcss. Class order, line wrapping and whitespace are
+        // formatting, so oxfmt's `sortTailwindcss` owns them now.
+        "better-tailwindcss/no-deprecated-classes": "error",
+        "better-tailwindcss/no-duplicate-classes": "error",
+        "better-tailwindcss/enforce-canonical-classes": "error",
+        "better-tailwindcss/no-conflicting-classes": "error",
+        "better-tailwindcss/no-unknown-classes": "error"
+      }
+    },
+    {
+      // The shared ESLint config left these globs out of its JS/TS/import rule sets entirely
+      // (oxlint has no per-override `ignores`). Everything else already passes here, so it now
+      // applies; these few were left off rather than rewriting middleware code and tests.
+      "files": ["packages/middleware/src/**/*.ts", "packages/**/src/**/*.test.{js,ts}"],
+      "rules": {
+        // Express/Fastify-style signatures need every param even if unused.
+        "no-unused-vars": ["error", { "args": "none" }],
+        "no-console": "off",
+        "no-irregular-whitespace": "off",
+        "import/max-dependencies": "off",
+        // `import "dotenv/config"` in the entrypoints.
+        "import/no-unassigned-import": "off",
+        "typescript/no-dynamic-delete": "off",
+        "typescript/no-extraneous-class": "off",
+        "typescript/no-non-null-assertion": "off"
+      }
+    },
+    {
+      // Plain-Node JavaScript (gateway entrypoint + repo scripts): CLIs, so console output is intentional.
+      "files": ["packages/gateway/**/*.js", "scripts/**/*.{js,mjs}"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      // Node config files read `process.env` and use side-effect imports (e.g. dotenv).
+      "files": ["**/*.config.ts"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "import/no-unassigned-import": "off"
+      }
+    },
+    {
+      // TanStack Router file-based routes export a non-component `Route` object by design.
+      "files": ["packages/client/src/routes/**/*.tsx"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    },
+    {
+      // Test setup registers jest-dom matchers via a side-effect import.
+      "files": ["packages/client/src/test-utils/**/*.ts"],
+      "rules": {
+        "import/no-unassigned-import": "off"
+      }
+    },
+    {
+      // shadcn/ui primitives co-locate non-component exports (cva variant helpers, the useSidebar
+      // hook) with their components, and the sidebar composes many primitives.
+      "files": ["packages/client/src/components/ui/**/*.tsx"],
+      "rules": {
+        "react/only-export-components": "off",
+        "import/max-dependencies": "off"
+      }
+    }
+  ]
+}

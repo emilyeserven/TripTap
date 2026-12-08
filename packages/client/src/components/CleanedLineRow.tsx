@@ -62,13 +62,7 @@ export function CleanedLineRow({
 }) {
   return (
     <div
-      className={`
-        flex flex-wrap items-center gap-1.5 rounded-md border border-l-4
-        border-input bg-card p-1.5
-        ${tintClass}
-        ${checked ? "ring-2 ring-primary" : ""}
-        ${dimmed ? "opacity-50" : ""}
-      `}
+      className={`flex flex-wrap items-center gap-1.5 rounded-md border border-l-4 border-input bg-card p-1.5 ${tintClass} ${checked ? "ring-2 ring-primary" : ""} ${dimmed ? "opacity-50" : ""} `}
     >
       <input
         type="checkbox"
@@ -78,73 +72,61 @@ export function CleanedLineRow({
         aria-label="Select line"
       />
 
-      {opensItem
-        ? (
-          <div className="flex shrink-0 items-center gap-0.5">
-            <select
-              className={INLINE_FIELD_CLASS}
-              value={kind}
-              onChange={e => onKindChange(e.target.value as CleanedGroupKind)}
-              aria-label="Item kind"
-              title="What this item produces"
-            >
-              <option value="sentence">Sentence</option>
-              <option value="vocab">Vocab</option>
-            </select>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={!canMoveUp}
-              onClick={onMoveUp}
-              title="Move item up"
-            >
-              ↑
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={!canMoveDown}
-              onClick={onMoveDown}
-              title="Move item down"
-            >
-              ↓
-            </Button>
-            {isLinked
-              ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={onUnlinkItem}
-                  title="Unlink this item"
-                >
-                  🔗✕
-                </Button>
-              )
-              : null}
-          </div>
-        )
-        : (
-          <span
-            className={`
-              shrink-0
-              ${isLinked
-            ? "w-7 text-center text-xs text-blue-500"
-            : "w-28"}
-            `}
-            aria-hidden
+      {opensItem ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          <select
+            className={INLINE_FIELD_CLASS}
+            value={kind}
+            onChange={e => onKindChange(e.target.value as CleanedGroupKind)}
+            aria-label="Item kind"
+            title="What this item produces"
           >
-            {isLinked ? "🔗" : null}
-          </span>
-        )}
+            <option value="sentence">Sentence</option>
+            <option value="vocab">Vocab</option>
+          </select>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={!canMoveUp}
+            onClick={onMoveUp}
+            title="Move item up"
+          >
+            ↑
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={!canMoveDown}
+            onClick={onMoveDown}
+            title="Move item down"
+          >
+            ↓
+          </Button>
+          {isLinked ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={onUnlinkItem}
+              title="Unlink this item"
+            >
+              🔗✕
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <span
+          className={`shrink-0 ${isLinked ? "w-7 text-center text-xs text-blue-500" : "w-28"} `}
+          aria-hidden
+        >
+          {isLinked ? "🔗" : null}
+        </span>
+      )}
 
       <input
-        className={`
-          ${INLINE_FIELD_CLASS}
-          min-w-40 flex-1
-        `}
+        className={` ${INLINE_FIELD_CLASS} min-w-40 flex-1`}
         value={line.text}
         onChange={e => onTextChange(e.target.value)}
         onSelect={e => onCaretChange(e.currentTarget.selectionStart ?? 0)}

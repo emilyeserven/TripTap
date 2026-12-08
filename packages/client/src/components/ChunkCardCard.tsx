@@ -12,9 +12,7 @@ import { useDeleteChunkCard } from "@/hooks/useRuleGroups";
  * One chunk card: its front/back and format. `wrongForm` is deliberately *not* rendered — it lives on
  * the model for the log only (spec §6 inv.3). Delete lives in the edit view only.
  */
-export function ChunkCardCard({
-  card,
-}: { card: ChunkCard }) {
+export function ChunkCardCard({ card }: { card: ChunkCard }) {
   const del = useDeleteChunkCard();
   const [editing, setEditing] = useState(false);
 
@@ -47,9 +45,7 @@ export function ChunkCardCard({
       <CardContent className="space-y-2 p-4 text-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium">{card.chunk}</span>
-          <Badge variant="secondary">
-            {card.format === "cloze" ? "Cloze" : "Production"}
-          </Badge>
+          <Badge variant="secondary">{card.format === "cloze" ? "Cloze" : "Production"}</Badge>
         </div>
         <p>
           <span className="text-muted-foreground">Front: </span>

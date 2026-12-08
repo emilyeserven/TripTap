@@ -1,5 +1,10 @@
 import type { PlayerHandle } from "@/lib/player";
-import type { BookmarkSectionRef, LearningArea, ShadowingSegment, ShadowingSession } from "@sentence-bank/types";
+import type {
+  BookmarkSectionRef,
+  LearningArea,
+  ShadowingSegment,
+  ShadowingSession,
+} from "@sentence-bank/types";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -30,7 +35,10 @@ interface SeedBookmark {
 }
 
 /** The form's initial field values: the session's values when editing, else seeded from the bookmark. */
-function initialFormState(session: ShadowingSession | undefined, initialBookmark: SeedBookmark | undefined) {
+function initialFormState(
+  session: ShadowingSession | undefined,
+  initialBookmark: SeedBookmark | undefined,
+) {
   return {
     date: session?.date ?? todayDateString(new Date()),
     title: session?.title ?? "",
@@ -87,11 +95,18 @@ export function ShadowingSessionForm({
   const videoId = parseYouTubeId(videoUrl);
 
   // Preview a freshly-picked file locally; fall back to the stored audio when editing.
-  const audioObjectUrl = useMemo(() => (audioFile ? URL.createObjectURL(audioFile) : null), [audioFile]);
-  useEffect(() => () => {
-    if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
-  }, [audioObjectUrl]);
-  const storedAudioUrl = editing && session?.hasAudio ? shadowingSessionsApi.audioUrl(session.id) : null;
+  const audioObjectUrl = useMemo(
+    () => (audioFile ? URL.createObjectURL(audioFile) : null),
+    [audioFile],
+  );
+  useEffect(
+    () => () => {
+      if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
+    },
+    [audioObjectUrl],
+  );
+  const storedAudioUrl =
+    editing && session?.hasAudio ? shadowingSessionsApi.audioUrl(session.id) : null;
   const audioPlayerSrc = audioObjectUrl ?? storedAudioUrl;
   // What "Auto-detect segments" analyzes: the staged File, else the stored audio URL.
   const audioSource: File | string | null = audioFile ?? storedAudioUrl;
@@ -104,11 +119,9 @@ export function ShadowingSessionForm({
 
   // The linked list is fixed at creation (or carried through an edit); resolve its name for display.
   const sentenceListId = session?.sentenceListId ?? initialListId ?? null;
-  const {
-    data: sentenceLists,
-  } = useSentenceLists();
+  const { data: sentenceLists } = useSentenceLists();
   const linkedList = sentenceListId
-    ? sentenceLists?.find(l => l.id === sentenceListId) ?? null
+    ? (sentenceLists?.find(l => l.id === sentenceListId) ?? null)
     : null;
 
   // Seed an empty title from the list name once it resolves, so "Practice this list" is one click.
@@ -129,7 +142,8 @@ export function ShadowingSessionForm({
     const segment = sectionRefToSegment(section);
     if (segment) setSegments(prev => [...prev, segment]);
   };
-  const canAddSectionSegment = section?.type === "timestamp" && sectionRefToSegment(section) !== null;
+  const canAddSectionSegment =
+    section?.type === "timestamp" && sectionRefToSegment(section) !== null;
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -152,9 +166,9 @@ export function ShadowingSessionForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: session.id,
-        input,
-      })
+          id: session.id,
+          input,
+        })
       : await create.mutateAsync(input);
     // Upload needs the session id, so it runs after the create/update returns.
     if (audioFile) {
@@ -169,33 +183,18 @@ export function ShadowingSessionForm({
   return (
     <form
       className="space-y-4"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      {linkedList
-        ? (
-          <p
-            className="
-              rounded-md border bg-muted/30 px-3 py-2 text-sm
-              text-muted-foreground
-            "
-          >
-            Practicing list:
-            {" "}
-            <span className="font-medium text-foreground">{linkedList.name}</span>
-            {" "}
-            — its sentences will show as the practice script on the session.
-          </p>
-        )
-        : null}
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      {linkedList ? (
+        <p className="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+          Practicing list: <span className="font-medium text-foreground">{linkedList.name}</span> —
+          its sentences will show as the practice script on the session.
+        </p>
+      ) : null}
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="ss-date">Date</Label>
         <Input
           id="ss-date"
@@ -218,7 +217,7 @@ export function ShadowingSessionForm({
       <BookmarkPicker
         selectedBookmarkId={bookmarkId}
         selectedBookmarkTitle={bookmarkTitle}
-        onPick={(record) => {
+        onPick={record => {
           setBookmarkId(record?.id ?? null);
           setBookmarkTitle(record?.title ?? null);
           setBookmarkUrl(record?.url ?? null);
@@ -228,18 +227,16 @@ export function ShadowingSessionForm({
         selectedSection={section}
         onPickSection={setSection}
       />
-      {canAddSectionSegment
-        ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={addSectionAsSegment}
-          >
-            Add “{section?.label}” as a segment
-          </Button>
-        )
-        : null}
+      {canAddSectionSegment ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addSectionAsSegment}
+        >
+          Add “{section?.label}” as a segment
+        </Button>
+      ) : null}
 
       <div className="space-y-1.5">
         <Label htmlFor="ss-video">Video URL</Label>
@@ -268,38 +265,29 @@ export function ShadowingSessionForm({
         </p>
       </div>
 
-      {audioPlayerSrc
-        ? (
-          <div className="space-y-1.5">
-            <p className="text-xs text-muted-foreground">
-              Preview — play/scrub, then capture segment times with the clock button.
-            </p>
-            <AudioFilePlayer
-              ref={playerRef}
-              src={audioPlayerSrc}
-            />
-          </div>
-        )
-        : videoId
-          ? (
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted-foreground">
-                Preview — play/scrub, then capture segment times with the clock button.
-              </p>
-              <YouTubePlayer
-                ref={playerRef}
-                videoId={videoId}
-              />
-            </div>
-          )
-          : null}
+      {audioPlayerSrc ? (
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">
+            Preview — play/scrub, then capture segment times with the clock button.
+          </p>
+          <AudioFilePlayer
+            ref={playerRef}
+            src={audioPlayerSrc}
+          />
+        </div>
+      ) : videoId ? (
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">
+            Preview — play/scrub, then capture segment times with the clock button.
+          </p>
+          <YouTubePlayer
+            ref={playerRef}
+            videoId={videoId}
+          />
+        </div>
+      ) : null}
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-3
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="ss-language">Language</Label>
           <Input
@@ -326,7 +314,9 @@ export function ShadowingSessionForm({
             min={0}
             step={0.1}
             value={defaultGapMs / 1000}
-            onChange={e => setDefaultGapMs(Math.max(0, Math.round((Number(e.target.value) || 0) * 1000)))}
+            onChange={e =>
+              setDefaultGapMs(Math.max(0, Math.round((Number(e.target.value) || 0) * 1000)))
+            }
           />
         </div>
       </div>
@@ -334,7 +324,9 @@ export function ShadowingSessionForm({
       <SegmentEditor
         segments={segments}
         onChange={setSegments}
-        getCurrentTimeMs={hasMediaPlayer ? () => playerRef.current?.getCurrentTimeMs() ?? 0 : undefined}
+        getCurrentTimeMs={
+          hasMediaPlayer ? () => playerRef.current?.getCurrentTimeMs() ?? 0 : undefined
+        }
         defaultMaxReplays={defaultMaxReplays}
         defaultGapMs={defaultGapMs}
         bookmarkId={bookmarkId}
@@ -358,11 +350,7 @@ export function ShadowingSessionForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create session"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create session"}
         </Button>
       </div>
     </form>

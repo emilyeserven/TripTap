@@ -32,11 +32,7 @@ import { formatDueDate } from "@/lib/due-date";
  * Corrected answers lead with the fix; the original is tucked behind a toggle. Changes persist
  * immediately via the update mutation. Grid-layout sheets render as a table; others as a list.
  */
-export function AnswerSheetView({
-  answerSheet: as,
-}: {
-  answerSheet: AnswerSheet;
-}) {
+export function AnswerSheetView({ answerSheet: as }: { answerSheet: AnswerSheet }) {
   const sheets = useQuestionSheets();
   const update = useUpdateAnswerSheet();
   const sheet = (sheets.data ?? []).find(s => s.id === as.questionSheetId);
@@ -130,10 +126,10 @@ export function AnswerSheetView({
   function saveCorrection(
     slotId: string,
     {
-      correction, marks, reasoning,
-    }: { correction: string;
-      marks: AnswerSheetEntry["marks"];
-      reasoning: string | null; },
+      correction,
+      marks,
+      reasoning,
+    }: { correction: string; marks: AnswerSheetEntry["marks"]; reasoning: string | null },
   ) {
     const entry = getEntry(slotId);
     const changed = correction.trim() !== entry.value.trim() || (marks?.length ?? 0) > 0;
@@ -154,119 +150,103 @@ export function AnswerSheetView({
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <p className="text-xl font-semibold">{as.title ?? "Attempt"}</p>
-          {sheet
-            ? (
-              <AnswerSheetShareDialog
-                questionSheet={sheet}
-                answerSheet={{
-                  ...as,
-                  entries: Object.values(entries),
-                }}
-              />
-            )
-            : null}
+          {sheet ? (
+            <AnswerSheetShareDialog
+              questionSheet={sheet}
+              answerSheet={{
+                ...as,
+                entries: Object.values(entries),
+              }}
+            />
+          ) : null}
         </div>
-        <div
-          className="
-            mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-          "
-        >
-          {sheet
-            ? (
-              <Link
-                to="/exercises/$id"
-                params={{
-                  id: sheet.id,
-                }}
-                className="hover:text-foreground"
-              >
-                From: {questionSheetDisplayTitle(sheet)}
-              </Link>
-            )
-            : <span>From an exercise</span>}
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          {sheet ? (
+            <Link
+              to="/exercises/$id"
+              params={{
+                id: sheet.id,
+              }}
+              className="hover:text-foreground"
+            >
+              From: {questionSheetDisplayTitle(sheet)}
+            </Link>
+          ) : (
+            <span>From an exercise</span>
+          )}
           {sheet ? <LearningAreaBadges areas={sheet.learningAreas} /> : null}
           {sheet ? <GrammarTermBadges terms={sheet.grammarTerms} /> : null}
           <Badge variant="secondary">
             {as.entries.length} {as.entries.length === 1 ? "answer" : "answers"}
           </Badge>
-          {sheet
-            ? (
-              <AnswerSheetScoreBadge
-                questionSheet={sheet}
-                answerSheet={{
-                  ...as,
-                  entries: Object.values(entries),
-                }}
-              />
-            )
-            : null}
+          {sheet ? (
+            <AnswerSheetScoreBadge
+              questionSheet={sheet}
+              answerSheet={{
+                ...as,
+                entries: Object.values(entries),
+              }}
+            />
+          ) : null}
           {as.date ? <span>Dated {formatDueDate(as.date)}</span> : null}
-          {sheet && answerSheetMeetsDueDate(sheet, as)
-            ? (
-              <Badge
-                variant="outline"
-                className="border-green-600 text-green-600"
-              >
-                <CalendarCheck />
-                Meets due date
-              </Badge>
-            )
-            : null}
+          {sheet && answerSheetMeetsDueDate(sheet, as) ? (
+            <Badge
+              variant="outline"
+              className="border-green-600 text-green-600"
+            >
+              <CalendarCheck />
+              Meets due date
+            </Badge>
+          ) : null}
           <span className="text-muted-foreground">
             Mark each answer ✓ or ✗ with the buttons beneath it.
           </span>
         </div>
       </div>
 
-      {sheet
-        ? (
-          <AnswerSheetPartsProgress
-            questionSheet={sheet}
-            answerSheet={{
-              ...as,
-              entries: Object.values(entries),
-            }}
-          />
-        )
-        : null}
+      {sheet ? (
+        <AnswerSheetPartsProgress
+          questionSheet={sheet}
+          answerSheet={{
+            ...as,
+            entries: Object.values(entries),
+          }}
+        />
+      ) : null}
 
-      {sheet
-        ? (
-          <AnswerSheetPartScores
-            questionSheet={sheet}
-            answerSheet={{
-              ...as,
-              entries: Object.values(entries),
-            }}
-          />
-        )
-        : null}
+      {sheet ? (
+        <AnswerSheetPartScores
+          questionSheet={sheet}
+          answerSheet={{
+            ...as,
+            entries: Object.values(entries),
+          }}
+        />
+      ) : null}
 
-      {slots.length === 0
-        ? <p className="text-sm text-muted-foreground">No answers recorded.</p>
-        : isGrid && sheet?.grid
-          ? (
-            <AnswerSheetGridView
-              grid={sheet.grid}
-              getEntry={getEntry}
-              markCorrect={markCorrect}
-              markWrong={markWrong}
-            />
-          )
-          : (
-            <AnswerSheetListView
-              questions={(sheet?.questions ?? []).filter(q => !hiddenParts.has(q.id))}
-              getEntry={getEntry}
-              markCorrect={markCorrect}
-              markIncorrect={markIncorrect}
-              editCorrections={editCorrections}
-              saveCorrection={saveCorrection}
-            />
-          )}
+      {slots.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No answers recorded.</p>
+      ) : isGrid && sheet?.grid ? (
+        <AnswerSheetGridView
+          grid={sheet.grid}
+          getEntry={getEntry}
+          markCorrect={markCorrect}
+          markWrong={markWrong}
+        />
+      ) : (
+        <AnswerSheetListView
+          questions={(sheet?.questions ?? []).filter(q => !hiddenParts.has(q.id))}
+          getEntry={getEntry}
+          markCorrect={markCorrect}
+          markIncorrect={markIncorrect}
+          editCorrections={editCorrections}
+          saveCorrection={saveCorrection}
+        />
+      )}
 
       <AnswerCorrectionModal
         slotId={correctingSlotId}
-        label={correctingSlotId ? labels.get(correctingSlotId) ?? correctingSlotId : ""}
+        label={correctingSlotId ? (labels.get(correctingSlotId) ?? correctingSlotId) : ""}
         entry={correctingSlotId ? getEntry(correctingSlotId) : null}
         setField={setField}
         onClose={closeModal}

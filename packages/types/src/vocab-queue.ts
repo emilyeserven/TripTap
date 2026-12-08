@@ -81,12 +81,17 @@ const norm = (value: string | null | undefined) => (value ?? "").trim();
  * **both** sides have one — so ejecting 上手 (じょうず) doesn't block 上手 (うわて), while a word noted
  * without a reading is still caught by an entry for the same term.
  */
-export function isBlockedWord(blocklist: Pick<VocabBlocklistEntry, "term" | "reading">[], word: WordRef): boolean {
+export function isBlockedWord(
+  blocklist: Pick<VocabBlocklistEntry, "term" | "reading">[],
+  word: WordRef,
+): boolean {
   const term = norm(word.term);
   const reading = norm(word.reading);
-  return blocklist.some(entry =>
-    norm(entry.term) === term
-    && (!norm(entry.reading) || !reading || norm(entry.reading) === reading));
+  return blocklist.some(
+    entry =>
+      norm(entry.term) === term &&
+      (!norm(entry.reading) || !reading || norm(entry.reading) === reading),
+  );
 }
 
 /** True when two words are the same queue entry: same term, and the same reading when both have one. */
@@ -186,7 +191,7 @@ export function readRenshuuWordSearch(body: unknown, word: WordRef): RenshuuWord
   const term = norm(word.term);
   const reading = norm(word.reading);
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
-  const match = list.filter(isRecord).find((entry) => {
+  const match = list.filter(isRecord).find(entry => {
     const kanji = text(entry.kanji_full);
     const kana = text(entry.hiragana_full);
     if (kanji !== term && kana !== term) return false;

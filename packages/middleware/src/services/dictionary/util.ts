@@ -15,7 +15,10 @@ export type FetchDictionaryOptions = FetchJsonOptions;
  * response. Returns the parsed JSON body. Supports a JSON POST body via {@link FetchDictionaryOptions}
  * (Jotoba's search endpoint is a POST).
  */
-export async function fetchDictionaryJson<T>(url: string, opts: FetchDictionaryOptions = {}): Promise<T> {
+export async function fetchDictionaryJson<T>(
+  url: string,
+  opts: FetchDictionaryOptions = {},
+): Promise<T> {
   return fetchJsonWithTimeout<T>(
     url,
     opts,

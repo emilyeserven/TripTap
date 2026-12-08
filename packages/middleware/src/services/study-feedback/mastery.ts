@@ -12,8 +12,8 @@
  * data migration (the log is the source of truth, like XP).
  */
 
-import type { FeedbackDifficulty, MasteryChange, UnitRef } from "@sentence-bank/types";
 import type { MasteryProfile } from "@/services/discovery/select";
+import type { FeedbackDifficulty, MasteryChange, UnitRef } from "@sentence-bank/types";
 
 import {
   FEEDBACK_EASY_OTHERS_RATE,
@@ -21,6 +21,7 @@ import {
   FEEDBACK_TARGET_RATE,
   FEEDBACK_TARGET_VALUE,
 } from "@sentence-bank/types";
+
 import { DEFAULT_VETTED_GRAMMAR_MASTERY, vocabMastery } from "@/services/discovery/select";
 
 export interface FeedbackEvent {
@@ -31,11 +32,13 @@ export interface FeedbackEvent {
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
-export const unitKey = (unit: UnitRef) => (unit.kind === "vocab" ? `vocab:${unit.lemma}` : `grammar:${unit.grammarPointId}`);
+export const unitKey = (unit: UnitRef) =>
+  unit.kind === "vocab" ? `vocab:${unit.lemma}` : `grammar:${unit.grammarPointId}`;
 
 /** A unit's current mastery, or null for a word the learner ejected or blocklisted. */
 export function masteryOf(profile: MasteryProfile, unit: UnitRef): number | null {
-  if (unit.kind === "grammar") return profile.grammar.get(unit.grammarPointId) ?? DEFAULT_VETTED_GRAMMAR_MASTERY;
+  if (unit.kind === "grammar")
+    return profile.grammar.get(unit.grammarPointId) ?? DEFAULT_VETTED_GRAMMAR_MASTERY;
   const entry = vocabMastery(unit.lemma, profile);
   return entry ? entry.mastery : null;
 }
@@ -57,7 +60,10 @@ const step = (from: number, toward: number, rate: number) => round(from + rate *
  * Apply one event to `profile` **in place** and return what moved. Ignored words are skipped. A unit
  * listed twice counts once. Changes that round to nothing are left out, except the blamed unit.
  */
-export function applyFeedbackEvent(profile: MasteryProfile, event: FeedbackEvent): Omit<MasteryChange, "label">[] {
+export function applyFeedbackEvent(
+  profile: MasteryProfile,
+  event: FeedbackEvent,
+): Omit<MasteryChange, "label">[] {
   const changes: Omit<MasteryChange, "label">[] = [];
   const targetKey = event.target ? unitKey(event.target) : null;
 
@@ -66,33 +72,32 @@ export function applyFeedbackEvent(profile: MasteryProfile, event: FeedbackEvent
     if (before !== null) {
       const after = step(before, FEEDBACK_TARGET_VALUE[event.difficulty], FEEDBACK_TARGET_RATE);
       setMastery(profile, event.target, after);
-      if (after !== before) changes.push({
-        unit: event.target,
-        role: "target",
-        before,
-        after,
-      });
+      if (after !== before)
+        changes.push({
+          unit: event.target,
+          role: "target",
+          before,
+          after,
+        });
     }
   }
 
   const seen = new Set<string>(targetKey ? [targetKey] : []);
-  const others: { unit: UnitRef;
-    mastery: number; }[] = [];
+  const others: { unit: UnitRef; mastery: number }[] = [];
   for (const unit of event.units) {
     const key = unitKey(unit);
     if (seen.has(key)) continue;
     seen.add(key);
     const mastery = masteryOf(profile, unit);
-    if (mastery !== null) others.push({
-      unit,
-      mastery,
-    });
+    if (mastery !== null)
+      others.push({
+        unit,
+        mastery,
+      });
   }
 
   if (event.difficulty === "easy") {
-    for (const {
-      unit, mastery,
-    } of others) {
+    for (const { unit, mastery } of others) {
       const after = step(mastery, 1, FEEDBACK_EASY_OTHERS_RATE);
       if (after === mastery) continue;
       setMastery(profile, unit, after);
@@ -103,12 +108,12 @@ export function applyFeedbackEvent(profile: MasteryProfile, event: FeedbackEvent
         after,
       });
     }
-  }
-  else if (event.difficulty === "hard" && others.length > 0) {
+  } else if (event.difficulty === "hard" && others.length > 0) {
     const blamed = others.reduce((min, o) => (o.mastery < min.mastery ? o : min));
-    const after = blamed.mastery > FEEDBACK_HARD_BLAME_VALUE
-      ? step(blamed.mastery, FEEDBACK_HARD_BLAME_VALUE, FEEDBACK_TARGET_RATE)
-      : blamed.mastery;
+    const after =
+      blamed.mastery > FEEDBACK_HARD_BLAME_VALUE
+        ? step(blamed.mastery, FEEDBACK_HARD_BLAME_VALUE, FEEDBACK_TARGET_RATE)
+        : blamed.mastery;
     if (after !== blamed.mastery) setMastery(profile, blamed.unit, after);
     changes.push({
       unit: blamed.unit,

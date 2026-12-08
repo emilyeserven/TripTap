@@ -26,11 +26,13 @@ function toInput(example: RenshuuExampleSentence): CreateSentenceInput {
  * sentences as the kind they pick. The server-generated furigana previews here; the import
  * regenerates it (with vocab overrides). Parallels {@link ./TatoebaImportDialog}.
  */
-export function RenshuuImportDialog(props: {
-  /** Control the dialog externally (e.g. from a menu item); omit for the built-in trigger button. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-} = {}) {
+export function RenshuuImportDialog(
+  props: {
+    /** Control the dialog externally (e.g. from a menu item); omit for the built-in trigger button. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+  } = {},
+) {
   const search = useRenshuuExamples();
   return (
     <SentenceImportDialog
@@ -41,10 +43,9 @@ export function RenshuuImportDialog(props: {
       searchAriaLabel="Renshuu search"
       search={search}
       toInput={toInput}
-      footer={(
+      footer={
         <p className="text-xs text-muted-foreground">
-          Examples from
-          {" "}
+          Examples from{" "}
           <a
             href="https://www.renshuu.org"
             target="_blank"
@@ -54,7 +55,7 @@ export function RenshuuImportDialog(props: {
             Renshuu
           </a>
         </p>
-      )}
+      }
     />
   );
 }

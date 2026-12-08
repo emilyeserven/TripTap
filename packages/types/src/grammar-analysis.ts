@@ -26,7 +26,7 @@ export const ANALYZED_POS = [
   "symbol",
   "other",
 ] as const;
-export type AnalyzedPos = typeof ANALYZED_POS[number];
+export type AnalyzedPos = (typeof ANALYZED_POS)[number];
 
 /**
  * Conjugation form, normalized. `continuative` is the 連用形 family (including the た/て-connecting
@@ -42,7 +42,7 @@ export const CONJ_FORMS = [
   "contracted",
   "none",
 ] as const;
-export type ConjForm = typeof CONJ_FORMS[number];
+export type ConjForm = (typeof CONJ_FORMS)[number];
 
 /** One morpheme from the tokenizer. Offsets index into {@link AnalyzeSentenceResult.sentence}. */
 export interface AnalyzedToken {

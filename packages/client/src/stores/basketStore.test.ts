@@ -18,10 +18,12 @@ const grammar: BasketGrammar = {
   pattern: "〜たいんですが",
   gloss: "softened request",
   note: "…",
-  examples: [{
-    jp: "行きたいんですが",
-    en: "I'd like to go, but…",
-  }],
+  examples: [
+    {
+      jp: "行きたいんですが",
+      en: "I'd like to go, but…",
+    },
+  ],
 };
 
 describe("basketStore", () => {
@@ -40,9 +42,7 @@ describe("basketStore", () => {
   });
 
   it("ignores a duplicate of the same kind+id", () => {
-    const {
-      add,
-    } = useBasketStore.getState();
+    const { add } = useBasketStore.getState();
     add(sentence);
     add(sentence);
     expect(useBasketStore.getState().items).toHaveLength(1);
@@ -56,9 +56,7 @@ describe("basketStore", () => {
       reading: "まいあさ",
       meaning: "every morning",
     };
-    const {
-      add,
-    } = useBasketStore.getState();
+    const { add } = useBasketStore.getState();
     add(sentence);
     add(vocab);
     // Same raw id "s1", different kind → both kept.
@@ -66,9 +64,7 @@ describe("basketStore", () => {
   });
 
   it("removes by composite key", () => {
-    const {
-      add, remove,
-    } = useBasketStore.getState();
+    const { add, remove } = useBasketStore.getState();
     add(sentence);
     add(grammar);
     remove(basketKey("sentence", "s1"));
@@ -78,9 +74,7 @@ describe("basketStore", () => {
   });
 
   it("clears every item", () => {
-    const {
-      add, clear,
-    } = useBasketStore.getState();
+    const { add, clear } = useBasketStore.getState();
     add(sentence);
     add(grammar);
     clear();
@@ -119,17 +113,23 @@ describe("persisted v1 → v2 migration", () => {
       reading: null,
       meaning: null,
     };
-    const migrated = migrate?.({
-      items: [sentence, vocab, grammar],
-    }, 1) as { items: BasketSentence[] };
+    const migrated = migrate?.(
+      {
+        items: [sentence, vocab, grammar],
+      },
+      1,
+    ) as { items: BasketSentence[] };
     // Keeping them would render a second, un-removable row beside the real (starred) one.
     expect(migrated.items.map(i => i.kind)).toEqual(["sentence", "grammar"]);
   });
 
   it("leaves an already-migrated basket alone", () => {
-    const migrated = migrate?.({
-      items: [sentence, grammar],
-    }, 2) as { items: BasketSentence[] };
+    const migrated = migrate?.(
+      {
+        items: [sentence, grammar],
+      },
+      2,
+    ) as { items: BasketSentence[] };
     expect(migrated.items).toHaveLength(2);
   });
 });

@@ -6,6 +6,7 @@
  */
 
 import type { RenshuuExampleSentence } from "@sentence-bank/types";
+
 import { generateFurigana, getFuriganaOverrides } from "@/services/furigana";
 import { fetchJsonWithTimeout } from "@/services/http";
 import { RenshuuNotConfiguredError, RenshuuUnavailableError } from "@/services/renshuu/errors";
@@ -43,7 +44,8 @@ export function toExampleSentence(raw: RenshuuReibun): RenshuuExampleSentence | 
     id: raw.id,
     text: normalizeJapaneseOrthography(raw.japanese),
     reading: null,
-    translation: typeof raw.meaning?.en === "string" && raw.meaning.en.trim() ? raw.meaning.en : null,
+    translation:
+      typeof raw.meaning?.en === "string" && raw.meaning.en.trim() ? raw.meaning.en : null,
   };
 }
 
@@ -90,13 +92,13 @@ export async function searchExampleSentences(
   // the learner's vocab reading overrides. Best-effort: a generation failure just leaves that sentence
   // without furigana (never fails the whole search).
   const overrides = await getFuriganaOverrides();
-  return Promise.all(mapped.map(async (s) => {
-    const {
-      tokens,
-    } = await generateFurigana(s.text, overrides);
-    return {
-      ...s,
-      reading: tokens,
-    };
-  }));
+  return Promise.all(
+    mapped.map(async s => {
+      const { tokens } = await generateFurigana(s.text, overrides);
+      return {
+        ...s,
+        reading: tokens,
+      };
+    }),
+  );
 }

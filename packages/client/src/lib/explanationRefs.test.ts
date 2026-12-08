@@ -54,17 +54,17 @@ describe("parseExplanationRefs", () => {
   it.each([
     ["**友達**: friend"],
     ["`友達`: friend"],
-    ["\"友達\": friend"],
+    ['"友達": friend'],
     ["「友達」: friend"],
     ["『友達』: friend"],
-  ])("unwraps decoration around the phrase in %s", (line) => {
+  ])("unwraps decoration around the phrase in %s", line => {
     expect(parseExplanationRefs(line, SENTENCE)[0]?.snippet).toBe("友達");
   });
 
   it("picks the colon that makes the phrase resolve, so a note may contain colons", () => {
-    const [ref] = parseExplanationRefs("映画: means \"film\": not \"movie theatre\"", SENTENCE);
+    const [ref] = parseExplanationRefs('映画: means "film": not "movie theatre"', SENTENCE);
     expect(ref.snippet).toBe("映画");
-    expect(ref.body).toBe("means \"film\": not \"movie theatre\"");
+    expect(ref.body).toBe('means "film": not "movie theatre"');
   });
 
   it("resolves a phrase that itself contains a colon", () => {
@@ -87,7 +87,7 @@ describe("parseExplanationRefs", () => {
     expect(refs.map(r => r.body)).toEqual(["first", "second"]);
   });
 
-  it.each([null, undefined, "", "   "])("returns nothing for %p", (explanation) => {
+  it.each([null, undefined, "", "   "])("returns nothing for %p", explanation => {
     expect(parseExplanationRefs(explanation, SENTENCE)).toEqual([]);
   });
 

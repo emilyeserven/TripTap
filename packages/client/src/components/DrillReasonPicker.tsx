@@ -38,16 +38,18 @@ export function DrillReasonPicker({
   const [adding, setAdding] = useState(false);
 
   function selectExisting(ids: string[]) {
-    onChange(ids.map((id) => {
-      const existing = value.find(r => r.reasonId === id);
-      if (existing) return existing;
-      const f = flat.find(o => o.reasonId === id);
-      return {
-        categoryId: f?.categoryId ?? "",
-        subcategoryId: f?.subcategoryId ?? null,
-        reasonId: id,
-      };
-    }));
+    onChange(
+      ids.map(id => {
+        const existing = value.find(r => r.reasonId === id);
+        if (existing) return existing;
+        const f = flat.find(o => o.reasonId === id);
+        return {
+          categoryId: f?.categoryId ?? "",
+          subcategoryId: f?.subcategoryId ?? null,
+          reasonId: id,
+        };
+      }),
+    );
   }
 
   return (
@@ -59,33 +61,31 @@ export function DrillReasonPicker({
         ariaLabel="Reasons"
         placeholder="Tag reasons…"
         searchPlaceholder="Search reasons…"
-        emptyText={categoriesQuery.isLoading
-          ? "Loading reasons…"
-          : "No reasons yet — add one below."}
+        emptyText={
+          categoriesQuery.isLoading ? "Loading reasons…" : "No reasons yet — add one below."
+        }
       />
 
-      {adding
-        ? (
-          <NewDrillReasonForm
-            categories={categories}
-            onCreated={(ref) => {
-              onChange([...value, ref]);
-              setAdding(false);
-            }}
-            onCancel={() => setAdding(false)}
-          />
-        )
-        : (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setAdding(true)}
-          >
-            <Plus className="size-4" />
-            New reason
-          </Button>
-        )}
+      {adding ? (
+        <NewDrillReasonForm
+          categories={categories}
+          onCreated={ref => {
+            onChange([...value, ref]);
+            setAdding(false);
+          }}
+          onCancel={() => setAdding(false)}
+        />
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setAdding(true)}
+        >
+          <Plus className="size-4" />
+          New reason
+        </Button>
+      )}
     </div>
   );
 }

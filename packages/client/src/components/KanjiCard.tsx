@@ -23,11 +23,7 @@ const STATUS_LABEL: Record<KanjiStatus, string> = {
  *
  * The character is the whole target — big enough to read at a glance and to tap on a phone.
  */
-export function KanjiCard({
-  kanji,
-}: {
-  kanji: KanjiSummary;
-}) {
+export function KanjiCard({ kanji }: { kanji: KanjiSummary }) {
   return (
     <Link
       to="/kanji/$char"
@@ -35,15 +31,11 @@ export function KanjiCard({
         char: kanji.char,
       }}
       aria-label={
-        `${kanji.char} — ${kanji.occurrences} `
-        + `${kanji.occurrences === 1 ? "occurrence" : "occurrences"}, ${STATUS_LABEL[kanji.status]}`
+        `${kanji.char} — ${kanji.occurrences} ` +
+        `${kanji.occurrences === 1 ? "occurrence" : "occurrences"}, ${STATUS_LABEL[kanji.status]}`
       }
       className={cn(
-        `
-          flex flex-col items-center justify-center gap-1 rounded-lg border-2
-          p-3 transition-colors
-          hover:bg-accent
-        `,
+        `flex flex-col items-center justify-center gap-1 rounded-lg border-2 p-3 transition-colors hover:bg-accent`,
         STATUS_RING[kanji.status],
       )}
     >

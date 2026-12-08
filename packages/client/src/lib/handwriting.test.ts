@@ -51,7 +51,9 @@ describe("hasPoints", () => {
 
 describe("drawStrokes", () => {
   it("does nothing without a 2D context (jsdom has none)", () => {
-    expect(() => drawStrokes(null, [appendPoint(emptyStroke(), 1, 1)], 100, 100, "#000")).not.toThrow();
+    expect(() =>
+      drawStrokes(null, [appendPoint(emptyStroke(), 1, 1)], 100, 100, "#000"),
+    ).not.toThrow();
   });
 
   it("clears the canvas and strokes each path", () => {
@@ -64,16 +66,22 @@ describe("drawStrokes", () => {
       stroke: () => calls.push("stroke"),
     } as unknown as CanvasRenderingContext2D;
 
-    drawStrokes(ctx, [
-      {
-        x: [0, 5, 10],
-        y: [0, 5, 10],
-      },
-      {
-        x: [20],
-        y: [20],
-      },
-    ], 100, 100, "#000");
+    drawStrokes(
+      ctx,
+      [
+        {
+          x: [0, 5, 10],
+          y: [0, 5, 10],
+        },
+        {
+          x: [20],
+          y: [20],
+        },
+      ],
+      100,
+      100,
+      "#000",
+    );
 
     expect(calls[0]).toBe("clearRect");
     expect(calls.filter(c => c === "beginPath")).toHaveLength(2);

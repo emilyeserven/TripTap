@@ -39,8 +39,7 @@ export const termRefSchema = z.object({
 export const termsListSchema = z.array(termRefSchema).nullable();
 
 /** The channels in display order, with their picker/badge labels. */
-export const TERM_CATEGORIES: { category: SentenceTermCategory;
-  label: string; }[] = [
+export const TERM_CATEGORIES: { category: SentenceTermCategory; label: string }[] = [
   {
     category: "vocabulary",
     label: "Vocabulary",
@@ -67,7 +66,8 @@ export function termCategory(term: SentenceTermRef): SentenceTermCategory {
   // The cast is deliberate, not leftover: `category` is optional *and* a stored row may carry a
   // value outside the union (the retired "listening" channel), which the type can't express.
   const raw = term.category as string | undefined;
-  if (raw === "vocabulary" || raw === "grammar" || raw === "general" || raw === "resource") return raw;
+  if (raw === "vocabulary" || raw === "grammar" || raw === "general" || raw === "resource")
+    return raw;
   return raw ? "resource" : "vocabulary";
 }
 

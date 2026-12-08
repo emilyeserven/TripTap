@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // These tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.
@@ -37,9 +38,11 @@ test("POST /api/answer-sheets rejects an entry missing required fields", async (
     url: "/api/answer-sheets",
     payload: {
       questionSheetId: "11111111-1111-1111-1111-111111111111",
-      entries: [{
-        slotId: "q1",
-      }], // value omitted → invalid
+      entries: [
+        {
+          slotId: "q1",
+        },
+      ], // value omitted → invalid
     },
   });
   assert.equal(res.statusCode, 400);
@@ -177,11 +180,13 @@ test("POST /api/answer-sheets rejects an entry with a malformed mark", async () 
         {
           slotId: "q1",
           value: "食べます",
-          marks: [{
-            start: 0,
-            end: 2,
-            correct: "yes",
-          }], // correct must be a boolean
+          marks: [
+            {
+              start: 0,
+              end: 2,
+              correct: "yes",
+            },
+          ], // correct must be a boolean
         },
       ],
     },

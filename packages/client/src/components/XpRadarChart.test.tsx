@@ -3,9 +3,9 @@ import type { XpAreaSummary } from "@sentence-bank/types";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { XpRadarChart } from "./XpRadarChart";
-
 import { formatXp } from "@/lib/xp";
+
+import { XpRadarChart } from "./XpRadarChart";
 
 const areas: XpAreaSummary[] = (
   ["Speaking", "Listening", "Reading", "Writing", "Grammar", "Vocabulary"] as const
@@ -34,10 +34,12 @@ describe("XpRadarChart", () => {
     render(
       <XpRadarChart
         areas={areas}
-        dayAreas={[{
-          area: "Reading",
-          xp: 3,
-        }]}
+        dayAreas={[
+          {
+            area: "Reading",
+            xp: 3,
+          },
+        ]}
         dayMax={20}
         dayLabel="Today"
       />,
@@ -53,10 +55,12 @@ describe("XpRadarChart", () => {
     render(
       <XpRadarChart
         areas={areas}
-        dayAreas={[{
-          area: "Reading",
-          xp: 3,
-        }]}
+        dayAreas={[
+          {
+            area: "Reading",
+            xp: 3,
+          },
+        ]}
         dayMax={20}
         dayLabel="Jul 27"
       />,
