@@ -289,6 +289,32 @@ describe("bookmarks mappers", () => {
     ]);
   });
 
+  it("section refs carry the section's own link", () => {
+    const refs = allSectionRefs([
+      {
+        sections: [
+          {
+            type: "page",
+            id: "s1",
+            name: "Lesson 1",
+            startValue: "1",
+            url: "https://app.renshuu.org/lesson/c/abc",
+          },
+          {
+            type: "page",
+            id: "s2",
+            name: "Lesson 2",
+            startValue: "2",
+          },
+        ],
+      },
+    ]);
+    assert.deepEqual(refs.map(r => [r.id, r.url]), [
+      ["s1", "https://app.renshuu.org/lesson/c/abc"],
+      ["s2", null],
+    ]);
+  });
+
   it("toBookmarkResource reads Content Status from choicesValues", () => {
     const resource = toBookmarkResource(
       {

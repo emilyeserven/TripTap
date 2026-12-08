@@ -4080,7 +4080,7 @@
         "tags": [
           "study"
         ],
-        "description": "**The starting point for planning a study day.** Read-only; call it once per conversation (or after a write) rather than browsing other endpoints. TripTap is the engine: it has already ranked, filtered and explained every item. Your job is to present and narrow the choice, not to re-rank or invent items.\n\n- `status`: today's XP, the daily XP goal, streak, XP per learning area, and `lowestArea` (the most neglected one).\n- `goals`: the learner's main goal and sub goals, each with its grammar points and attached resources and section counts. They are deliberately **not** merged into `options`: match options to goals yourself. `goalStatus`: if `noGoal`, suggest setting one; `streakDays` counts days in a row with progress on the main goal, and at `streakReached` (5) ask whether it's done and offer to advance to `next`.\n- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, soonest first) that have no attempt at all: any attempt, finished or not, dated or not, drops a sheet out; `questionOfTheDay` is the next exercise question to ask (null when the queue is empty); `dailyTasks`, `scheduledToday` and `carriedOver` carry a `done` flag.\n- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has structured `reasons` (`code` + `detail`; quote the detail rather than inventing a reason), an `estMinutes` guess, and a `url` to do it in TripTap (long links are a short `/api/study/go/{id}` redirect).\n- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.\n- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.\n\n**Building the plan from the chat:** once the learner agrees, commit their picks with `addToPlan` (POST /api/study/plan with several `optionIds` at once). Afterwards tick items with `markDone` and move them with `notToday` (both PATCH /api/study/plan/items/{id}); daily and scheduled tasks and carried-over items work the same way.\n- `renshuu`: today's Renshuu numbers: `todayVocab` against `dailyVocabTarget` (`vocabRemaining` to go), `dueToday` summed, and the configured `schedules` (due and new today, a renshuu.org `url`). Null when no key is set or Renshuu didn't answer. Renshuu is studied on renshuu.org; nothing here writes to it.\n- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak). Renshuu ones: `renshuu-vocab-target` (under the daily target), `renshuu-load` (warn: the load schedule's due reviews haven't gone down for 3 days, so suggest fewer new words), `renshuu-new-word-spike` (warn: 50+ more vocab studied than at the last snapshot, so suggest reinforcing), `renshuu-unavailable`, `renshuu-not-configured`. The trends come from a daily snapshot this call records (the first reading of the day keeps the due counts).\n\n**`actions` (top level) are ready-made calls, listed once.** Each has `method`, `path` (prefix it with `apiBaseUrl`; replace `{id}` with an item id), an example `body` and a `note` on when to use it. When the learner did something, call `followUp` (GET /api/study/items/{id}) for that item: it returns the item's full detail and its pre-filled calls (log the session, mark book sections done, set Content Status, answer an exercise). Replace `<placeholders>` and send them as is; do not search the API for another way. Writes happen only after the learner did the thing or asked you to. `verbose=true` returns the older full shape, with every item's calls inline.\n\n`url` and `apiBaseUrl` come from the `study.publicBaseUrl` setting; when it is unset they fall back to the forwarded host, or are relative.",
+        "description": "**The starting point for planning a study day.** Read-only; call it once per conversation (or after a write) rather than browsing other endpoints. TripTap is the engine: it has already ranked, filtered and explained every item. Your job is to present and narrow the choice, not to re-rank or invent items.\n\n- `status`: today's XP, the daily XP goal, streak, XP per learning area, and `lowestArea` (the most neglected one).\n- `goals`: the learner's main goal and sub goals, each with its grammar points and attached resources and section counts. They are deliberately **not** merged into `options`: match options to goals yourself. `goalStatus`: if `noGoal`, suggest setting one; `streakDays` counts days in a row with progress on the main goal, and at `streakReached` (5) ask whether it's done and offer to advance to `next`.\n- `fixed`: shown regardless of what you pick. `dueSheets` are exercises with a due date within 7 days (at most 2, soonest first) that have no attempt at all: any attempt, finished or not, dated or not, drops a sheet out; `questionOfTheDay` is the next exercise question to ask (null when the queue is empty); `dailyTasks`, `scheduledToday` and `carriedOver` carry a `done` flag.\n- `options`: the ranked pool, best first (`rank` 1 = the engine's strongest pick), excluding due sheets. Each has structured `reasons` (`code` + `detail`; quote the detail rather than inventing a reason), an `estMinutes` guess, and a `url` to do it in TripTap (long links are a short `/api/study/go/{id}` redirect).\n- `directUrl` (on every option, due sheet, daily/scheduled/carried-over task, plan item, goal resource and Renshuu schedule): the item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never shortened or redirected through TripTap. Use it for \"open directly\" links in reports. It is null when the item has no outside link (it is done in TripTap itself, e.g. a grammar note or an exercise with no textbook bookmark): link `url` then.\n- `paths`: pre-built bundles (`light-day`, `neglected-area`, `keep-going`, `mixed`) of option ids; offer one or mix your own.\n- `lineup`: what is already locked into Today's plan. Do not propose replacing it unless asked.\n\n**Building the plan from the chat:** once the learner agrees, commit their picks with `addToPlan` (POST /api/study/plan with several `optionIds` at once). Afterwards tick items with `markDone` and move them with `notToday` (both PATCH /api/study/plan/items/{id}); daily and scheduled tasks and carried-over items work the same way.\n- `renshuu`: today's Renshuu numbers: `todayVocab` against `dailyVocabTarget` (`vocabRemaining` to go), `dueToday` summed, and the configured `schedules` (due and new today, a renshuu.org `url`, repeated as `directUrl`). Null when no key is set or Renshuu didn't answer. Renshuu is studied on renshuu.org; nothing here writes to it.\n- `signals`: machine-readable notes to mention (e.g. no goal set, a 5-day goal streak). Renshuu ones: `renshuu-vocab-target` (under the daily target), `renshuu-load` (warn: the load schedule's due reviews haven't gone down for 3 days, so suggest fewer new words), `renshuu-new-word-spike` (warn: 50+ more vocab studied than at the last snapshot, so suggest reinforcing), `renshuu-unavailable`, `renshuu-not-configured`. The trends come from a daily snapshot this call records (the first reading of the day keeps the due counts).\n\n**`actions` (top level) are ready-made calls, listed once.** Each has `method`, `path` (prefix it with `apiBaseUrl`; replace `{id}` with an item id), an example `body` and a `note` on when to use it. When the learner did something, call `followUp` (GET /api/study/items/{id}) for that item: it returns the item's full detail and its pre-filled calls (log the session, mark book sections done, set Content Status, answer an exercise). Replace `<placeholders>` and send them as is; do not search the API for another way. Writes happen only after the learner did the thing or asked you to. `verbose=true` returns the older full shape, with every item's calls inline.\n\n`url` and `apiBaseUrl` come from the `study.publicBaseUrl` setting; when it is unset they fall back to the forwarded host, or are relative.",
         "parameters": [
           {
             "schema": {
@@ -4337,6 +4337,11 @@
                                     "nullable": true,
                                     "description": "Title, or null when the bookmarks app is unreachable."
                                   },
+                                  "directUrl": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                  },
                                   "contentStatus": {
                                     "type": "string",
                                     "nullable": true,
@@ -4470,6 +4475,11 @@
                                       "nullable": true,
                                       "description": "Title, or null when the bookmarks app is unreachable."
                                     },
+                                    "directUrl": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                    },
                                     "contentStatus": {
                                       "type": "string",
                                       "nullable": true,
@@ -4587,6 +4597,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               },
                               "estMinutes": {
                                 "type": "integer",
@@ -4791,6 +4806,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -4817,6 +4837,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -4843,6 +4868,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -4876,6 +4906,11 @@
                           "url": {
                             "type": "string",
                             "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                          },
+                          "directUrl": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                           },
                           "estMinutes": {
                             "type": "integer",
@@ -5027,6 +5062,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -5125,7 +5165,11 @@
                               },
                               "url": {
                                 "type": "string",
-                                "description": "Where to study it on renshuu.org."
+                                "description": "Where to study it on renshuu.org (already direct, never a TripTap redirect)."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "description": "The same renshuu.org link, so every study item has a `directUrl`."
                               }
                             }
                           }
@@ -5258,6 +5302,11 @@
                       "type": "string",
                       "nullable": true,
                       "description": "The full TripTap link (a goal resource's own link)."
+                    },
+                    "directUrl": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                     },
                     "done": {
                       "type": "boolean",
@@ -6398,6 +6447,11 @@
                                     "nullable": true,
                                     "description": "Title, or null when the bookmarks app is unreachable."
                                   },
+                                  "directUrl": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                  },
                                   "contentStatus": {
                                     "type": "string",
                                     "nullable": true,
@@ -6531,6 +6585,11 @@
                                       "nullable": true,
                                       "description": "Title, or null when the bookmarks app is unreachable."
                                     },
+                                    "directUrl": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                    },
                                     "contentStatus": {
                                       "type": "string",
                                       "nullable": true,
@@ -6648,6 +6707,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               },
                               "estMinutes": {
                                 "type": "integer",
@@ -6852,6 +6916,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -6878,6 +6947,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -6904,6 +6978,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -6937,6 +7016,11 @@
                           "url": {
                             "type": "string",
                             "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                          },
+                          "directUrl": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                           },
                           "estMinutes": {
                             "type": "integer",
@@ -7088,6 +7172,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -7186,7 +7275,11 @@
                               },
                               "url": {
                                 "type": "string",
-                                "description": "Where to study it on renshuu.org."
+                                "description": "Where to study it on renshuu.org (already direct, never a TripTap redirect)."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "description": "The same renshuu.org link, so every study item has a `directUrl`."
                               }
                             }
                           }
@@ -7485,6 +7578,11 @@
                                     "nullable": true,
                                     "description": "Title, or null when the bookmarks app is unreachable."
                                   },
+                                  "directUrl": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                  },
                                   "contentStatus": {
                                     "type": "string",
                                     "nullable": true,
@@ -7618,6 +7716,11 @@
                                       "nullable": true,
                                       "description": "Title, or null when the bookmarks app is unreachable."
                                     },
+                                    "directUrl": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                    },
                                     "contentStatus": {
                                       "type": "string",
                                       "nullable": true,
@@ -7735,6 +7838,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               },
                               "estMinutes": {
                                 "type": "integer",
@@ -7939,6 +8047,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -7965,6 +8078,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -7991,6 +8109,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -8024,6 +8147,11 @@
                           "url": {
                             "type": "string",
                             "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                          },
+                          "directUrl": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                           },
                           "estMinutes": {
                             "type": "integer",
@@ -8175,6 +8303,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -8273,7 +8406,11 @@
                               },
                               "url": {
                                 "type": "string",
-                                "description": "Where to study it on renshuu.org."
+                                "description": "Where to study it on renshuu.org (already direct, never a TripTap redirect)."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "description": "The same renshuu.org link, so every study item has a `directUrl`."
                               }
                             }
                           }
@@ -8700,6 +8837,11 @@
                                     "nullable": true,
                                     "description": "Title, or null when the bookmarks app is unreachable."
                                   },
+                                  "directUrl": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                  },
                                   "contentStatus": {
                                     "type": "string",
                                     "nullable": true,
@@ -8833,6 +8975,11 @@
                                       "nullable": true,
                                       "description": "Title, or null when the bookmarks app is unreachable."
                                     },
+                                    "directUrl": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                    },
                                     "contentStatus": {
                                       "type": "string",
                                       "nullable": true,
@@ -8950,6 +9097,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               },
                               "estMinutes": {
                                 "type": "integer",
@@ -9154,6 +9306,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -9180,6 +9337,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -9206,6 +9368,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -9239,6 +9406,11 @@
                           "url": {
                             "type": "string",
                             "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                          },
+                          "directUrl": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                           },
                           "estMinutes": {
                             "type": "integer",
@@ -9390,6 +9562,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -9488,7 +9665,11 @@
                               },
                               "url": {
                                 "type": "string",
-                                "description": "Where to study it on renshuu.org."
+                                "description": "Where to study it on renshuu.org (already direct, never a TripTap redirect)."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "description": "The same renshuu.org link, so every study item has a `directUrl`."
                               }
                             }
                           }
@@ -9830,6 +10011,11 @@
                                     "nullable": true,
                                     "description": "Title, or null when the bookmarks app is unreachable."
                                   },
+                                  "directUrl": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                  },
                                   "contentStatus": {
                                     "type": "string",
                                     "nullable": true,
@@ -9963,6 +10149,11 @@
                                       "nullable": true,
                                       "description": "Title, or null when the bookmarks app is unreachable."
                                     },
+                                    "directUrl": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Where to continue in the resource's own app: the next unfinished attached section's link, else the bookmark's link; null when neither has one."
+                                    },
                                     "contentStatus": {
                                       "type": "string",
                                       "nullable": true,
@@ -10080,6 +10271,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               },
                               "estMinutes": {
                                 "type": "integer",
@@ -10284,6 +10480,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -10310,6 +10511,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -10336,6 +10542,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -10369,6 +10580,11 @@
                           "url": {
                             "type": "string",
                             "description": "Link to do it in TripTap (absolute when a public base URL is configured). Long links are a short `/api/study/go/{id}` redirect."
+                          },
+                          "directUrl": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                           },
                           "estMinutes": {
                             "type": "integer",
@@ -10520,6 +10736,11 @@
                               "url": {
                                 "type": "string",
                                 "description": "Link to do it in TripTap."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The item's own link in the app it comes from (a Renshuu or Bunpro lesson, the video, the book's page), never a TripTap redirect: use it for \"open directly\" links. Null when the item has no outside link (it is done in TripTap itself, or its bookmark has no URL); use `url` then."
                               }
                             }
                           }
@@ -10618,7 +10839,11 @@
                               },
                               "url": {
                                 "type": "string",
-                                "description": "Where to study it on renshuu.org."
+                                "description": "Where to study it on renshuu.org (already direct, never a TripTap redirect)."
+                              },
+                              "directUrl": {
+                                "type": "string",
+                                "description": "The same renshuu.org link, so every study item has a `directUrl`."
                               }
                             }
                           }

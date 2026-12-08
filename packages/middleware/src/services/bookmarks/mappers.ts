@@ -188,6 +188,7 @@ function buildSectionRefs(
       name: n.name,
       parentId: n.parentId,
       completed: n.completed,
+      url: n.url,
     }));
 }
 
