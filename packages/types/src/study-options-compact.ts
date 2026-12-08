@@ -4,7 +4,9 @@
  * item, and long page links (a reading link carries the book title, its URL and the section as JSON).
  * Here the calls become one top-level list with `{id}` placeholders, an item's pre-filled calls come
  * from `GET /api/study/items/{id}` once the learner did something, and long links become short
- * `/api/study/go/{id}` redirects. Every option is still returned: the LLM gets as much to choose from.
+ * `/api/study/go/{id}` redirects. `direct_url` (the item's link in its own app, or null) is never
+ * shortened, so a report can link straight there. Every option is still returned: the LLM gets as
+ * much to choose from.
  */
 
 import type {
@@ -170,6 +172,7 @@ export function compactDailyStudyOptions(
         title: i.title,
         done: i.done,
         url: link(i.id, i.url),
+        direct_url: i.direct_url,
       })),
     },
   };
