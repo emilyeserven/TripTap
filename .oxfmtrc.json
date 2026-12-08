@@ -44,6 +44,8 @@
     "CHANGELOG.md",
     ".release-please-manifest.json",
     "packages/middleware/drizzle/**",
+    // Generated, compared byte-for-byte by openapi-snapshot.test.ts.
+    "packages/middleware/src/tests/fixtures/**",
     ".claude/skills/fallow/**",
     "references/**",
     // Prose and generated docs (CLAUDE.md, skills, the generated endpoint index) stay hand-wrapped.
