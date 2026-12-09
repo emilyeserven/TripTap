@@ -29,6 +29,8 @@ export * from "./handwriting.js";
 export * from "./kanji.js";
 export * from "./kanji-chars.js";
 export * from "./lesson.js";
+export * from "./lesson-import.js";
+export * from "./hermes.js";
 export * from "./listening-session.js";
 export * from "./migaku-import.js";
 export * from "./tutor.js";

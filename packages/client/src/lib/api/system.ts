@@ -22,6 +22,9 @@ import type {
   RenshuuExampleSentence,
   RenshuuGrammarEntry,
   RenshuuSettings,
+  HermesCompleteResult,
+  HermesSettings,
+  UpdateHermesSettingsInput,
   SentenceTermCategory,
   TagTermOption,
   TermUsageSummary,
@@ -84,10 +87,27 @@ export const settingsApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
+  getHermes: () => request<HermesSettings>("/settings/hermes"),
+  updateHermes: (input: UpdateHermesSettingsInput) =>
+    request<HermesSettings>("/settings/hermes", {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
   getMedia: () => request<MediaStorageStatus>("/settings/media"),
   testMedia: () => request<MediaConnectionTestResult>("/settings/media/test", {
     method: "POST",
   }),
+};
+
+/** The learner's optional Hermes Agent gateway (called server-side). */
+export const hermesApi = {
+  complete: (prompt: string) =>
+    request<HermesCompleteResult>("/hermes/complete", {
+      method: "POST",
+      body: JSON.stringify({
+        prompt,
+      }),
+    }),
 };
 
 /** Read-only proxy to the external bookmarks tag/taxonomy API (all calls go server-side). */

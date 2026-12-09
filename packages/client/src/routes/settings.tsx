@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { BookmarksTagsCard } from "@/components/BookmarksTagsCard";
 import { DictionaryCard } from "@/components/DictionaryCard";
+import { HermesGatewayCard } from "@/components/HermesGatewayCard";
 import { MediaStorageCard } from "@/components/MediaStorageCard";
 import { OcrKeysCard } from "@/components/OcrKeysCard";
 import { PracticeBreakdownSkillCard } from "@/components/PracticeBreakdownSkillCard";
@@ -57,6 +58,7 @@ function SettingsPage() {
         >
           <OcrKeysCard />
           <RenshuuKeyCard />
+          <HermesGatewayCard />
           <DictionaryCard />
           <MediaStorageCard />
           <StudyApiCard />

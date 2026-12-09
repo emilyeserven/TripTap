@@ -180,6 +180,18 @@ The `vocab` table is a queue of words on their way into Renshuu, not a word bank
   never counts as new, is never suggested and is never looked up.
 - Dictionary: `GET /api/dictionary/search?keyword=…`.
 
+## Workflow 8: tutor-lesson notes → study items
+
+When the learner asks you to sort a tutor lesson's notes into words, sentences and grammar:
+
+1. `GET /api/lessons/{id}`: read `notes`, `listeningNotes` and the already-flagged `wordNotes`.
+2. Extract only what the notes contain: `words` (`{ word, reading?, meaning?, notes?, status?: shaky|unknown,
+   queue? }`), `sentences` (`{ text, translation?, correction?, explanation?, actualMeaning? }`, where `text` is
+   what the learner said and `correction` the tutor's version) and `grammar` (`{ title, nuance?, summary?,
+   examples?: [{ jp, en }] }`). Never invent items.
+3. Show the learner what you found and get their yes, then `POST /api/lessons/{id}/import` with the kept
+   items. Duplicates are skipped and listed in the response. Grammar points arrive with status `new`.
+
 ## Other areas
 
 Sentences (`/api/sentences?kind=bank|mine|practice`), writings, tutor lessons (`/api/lessons`), drill /

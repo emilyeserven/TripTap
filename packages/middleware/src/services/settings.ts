@@ -1,5 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type {
+  HermesSettings,
+  UpdateHermesSettingsInput,
   StudySettings,
   UpdateStudySettingsInput,
   AttentionKind,
@@ -993,4 +995,48 @@ export async function updateRenshuuSettings(
     await setSetting(RENSHUU_STUDY_KEY, JSON.stringify(next));
   }
   return getRenshuuSettings();
+}
+
+/** Settings keys for the optional Hermes gateway. DB values override the `HERMES_*` env vars. */
+const HERMES_KEYS = {
+  url: "hermes.url",
+  model: "hermes.model",
+  apiKey: "hermes.apiKey",
+} as const;
+
+/** The Hermes connection (raw key included; server-side only). Each field null when unset. */
+export async function getHermesConfig(): Promise<{
+  url: string | null;
+  model: string | null;
+  apiKey: string | null;
+}> {
+  const stored = await getSettings(Object.values(HERMES_KEYS));
+  return {
+    url: stored[HERMES_KEYS.url] ?? (process.env.HERMES_API_URL?.trim() || null),
+    model: stored[HERMES_KEYS.model] ?? (process.env.HERMES_MODEL?.trim() || null),
+    apiKey: stored[HERMES_KEYS.apiKey] ?? (process.env.HERMES_API_KEY?.trim() || null),
+  };
+}
+
+/** Masked view of the Hermes settings for the Settings UI — never exposes the raw key. */
+export async function getHermesSettings(): Promise<HermesSettings> {
+  const config = await getHermesConfig();
+  return {
+    url: config.url,
+    model: config.model,
+    apiKey: {
+      configured: Boolean(config.apiKey),
+      hint: hint(config.apiKey),
+    },
+    configured: Boolean(config.url && config.apiKey),
+  };
+}
+
+/** Apply a partial update to the Hermes settings (tri-state fields) and return the masked view. */
+export async function updateHermesSettings(input: UpdateHermesSettingsInput): Promise<HermesSettings> {
+  const trimmed = (value: string | null) => value?.trim() ?? null;
+  await setFieldIfPresent(HERMES_KEYS.url, input.url, trimmed);
+  await setFieldIfPresent(HERMES_KEYS.model, input.model, trimmed);
+  await setFieldIfPresent(HERMES_KEYS.apiKey, input.apiKey, trimmed);
+  return getHermesSettings();
 }

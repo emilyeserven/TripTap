@@ -4,6 +4,7 @@ import type {
   UpdateDictionarySettingsInput,
   UpdateLearnerProfileInput,
   UpdateOcrSettingsInput,
+  UpdateHermesSettingsInput,
   UpdateRenshuuSettingsInput,
   UpdateStartSettingsInput,
   UpdateXpSettingsInput,
@@ -15,6 +16,7 @@ import { settingsApi } from "../lib/api";
 
 const OCR_SETTINGS_KEY = ["settings", "ocr"] as const;
 const RENSHUU_SETTINGS_KEY = ["settings", "renshuu"] as const;
+const HERMES_SETTINGS_KEY = ["settings", "hermes"] as const;
 const BOOKMARKS_SETTINGS_KEY = ["settings", "bookmarks"] as const;
 const DICTIONARY_SETTINGS_KEY = ["settings", "dictionary"] as const;
 const MEDIA_SETTINGS_KEY = ["settings", "media"] as const;
@@ -144,6 +146,22 @@ export function useUpdateRenshuuSettings() {
   return useMutation({
     mutationFn: (input: UpdateRenshuuSettingsInput) => settingsApi.updateRenshuu(input),
     onSuccess: data => queryClient.setQueryData(RENSHUU_SETTINGS_KEY, data),
+  });
+}
+
+/** The optional Hermes gateway settings (URL, model, masked key). */
+export function useHermesSettings() {
+  return useQuery({
+    queryKey: HERMES_SETTINGS_KEY,
+    queryFn: settingsApi.getHermes,
+  });
+}
+
+export function useUpdateHermesSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateHermesSettingsInput) => settingsApi.updateHermes(input),
+    onSuccess: data => queryClient.setQueryData(HERMES_SETTINGS_KEY, data),
   });
 }
 

@@ -1,0 +1,95 @@
+# Tutor-lesson import prompt
+
+The lesson page copies this prompt with the lesson's notes appended as JSON (or sends it to the
+learner's Hermes gateway). Paste the LLM's answer back on the lesson page; the app shows every proposed
+item for review and writes only what the learner keeps (`POST /api/lessons/:id/import`). The answer's
+contract is `lessonImportSchema` in `packages/types/src/lesson-import.ts`.
+
+---
+
+You are helping a learner of Japanese turn their raw notes from a tutoring lesson into study items.
+The notes were typed quickly during or after the lesson. They mix Japanese and English, use shorthand,
+and may mark corrections in any style (arrows, strike-throughs, "→", "should be", brackets).
+
+At the end of this message is JSON describing the lesson: its `title`, `date`, `tutor`, the general
+`notes` (Markdown), the `listeningNotes` (each a `text`, sometimes with English `context`), and
+`alreadyFlagged`, words the learner has already saved from this lesson.
+
+Read all of it and return **one JSON object and nothing else** (no prose, no code fence) with these
+optional keys. Leave a key out, or use an empty list, when the notes give you nothing for it.
+
+```json
+{
+  "title": "Short title for the lesson, in English",
+  "words": [
+    {
+      "word": "予約",
+      "reading": "よやく",
+      "meaning": "reservation",
+      "notes": "予約を取る / 予約する. Tutor: more natural than 予定 here.",
+      "status": "unknown",
+      "queue": true
+    }
+  ],
+  "sentences": [
+    {
+      "text": "明日のレストランを予定しました。",
+      "translation": "I made a reservation at the restaurant for tomorrow.",
+      "correction": "明日のレストランを予約しました。",
+      "explanation": "予定 is a plan; a booking is 予約.",
+      "actualMeaning": "I planned tomorrow's restaurant."
+    }
+  ],
+  "grammar": [
+    {
+      "title": "〜ておく",
+      "nuance": "preparation",
+      "summary": "Doing something in advance, in preparation for later.",
+      "examples": [{ "jp": "予約しておきます。", "en": "I'll make a reservation in advance." }]
+    }
+  ]
+}
+```
+
+## Rules
+
+**Use only what is in the notes.** Never invent words, sentences, corrections or grammar points the
+notes don't contain. You may fill in what the notes imply but leave out: a word's kana reading, a short
+English meaning, a translation of a Japanese sentence, a one-line summary of a grammar point the notes
+name. If you are unsure of a reading or meaning, leave that field out rather than guess.
+
+**`words`**: vocabulary and set phrases the tutor taught, or that the learner didn't know or was unsure
+of. One entry per word, in dictionary form, written the way it is normally written (kanji where usual).
+
+- `reading` in hiragana (katakana for katakana words). `meaning` short, in English.
+- `notes`: anything the notes say about using it (collocations, nuance, the tutor's explanation). Leave
+  it out when there is nothing.
+- `status`: `"shaky"` when the notes show the learner half-knew it (mixed it up, forgot it, needed a
+  hint), otherwise `"unknown"`.
+- `queue`: `true` for words worth adding to the learner's long-term flashcards (Renshuu); `false` for
+  proper nouns, one-off words, or words too niche to study.
+- Skip anything in `alreadyFlagged`, and particles, numbers and names on their own.
+
+**`sentences`**: Japanese sentences the learner said or wrote in the lesson, and example sentences the
+tutor gave. Copy the Japanese exactly as the notes have it.
+
+- When the notes record a correction, `text` is what the learner said (the mistaken version) and
+  `correction` is the tutor's version. Add `explanation` when the notes say why. Add `actualMeaning`
+  only when the mistaken sentence means something different from what was meant.
+- When there was no mistake (a model sentence, or one the tutor accepted), give only `text` and
+  `translation`, with no `correction`.
+- Don't split one sentence into several entries, and don't build sentences out of single words.
+
+**`grammar`**: grammar points the lesson covered explicitly (the tutor explained them, or the notes
+name them). Not every pattern that happens to appear in a sentence.
+
+- `title` is the pattern as usually written in Japanese grammar references, with a leading `〜` where
+  it attaches to something (`〜ておく`, `〜ばかり`, `は vs が`).
+- `nuance` is a one- to three-word disambiguator only when the pattern has several distinct uses
+  (e.g. `preparation` vs `leaving as is` for 〜ておく); otherwise leave it out.
+- `examples` come from the notes. Leave the list empty rather than invent examples.
+
+**`title`**: a short English title for what the lesson was about (e.g. "Booking a restaurant"). Only
+needed when the lesson has none.
+
+Return the JSON object only.
