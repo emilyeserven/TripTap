@@ -103,6 +103,12 @@ export const settingsDocs = {
       loadScheduleId: nullableStr("The schedule watched for the load signal, or null."),
     }),
   })),
+  hermes: group(obj("The optional Hermes gateway (key masked).", {
+    url: nullableStr("The Hermes API server's base URL, or null."),
+    model: nullableStr("The `model` sent with each request, or null for `hermes-agent`."),
+    apiKey: secret("Hermes API server key"),
+    configured: bool("True when a URL and a key are both set."),
+  })),
   profile: group(obj("The learner profile.", {
     goals: arr("Up to 3 goals.", obj("A goal.", {
       id: str("Goal id."),

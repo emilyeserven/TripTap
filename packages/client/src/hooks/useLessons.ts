@@ -1,10 +1,10 @@
-import type { CreateLessonInput, UpdateLessonInput } from "@sentence-bank/types";
+import type { CreateLessonInput, LessonImportInput, UpdateLessonInput } from "@sentence-bank/types";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useEntityCacheSync } from "./useEntityCacheSync";
-import { lessonsApi } from "../lib/api";
+import { hermesApi, lessonsApi } from "../lib/api";
 
 const LESSONS_KEY = ["lessons"] as const;
 
@@ -66,5 +66,32 @@ export function useDeleteLesson() {
     onError: err => toast.error("Couldn't delete the lesson", {
       description: err instanceof Error ? err.message : undefined,
     }),
+  });
+}
+
+/**
+ * Write the items kept in a lesson's notes-import review. Refreshes everything an import can touch:
+ * the lesson (flagged words, title), sentences, the vocab queue and grammar points.
+ */
+export function useImportLessonNotes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id, input,
+    }: { id: string;
+      input: LessonImportInput; }) => lessonsApi.importNotes(id, input),
+    onSuccess: () => Promise.all(
+      [LESSONS_KEY, ["sentences"], ["vocab"], ["grammar-points"]].map(queryKey =>
+        queryClient.invalidateQueries({
+          queryKey,
+        })),
+    ),
+  });
+}
+
+/** Run a prompt through the learner's Hermes gateway; resolves to the reply text. */
+export function useHermesComplete() {
+  return useMutation({
+    mutationFn: (prompt: string) => hermesApi.complete(prompt),
   });
 }

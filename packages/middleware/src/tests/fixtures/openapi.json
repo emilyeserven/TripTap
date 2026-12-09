@@ -12106,6 +12106,119 @@
         }
       }
     },
+    "/api/hermes/complete": {
+      "post": {
+        "summary": "Run a prompt through the Hermes gateway",
+        "tags": [
+          "hermes"
+        ],
+        "description": "Sends the prompt to the configured Hermes Agent API server (`/v1/chat/completions`) and returns its reply text. Writes nothing in TripTap: callers parse the reply themselves (the tutor-lesson import shows it in the same review dialog as a pasted answer). 503 when Hermes isn't configured (Settings), 502 when it fails or times out (4 minutes).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "prompt"
+                ],
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200000,
+                    "description": "The whole prompt, sent to Hermes as one user message."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The reply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The reply.",
+                  "properties": {
+                    "content": {
+                      "type": "string",
+                      "description": "The assistant's reply text."
+                    },
+                    "model": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The model Hermes reported, or null."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Hermes failed, timed out or answered with no text.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Hermes failed, timed out or answered with no text.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No Hermes URL or key is configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "No Hermes URL or key is configured.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sentences": {
       "get": {
         "summary": "List sentences",
@@ -44829,6 +44942,350 @@
         }
       }
     },
+    "/api/lessons/{id}/import": {
+      "post": {
+        "summary": "Import structured data from a lesson's notes",
+        "tags": [
+          "lessons"
+        ],
+        "description": "Writes what an LLM extracted from the lesson's raw notes (the prompt is built on the lesson page) after the learner reviewed it: flagged words, queued vocab, My Sentences and `new` grammar points. Items that already exist are skipped and listed in the response. Not one transaction: a retry skips what was written.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "A title for the lesson; applied only when the lesson has none."
+                  },
+                  "words": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "word": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "reading": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "meaning": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "notes": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "shaky",
+                            "unknown"
+                          ]
+                        },
+                        "queue": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "word"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Flagged words to add: `{ word, reading?, meaning?, notes?, status?: shaky|unknown (default unknown), queue? }`. `queue: true` also offers the word to the Renshuu vocab queue (blocklist and duplicates skipped)."
+                  },
+                  "sentences": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "translation": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "correction": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "explanation": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "actualMeaning": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "My Sentences to create, linked to the lesson: `{ text, translation?, correction?, explanation?, actualMeaning? }`. Without a correction the sentence is flagged as needing one."
+                  },
+                  "grammar": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "nuance": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "summary": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "examples": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "jp": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "en": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "jp",
+                              "en"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Grammar points to create with status `new` (they go through the condensing review): `{ title, nuance?, summary?, examples?: [{ jp, en }] }`."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was written and what was skipped as a duplicate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "What was written and what was skipped as a duplicate.",
+                  "properties": {
+                    "titleSet": {
+                      "type": "boolean",
+                      "description": "Whether the lesson's title was set."
+                    },
+                    "wordNotesAdded": {
+                      "type": "integer",
+                      "description": "Flagged words added."
+                    },
+                    "wordNotesSkipped": {
+                      "type": "array",
+                      "description": "Words the lesson already flags.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "vocabQueued": {
+                      "type": "integer",
+                      "description": "Words queued for Renshuu."
+                    },
+                    "vocabSkipped": {
+                      "type": "array",
+                      "description": "Words the queue skipped (blocked, or already queued/known).",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "sentenceIds": {
+                      "type": "array",
+                      "description": "Ids of the My Sentences created.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "sentencesSkipped": {
+                      "type": "array",
+                      "description": "Sentences the lesson already has.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "grammarPointIds": {
+                      "type": "array",
+                      "description": "Ids of the grammar points created.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "grammarSkipped": {
+                      "type": "array",
+                      "description": "Grammar titles that already exist (same title + nuance).",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body doesn't match the import contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The body doesn't match the import contract.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No lesson with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "No lesson with this id.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/drill-reason-categories": {
       "get": {
         "summary": "List drill mistake reason categories",
@@ -62714,6 +63171,176 @@
         }
       }
     },
+    "/api/settings/hermes": {
+      "get": {
+        "summary": "Read the Hermes gateway settings",
+        "tags": [
+          "settings"
+        ],
+        "description": "The key is masked. `configured` is true when a URL and a key are both set.",
+        "responses": {
+          "200": {
+            "description": "The optional Hermes gateway (key masked).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The optional Hermes gateway (key masked).",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The Hermes API server's base URL, or null."
+                    },
+                    "model": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The `model` sent with each request, or null for `hermes-agent`."
+                    },
+                    "apiKey": {
+                      "type": "object",
+                      "description": "Hermes API server key: masked, never the raw value.",
+                      "properties": {
+                        "configured": {
+                          "type": "boolean",
+                          "description": "A value is stored."
+                        },
+                        "hint": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The last few characters, for recognition, or null."
+                        }
+                      }
+                    },
+                    "configured": {
+                      "type": "boolean",
+                      "description": "True when a URL and a key are both set."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update the Hermes gateway settings",
+        "tags": [
+          "settings"
+        ],
+        "description": "Send a value to set it, null or \"\" to clear it. Each field is optional: omit it to leave it unchanged, send null to clear it (back to the env var or default). Returns the whole group after the change.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 2000,
+                    "description": "The Hermes API server's base URL, e.g. `http://host:8642` or `http://host:8642/p/<profile>`. \"\" or null clears it."
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "The `model` sent with each request (default `hermes-agent`). \"\" or null clears it."
+                  },
+                  "apiKey": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "description": "The API server's `API_SERVER_KEY`. Overrides `HERMES_API_KEY`. \"\" or null clears it."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved. The optional Hermes gateway (key masked).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Saved. The optional Hermes gateway (key masked).",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The Hermes API server's base URL, or null."
+                    },
+                    "model": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The `model` sent with each request, or null for `hermes-agent`."
+                    },
+                    "apiKey": {
+                      "type": "object",
+                      "description": "Hermes API server key: masked, never the raw value.",
+                      "properties": {
+                        "configured": {
+                          "type": "boolean",
+                          "description": "A value is stored."
+                        },
+                        "hint": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The last few characters, for recognition, or null."
+                        }
+                      }
+                    },
+                    "configured": {
+                      "type": "boolean",
+                      "description": "True when a URL and a key are both set."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The request failed schema validation (wrong type, missing required field, bad format). The message names the field.",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "What went wrong, in plain English. Specific enough to fix the request from."
+                    },
+                    "statusCode": {
+                      "type": "integer",
+                      "description": "The HTTP status (present on validation errors and unexpected failures)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "The HTTP status text, e.g. `Bad Request` (validation errors only)."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Fastify's error code, e.g. `FST_ERR_VALIDATION` (validation errors only)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/profile": {
       "get": {
         "summary": "Read the learner profile settings",
@@ -65689,6 +66316,10 @@
     {
       "name": "renshuu",
       "description": "Renshuu example-sentence lookup proxy"
+    },
+    {
+      "name": "hermes",
+      "description": "Run prompts through the learner's optional Hermes Agent gateway"
     },
     {
       "name": "xp",
