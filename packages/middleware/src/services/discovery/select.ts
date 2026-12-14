@@ -46,13 +46,9 @@ export interface MasteryProfile {
  */
 export const DEFAULT_VETTED_GRAMMAR_MASTERY = 0.8;
 
-export type DiscoveryTarget
-  = | { kind: "vocab";
-    lemma: string;
-    label: string; }
-    | { kind: "grammar";
-      grammarPointId: string;
-      label: string; };
+export type DiscoveryTarget =
+  | { kind: "vocab"; lemma: string; label: string }
+  | { kind: "grammar"; grammarPointId: string; label: string };
 
 /** A sentence from one of the pools, before analysis. */
 export interface Candidate {
@@ -74,12 +70,97 @@ const JAPANESE_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
  * not a frequency list: TripTap has no word-frequency data yet.
  */
 const CORE_LEMMAS = new Set([
-  "する", "ある", "いる", "なる", "できる", "言う", "いう", "行く", "いく", "来る", "くる", "見る", "思う", "分かる", "わかる",
-  "知る", "持つ", "出る", "入る", "使う", "食べる", "飲む", "聞く", "話す", "読む", "書く", "買う", "待つ", "作る", "会う",
-  "人", "日", "年", "時", "今", "中", "前", "後", "上", "下", "方", "物", "事", "所", "何", "なに", "なん", "本", "日本",
-  "日本語", "私", "僕", "今日", "明日", "昨日", "毎日", "家", "友達", "先生", "学校", "仕事", "時間", "お金",
-  "いい", "良い", "よい", "ない", "多い", "大きい", "小さい", "新しい", "古い", "高い", "安い", "好き", "大丈夫", "本当",
-  "もう", "まだ", "また", "よく", "とても", "少し", "ちょっと", "全部", "一緒", "そう", "こう", "どう", "ここ", "そこ",
+  "する",
+  "ある",
+  "いる",
+  "なる",
+  "できる",
+  "言う",
+  "いう",
+  "行く",
+  "いく",
+  "来る",
+  "くる",
+  "見る",
+  "思う",
+  "分かる",
+  "わかる",
+  "知る",
+  "持つ",
+  "出る",
+  "入る",
+  "使う",
+  "食べる",
+  "飲む",
+  "聞く",
+  "話す",
+  "読む",
+  "書く",
+  "買う",
+  "待つ",
+  "作る",
+  "会う",
+  "人",
+  "日",
+  "年",
+  "時",
+  "今",
+  "中",
+  "前",
+  "後",
+  "上",
+  "下",
+  "方",
+  "物",
+  "事",
+  "所",
+  "何",
+  "なに",
+  "なん",
+  "本",
+  "日本",
+  "日本語",
+  "私",
+  "僕",
+  "今日",
+  "明日",
+  "昨日",
+  "毎日",
+  "家",
+  "友達",
+  "先生",
+  "学校",
+  "仕事",
+  "時間",
+  "お金",
+  "いい",
+  "良い",
+  "よい",
+  "ない",
+  "多い",
+  "大きい",
+  "小さい",
+  "新しい",
+  "古い",
+  "高い",
+  "安い",
+  "好き",
+  "大丈夫",
+  "本当",
+  "もう",
+  "まだ",
+  "また",
+  "よく",
+  "とても",
+  "少し",
+  "ちょっと",
+  "全部",
+  "一緒",
+  "そう",
+  "こう",
+  "どう",
+  "ここ",
+  "そこ",
 ]);
 
 /** True when the token is a word a learner could not know (as opposed to grammar or a name). */
@@ -103,29 +184,42 @@ export function vocabMastery(lemma: string, profile: MasteryProfile): VocabMaste
   const entry = profile.vocab.get(lemma);
   if (entry?.ignored) return null;
   if (entry?.overridden) return entry;
-  if (CORE_LEMMAS.has(lemma)) return {
-    ...entry,
-    mastery: Math.max(1, entry?.mastery ?? 0),
-  };
-  return entry ?? {
-    mastery: 0,
-  };
+  if (CORE_LEMMAS.has(lemma))
+    return {
+      ...entry,
+      mastery: Math.max(1, entry?.mastery ?? 0),
+    };
+  return (
+    entry ?? {
+      mastery: 0,
+    }
+  );
 }
 
 function statusOf(mastery: number): NewPart["status"] {
   return mastery >= KNOWN_THRESHOLD ? "known" : "new";
 }
 
-function vocabLabel(lemma: string, token: AnalyzedToken | null, entry: VocabMastery | null): string {
+function vocabLabel(
+  lemma: string,
+  token: AnalyzedToken | null,
+  entry: VocabMastery | null,
+): string {
   // A reading only helps when the word has kanji (ケーキ（けーき） is noise).
   const reading = !/\p{Script=Han}/u.test(lemma)
     ? null
-    : entry?.reading ?? (token && token.surface === lemma && token.reading ? toHiragana(token.reading) : null);
+    : (entry?.reading ??
+      (token && token.surface === lemma && token.reading ? toHiragana(token.reading) : null));
   const head = reading && reading !== lemma ? `${lemma}（${reading}）` : lemma;
   return entry?.meaning ? `${head}: ${entry.meaning}` : head;
 }
 
-function spanOfTokens(text: string, tokens: AnalyzedToken[], from: number, to: number): NewPart["span"] {
+function spanOfTokens(
+  text: string,
+  tokens: AnalyzedToken[],
+  from: number,
+  to: number,
+): NewPart["span"] {
   const start = tokens[from].start;
   const end = tokens[to - 1].end;
   return {
@@ -139,13 +233,12 @@ function spanOfTokens(text: string, tokens: AnalyzedToken[], from: number, to: n
 function locateTarget(
   analysis: AnalyzeSentenceResult,
   target: DiscoveryTarget,
-): { span: NewPart["span"];
-  covered: Set<number>; } | null {
-  const {
-    sentence, tokens, matches,
-  } = analysis;
+): { span: NewPart["span"]; covered: Set<number> } | null {
+  const { sentence, tokens, matches } = analysis;
   if (target.kind === "grammar") {
-    const match = matches.find(m => m.readings.some(r => r.grammarPointId === target.grammarPointId));
+    const match = matches.find(m =>
+      m.readings.some(r => r.grammarPointId === target.grammarPointId),
+    );
     if (!match) return null;
     // The grammar's own tokens stay countable: in 忘れてしまう, 忘れる is still a word to know.
     return {
@@ -154,10 +247,11 @@ function locateTarget(
     };
   }
   const index = tokens.findIndex(t => lemmaOf(t) === target.lemma || t.surface === target.lemma);
-  if (index >= 0) return {
-    span: spanOfTokens(sentence, tokens, index, index + 1),
-    covered: new Set([index]),
-  };
+  if (index >= 0)
+    return {
+      span: spanOfTokens(sentence, tokens, index, index + 1),
+      covered: new Set([index]),
+    };
   const at = sentence.indexOf(target.lemma);
   if (at < 0) return null;
   const end = at + target.lemma.length;
@@ -196,9 +290,7 @@ export function assessCandidate(
 ): Assessment | null {
   const located = locateTarget(analysis, target);
   if (!located) return null;
-  const {
-    sentence, tokens, matches,
-  } = analysis;
+  const { sentence, tokens, matches } = analysis;
 
   let targetMastery: number;
   let targetInQueue = false;
@@ -209,22 +301,22 @@ export function assessCandidate(
     targetInQueue = entry?.inQueue ?? false;
     const token = located.covered.size === 1 ? tokens[[...located.covered][0]] : null;
     targetLabel = vocabLabel(target.lemma, token, entry);
-  }
-  else {
+  } else {
     const recorded = profile.grammar.get(target.grammarPointId);
     targetMastery = recorded ?? DEFAULT_VETTED_GRAMMAR_MASTERY;
   }
   const targetPart: NewPart = {
     span: located.span,
-    unit: target.kind === "vocab"
-      ? {
-        kind: "vocab",
-        lemma: target.lemma,
-      }
-      : {
-        kind: "grammar",
-        grammarPointId: target.grammarPointId,
-      },
+    unit:
+      target.kind === "vocab"
+        ? {
+            kind: "vocab",
+            lemma: target.lemma,
+          }
+        : {
+            kind: "grammar",
+            grammarPointId: target.grammarPointId,
+          },
     role: "target",
     status: statusOf(targetMastery),
     mastery: targetMastery,
@@ -269,7 +361,11 @@ export function assessCandidate(
   for (const match of matches) {
     const top = match.readings[0];
     if (!top || seenPoints.has(top.grammarPointId)) continue;
-    if (target.kind === "grammar" && match.readings.some(r => r.grammarPointId === target.grammarPointId)) continue;
+    if (
+      target.kind === "grammar" &&
+      match.readings.some(r => r.grammarPointId === target.grammarPointId)
+    )
+      continue;
     seenPoints.add(top.grammarPointId);
     if (!isBaseline(top)) contextPoints.add(top.grammarPointId);
     const mastery = profile.grammar.get(top.grammarPointId) ?? DEFAULT_VETTED_GRAMMAR_MASTERY;
@@ -316,7 +412,9 @@ export function lengthFit(length: number): number {
  * coverage as the comfort line), then length, with a bonus for a true i+1 so it sorts ahead of an i+2.
  */
 export function scoreCandidate(assessment: Assessment, text: string): number {
-  return round(0.5 * assessment.coverage + 0.3 * lengthFit(text.length) + (assessment.plusN === 1 ? 0.2 : 0));
+  return round(
+    0.5 * assessment.coverage + 0.3 * lengthFit(text.length) + (assessment.plusN === 1 ? 0.2 : 0),
+  );
 }
 
 const byScore = (a: DiscoverySentence, b: DiscoverySentence) =>
@@ -341,9 +439,7 @@ export function fillQuotas(
   quota: DiscoveryQuota,
   failures = new Map<DiscoverySource, DiscoveryShortfall["reason"]>(),
   simple: SimpleMode = "include",
-): { sentences: DiscoverySentence[];
-  shortfall: DiscoveryShortfall[];
-  simpleSkipped: number; } {
+): { sentences: DiscoverySentence[]; shortfall: DiscoveryShortfall[]; simpleSkipped: number } {
   let simpleLeft = SIMPLE_LIMIT[simple];
   let simpleSkipped = 0;
   const take = (pool: DiscoverySentence[], wanted: number): DiscoverySentence[] => {
@@ -379,10 +475,13 @@ export function fillQuotas(
   const missing = shortfall.reduce((n, s) => n + s.wanted - s.got, 0);
   const fallback = take(passing.get("ai-lesson") ?? [], missing);
   return {
-    sentences: [...chosen.sort(byScore), ...fallback.map(s => ({
-      ...s,
-      fallback: true,
-    }))],
+    sentences: [
+      ...chosen.sort(byScore),
+      ...fallback.map(s => ({
+        ...s,
+        fallback: true,
+      })),
+    ],
     shortfall,
     simpleSkipped,
   };

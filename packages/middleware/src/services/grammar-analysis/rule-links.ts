@@ -1,3 +1,4 @@
+import type { GrammarRule } from "@/services/grammar-analysis/dsl";
 import type {
   GrammarPoint,
   GrammarRuleSummary,
@@ -9,7 +10,6 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { sentences } from "@/db/schema";
-import type { GrammarRule } from "@/services/grammar-analysis/dsl";
 import { ruleSlugsIn } from "@/services/grammar-analysis";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { listGrammarPoints } from "@/services/grammar-points";
@@ -34,13 +34,15 @@ const MAX_EXAMPLES = 8;
 
 /** Strip the decoration that varies between spellings of one pattern. */
 export function normalizePattern(text: string): string {
-  return text
-    .normalize("NFKC")
-    .replace(/[(（][^)）]*[)）]/g, "")
-    .replace(/[〜~～・\s「」『』…+＋\-－/]/g, "")
-    // Slot letters in learner notation: Vたい, Nのために, Aすぎる.
-    .replace(/[A-Za-z]/g, "")
-    .trim();
+  return (
+    text
+      .normalize("NFKC")
+      .replace(/[(（][^)）]*[)）]/g, "")
+      .replace(/[〜~～・\s「」『』…+＋\-－/]/g, "")
+      // Slot letters in learner notation: Vたい, Nのために, Aすぎる.
+      .replace(/[A-Za-z]/g, "")
+      .trim()
+  );
 }
 
 /**
@@ -49,8 +51,11 @@ export function normalizePattern(text: string): string {
  */
 export function ruleCores(rule: Pick<GrammarRule, "title">): string[] {
   const japanese = rule.title.split(" (")[0];
-  const cores = japanese.split("/").flatMap((part) => {
-    const segments = part.split(/[〜~～]/).map(normalizePattern).filter(seg => seg.length > 0);
+  const cores = japanese.split("/").flatMap(part => {
+    const segments = part
+      .split(/[〜~～]/)
+      .map(normalizePattern)
+      .filter(seg => seg.length > 0);
     const whole = normalizePattern(part);
     const first = segments.at(0) ?? "";
     return segments.length > 1 && first.length >= 2 ? [whole, first] : [whole];
@@ -67,8 +72,10 @@ interface PointText {
   constructionPatterns: string[];
 }
 
-function titleEvidence(point: PointText, rule: GrammarRule): { score: number;
-  reason: string | null; } {
+function titleEvidence(
+  point: PointText,
+  rule: GrammarRule,
+): { score: number; reason: string | null } {
   const texts = [point.title, point.tagName ?? "", ...point.constructionPatterns]
     .map(normalizePattern)
     .filter(t => t.length > 0);
@@ -129,16 +136,21 @@ export function scoreRules(
 async function examplesFor(point: GrammarPoint): Promise<string[]> {
   const own = [...point.examples, ...point.easyExamples].map(e => e.jp);
   if (own.length >= MAX_EXAMPLES || !point.tagId) return own.slice(0, MAX_EXAMPLES);
-  const tagged = await db.select({
-    text: sentences.text,
-  })
+  const tagged = await db
+    .select({
+      text: sentences.text,
+    })
     .from(sentences)
-    .where(and(
-      eq(sentences.kind, "bank"),
-      sql`${sentences.terms} @> ${JSON.stringify([{
-        id: point.tagId,
-      }])}::jsonb`,
-    ))
+    .where(
+      and(
+        eq(sentences.kind, "bank"),
+        sql`${sentences.terms} @> ${JSON.stringify([
+          {
+            id: point.tagId,
+          },
+        ])}::jsonb`,
+      ),
+    )
     .limit(MAX_EXAMPLES - own.length);
   return [...own, ...tagged.map(r => r.text)];
 }
@@ -156,25 +168,30 @@ export async function listRules(): Promise<GrammarRuleSummary[]> {
 /** A proposal for every settled grammar point. */
 export async function suggestRuleLinks(): Promise<RuleLinkSuggestion[]> {
   const settled = await listGrammarPoints("settled");
-  const linkedTitles = new Map<string, { id: string;
-    title: string; }[]>();
+  const linkedTitles = new Map<string, { id: string; title: string }[]>();
   for (const p of settled) {
     if (!p.ruleSlug) continue;
-    linkedTitles.set(p.ruleSlug, [...(linkedTitles.get(p.ruleSlug) ?? []), {
-      id: p.id,
-      title: p.title,
-    }]);
+    linkedTitles.set(p.ruleSlug, [
+      ...(linkedTitles.get(p.ruleSlug) ?? []),
+      {
+        id: p.id,
+        title: p.title,
+      },
+    ]);
   }
 
   const out: RuleLinkSuggestion[] = [];
   for (const point of settled) {
     const examples = await examplesFor(point);
     const exampleHits = await Promise.all(examples.map(s => ruleSlugsIn(s)));
-    const candidates = scoreRules({
-      title: point.title,
-      tagName: point.tagName,
-      constructionPatterns: point.constructions.map(c => c.pattern),
-    }, exampleHits).map(c => ({
+    const candidates = scoreRules(
+      {
+        title: point.title,
+        tagName: point.tagName,
+        constructionPatterns: point.constructions.map(c => c.pattern),
+      },
+      exampleHits,
+    ).map(c => ({
       ...c,
       alsoLinkedTo: (linkedTitles.get(c.slug) ?? [])
         .filter(l => l.id !== point.id)

@@ -1,4 +1,3 @@
-import type { FastifyInstance } from "fastify";
 import type {
   UpdateAttentionSettingsInput,
   UpdateBookmarksSettingsInput,
@@ -9,7 +8,13 @@ import type {
   UpdateStartSettingsInput,
   UpdateXpSettingsInput,
 } from "@sentence-bank/types";
+import type { FastifyInstance } from "fastify";
+
 import { ATTENTION_KINDS, XP_RATE_KEYS } from "@sentence-bank/types";
+
+import { describeProps } from "@/routes/schemas/docs";
+import { SETTINGS_PATCH, settingsDocs as docs } from "@/routes/schemas/settings-docs";
+import { mediaStatus, testMediaConnection } from "@/services/media";
 import {
   getAttentionSettings,
   getBookmarksSettings,
@@ -28,9 +33,6 @@ import {
   updateStartSettings,
   updateXpSettings,
 } from "@/services/settings";
-import { mediaStatus, testMediaConnection } from "@/services/media";
-import { describeProps } from "@/routes/schemas/docs";
-import { SETTINGS_PATCH, settingsDocs as docs } from "@/routes/schemas/settings-docs";
 
 const updateOcrSettingsBody = {
   type: "object",
@@ -595,8 +597,9 @@ const ocrBody = describeProps(updateOcrSettingsBody, {
   googleVisionApiKey: "Google Cloud Vision API key. Overrides `GOOGLE_VISION_API_KEY`.",
 });
 
-const SOURCE = "`{ kind: tag|taxonomy, id, label, termId?, termLabel? }`: a parent tag (its children are the choices) or "
-  + "a taxonomy (its terms, or only `termId`'s children when set).";
+const SOURCE =
+  "`{ kind: tag|taxonomy, id, label, termId?, termLabel? }`: a parent tag (its children are the choices) or " +
+  "a taxonomy (its terms, or only `termId`'s children when set).";
 const TAG_MAP = "replaced whole; each value is a Resources-source tag `{ id, name }`.";
 
 const bookmarksBody = describeProps(updateBookmarksSettingsBody, {
@@ -613,38 +616,48 @@ const bookmarksBody = describeProps(updateBookmarksSettingsBody, {
 
 const renshuuBody = describeProps(updateRenshuuSettingsBody, {
   apiKey: "renshuu.org API key. Overrides `RENSHUU_API_KEY`.",
-  dailyVocabTarget: "Vocab questions a day to aim for (default 100). Drives the `renshuu-vocab-target` study signal.",
-  schedules: "Renshuu schedules the study API reports, `{ id, label? }`, in order; replaces the list. Empty means every schedule that isn't frozen.",
-  loadScheduleId: "The schedule whose due count is watched for the `renshuu-load` signal. null or \"\" clears it.",
+  dailyVocabTarget:
+    "Vocab questions a day to aim for (default 100). Drives the `renshuu-vocab-target` study signal.",
+  schedules:
+    "Renshuu schedules the study API reports, `{ id, label? }`, in order; replaces the list. Empty means every schedule that isn't frozen.",
+  loadScheduleId:
+    'The schedule whose due count is watched for the `renshuu-load` signal. null or "" clears it.',
 });
 
 const profileBody = describeProps(updateLearnerProfileBody, {
-  goals: "Up to 3 goals `{ id, title, notes?, learningAreas[], grammarPointIds[], resources[{ resourceId, sectionIds[] }] }`, first = main, replaced whole. "
-    + "Goals boost matching suggestions and earn a goal-alignment XP bonus.",
+  goals:
+    "Up to 3 goals `{ id, title, notes?, learningAreas[], grammarPointIds[], resources[{ resourceId, sectionIds[] }] }`, first = main, replaced whole. " +
+    "Goals boost matching suggestions and earn a goal-alignment XP bonus.",
   dailyXpGoal: "Daily XP target. 0 or null removes it (and the streak).",
   dayStartHour: "Local hour (0–23) a new day starts for XP and activity. 0 or null means midnight.",
 });
 
-const LINEUP_ITEM = "`{ id, kind: due-sheet|area|starred-grammar|goal|custom, area?, title, description?, to, params?, search?, "
-  + "resourceId?, sectionId?, done }`";
+const LINEUP_ITEM =
+  "`{ id, kind: due-sheet|area|starred-grammar|goal|custom, area?, title, description?, to, params?, search?, " +
+  "resourceId?, sectionId?, done }`";
 
 const startBody = describeProps(updateStartSettingsBody, {
   favoriteResourceIds: "Bookmark ids to boost in suggestions, replaced whole.",
-  lineup: `Today's plan \`{ date, items: ${LINEUP_ITEM}[], exclusions }\`, replaced whole. null clears it. Usually `
-    + "written by the Today page; an agent should add to it only on request.",
-  deferred: "Items pushed to a later day: lineup items plus `deferredTo` (YYYY-MM-DD), replaced whole.",
-  dailyTasks: "Recurring daily tasks `{ id, resourceId, resourceTitle, label, area }`, replaced whole.",
+  lineup:
+    `Today's plan \`{ date, items: ${LINEUP_ITEM}[], exclusions }\`, replaced whole. null clears it. Usually ` +
+    "written by the Today page; an agent should add to it only on request.",
+  deferred:
+    "Items pushed to a later day: lineup items plus `deferredTo` (YYYY-MM-DD), replaced whole.",
+  dailyTasks:
+    "Recurring daily tasks `{ id, resourceId, resourceTitle, label, area }`, replaced whole.",
   dailyTaskDone: "Today's check-offs `{ date, doneIds }`.",
 });
 
 const attentionBody = describeProps(updateAttentionSettingsBody, {
   hiddenKinds: "Inbox kinds to hide entirely, replaced whole.",
-  hiddenItems: "Individually hidden rows `{ kind, id, title, hiddenAt }`, replaced whole (duplicates dropped).",
+  hiddenItems:
+    "Individually hidden rows `{ kind, id, title, hiddenAt }`, replaced whole (duplicates dropped).",
 });
 
 const xpBody = describeProps(updateXpSettingsBody, {
-  rates: "Per-key overrides: a number overrides, null resets that key, an omitted key is left alone. Sending the "
-    + "default value also removes the override. `rates: null` resets every rate.",
+  rates:
+    "Per-key overrides: a number overrides, null resets that key, an omitted key is left alone. Sending the " +
+    "default value also removes the override. `rates: null` resets every rate.",
 });
 
 const dictionaryBody = describeProps(updateDictionarySettingsBody, {
@@ -657,188 +670,263 @@ const dictionaryBody = describeProps(updateDictionarySettingsBody, {
  * GET endpoint returns only a masked view (presence + a short hint), never the raw secrets.
  */
 export async function settingsRoutes(app: FastifyInstance): Promise<void> {
-  app.get("/api/settings/ocr", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the OCR settings",
-      description: "Keys are masked: only whether one is set and its last characters.",
+  app.get(
+    "/api/settings/ocr",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the OCR settings",
+        description: "Keys are masked: only whether one is set and its last characters.",
+      },
+      config: docs.ocr.get,
     },
-    config: docs.ocr.get,
-  }, async () => getOcrSettings());
+    async () => getOcrSettings(),
+  );
 
-  app.patch("/api/settings/ocr", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the OCR settings",
-      description: `Stored keys override the env vars. Send a key to set it, null to clear it. ${SETTINGS_PATCH}`,
-      body: ocrBody,
+  app.patch(
+    "/api/settings/ocr",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the OCR settings",
+        description: `Stored keys override the env vars. Send a key to set it, null to clear it. ${SETTINGS_PATCH}`,
+        body: ocrBody,
+      },
+      config: docs.ocr.update,
     },
-    config: docs.ocr.update,
-  }, async (req) => {
-    return updateOcrSettings(req.body as UpdateOcrSettingsInput);
-  });
+    async req => {
+      return updateOcrSettings(req.body as UpdateOcrSettingsInput);
+    },
+  );
 
-  app.get("/api/settings/bookmarks", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the bookmarks-app settings",
-      description: "The endpoint and the source of each of the four tag channels, plus the Library tag maps.",
+  app.get(
+    "/api/settings/bookmarks",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the bookmarks-app settings",
+        description:
+          "The endpoint and the source of each of the four tag channels, plus the Library tag maps.",
+      },
+      config: docs.bookmarks.get,
     },
-    config: docs.bookmarks.get,
-  }, async () => getBookmarksSettings());
+    async () => getBookmarksSettings(),
+  );
 
-  app.patch("/api/settings/bookmarks", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the bookmarks-app settings",
-      description: SETTINGS_PATCH,
-      body: bookmarksBody,
+  app.patch(
+    "/api/settings/bookmarks",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the bookmarks-app settings",
+        description: SETTINGS_PATCH,
+        body: bookmarksBody,
+      },
+      config: docs.bookmarks.update,
     },
-    config: docs.bookmarks.update,
-  }, async (req) => {
-    return updateBookmarksSettings(req.body as UpdateBookmarksSettingsInput);
-  });
+    async req => {
+      return updateBookmarksSettings(req.body as UpdateBookmarksSettingsInput);
+    },
+  );
 
-  app.get("/api/settings/renshuu", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the Renshuu settings",
-      description: "The key is masked.",
+  app.get(
+    "/api/settings/renshuu",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the Renshuu settings",
+        description: "The key is masked.",
+      },
+      config: docs.renshuu.get,
     },
-    config: docs.renshuu.get,
-  }, async () => getRenshuuSettings());
+    async () => getRenshuuSettings(),
+  );
 
-  app.patch("/api/settings/renshuu", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the Renshuu settings",
-      description: `Send a key to set it, null to clear it. ${SETTINGS_PATCH}`,
-      body: renshuuBody,
+  app.patch(
+    "/api/settings/renshuu",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the Renshuu settings",
+        description: `Send a key to set it, null to clear it. ${SETTINGS_PATCH}`,
+        body: renshuuBody,
+      },
+      config: docs.renshuu.update,
     },
-    config: docs.renshuu.update,
-  }, async (req) => {
-    return updateRenshuuSettings(req.body as UpdateRenshuuSettingsInput);
-  });
+    async req => {
+      return updateRenshuuSettings(req.body as UpdateRenshuuSettingsInput);
+    },
+  );
 
-  app.get("/api/settings/profile", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the learner profile settings",
-      description: "Goals, daily XP goal and day-start hour.",
+  app.get(
+    "/api/settings/profile",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the learner profile settings",
+        description: "Goals, daily XP goal and day-start hour.",
+      },
+      config: docs.profile.get,
     },
-    config: docs.profile.get,
-  }, async () => getLearnerProfile());
+    async () => getLearnerProfile(),
+  );
 
-  app.patch("/api/settings/profile", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the learner profile settings",
-      description: SETTINGS_PATCH,
-      body: profileBody,
+  app.patch(
+    "/api/settings/profile",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the learner profile settings",
+        description: SETTINGS_PATCH,
+        body: profileBody,
+      },
+      config: docs.profile.update,
     },
-    config: docs.profile.update,
-  }, async (req) => {
-    return updateLearnerProfile(req.body as UpdateLearnerProfileInput);
-  });
+    async req => {
+      return updateLearnerProfile(req.body as UpdateLearnerProfileInput);
+    },
+  );
 
-  app.get("/api/settings/start", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the Today page settings",
-      description: "The plan, deferred items, daily tasks and scheduled tasks. Dates are the client's local YYYY-MM-DD; a stale `lineup` or `dailyTaskDone` (other date) should be treated as empty.",
+  app.get(
+    "/api/settings/start",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the Today page settings",
+        description:
+          "The plan, deferred items, daily tasks and scheduled tasks. Dates are the client's local YYYY-MM-DD; a stale `lineup` or `dailyTaskDone` (other date) should be treated as empty.",
+      },
+      config: docs.start.get,
     },
-    config: docs.start.get,
-  }, async () => getStartSettings());
+    async () => getStartSettings(),
+  );
 
-  app.patch("/api/settings/start", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the Today page settings",
-      description: `Array fields are replaced whole; an empty array or null clears them. ${SETTINGS_PATCH}`,
-      body: startBody,
+  app.patch(
+    "/api/settings/start",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the Today page settings",
+        description: `Array fields are replaced whole; an empty array or null clears them. ${SETTINGS_PATCH}`,
+        body: startBody,
+      },
+      config: docs.start.update,
     },
-    config: docs.start.update,
-  }, async (req) => {
-    return updateStartSettings(req.body as UpdateStartSettingsInput);
-  });
+    async req => {
+      return updateStartSettings(req.body as UpdateStartSettingsInput);
+    },
+  );
 
-  app.get("/api/settings/attention", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the Inbox settings",
-      description: "Which Inbox kinds and rows are hidden.",
+  app.get(
+    "/api/settings/attention",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the Inbox settings",
+        description: "Which Inbox kinds and rows are hidden.",
+      },
+      config: docs.attention.get,
     },
-    config: docs.attention.get,
-  }, async () => getAttentionSettings());
+    async () => getAttentionSettings(),
+  );
 
-  app.patch("/api/settings/attention", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the Inbox settings",
-      description: SETTINGS_PATCH,
-      body: attentionBody,
+  app.patch(
+    "/api/settings/attention",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the Inbox settings",
+        description: SETTINGS_PATCH,
+        body: attentionBody,
+      },
+      config: docs.attention.update,
     },
-    config: docs.attention.update,
-  }, async (req) => {
-    return updateAttentionSettings(req.body as UpdateAttentionSettingsInput);
-  });
+    async req => {
+      return updateAttentionSettings(req.body as UpdateAttentionSettingsInput);
+    },
+  );
 
-  app.get("/api/settings/xp", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the XP rate settings",
-      description: "The effective rate for every XP key.",
+  app.get(
+    "/api/settings/xp",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the XP rate settings",
+        description: "The effective rate for every XP key.",
+      },
+      config: docs.xp.get,
     },
-    config: docs.xp.get,
-  }, async () => getXpSettings());
+    async () => getXpSettings(),
+  );
 
-  app.patch("/api/settings/xp", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the XP rate settings",
-      description: SETTINGS_PATCH,
-      body: xpBody,
+  app.patch(
+    "/api/settings/xp",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the XP rate settings",
+        description: SETTINGS_PATCH,
+        body: xpBody,
+      },
+      config: docs.xp.update,
     },
-    config: docs.xp.update,
-  }, async (req) => {
-    return updateXpSettings(req.body as UpdateXpSettingsInput);
-  });
+    async req => {
+      return updateXpSettings(req.body as UpdateXpSettingsInput);
+    },
+  );
 
-  app.get("/api/settings/media", {
-    schema: {
-      tags: ["settings"],
-      summary: "Object storage status",
-      description: "Whether S3/Garage is configured (from env vars; no secrets). Read-only.",
+  app.get(
+    "/api/settings/media",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Object storage status",
+        description: "Whether S3/Garage is configured (from env vars; no secrets). Read-only.",
+      },
+      config: docs.media,
     },
-    config: docs.media,
-  }, async () => mediaStatus());
+    async () => mediaStatus(),
+  );
 
-  app.post("/api/settings/media/test", {
-    schema: {
-      tags: ["settings"],
-      summary: "Test the object storage connection",
-      description: "Writes, reads, lists and deletes a test object. Always 200: check `ok` and `error`.",
+  app.post(
+    "/api/settings/media/test",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Test the object storage connection",
+        description:
+          "Writes, reads, lists and deletes a test object. Always 200: check `ok` and `error`.",
+      },
+      config: docs.mediaTest,
     },
-    config: docs.mediaTest,
-  }, async () => testMediaConnection());
+    async () => testMediaConnection(),
+  );
 
-  app.get("/api/settings/dictionary", {
-    schema: {
-      tags: ["settings"],
-      summary: "Read the dictionary settings",
+  app.get(
+    "/api/settings/dictionary",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the dictionary settings",
+      },
+      config: docs.dictionary.get,
     },
-    config: docs.dictionary.get,
-  }, async () => getDictionarySettings());
+    async () => getDictionarySettings(),
+  );
 
-  app.patch("/api/settings/dictionary", {
-    schema: {
-      tags: ["settings"],
-      summary: "Update the dictionary settings",
-      description: SETTINGS_PATCH,
-      body: dictionaryBody,
+  app.patch(
+    "/api/settings/dictionary",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the dictionary settings",
+        description: SETTINGS_PATCH,
+        body: dictionaryBody,
+      },
+      config: docs.dictionary.update,
     },
-    config: docs.dictionary.update,
-  }, async (req) => {
-    return updateDictionarySettings(req.body as UpdateDictionarySettingsInput);
-  });
+    async req => {
+      return updateDictionarySettings(req.body as UpdateDictionarySettingsInput);
+    },
+  );
 }

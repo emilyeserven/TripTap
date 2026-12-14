@@ -57,10 +57,12 @@ describe("sourceFilterOptions", () => {
   });
 
   it("still offers the reset option before the sources have loaded", () => {
-    expect(sourceFilterOptions(undefined)).toEqual([{
-      value: ALL_SOURCES,
-      label: "All origins",
-    }]);
+    expect(sourceFilterOptions(undefined)).toEqual([
+      {
+        value: ALL_SOURCES,
+        label: "All origins",
+      },
+    ]);
   });
 });
 

@@ -16,7 +16,6 @@ export function field(value: string | null | undefined): string {
  * True when a row carries both halves of a front/back note — a Japanese line and a translation.
  * Shared by the Anki and Renshuu sentence exports, which have the same requirement.
  */
-export function hasSentencePair(row: { text: string;
-  translation: string | null; }): boolean {
+export function hasSentencePair(row: { text: string; translation: string | null }): boolean {
   return Boolean(row.text.trim() && row.translation && row.translation.trim());
 }

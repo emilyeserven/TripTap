@@ -1,33 +1,31 @@
+import type { FastifyInstance } from "fastify";
+
 import cors from "@fastify/cors";
 import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify from "fastify";
+
 import { activityRoutes } from "@/routes/activity";
-import { termUsageRoutes } from "@/routes/term-usage";
 import { aiLessonRoutes } from "@/routes/ai-lessons";
 import { answerSheetRoutes } from "@/routes/answer-sheets";
-import { bookmarksRoutes } from "@/routes/bookmarks";
 import { bookmarkReadingRoutes } from "@/routes/bookmark-reading";
-import { registerStudyCallLog, studyRoutes } from "@/routes/study";
+import { bookmarksRoutes } from "@/routes/bookmarks";
 import { captureRoutes } from "@/routes/captures";
 import { chunkCardsRoutes } from "@/routes/chunk-cards";
 import { correctionsRoutes } from "@/routes/corrections";
-import { dictionaryRoutes } from "@/routes/dictionary";
-import { tatoebaRoutes } from "@/routes/tatoeba";
-import { dialoguesRoutes } from "@/routes/dialogues";
 import { cultureNoteRoutes } from "@/routes/culture-notes";
 import { cultureTopicRoutes } from "@/routes/culture-topics";
-import { themeRoutes } from "@/routes/themes";
+import { dialoguesRoutes } from "@/routes/dialogues";
+import { dictionaryRoutes } from "@/routes/dictionary";
+import { discoveryRoutes } from "@/routes/discovery";
 import { drillReasonCategoryRoutes } from "@/routes/drill-reason-categories";
 import { drillSessionRoutes } from "@/routes/drill-sessions";
-import { discoveryRoutes } from "@/routes/discovery";
-import { studyFeedbackRoutes } from "@/routes/study-feedback";
+import { forwardedPrefix } from "@/routes/forwarded-prefix";
 import { grammarAnalysisRoutes } from "@/routes/grammar-analysis";
 import { grammarNoteRoutes } from "@/routes/grammar-notes";
 import { grammarPointRoutes } from "@/routes/grammar-points";
 import { handwritingRoutes } from "@/routes/handwriting";
-import { forwardedPrefix } from "@/routes/forwarded-prefix";
 import { healthRoutes } from "@/routes/health";
 import { kanjiRoutes } from "@/routes/kanji";
 import { lessonRoutes } from "@/routes/lessons";
@@ -40,18 +38,23 @@ import { readingSessionsRoutes } from "@/routes/reading-sessions";
 import { renshuuRoutes } from "@/routes/renshuu";
 import { ruleGroupsRoutes } from "@/routes/rule-groups";
 import { ruleTagsRoutes } from "@/routes/rule-tags";
+import { docResponsesTransform } from "@/routes/schemas/docs";
+import { sentenceListRoutes } from "@/routes/sentence-lists";
 import { sentenceRoutes } from "@/routes/sentences";
 import { settingsRoutes } from "@/routes/settings";
-import { sentenceListRoutes } from "@/routes/sentence-lists";
 import { shadowingSessionsRoutes } from "@/routes/shadowing-sessions";
 import { sourceRoutes } from "@/routes/sources";
+import { registerStudyCallLog, studyRoutes } from "@/routes/study";
+import { studyFeedbackRoutes } from "@/routes/study-feedback";
+import { tatoebaRoutes } from "@/routes/tatoeba";
+import { termUsageRoutes } from "@/routes/term-usage";
+import { themeRoutes } from "@/routes/themes";
 import { theorySessionRoutes } from "@/routes/theory-sessions";
 import { tutorRoutes } from "@/routes/tutors";
 import { vocabRoutes } from "@/routes/vocab";
 import { vocabQueueRoutes } from "@/routes/vocab-queue";
-import { writingRoutes } from "@/routes/writings";
 import { writingPromptRoutes } from "@/routes/writing-prompts";
-import { docResponsesTransform } from "@/routes/schemas/docs";
+import { writingRoutes } from "@/routes/writings";
 import { xpRoutes } from "@/routes/xp";
 
 /**
@@ -65,21 +68,21 @@ const API_DESCRIPTION = [
   "## For LLM agents",
   "",
   "- **Auth:** none. TripTap is only reachable on the learner's private network (Tailnet); send no token.",
-  "- **Format:** JSON in and out (`Content-Type: application/json`). Errors are `{ \"message\": \"…\" }`.",
-  "- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for "
-  + "the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and "
-  + "`GET /api/grammar/analyze-sentence` for grammar in a sentence, and `GET /api/discovery/i-plus-one` for example "
-  + "sentences at the learner's level (then `POST /api/study/feedback` once they say how one felt).",
-  "- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not "
-  + "invent grammar points, readings, options or reasons that are not in a response.",
+  '- **Format:** JSON in and out (`Content-Type: application/json`). Errors are `{ "message": "…" }`.',
+  "- **Where to start:** `GET /api/study/daily-options` for planning a study day (it carries ready-made `actions` for " +
+    "the follow-up calls), `GET /api/bookmarks/{id}/reading` before recording reading progress, and " +
+    "`GET /api/grammar/analyze-sentence` for grammar in a sentence, and `GET /api/discovery/i-plus-one` for example " +
+    "sentences at the learner's level (then `POST /api/study/feedback` once they say how one felt).",
+  "- **TripTap is the engine, you are the presenter.** It ranks, filters and detects; you explain and narrow. Do not " +
+    "invent grammar points, readings, options or reasons that are not in a response.",
   "- **Read freely; write only when the learner did the thing or asked.** Every route's description says what it changes.",
-  "- **Status codes:** 400 = the request is invalid (read the message and fix it; do not resend it unchanged). "
-  + "404 = the id does not exist. 409 = the action no longer applies. 502 = an upstream service (e.g. the Bookmarks "
-  + "app) failed or is unreachable; 503 = it is not configured or not ready yet. On 502/503, stop and tell the learner "
-  + "rather than trying other routes.",
+  "- **Status codes:** 400 = the request is invalid (read the message and fix it; do not resend it unchanged). " +
+    "404 = the id does not exist. 409 = the action no longer applies. 502 = an upstream service (e.g. the Bookmarks " +
+    "app) failed or is unreachable; 503 = it is not configured or not ready yet. On 502/503, stop and tell the learner " +
+    "rather than trying other routes.",
   "- **Unknown body fields are silently dropped**, not rejected: check the response to confirm a write did what you meant.",
-  "- **Never write to the Bookmarks app directly**, and never use its `PATCH /api/bookmarks/{id}`: it replaces whole "
-  + "property types and wipes data. Use TripTap's `/api/bookmarks/{id}/…` reading-state routes.",
+  "- **Never write to the Bookmarks app directly**, and never use its `PATCH /api/bookmarks/{id}`: it replaces whole " +
+    "property types and wipes data. Use TripTap's `/api/bookmarks/{id}/…` reading-state routes.",
 ].join("\n");
 
 /** Build and configure the Fastify application (without starting it). */
@@ -144,14 +147,16 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "discovery",
-          description: "i+1 sentence discovery: example sentences the learner can almost fully read, with what is new "
-            + "in each (read-only: present its sentences, never add your own), and the learner's easy / i+1 / hard "
-            + "ratings that tune it.",
+          description:
+            "i+1 sentence discovery: example sentences the learner can almost fully read, with what is new " +
+            "in each (read-only: present its sentences, never add your own), and the learner's easy / i+1 / hard " +
+            "ratings that tune it.",
         },
         {
           name: "grammar-analysis",
-          description: "Deterministic grammar-pattern parser; returns only vetted grammar points. Read-only: explain its "
-            + "output, never add to it.",
+          description:
+            "Deterministic grammar-pattern parser; returns only vetted grammar points. Read-only: explain its " +
+            "output, never add to it.",
         },
         {
           name: "kanji",
@@ -195,7 +200,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "themes",
-          description: "TripTap's own theme tags (what an item is about), beside the bookmarks channels",
+          description:
+            "TripTap's own theme tags (what an item is about), beside the bookmarks channels",
         },
         {
           name: "sentence-lists",
@@ -203,11 +209,13 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "grammar-notes",
-          description: "Rich notes on grammar usages, linking sentences, resources, and related grammar",
+          description:
+            "Rich notes on grammar usages, linking sentences, resources, and related grammar",
         },
         {
           name: "grammar-points",
-          description: "The master grammar type — learner notes and AI-lesson patterns in one store, plus the condensing pass",
+          description:
+            "The master grammar type — learner notes and AI-lesson patterns in one store, plus the condensing pass",
         },
         {
           name: "drill-sessions",
@@ -271,9 +279,10 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "bookmarks",
-          description: "Proxy to the external Bookmarks app: tag/taxonomy lookups, and the reading-state routes "
-            + "(`/api/bookmarks/{id}/reading`, `…/sections`, `…/progress/{property}`, `…/choices/{property}`) that are "
-            + "the only safe way to record reading progress. Never write to the Bookmarks app directly.",
+          description:
+            "Proxy to the external Bookmarks app: tag/taxonomy lookups, and the reading-state routes " +
+            "(`/api/bookmarks/{id}/reading`, `…/sections`, `…/progress/{property}`, `…/choices/{property}`) that are " +
+            "the only safe way to record reading progress. Never write to the Bookmarks app directly.",
         },
         {
           name: "dictionary",
@@ -305,7 +314,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         },
         {
           name: "study",
-          description: "LLM-facing daily study options, answers, and the call log. Start with GET /api/study/daily-options.",
+          description:
+            "LLM-facing daily study options, answers, and the call log. Start with GET /api/study/daily-options.",
         },
       ],
     },
@@ -318,13 +328,13 @@ export async function buildApp(): Promise<FastifyInstance> {
       const prefix = forwardedPrefix(req);
       return prefix
         ? {
-          ...spec,
-          servers: [
-            {
-              url: prefix,
-            },
-          ],
-        }
+            ...spec,
+            servers: [
+              {
+                url: prefix,
+              },
+            ],
+          }
         : spec;
     },
   });

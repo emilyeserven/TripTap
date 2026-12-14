@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SentenceForm } from "./SentenceForm";
-
 import { makeSentence } from "@/test-utils/sentence";
+
+import { SentenceForm } from "./SentenceForm";
 
 const updateMock = vi.fn();
 const createMock = vi.fn();
@@ -71,18 +71,18 @@ describe("SentenceForm (edit mode)", () => {
   });
 
   it("hydrates tags as combobox badges, exposes Delete, and saves via update preserving grammar terms", async () => {
-    render(
-      <SentenceForm sentence={sentence} />,
-    );
+    render(<SentenceForm sentence={sentence} />);
 
     // The free-text tags are hydrated as selectable badges (a combobox, not a raw text field).
     expect(screen.getByText("verbs")).toBeInTheDocument();
     expect(screen.getByText("routine")).toBeInTheDocument();
 
     // Edit mode exposes Delete and uses a "Save changes" affordance.
-    expect(screen.getByRole("button", {
-      name: "Delete",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Delete",
+      }),
+    ).toBeInTheDocument();
     const save = screen.getByRole("button", {
       name: "Save changes",
     });
@@ -104,13 +104,13 @@ describe("SentenceForm (edit mode)", () => {
 
   it("deletes the sentence (after confirm) via the delete mutation", () => {
     const confirmSpy = vi.spyOn(globalThis, "confirm").mockReturnValue(true);
-    render(
-      <SentenceForm sentence={sentence} />,
-    );
+    render(<SentenceForm sentence={sentence} />);
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Delete",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Delete",
+      }),
+    );
 
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(deleteMock).toHaveBeenCalledTimes(1);

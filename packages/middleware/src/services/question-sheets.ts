@@ -1,11 +1,14 @@
-import { desc, eq } from "drizzle-orm";
+import type { QuestionSheetRow } from "@/db/schema";
 import type {
   CreateQuestionSheetInput,
   QuestionSheet,
   UpdateQuestionSheetInput,
 } from "@sentence-bank/types";
+
+import { desc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { questionSheets, type QuestionSheetRow } from "@/db/schema";
+import { questionSheets } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso, toIsoOrNull } from "@/services/rows";
 
@@ -75,7 +78,8 @@ export async function updateQuestionSheet(
     .update(questionSheets)
     .set({
       ...input,
-      dueDate: input.dueDate === undefined ? undefined : (input.dueDate ? new Date(input.dueDate) : null),
+      dueDate:
+        input.dueDate === undefined ? undefined : input.dueDate ? new Date(input.dueDate) : null,
       updatedAt: new Date(),
     })
     .where(eq(questionSheets.id, id))

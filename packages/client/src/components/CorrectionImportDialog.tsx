@@ -36,9 +36,7 @@ export function CorrectionImportDialog() {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<CorrectionImportKind>("my_sentence");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const {
-    data: candidates, isLoading,
-  } = useImportCandidates(kind);
+  const { data: candidates, isLoading } = useImportCandidates(kind);
   const importMutation = useImportCorrections();
 
   const list = candidates ?? [];
@@ -49,7 +47,7 @@ export function CorrectionImportDialog() {
   }
 
   function toggle(id: string) {
-    setSelected((prev) => {
+    setSelected(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -76,7 +74,7 @@ export function CorrectionImportDialog() {
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) setSelected(new Set());
       }}
@@ -91,8 +89,8 @@ export function CorrectionImportDialog() {
         <DialogHeader>
           <DialogTitle>Import existing corrections</DialogTitle>
           <DialogDescription>
-            Bring corrected output you already recorded into the triage queue. Already-imported items
-            are hidden.
+            Bring corrected output you already recorded into the triage queue. Already-imported
+            items are hidden.
           </DialogDescription>
         </DialogHeader>
 
@@ -112,40 +110,28 @@ export function CorrectionImportDialog() {
           </TabsList>
         </Tabs>
 
-        {!isLoading && list.length > 0
-          ? (
-            <label
-              className="
-                flex w-fit cursor-pointer items-center gap-2 text-sm font-medium
-              "
-            >
-              <Checkbox
-                checked={allSelected}
-                onCheckedChange={toggleAll}
-                aria-label="Select all"
-              />
-              Select all
-            </label>
-          )
-          : null}
+        {!isLoading && list.length > 0 ? (
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
+            <Checkbox
+              checked={allSelected}
+              onCheckedChange={toggleAll}
+              aria-label="Select all"
+            />
+            Select all
+          </label>
+        ) : null}
 
         <div className="max-h-80 space-y-2 overflow-y-auto">
           {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-          {!isLoading && list.length === 0
-            ? (
-              <p className="text-sm text-muted-foreground">
-                Nothing left to import from {KIND_LABELS[kind]}.
-              </p>
-            )
-            : null}
+          {!isLoading && list.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nothing left to import from {KIND_LABELS[kind]}.
+            </p>
+          ) : null}
           {list.map(candidate => (
             <label
               key={candidate.ref.id}
-              className="
-                flex cursor-pointer items-start gap-3 rounded-md border p-3
-                text-sm
-                hover:bg-muted/50
-              "
+              className="flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm hover:bg-muted/50"
             >
               <Checkbox
                 checked={selected.has(candidate.ref.id)}
@@ -155,11 +141,11 @@ export function CorrectionImportDialog() {
               <span className="min-w-0 flex-1">
                 {/* Show the final sentence: the fix if there is one, else the sentence as written.
                     Never surface an incorrect original alongside its correction. */}
-                <span className="block font-medium">{candidate.corrected ?? candidate.original}</span>
+                <span className="block font-medium">
+                  {candidate.corrected ?? candidate.original}
+                </span>
                 <span className="mt-1 flex flex-wrap gap-1">
-                  {candidate.label
-                    ? <Badge variant="secondary">{candidate.label}</Badge>
-                    : null}
+                  {candidate.label ? <Badge variant="secondary">{candidate.label}</Badge> : null}
                   {candidate.grammarTerms.map(term => (
                     <Badge
                       key={term.id}
@@ -175,9 +161,7 @@ export function CorrectionImportDialog() {
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">
-            {selected.size} selected
-          </span>
+          <span className="text-sm text-muted-foreground">{selected.size} selected</span>
           <Button
             onClick={runImport}
             disabled={selected.size === 0 || importMutation.isPending}

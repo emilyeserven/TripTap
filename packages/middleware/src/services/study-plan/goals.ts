@@ -28,7 +28,10 @@ import { localDateString } from "@/services/xp";
 
 /** A goals write the API refuses, with the status to send. */
 export class StudyGoalsError extends Error {
-  constructor(message: string, readonly statusCode: 400 | 409) {
+  constructor(
+    message: string,
+    readonly statusCode: 400 | 409,
+  ) {
     super(message);
   }
 }
@@ -51,7 +54,10 @@ export async function listGoalGrammarPoints(): Promise<GoalGrammarPointRef[]> {
  * attempt's last edit, tagged with the exercise's grammar tags and bookmark), and grammar-note edits.
  * Timestamps fall on the learning day of `tzOffsetMinutes` + `dayStartHour`.
  */
-export async function loadGoalActivity(tzOffsetMinutes: number, dayStartHour: number): Promise<GoalActivity[]> {
+export async function loadGoalActivity(
+  tzOffsetMinutes: number,
+  dayStartHour: number,
+): Promise<GoalActivity[]> {
   const dayOffset = tzOffsetMinutes + dayStartHour * 60;
   const dayOf = (iso: string) => localDateString(new Date(iso), dayOffset);
   const [reading, listening, shadowing, drills, sheets, attempts, notes] = await Promise.all([
@@ -90,7 +96,7 @@ export async function loadGoalActivity(tzOffsetMinutes: number, dayStartHour: nu
   const sheetsById = new Map(sheets.map(sheet => [sheet.id, sheet]));
   const answered: GoalActivity[] = attempts
     .filter(attempt => attempt.entries.some(entry => entry.value.trim() !== ""))
-    .map((attempt) => {
+    .map(attempt => {
       const sheet = sheetsById.get(attempt.questionSheetId);
       return {
         day: dayOf(attempt.updatedAt),

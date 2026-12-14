@@ -1,8 +1,12 @@
-import { handleUpstreamError } from "@/routes/upstream-errors";
-import { idOf, notFound, rawQuery, sendMedia } from "@/routes/handlers";
-import type { FastifyInstance } from "fastify";
 import type { SentenceTermCategory } from "@sentence-bank/types";
+import type { FastifyInstance } from "fastify";
+
 import { createBookmarksTermJsonSchema } from "@sentence-bank/types";
+
+import { idOf, notFound, rawQuery, sendMedia } from "@/routes/handlers";
+import { describeProps } from "@/routes/schemas/docs";
+import { bookmarksDocs as docs } from "@/routes/schemas/settings-docs";
+import { handleUpstreamError } from "@/routes/upstream-errors";
 import {
   createVocabularyTerm,
   fetchTags,
@@ -18,8 +22,6 @@ import {
   listBookmarksForCategory,
   listSectionsByTag,
 } from "@/services/bookmarks";
-import { describeProps } from "@/routes/schemas/docs";
-import { bookmarksDocs as docs } from "@/routes/schemas/settings-docs";
 
 const taxonomyParams = {
   type: "object",
@@ -47,7 +49,8 @@ const vocabularyQuery = {
 
 const createTermBody = describeProps(createBookmarksTermJsonSchema, {
   name: "The new term's name. Required.",
-  category: "Which channel's source to create it under: `vocabulary` (default), `grammar`, `general` or `resource`.",
+  category:
+    "Which channel's source to create it under: `vocabulary` (default), `grammar`, `general` or `resource`.",
 });
 
 const recordsQuery = {
@@ -116,247 +119,276 @@ const screenshotParams = {
  * A missing endpoint returns 503; an unreachable host returns 502.
  */
 export async function bookmarksRoutes(app: FastifyInstance): Promise<void> {
-  app.get("/api/bookmarks/tags", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "List bookmarks-app tags",
-      description: "Read-only proxy.",
+  app.get(
+    "/api/bookmarks/tags",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "List bookmarks-app tags",
+        description: "Read-only proxy.",
+      },
+      config: docs.tags,
     },
-    config: docs.tags,
-  }, async (_req, reply) => {
-    try {
-      return await fetchTags();
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (_req, reply) => {
+      try {
+        return await fetchTags();
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/taxonomies", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "List bookmarks-app taxonomies",
-      description: "Read-only proxy.",
+  app.get(
+    "/api/bookmarks/taxonomies",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "List bookmarks-app taxonomies",
+        description: "Read-only proxy.",
+      },
+      config: docs.taxonomies,
     },
-    config: docs.taxonomies,
-  }, async (_req, reply) => {
-    try {
-      return await fetchTaxonomies();
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (_req, reply) => {
+      try {
+        return await fetchTaxonomies();
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/taxonomies/:id/terms", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "List a taxonomy's terms",
-      description: "Read-only proxy.",
-      params: taxonomyParams,
+  app.get(
+    "/api/bookmarks/taxonomies/:id/terms",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "List a taxonomy's terms",
+        description: "Read-only proxy.",
+        params: taxonomyParams,
+      },
+      config: docs.terms,
     },
-    config: docs.terms,
-  }, async (req, reply) => {
-    try {
-      return await fetchTerms(idOf(req));
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      try {
+        return await fetchTerms(idOf(req));
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/vocabulary", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "A tag channel's choices",
-      description: "The terms a picker offers for one channel, from its configured source (Settings → bookmarks).",
-      querystring: vocabularyQuery,
+  app.get(
+    "/api/bookmarks/vocabulary",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "A tag channel's choices",
+        description:
+          "The terms a picker offers for one channel, from its configured source (Settings → bookmarks).",
+        querystring: vocabularyQuery,
+      },
+      config: docs.vocabulary,
     },
-    config: docs.vocabulary,
-  }, async (req, reply) => {
-    const {
-      category,
-    } = req.query as { category?: SentenceTermCategory };
-    try {
-      return await fetchVocabulary(category);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { category } = req.query as { category?: SentenceTermCategory };
+      try {
+        return await fetchVocabulary(category);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/records", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "Bookmarks in a channel's source",
-      description: "Deduped and sorted by title; `sections` are empty here (fetch one record for them).",
-      querystring: recordsQuery,
+  app.get(
+    "/api/bookmarks/records",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "Bookmarks in a channel's source",
+        description:
+          "Deduped and sorted by title; `sections` are empty here (fetch one record for them).",
+        querystring: recordsQuery,
+      },
+      config: docs.records,
     },
-    config: docs.records,
-  }, async (req, reply) => {
-    const {
-      category,
-    } = req.query as { category: SentenceTermCategory };
-    try {
-      return await listBookmarksForCategory(category);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { category } = req.query as { category: SentenceTermCategory };
+      try {
+        return await listBookmarksForCategory(category);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/resources", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "The Library",
-      description: "Every bookmark in the resource channel's source, with website, runtime, complexity and progress.",
+  app.get(
+    "/api/bookmarks/resources",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "The Library",
+        description:
+          "Every bookmark in the resource channel's source, with website, runtime, complexity and progress.",
+      },
+      config: docs.resources,
     },
-    config: docs.resources,
-  }, async (_req, reply) => {
-    try {
-      return await listBookmarkResources();
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (_req, reply) => {
+      try {
+        return await listBookmarkResources();
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/by-tag/:tagId", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "Bookmarks with a tag",
-      description: "E.g. the bookmarks under a grammar note's tag.",
-      params: byTagParams,
+  app.get(
+    "/api/bookmarks/by-tag/:tagId",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "Bookmarks with a tag",
+        description: "E.g. the bookmarks under a grammar note's tag.",
+        params: byTagParams,
+      },
+      config: docs.byTag,
     },
-    config: docs.byTag,
-  }, async (req, reply) => {
-    const {
-      tagId,
-    } = req.params as { tagId: string };
-    try {
-      return await listBookmarksByTag(tagId);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { tagId } = req.params as { tagId: string };
+      try {
+        return await listBookmarksByTag(tagId);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/sections", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "Every bookmark section",
-      description: "Fetches the whole collection; slow on a large library.",
+  app.get(
+    "/api/bookmarks/sections",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "Every bookmark section",
+        description: "Fetches the whole collection; slow on a large library.",
+      },
+      config: docs.sections,
     },
-    config: docs.sections,
-  }, async (_req, reply) => {
-    try {
-      return await listAllSections();
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (_req, reply) => {
+      try {
+        return await listAllSections();
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/sections-by-tag/:tagId", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "Bookmark sections with a tag",
-      description: "Sections whose own tags include the tag (bookmark-level tags don't count). Fetches the whole collection.",
-      params: byTagParams,
+  app.get(
+    "/api/bookmarks/sections-by-tag/:tagId",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "Bookmark sections with a tag",
+        description:
+          "Sections whose own tags include the tag (bookmark-level tags don't count). Fetches the whole collection.",
+        params: byTagParams,
+      },
+      config: docs.sectionsByTag,
     },
-    config: docs.sectionsByTag,
-  }, async (req, reply) => {
-    const {
-      tagId,
-    } = req.params as { tagId: string };
-    try {
-      return await listSectionsByTag(tagId);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { tagId } = req.params as { tagId: string };
+      try {
+        return await listSectionsByTag(tagId);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/:bookmarkId/images/:imageId", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "A bookmark image (binary)",
-      description: "The query string is forwarded to the bookmarks app (sizing/format). `imageUrl` fields already point here.",
-      params: imageParams,
+  app.get(
+    "/api/bookmarks/:bookmarkId/images/:imageId",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "A bookmark image (binary)",
+        description:
+          "The query string is forwarded to the bookmarks app (sizing/format). `imageUrl` fields already point here.",
+        params: imageParams,
+      },
+      config: docs.image,
     },
-    config: docs.image,
-  }, async (req, reply) => {
-    const {
-      bookmarkId, imageId,
-    } = req.params as { bookmarkId: string;
-      imageId: string; };
-    try {
-      // The caller's query carries the host's own sizing/format parameters — forward it verbatim.
-      const image = await getBookmarkImage(bookmarkId, imageId, rawQuery(req));
-      return sendMedia(reply, image, "No image");
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { bookmarkId, imageId } = req.params as { bookmarkId: string; imageId: string };
+      try {
+        // The caller's query carries the host's own sizing/format parameters — forward it verbatim.
+        const image = await getBookmarkImage(bookmarkId, imageId, rawQuery(req));
+        return sendMedia(reply, image, "No image");
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/:bookmarkId/screenshot", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "A bookmark's screenshot (binary)",
-      description: "The query string is forwarded to the bookmarks app.",
-      params: screenshotParams,
+  app.get(
+    "/api/bookmarks/:bookmarkId/screenshot",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "A bookmark's screenshot (binary)",
+        description: "The query string is forwarded to the bookmarks app.",
+        params: screenshotParams,
+      },
+      config: docs.screenshot,
     },
-    config: docs.screenshot,
-  }, async (req, reply) => {
-    const {
-      bookmarkId,
-    } = req.params as { bookmarkId: string };
-    try {
-      const image = await getBookmarkScreenshot(bookmarkId, rawQuery(req));
-      return sendMedia(reply, image, "No screenshot");
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { bookmarkId } = req.params as { bookmarkId: string };
+      try {
+        const image = await getBookmarkScreenshot(bookmarkId, rawQuery(req));
+        return sendMedia(reply, image, "No screenshot");
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.get("/api/bookmarks/records/:id", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "One bookmark with its sections",
-      params: recordParams,
+  app.get(
+    "/api/bookmarks/records/:id",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "One bookmark with its sections",
+        params: recordParams,
+      },
+      config: docs.record,
     },
-    config: docs.record,
-  }, async (req, reply) => {
-    try {
-      const record = await getBookmark(idOf(req));
-      if (!record) return notFound(reply, "Bookmark");
-      return record;
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      try {
+        const record = await getBookmark(idOf(req));
+        if (!record) return notFound(reply, "Bookmark");
+        return record;
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 
-  app.post("/api/bookmarks/terms", {
-    schema: {
-      tags: ["bookmarks"],
-      summary: "Create a term in the bookmarks app",
-      description: "**Writes to the bookmarks app:** creates a child tag (tag source) or a taxonomy term (taxonomy source, nested under the drill-down term when set) in the channel's source. 503 when that channel has no source.",
-      body: createTermBody,
+  app.post(
+    "/api/bookmarks/terms",
+    {
+      schema: {
+        tags: ["bookmarks"],
+        summary: "Create a term in the bookmarks app",
+        description:
+          "**Writes to the bookmarks app:** creates a child tag (tag source) or a taxonomy term (taxonomy source, nested under the drill-down term when set) in the channel's source. 503 when that channel has no source.",
+        body: createTermBody,
+      },
+      config: docs.createTerm,
     },
-    config: docs.createTerm,
-  }, async (req, reply) => {
-    const {
-      name, category,
-    } = req.body as { name: string;
-      category?: SentenceTermCategory; };
-    try {
-      return await createVocabularyTerm(name, category);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { name, category } = req.body as { name: string; category?: SentenceTermCategory };
+      try {
+        return await createVocabularyTerm(name, category);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 }

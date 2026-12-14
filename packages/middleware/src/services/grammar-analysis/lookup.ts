@@ -26,20 +26,23 @@ export interface VettedGrammarPoint {
 export type VettedGrammarLookup = () => Promise<VettedGrammarPoint[]>;
 
 export const defaultVettedGrammarLookup: VettedGrammarLookup = async () => {
-  const rows = await db.select({
-    id: grammarPoints.id,
-    slug: grammarPoints.ruleSlug,
-    title: grammarPoints.title,
-    renshuuGrammarId: grammarPoints.renshuuGrammarId,
-  })
+  const rows = await db
+    .select({
+      id: grammarPoints.id,
+      slug: grammarPoints.ruleSlug,
+      title: grammarPoints.title,
+      renshuuGrammarId: grammarPoints.renshuuGrammarId,
+    })
     .from(grammarPoints)
     .where(and(eq(grammarPoints.status, "settled"), isNotNull(grammarPoints.ruleSlug)));
-  return rows.flatMap(({
-    slug, ...rest
-  }) => (slug
-    ? [{
-      ...rest,
-      slug,
-    }]
-    : []));
+  return rows.flatMap(({ slug, ...rest }) =>
+    slug
+      ? [
+          {
+            ...rest,
+            slug,
+          },
+        ]
+      : [],
+  );
 };

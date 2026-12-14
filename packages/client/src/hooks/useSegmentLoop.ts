@@ -1,7 +1,7 @@
 import type { PlayerHandle } from "@/lib/player";
 import type { ShadowingSegment } from "@sentence-bank/types";
-import type { RefObject } from "react";
 
+import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 
 /** A segment's effective replay count, falling back to the session default. */
@@ -93,8 +93,7 @@ export function useSegmentLoop({
       setIndex(next);
       setRep(0);
       enterSegment(next);
-    }
-    else {
+    } else {
       stop();
     }
   };
@@ -108,12 +107,14 @@ export function useSegmentLoop({
     if (nextRep < effectiveMaxReplays(seg, maxRef.current)) {
       setRep(nextRep);
       clearGap();
-      gapRef.current = setTimeout(() => {
-        playerRef.current?.seekToMs(seg.startMs);
-        playerRef.current?.play();
-      }, effectiveGapMs(seg, gapMsRef.current));
-    }
-    else {
+      gapRef.current = setTimeout(
+        () => {
+          playerRef.current?.seekToMs(seg.startMs);
+          playerRef.current?.play();
+        },
+        effectiveGapMs(seg, gapMsRef.current),
+      );
+    } else {
       advance();
     }
   };
@@ -174,10 +175,13 @@ export function useSegmentLoop({
     ensurePolling();
   };
 
-  useEffect(() => () => {
-    clearPoll();
-    clearGap();
-  }, []);
+  useEffect(
+    () => () => {
+      clearPoll();
+      clearGap();
+    },
+    [],
+  );
 
   return {
     isRunning,

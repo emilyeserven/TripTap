@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { SentenceTermCategory, SentenceTermRef } from "@sentence-bank/types";
 
+import { dedupeTerms, grammarTermsOf } from "@sentence-bank/types";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,8 +11,6 @@ import {
   termCategory,
   termsChanged,
 } from "./terms";
-
-import { dedupeTerms, grammarTermsOf } from "@sentence-bank/types";
 
 function term(id: string, category?: string): SentenceTermRef {
   return {
@@ -137,13 +136,17 @@ describe("grammarTermsOf", () => {
 
   it("returns an empty list for an untagged entity, whichever field is absent", () => {
     expect(grammarTermsOf({})).toEqual([]);
-    expect(grammarTermsOf({
-      terms: null,
-    })).toEqual([]);
-    expect(grammarTermsOf({
-      grammarTerms: [],
-      terms: [term("v1", "vocabulary")],
-    })).toEqual([]);
+    expect(
+      grammarTermsOf({
+        terms: null,
+      }),
+    ).toEqual([]);
+    expect(
+      grammarTermsOf({
+        grammarTerms: [],
+        terms: [term("v1", "vocabulary")],
+      }),
+    ).toEqual([]);
   });
 });
 

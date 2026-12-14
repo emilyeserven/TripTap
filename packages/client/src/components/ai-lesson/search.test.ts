@@ -17,7 +17,12 @@ describe("matches", () => {
 
 describe("sortLevels", () => {
   it("orders JLPT levels N5→N1, then other tags alphabetically, deduped", () => {
-    expect(sortLevels(["N1", "travel", "N5", "N5", "local", "N3"]))
-      .toEqual(["N5", "N3", "N1", "local", "travel"]);
+    expect(sortLevels(["N1", "travel", "N5", "N5", "local", "N3"])).toEqual([
+      "N5",
+      "N3",
+      "N1",
+      "local",
+      "travel",
+    ]);
   });
 });

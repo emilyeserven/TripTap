@@ -32,8 +32,8 @@ function SentenceImportPage() {
       </Button>
       <p className="text-sm text-muted-foreground">
         Have an AI break a sentence down, then paste the JSON here to make a study card. Generate a
-        prompt, run it in Claude with the breakdown skill (installable from Settings), and paste what
-        it returns. You can attach the screenshot you used for context.
+        prompt, run it in Claude with the breakdown skill (installable from Settings), and paste
+        what it returns. You can attach the screenshot you used for context.
       </p>
       <PracticeBreakdownPromptGenerator />
       <PracticeBreakdownImport />

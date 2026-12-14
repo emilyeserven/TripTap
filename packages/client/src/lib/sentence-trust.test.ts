@@ -10,9 +10,9 @@ import {
 } from "@sentence-bank/types";
 import { describe, expect, it } from "vitest";
 
-import { hasTrustFilter, matchesTrustFilters, NO_TRUST_FILTERS } from "./sentence-trust";
-
 import { makeSentence } from "@/test-utils/sentence";
+
+import { hasTrustFilter, matchesTrustFilters, NO_TRUST_FILTERS } from "./sentence-trust";
 
 function source(id: string, parentId: string | null, textLevel: TextLevel | null): Source {
   return {
@@ -55,45 +55,72 @@ describe("text level inheritance", () => {
   });
 
   it("lets a sentence override its Origin", () => {
-    expect(effectiveTextLevel({
-      textLevel: "native",
-      sourceId: "page",
-    }, sources)).toBe("native");
-    expect(effectiveTextLevel({
-      textLevel: null,
-      sourceId: "page",
-    }, sources)).toBe("graded");
-    expect(effectiveTextLevel({
-      textLevel: null,
-      sourceId: null,
-    }, sources)).toBeNull();
+    expect(
+      effectiveTextLevel(
+        {
+          textLevel: "native",
+          sourceId: "page",
+        },
+        sources,
+      ),
+    ).toBe("native");
+    expect(
+      effectiveTextLevel(
+        {
+          textLevel: null,
+          sourceId: "page",
+        },
+        sources,
+      ),
+    ).toBe("graded");
+    expect(
+      effectiveTextLevel(
+        {
+          textLevel: null,
+          sourceId: null,
+        },
+        sources,
+      ),
+    ).toBeNull();
   });
 });
 
 describe("create defaults", () => {
   it("infers authorship only from what the row proves", () => {
-    expect(defaultAuthorship({
-      kind: "mine",
-    })).toBe("me");
-    expect(defaultAuthorship({
-      kind: "bank",
-      lessonId: "x",
-    })).toBe("me");
-    expect(defaultAuthorship({
-      kind: "bank",
-      externalProvider: "tatoeba",
-      sourceId: "novel",
-    })).toBe("sentence_bank");
-    expect(defaultAuthorship({
-      kind: "bank",
-      captureId: "c",
-    })).toBe("published");
-    expect(defaultAuthorship({
-      kind: "bank",
-    })).toBeNull();
-    expect(defaultAuthorship({
-      kind: "practice",
-    })).toBeNull();
+    expect(
+      defaultAuthorship({
+        kind: "mine",
+      }),
+    ).toBe("me");
+    expect(
+      defaultAuthorship({
+        kind: "bank",
+        lessonId: "x",
+      }),
+    ).toBe("me");
+    expect(
+      defaultAuthorship({
+        kind: "bank",
+        externalProvider: "tatoeba",
+        sourceId: "novel",
+      }),
+    ).toBe("sentence_bank");
+    expect(
+      defaultAuthorship({
+        kind: "bank",
+        captureId: "c",
+      }),
+    ).toBe("published");
+    expect(
+      defaultAuthorship({
+        kind: "bank",
+      }),
+    ).toBeNull();
+    expect(
+      defaultAuthorship({
+        kind: "practice",
+      }),
+    ).toBeNull();
   });
 
   it("keeps what the learner wrote or chose, and leaves bank rows unsorted", () => {
@@ -168,9 +195,15 @@ describe("trust filters", () => {
     };
     expect(matchesTrustFilters(kept, graded, sources)).toBe(true);
     expect(matchesTrustFilters(unknown, graded, sources)).toBe(false);
-    expect(matchesTrustFilters(unknown, {
-      ...NO_TRUST_FILTERS,
-      textLevel: "unknown",
-    }, undefined)).toBe(true);
+    expect(
+      matchesTrustFilters(
+        unknown,
+        {
+          ...NO_TRUST_FILTERS,
+          textLevel: "unknown",
+        },
+        undefined,
+      ),
+    ).toBe(true);
   });
 });

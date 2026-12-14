@@ -3,18 +3,17 @@ import type { Sentence } from "@sentence-bank/types";
 import { Link } from "@tanstack/react-router";
 import { Pencil, Volume2 } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
 import { speak } from "./ai-lesson/speak";
 import { PracticeSentenceBreakdown } from "./PracticeSentenceBreakdown";
 import { PracticeSentenceCardMeta } from "./PracticeSentenceCardMeta";
 import { SentenceTranslationReveal } from "./SentenceTranslationReveal";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-
 /** The study passes, in order, with short labels for the card summary. */
-const PASS_LABELS: { k: keyof NonNullable<Sentence["passes"]>;
-  short: string; }[] = [
+const PASS_LABELS: { k: keyof NonNullable<Sentence["passes"]>; short: string }[] = [
   {
     k: "read",
     short: "read aloud",
@@ -70,10 +69,7 @@ export function PracticeSentenceCard({
               params={{
                 id: ps.id,
               }}
-              className="
-                text-lg font-semibold
-                hover:underline
-              "
+              className="text-lg font-semibold hover:underline"
             >
               {ps.text}
             </Link>
@@ -112,21 +108,19 @@ export function PracticeSentenceCard({
 
         {ps.nuance ? <p className="text-sm">{ps.nuance}</p> : null}
 
-        {donePasses.length > 0
-          ? (
-            <div className="flex flex-wrap gap-1.5">
-              {donePasses.map(p => (
-                <Badge
-                  key={p.k}
-                  variant="outline"
-                  className="text-xs"
-                >
-                  {p.short}
-                </Badge>
-              ))}
-            </div>
-          )
-          : null}
+        {donePasses.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {donePasses.map(p => (
+              <Badge
+                key={p.k}
+                variant="outline"
+                className="text-xs"
+              >
+                {p.short}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
 
         <PracticeSentenceBreakdown
           words={ps.words ?? []}

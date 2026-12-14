@@ -17,22 +17,16 @@ export const Route = createFileRoute("/sentences/$id/")({
 /** Read-only view of one sentence, branched on its kind. */
 function ViewSentencePage() {
   usePageTitle("Sentence");
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useSentence(id);
-  const {
-    data: sources,
-  } = useSources();
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useSentence(id);
+  const { data: sources } = useSources();
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
   if (!data) return <p className="text-muted-foreground">Sentence not found.</p>;
 
   const sourceName = data.sourceId
-    ? sources?.find(s => s.id === data.sourceId)?.name ?? null
+    ? (sources?.find(s => s.id === data.sourceId)?.name ?? null)
     : null;
 
   // Practice's view carries its own header (back link, edit button, pass toggles).
@@ -80,16 +74,16 @@ function ViewSentencePage() {
         </Button>
       </div>
 
-      {data.kind === "mine"
-        ? <MySentenceView mySentence={data} />
-        : (
-          <FuriganaScope>
-            <SentenceCard
-              sentence={data}
-              sourceName={sourceName}
-            />
-          </FuriganaScope>
-        )}
+      {data.kind === "mine" ? (
+        <MySentenceView mySentence={data} />
+      ) : (
+        <FuriganaScope>
+          <SentenceCard
+            sentence={data}
+            sourceName={sourceName}
+          />
+        </FuriganaScope>
+      )}
     </section>
   );
 }

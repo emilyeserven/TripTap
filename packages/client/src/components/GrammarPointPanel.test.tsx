@@ -5,9 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GrammarPointPanel } from "./GrammarPointPanel";
 
-const {
-  mutateAsync, searchState,
-} = vi.hoisted(() => ({
+const { mutateAsync, searchState } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
   searchState: {
     mutate: vi.fn(),
@@ -72,12 +70,14 @@ describe("GrammarPointPanel", () => {
       },
     });
     fireEvent.click(save);
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
-      id: point.id,
-      input: {
-        renshuuGrammarId: "4821",
-      },
-    }));
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        id: point.id,
+        input: {
+          renshuuGrammarId: "4821",
+        },
+      }),
+    );
   });
 
   it("clears the id by saving null when the field is emptied", async () => {
@@ -94,15 +94,19 @@ describe("GrammarPointPanel", () => {
         value: "",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: "Save",
-    }));
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
-      id: point.id,
-      input: {
-        renshuuGrammarId: null,
-      },
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Save",
+      }),
+    );
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        id: point.id,
+        input: {
+          renshuuGrammarId: null,
+        },
+      }),
+    );
   });
 
   it("stores only the id when a Renshuu page link is pasted", async () => {
@@ -112,15 +116,19 @@ describe("GrammarPointPanel", () => {
         value: "https://www.renshuu.org/grammar/184/%E3%81%95%E3%81%88",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: "Save",
-    }));
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
-      id: point.id,
-      input: {
-        renshuuGrammarId: "184",
-      },
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Save",
+      }),
+    );
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        id: point.id,
+        input: {
+          renshuuGrammarId: "184",
+        },
+      }),
+    );
   });
 
   it("flags text that is neither an id nor a Renshuu link and won't save it", () => {
@@ -131,9 +139,11 @@ describe("GrammarPointPanel", () => {
       },
     });
     expect(screen.getByText(/Paste a Renshuu grammar id/)).toBeInTheDocument();
-    expect(screen.getByRole("button", {
-      name: "Save",
-    })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: "Save",
+      }),
+    ).toBeDisabled();
   });
 
   it("links to the Renshuu page when the point has an id", () => {
@@ -146,32 +156,42 @@ describe("GrammarPointPanel", () => {
         }}
       />,
     );
-    expect(screen.getByRole("link", {
-      name: /Open on Renshuu/,
-    })).toHaveAttribute("href", "https://www.renshuu.org/grammar/184/");
+    expect(
+      screen.getByRole("link", {
+        name: /Open on Renshuu/,
+      }),
+    ).toHaveAttribute("href", "https://www.renshuu.org/grammar/184/");
   });
 
   it("searches Renshuu by the point's title and links a result in one click", async () => {
-    searchState.data = [{
-      id: "927",
-      titleJapanese: "たい",
-      titleEnglish: "want to",
-      meaning: "want to do",
-      url: "https://www.renshuu.org/grammar/927/",
-    }];
-    render(<GrammarPointPanel point={point} />);
-    fireEvent.click(screen.getByRole("button", {
-      name: /Find on Renshuu/,
-    }));
-    expect(searchState.mutate).toHaveBeenCalledWith("〜たい");
-    fireEvent.click(screen.getByRole("button", {
-      name: "Link",
-    }));
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({
-      id: point.id,
-      input: {
-        renshuuGrammarId: "927",
+    searchState.data = [
+      {
+        id: "927",
+        titleJapanese: "たい",
+        titleEnglish: "want to",
+        meaning: "want to do",
+        url: "https://www.renshuu.org/grammar/927/",
       },
-    }));
+    ];
+    render(<GrammarPointPanel point={point} />);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Find on Renshuu/,
+      }),
+    );
+    expect(searchState.mutate).toHaveBeenCalledWith("〜たい");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Link",
+      }),
+    );
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        id: point.id,
+        input: {
+          renshuuGrammarId: "927",
+        },
+      }),
+    );
   });
 });

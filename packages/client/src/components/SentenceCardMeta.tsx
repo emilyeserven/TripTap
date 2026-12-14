@@ -31,57 +31,46 @@ export function SentenceCardMeta({
 
   // Prefer the resolved taxonomy source name; fall back to the legacy free-text `source` for old rows.
   const sourceId = sentence.sourceId;
-  const displaySource = sourceId ? sourceName ?? null : sentence.source;
+  const displaySource = sourceId ? (sourceName ?? null) : sentence.source;
   const pageLabel = sentence.page ? `p. ${sentence.page}` : null;
 
   return (
-    <div
-      className="
-        flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-      "
-    >
+    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
       <Badge variant="secondary">{sentence.language}</Badge>
       <SentenceTrustBadges sentence={sentence} />
-      {sourceId && displaySource
-        ? (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-6 gap-1 px-2"
-          >
-            <Link
-              to="/origins/$id"
-              params={{
-                id: sourceId,
-              }}
-            >
-              <Database className="size-3" />
-              {displaySource}
-            </Link>
-          </Button>
-        )
-        : displaySource
-          ? <span>{displaySource}</span>
-          : null}
-      {pageLabel ? <span>{pageLabel}</span> : null}
-      {sentence.captureId
-        ? (
+      {sourceId && displaySource ? (
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="h-6 gap-1 px-2"
+        >
           <Link
-            to="/captures/$id"
+            to="/origins/$id"
             params={{
-              id: sentence.captureId,
+              id: sourceId,
             }}
-            className="
-              inline-flex items-center gap-1
-              hover:text-blue-700
-            "
           >
-            <Camera className="size-3" />
-            Capture
+            <Database className="size-3" />
+            {displaySource}
           </Link>
-        )
-        : null}
+        </Button>
+      ) : displaySource ? (
+        <span>{displaySource}</span>
+      ) : null}
+      {pageLabel ? <span>{pageLabel}</span> : null}
+      {sentence.captureId ? (
+        <Link
+          to="/captures/$id"
+          params={{
+            id: sentence.captureId,
+          }}
+          className="inline-flex items-center gap-1 hover:text-blue-700"
+        >
+          <Camera className="size-3" />
+          Capture
+        </Link>
+      ) : null}
       {tags.map(tag => (
         <span
           key={tag}
@@ -90,9 +79,7 @@ export function SentenceCardMeta({
           {tag}
         </span>
       ))}
-      {TERM_CATEGORIES.map(({
-        category, label,
-      }) => {
+      {TERM_CATEGORIES.map(({ category, label }) => {
         const terms = termGroups[category];
         if (terms.length === 0) return null;
         return (
@@ -102,34 +89,30 @@ export function SentenceCardMeta({
           >
             <span className="text-xs text-muted-foreground">{label}:</span>
             {terms.map(term =>
-              category === "grammar" && onGrammarTagClick
-                ? (
-                  <button
-                    key={`${term.sourceId}:${term.id}`}
-                    type="button"
-                    onClick={() => onGrammarTagClick(term.id)}
-                    title={`Filter by ${term.name}`}
-                  >
-                    <Badge
-                      variant="outline"
-                      className="
-                        cursor-pointer
-                        hover:bg-muted
-                      "
-                    >
-                      {term.name}
-                    </Badge>
-                  </button>
-                )
-                : (
+              category === "grammar" && onGrammarTagClick ? (
+                <button
+                  key={`${term.sourceId}:${term.id}`}
+                  type="button"
+                  onClick={() => onGrammarTagClick(term.id)}
+                  title={`Filter by ${term.name}`}
+                >
                   <Badge
-                    key={`${term.sourceId}:${term.id}`}
                     variant="outline"
-                    title={term.sourceLabel ? `${term.sourceLabel} (${term.kind})` : undefined}
+                    className="cursor-pointer hover:bg-muted"
                   >
                     {term.name}
                   </Badge>
-                ))}
+                </button>
+              ) : (
+                <Badge
+                  key={`${term.sourceId}:${term.id}`}
+                  variant="outline"
+                  title={term.sourceLabel ? `${term.sourceLabel} (${term.kind})` : undefined}
+                >
+                  {term.name}
+                </Badge>
+              ),
+            )}
           </span>
         );
       })}

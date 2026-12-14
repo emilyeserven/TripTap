@@ -2,7 +2,18 @@ import type { AiLessonDetail } from "@sentence-bank/types";
 
 import { useMemo } from "react";
 
-import { BookOpen, FileText, GraduationCap, Landmark, RefreshCw, ScrollText, Video } from "lucide-react";
+import {
+  BookOpen,
+  FileText,
+  GraduationCap,
+  Landmark,
+  RefreshCw,
+  ScrollText,
+  Video,
+} from "lucide-react";
+
+import { Markdown } from "@/components/Markdown";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { FuriganaScope } from "./FuriganaScope";
 import { FuriganaToggle } from "./FuriganaToggle";
@@ -11,13 +22,8 @@ import { ReadingLevelScope } from "./ReadingLevelScope";
 import { ReadingLevelToggle } from "./ReadingLevelToggle";
 import { VocabMapContext } from "./vocab-map-context";
 
-import { Markdown } from "@/components/Markdown";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
 /** Renders a full AI Lesson from its data. The fixed scaffold; all content comes from `aiLesson`. */
-export function AiLessonTemplate({
-  aiLesson,
-}: { aiLesson: AiLessonDetail }) {
+export function AiLessonTemplate({ aiLesson }: { aiLesson: AiLessonDetail }) {
   const vocabMap = useMemo(
     () => Object.fromEntries(aiLesson.vocab.map(v => [v.jp, v])),
     [aiLesson.vocab],
@@ -26,10 +32,10 @@ export function AiLessonTemplate({
   // Only surface the level toggle when the lesson actually carries a simplified (N4) layer.
   const hasEasy = useMemo(
     () =>
-      aiLesson.vocab.some(v => v.easyJp)
-      || aiLesson.culture.some(c => c.summaryEasy || c.summaryFull)
-      || aiLesson.source.some(s => s.easyJp)
-      || aiLesson.grammar.some(g => g.easyEx && g.easyEx.length > 0),
+      aiLesson.vocab.some(v => v.easyJp) ||
+      aiLesson.culture.some(c => c.summaryEasy || c.summaryFull) ||
+      aiLesson.source.some(s => s.easyJp) ||
+      aiLesson.grammar.some(g => g.easyEx && g.easyEx.length > 0),
     [aiLesson.vocab, aiLesson.culture, aiLesson.source, aiLesson.grammar],
   );
 
@@ -41,12 +47,7 @@ export function AiLessonTemplate({
             <header className="space-y-2">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div
-                    className="
-                      text-xs font-medium tracking-wide text-muted-foreground
-                      uppercase
-                    "
-                  >
+                  <div className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     {aiLesson.eyebrow}
                   </div>
                   <h1 className="text-3xl font-bold">{aiLesson.title}</h1>
@@ -62,10 +63,7 @@ export function AiLessonTemplate({
                   href={aiLesson.videoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="
-                    inline-flex items-center gap-1.5 text-sm text-primary
-                    hover:underline
-                  "
+                  className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
                 >
                   <Video className="size-4" />
                   Watch the source video

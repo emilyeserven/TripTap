@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
-
 import { useState } from "react";
 
 import { ChevronDown } from "lucide-react";
 
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 
 /**
@@ -45,31 +40,20 @@ export function CollapsibleSection({
         >
           <ChevronDown
             className={cn(
-              `
-                mt-0.5 size-4 shrink-0 text-muted-foreground
-                transition-transform
-              `,
+              `mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform`,
               !open && "-rotate-90",
             )}
           />
           <span className="min-w-0">
             <span className="block text-sm font-medium">{title}</span>
-            {description
-              ? (
-                <span
-                  className="block text-xs font-normal text-muted-foreground"
-                >
-                  {description}
-                </span>
-              )
-              : null}
+            {description ? (
+              <span className="block text-xs font-normal text-muted-foreground">{description}</span>
+            ) : null}
           </span>
         </CollapsibleTrigger>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-      <CollapsibleContent className="space-y-3">
-        {children}
-      </CollapsibleContent>
+      <CollapsibleContent className="space-y-3">{children}</CollapsibleContent>
     </Collapsible>
   );
 }

@@ -38,11 +38,21 @@ interface CaptionSegment {
   label: string;
 }
 
-export const listeningSessionsApi = crudApi<ListeningSession, CreateListeningSessionInput, UpdateListeningSessionInput>("/listening-sessions");
+export const listeningSessionsApi = crudApi<
+  ListeningSession,
+  CreateListeningSessionInput,
+  UpdateListeningSessionInput
+>("/listening-sessions");
 
-export const dialoguesApi = crudApi<Dialogue, CreateDialogueInput, UpdateDialogueInput>("/dialogues");
+export const dialoguesApi = crudApi<Dialogue, CreateDialogueInput, UpdateDialogueInput>(
+  "/dialogues",
+);
 
-export const readingSessionsApi = crudApi<ReadingSession, CreateReadingSessionInput, UpdateReadingSessionInput>("/reading-sessions");
+export const readingSessionsApi = crudApi<
+  ReadingSession,
+  CreateReadingSessionInput,
+  UpdateReadingSessionInput
+>("/reading-sessions");
 
 export const shadowingSessionsApi = {
   list: () => request<ShadowingSession[]>("/shadowing-sessions"),
@@ -57,9 +67,10 @@ export const shadowingSessionsApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/shadowing-sessions/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/shadowing-sessions/${id}`, {
+      method: "DELETE",
+    }),
   /** Absolute path to the session's stored audio, for an `<audio>` element. */
   audioUrl: (id: string) => `${BASE}/shadowing-sessions/${id}/audio`,
   /** Multipart upload of the session's audio; bypasses `request()` so the browser sets the boundary. */
@@ -82,15 +93,29 @@ export const shadowingSessionsApi = {
       videoUrl,
     });
     if (lang) params.set("lang", lang);
-    return request<{ segments: CaptionSegment[] }>(`/shadowing-sessions/captions?${params.toString()}`);
+    return request<{ segments: CaptionSegment[] }>(
+      `/shadowing-sessions/captions?${params.toString()}`,
+    );
   },
 };
 
-export const drillSessionsApi = crudApi<DrillSession, CreateDrillSessionInput, UpdateDrillSessionInput>("/drill-sessions");
+export const drillSessionsApi = crudApi<
+  DrillSession,
+  CreateDrillSessionInput,
+  UpdateDrillSessionInput
+>("/drill-sessions");
 
-export const theorySessionsApi = crudApi<TheorySession, CreateTheorySessionInput, UpdateTheorySessionInput>("/theory-sessions");
+export const theorySessionsApi = crudApi<
+  TheorySession,
+  CreateTheorySessionInput,
+  UpdateTheorySessionInput
+>("/theory-sessions");
 
-export const drillReasonCategoriesApi = crudApi<DrillReasonCategory, CreateDrillReasonCategoryInput, UpdateDrillReasonCategoryInput>("/drill-reason-categories");
+export const drillReasonCategoriesApi = crudApi<
+  DrillReasonCategory,
+  CreateDrillReasonCategoryInput,
+  UpdateDrillReasonCategoryInput
+>("/drill-reason-categories");
 
 export const xpApi = {
   summary: (days?: number) => {

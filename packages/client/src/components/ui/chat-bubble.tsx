@@ -28,10 +28,7 @@ const chatBubbleVariants = cva("flex items-end gap-2", {
 });
 
 const chatBubbleMessageVariants = cva(
-  `
-    max-w-prose rounded-2xl px-3.5 py-2 text-sm wrap-break-word
-    whitespace-pre-wrap
-  `,
+  `max-w-prose rounded-2xl px-3.5 py-2 text-sm wrap-break-word whitespace-pre-wrap`,
   {
     variants: {
       variant: {
@@ -46,10 +43,7 @@ const chatBubbleMessageVariants = cva(
 );
 
 /** The scrolling column a conversation's bubbles stack in. */
-function ChatMessageList({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function ChatMessageList({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="chat-message-list"
@@ -69,9 +63,12 @@ function ChatBubble({
     <div
       data-slot="chat-bubble"
       data-variant={variant}
-      className={cn(chatBubbleVariants({
-        variant,
-      }), className)}
+      className={cn(
+        chatBubbleVariants({
+          variant,
+        }),
+        className,
+      )}
       {...props}
     />
   );
@@ -108,19 +105,19 @@ function ChatBubbleMessage({
     <div
       data-slot="chat-bubble-message"
       data-variant={variant}
-      className={cn(chatBubbleMessageVariants({
-        variant,
-      }), className)}
+      className={cn(
+        chatBubbleMessageVariants({
+          variant,
+        }),
+        className,
+      )}
       {...props}
     />
   );
 }
 
 /** A small line above/below a bubble — the speaker's name, a timestamp, a translation. */
-function ChatBubbleCaption({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
+function ChatBubbleCaption({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="chat-bubble-caption"

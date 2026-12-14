@@ -1,6 +1,6 @@
-import { CultureTopicPicker } from "./CultureTopicPicker";
-
 import { useUpdateAiLessonCultureTopics } from "@/hooks/useAiLessons";
+
+import { CultureTopicPicker } from "./CultureTopicPicker";
 
 /**
  * The topic tagger slotted into an AI-lesson culture card's footer on the unified Culture page.
@@ -19,10 +19,12 @@ export function CultureTopicsEditor({
     <CultureTopicPicker
       value={topicIds ?? []}
       ariaLabel="Culture topics"
-      onChange={ids => update.mutate({
-        id: cultureId,
-        topicIds: ids,
-      })}
+      onChange={ids =>
+        update.mutate({
+          id: cultureId,
+          topicIds: ids,
+        })
+      }
     />
   );
 }

@@ -11,9 +11,7 @@ export const Route = createFileRoute("/shadowing-sessions/$id/edit")({
 
 function EditShadowingSessionPage() {
   usePageTitle("Edit session");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteShadowingSession();
 
@@ -21,7 +19,7 @@ function EditShadowingSessionPage() {
     <EntityEditPage
       query={useShadowingSession(id)}
       noun="Session"
-      backLink={(
+      backLink={
         <Link
           to="/shadowing-sessions/$id"
           params={{
@@ -31,14 +29,16 @@ function EditShadowingSessionPage() {
           <BackIcon className="size-4" />
           Back to session
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/shadowing-sessions",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/shadowing-sessions",
+            }),
+        })
+      }
     >
       {entity => (
         <ShadowingSessionForm
@@ -49,7 +49,8 @@ function EditShadowingSessionPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

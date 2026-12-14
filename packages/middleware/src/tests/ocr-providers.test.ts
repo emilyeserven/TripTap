@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
+
 import { OcrNotConfiguredError, OcrUnavailableError, runOcr } from "@/services/ocr";
 
 // Unit tests for the multi-provider OCR orchestrator (selection order + automatic fallback).
@@ -30,7 +31,7 @@ function jsonResponse(body: unknown, ok = true, status = 200): Response {
   } as Response;
 }
 
-const IMG = Buffer.from([0x89, 0x50, 0x4E, 0x47]);
+const IMG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
 beforeEach(() => clearOcrEnv());
 afterEach(() => {
@@ -46,13 +47,15 @@ test("runOcr uses the self-hosted service first and returns its result verbatim"
   process.env.OCR_SERVICE_URL = "http://ocr.local";
   process.env.OCR_SPACE_API_KEY = "key"; // configured but should not be reached
   const selfHostedResult = {
-    blocks: [{
-      text: "本",
-      bbox: [],
-      confidence: 0.9,
-      lang: "ja",
-      engine: "paddleocr",
-    }],
+    blocks: [
+      {
+        text: "本",
+        bbox: [],
+        confidence: 0.9,
+        lang: "ja",
+        engine: "paddleocr",
+      },
+    ],
     fullText: "本",
   };
   const fetchMock = mock.method(globalThis, "fetch", async (url: string) => {
@@ -70,33 +73,39 @@ test("runOcr falls back to OCR.space when the self-hosted service errors", async
   process.env.OCR_SPACE_API_KEY = "key";
   const ocrSpaceBody = {
     IsErroredOnProcessing: false,
-    ParsedResults: [{
-      ParsedText: "毎朝\r\nコーヒー",
-      TextOverlay: {
-        Lines: [
-          {
-            LineText: "毎朝",
-            Words: [{
-              WordText: "毎朝",
-              Left: 10,
-              Top: 20,
-              Width: 40,
-              Height: 15,
-            }],
-          },
-          {
-            LineText: "コーヒー",
-            Words: [{
-              WordText: "コーヒー",
-              Left: 10,
-              Top: 40,
-              Width: 80,
-              Height: 15,
-            }],
-          },
-        ],
+    ParsedResults: [
+      {
+        ParsedText: "毎朝\r\nコーヒー",
+        TextOverlay: {
+          Lines: [
+            {
+              LineText: "毎朝",
+              Words: [
+                {
+                  WordText: "毎朝",
+                  Left: 10,
+                  Top: 20,
+                  Width: 40,
+                  Height: 15,
+                },
+              ],
+            },
+            {
+              LineText: "コーヒー",
+              Words: [
+                {
+                  WordText: "コーヒー",
+                  Left: 10,
+                  Top: 40,
+                  Width: 80,
+                  Height: 15,
+                },
+              ],
+            },
+          ],
+        },
       },
-    }],
+    ],
   };
   mock.method(globalThis, "fetch", async (url: string) => {
     if (url.includes("ocr.local")) return jsonResponse({}, false, 500); // self-hosted down
@@ -108,7 +117,12 @@ test("runOcr falls back to OCR.space when the self-hosted service errors", async
   assert.equal(result.blocks.length, 2);
   assert.equal(result.blocks[0].engine, "ocr-space");
   assert.equal(result.blocks[0].lang, "ja");
-  assert.deepEqual(result.blocks[0].bbox, [[10, 20], [50, 20], [50, 35], [10, 35]]);
+  assert.deepEqual(result.blocks[0].bbox, [
+    [10, 20],
+    [50, 20],
+    [50, 35],
+    [10, 35],
+  ]);
 });
 
 test("OCR_PROVIDERS overrides order and restricts eligible backends", async () => {
@@ -120,12 +134,14 @@ test("OCR_PROVIDERS overrides order and restricts eligible backends", async () =
     assert.ok(url.includes("ocr.space"), `expected OCR.space, got ${url}`);
     return jsonResponse({
       IsErroredOnProcessing: false,
-      ParsedResults: [{
-        ParsedText: "本",
-        TextOverlay: {
-          Lines: [],
+      ParsedResults: [
+        {
+          ParsedText: "本",
+          TextOverlay: {
+            Lines: [],
+          },
         },
-      }],
+      ],
     });
   });
 
@@ -142,7 +158,8 @@ test("runOcr surfaces OcrUnavailableError when every configured backend fails", 
 
   await assert.rejects(
     () => runOcr(IMG, "a.png", "image/png"),
-    (err: unknown) => err instanceof OcrUnavailableError && /All OCR backends failed/.test(err.message),
+    (err: unknown) =>
+      err instanceof OcrUnavailableError && /All OCR backends failed/.test(err.message),
   );
 });
 
@@ -158,43 +175,60 @@ test("OCR.space processing error triggers fallback rather than a bogus result", 
     }
     // Google Vision success
     return jsonResponse({
-      responses: [{
-        fullTextAnnotation: {
-          text: "本\n",
-          pages: [{
-            blocks: [{
-              confidence: 0.95,
-              boundingBox: {
-                vertices: [{
-                  x: 1,
-                  y: 2,
-                }, {
-                  x: 3,
-                  y: 2,
-                }, {
-                  x: 3,
-                  y: 4,
-                }, {
-                  x: 1,
-                  y: 4,
-                }],
-              },
-              paragraphs: [{
-                words: [{
-                  symbols: [{
-                    text: "本",
-                    property: {
-                      detectedBreak: {
-                        type: "LINE_BREAK",
-                      },
+      responses: [
+        {
+          fullTextAnnotation: {
+            text: "本\n",
+            pages: [
+              {
+                blocks: [
+                  {
+                    confidence: 0.95,
+                    boundingBox: {
+                      vertices: [
+                        {
+                          x: 1,
+                          y: 2,
+                        },
+                        {
+                          x: 3,
+                          y: 2,
+                        },
+                        {
+                          x: 3,
+                          y: 4,
+                        },
+                        {
+                          x: 1,
+                          y: 4,
+                        },
+                      ],
                     },
-                  }],
-                }],
-              }],
-            }],
-          }],
+                    paragraphs: [
+                      {
+                        words: [
+                          {
+                            symbols: [
+                              {
+                                text: "本",
+                                property: {
+                                  detectedBreak: {
+                                    type: "LINE_BREAK",
+                                  },
+                                },
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
         },
-      }],
+      ],
     });
   });
 
@@ -202,5 +236,10 @@ test("OCR.space processing error triggers fallback rather than a bogus result", 
   assert.equal(result.fullText, "本");
   assert.equal(result.blocks[0].engine, "google-vision");
   assert.equal(result.blocks[0].confidence, 0.95);
-  assert.deepEqual(result.blocks[0].bbox, [[1, 2], [3, 2], [3, 4], [1, 4]]);
+  assert.deepEqual(result.blocks[0].bbox, [
+    [1, 2],
+    [3, 2],
+    [3, 4],
+    [1, 4],
+  ]);
 });

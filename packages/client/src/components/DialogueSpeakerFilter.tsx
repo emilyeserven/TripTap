@@ -38,7 +38,7 @@ export function DialogueSpeakerFilter({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs font-medium text-muted-foreground">Hide for practice:</span>
-      {speakers.map((speaker) => {
+      {speakers.map(speaker => {
         const hidden = hiddenSpeakers.includes(speaker);
         const self = isSelfSpeaker(speaker, selfSpeakers);
         return (
@@ -48,36 +48,20 @@ export function DialogueSpeakerFilter({
             aria-pressed={hidden}
             onClick={() => toggle(speaker)}
             className={cn(
-              `
-                inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1
-                text-xs font-medium transition-colors
-                focus-visible:ring-2 focus-visible:ring-ring
-                focus-visible:outline-none
-              `,
+              `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`,
               hidden
-                ? `
-                  border-transparent bg-muted text-muted-foreground line-through
-                `
+                ? `border-transparent bg-muted text-muted-foreground line-through`
                 : "border-border",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                `
-                  flex size-4 items-center justify-center rounded-full
-                  text-[10px]
-                `,
+                `flex size-4 items-center justify-center rounded-full text-[10px]`,
                 self ? "bg-primary text-primary-foreground" : speakerAccent(speaker),
               )}
             >
-              {hidden
-                ? <EyeOffIcon className="size-2.5" />
-                : (
-                  <EyeIcon
-                    className="size-2.5"
-                  />
-                )}
+              {hidden ? <EyeOffIcon className="size-2.5" /> : <EyeIcon className="size-2.5" />}
             </span>
             {speaker}
             <span className="text-muted-foreground">{counts[speaker] ?? 0}</span>

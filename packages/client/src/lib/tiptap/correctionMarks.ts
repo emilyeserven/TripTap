@@ -16,17 +16,21 @@ export const CorrectMark = Mark.create({
   // Mutually exclusive with `incorrect`: applying one clears the other on the span.
   excludes: "incorrect",
   parseHTML() {
-    return [{
-      tag: "span[data-correct]",
-    }];
+    return [
+      {
+        tag: "span[data-correct]",
+      },
+    ];
   },
-  renderHTML({
-    HTMLAttributes,
-  }) {
-    return ["span", mergeAttributes(HTMLAttributes, {
-      "data-correct": "",
-      "class": MARK_CORRECT_CLASS,
-    }), 0];
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "span",
+      mergeAttributes(HTMLAttributes, {
+        "data-correct": "",
+        "class": MARK_CORRECT_CLASS,
+      }),
+      0,
+    ];
   },
 });
 
@@ -35,16 +39,20 @@ export const IncorrectMark = Mark.create({
   name: "incorrect",
   excludes: "correct",
   parseHTML() {
-    return [{
-      tag: "span[data-incorrect]",
-    }];
+    return [
+      {
+        tag: "span[data-incorrect]",
+      },
+    ];
   },
-  renderHTML({
-    HTMLAttributes,
-  }) {
-    return ["span", mergeAttributes(HTMLAttributes, {
-      "data-incorrect": "",
-      "class": MARK_INCORRECT_CLASS,
-    }), 0];
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "span",
+      mergeAttributes(HTMLAttributes, {
+        "data-incorrect": "",
+        "class": MARK_INCORRECT_CLASS,
+      }),
+      0,
+    ];
   },
 });

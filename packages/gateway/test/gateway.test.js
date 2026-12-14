@@ -9,7 +9,8 @@ import Fastify from "fastify";
 import { buildGateway } from "../app.js";
 import { normalizeBasePath, stripBasePath } from "../base-path.js";
 
-const INDEX_HTML = "<!doctype html><script type=\"module\" src=\"/triptap/assets/index-abc.js\"></script>";
+const INDEX_HTML =
+  '<!doctype html><script type="module" src="/triptap/assets/index-abc.js"></script>';
 
 describe("normalizeBasePath", () => {
   it("treats unset, empty and slash-only values as the root", () => {
@@ -55,9 +56,11 @@ async function startUpstream() {
     prefix: req.headers["x-forwarded-prefix"] ?? null,
   }));
   upstream.get("/docs/static/index.html", async (_req, reply) => reply.redirect("/docs/"));
-  upstream.setNotFoundHandler((_req, reply) => reply.code(404).send({
-    message: "Route not found",
-  }));
+  upstream.setNotFoundHandler((_req, reply) =>
+    reply.code(404).send({
+      message: "Route not found",
+    }),
+  );
   await upstream.listen({
     port: 0,
     host: "127.0.0.1",
@@ -101,10 +104,11 @@ for (const baseUrl of [undefined, "/", "/triptap", "triptap/"]) {
       });
     });
 
-    const get = url => gateway.inject({
-      method: "GET",
-      url,
-    });
+    const get = url =>
+      gateway.inject({
+        method: "GET",
+        url,
+      });
 
     // Root behaviour is unchanged whatever BASE_URL is.
     it("serves the SPA, assets, health and API at the root", async () => {

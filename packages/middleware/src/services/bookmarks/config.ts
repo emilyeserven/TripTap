@@ -33,8 +33,7 @@ export async function resolveBookmarksConfig(): Promise<BookmarksConfig> {
     sources.grammar = settings.grammarSource;
     sources.general = settings.generalSource;
     sources.resource = settings.resourceSource;
-  }
-  catch {
+  } catch {
     // Database unavailable — fall back to environment/default.
   }
   const baseUrl = dbEndpoint || process.env.BOOKMARKS_API_URL || DEFAULT_BOOKMARKS_URL;

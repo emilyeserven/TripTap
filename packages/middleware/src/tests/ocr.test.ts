@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // Runs without a database or the external OCR service: exercises the multipart wiring and the
@@ -8,11 +9,11 @@ import { buildApp } from "@/app";
 /** Build a minimal `multipart/form-data` body carrying a single `file` field. */
 function multipartPayload(boundary: string): Buffer {
   const head = Buffer.from(
-    `--${boundary}\r\n`
-    + "Content-Disposition: form-data; name=\"file\"; filename=\"test.png\"\r\n"
-    + "Content-Type: image/png\r\n\r\n",
+    `--${boundary}\r\n` +
+      'Content-Disposition: form-data; name="file"; filename="test.png"\r\n' +
+      "Content-Type: image/png\r\n\r\n",
   );
-  const body = Buffer.from([0x89, 0x50, 0x4E, 0x47]); // PNG magic bytes stand in for an image
+  const body = Buffer.from([0x89, 0x50, 0x4e, 0x47]); // PNG magic bytes stand in for an image
   const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
   return Buffer.concat([head, body, tail]);
 }

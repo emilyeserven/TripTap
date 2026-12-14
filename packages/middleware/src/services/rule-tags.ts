@@ -1,7 +1,10 @@
-import { asc, eq } from "drizzle-orm";
+import type { RuleTagRow } from "@/db/schema";
 import type { RuleTag, UpsertRuleTagInput } from "@sentence-bank/types";
+
+import { asc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { ruleTags, type RuleTagRow } from "@/db/schema";
+import { ruleTags } from "@/db/schema";
 import { toIso } from "@/services/rows";
 
 /** Map a DB row to the shared `RuleTag` wire type. */
@@ -32,12 +35,13 @@ export async function getRuleTag(key: string): Promise<RuleTag | null> {
  */
 export async function upsertRuleTag(input: UpsertRuleTagInput): Promise<RuleTag> {
   const label = input.label?.trim() || input.key;
-  const set: Partial<{ label: string;
+  const set: Partial<{
+    label: string;
     grammarTagId: string | null;
-    grammarTagName: string | null; }>
-    = {
-      label,
-    };
+    grammarTagName: string | null;
+  }> = {
+    label,
+  };
   if (input.grammarTagId !== undefined) set.grammarTagId = input.grammarTagId ?? null;
   if (input.grammarTagName !== undefined) set.grammarTagName = input.grammarTagName ?? null;
 

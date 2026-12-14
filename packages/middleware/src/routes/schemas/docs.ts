@@ -26,14 +26,13 @@ export interface DocResponsesConfig {
 }
 
 /** `@fastify/swagger` transform: surface `config.docResponses` as the route's documented responses. */
-export const docResponsesTransform: SwaggerTransform<FastifySchema> = ({
-  schema, url, route,
-}) => {
+export const docResponsesTransform: SwaggerTransform<FastifySchema> = ({ schema, url, route }) => {
   const docResponses = (route?.config as Partial<DocResponsesConfig> | undefined)?.docResponses;
-  if (!docResponses || !schema || schema.response) return {
-    schema,
-    url,
-  };
+  if (!docResponses || !schema || schema.response)
+    return {
+      schema,
+      url,
+    };
   return {
     schema: {
       ...schema,
@@ -75,13 +74,17 @@ export const arr = (description: string, items: Schema): Schema => ({
   items,
 });
 
-export const obj = (description: string, properties: Record<string, Schema>, nullable = false): Schema => ({
+export const obj = (
+  description: string,
+  properties: Record<string, Schema>,
+  nullable = false,
+): Schema => ({
   type: "object",
   description,
   ...(nullable
     ? {
-      nullable: true,
-    }
+        nullable: true,
+      }
     : {}),
   properties,
 });
@@ -112,7 +115,10 @@ interface ObjectSchema {
  * Descriptions are annotations, so validation is unchanged. Unknown keys in `descriptions` throw, so a
  * renamed field can't leave a stale description behind.
  */
-export function describeProps<T extends ObjectSchema>(schema: T, descriptions: Record<string, string>): T {
+export function describeProps<T extends ObjectSchema>(
+  schema: T,
+  descriptions: Record<string, string>,
+): T {
   const properties: Record<string, unknown> = {
     ...schema.properties,
   };
@@ -133,7 +139,11 @@ export function describeProps<T extends ObjectSchema>(schema: T, descriptions: R
  * The documented shape of an entity a route returns: the server-set fields (`id`, timestamps, derived
  * values) plus every property of its create body, with the body's descriptions carried over.
  */
-export function entitySchema(description: string, server: Record<string, Schema>, body?: ObjectSchema): Schema {
+export function entitySchema(
+  description: string,
+  server: Record<string, Schema>,
+  body?: ObjectSchema,
+): Schema {
   return obj(description, {
     ...server,
     ...(body?.properties as Record<string, Schema> | undefined),
@@ -201,7 +211,8 @@ export function crudDocs(noun: string, entity: Schema) {
 
 /** Descriptions for the shared session XP fields (`SessionXpInput`). */
 export const sessionXpDescriptions = {
-  learningArea: "Learning area this session's XP feeds (Speaking, Listening, Reading, Writing, Grammar, Vocabulary); "
-    + "null falls back to the feature's default.",
+  learningArea:
+    "Learning area this session's XP feeds (Speaking, Listening, Reading, Writing, Grammar, Vocabulary); " +
+    "null falls back to the feature's default.",
   countsTowardXp: "When false, the session earns no XP. Defaults to true.",
 };

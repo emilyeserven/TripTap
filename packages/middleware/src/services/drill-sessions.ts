@@ -1,9 +1,9 @@
+import type { DrillSessionRow } from "@/db/schema";
+import type { CreateDrillSessionInput, DrillSession } from "@sentence-bank/types";
+
 import { desc } from "drizzle-orm";
-import type {
-  CreateDrillSessionInput,
-  DrillSession,
-} from "@sentence-bank/types";
-import { drillSessions, type DrillSessionRow } from "@/db/schema";
+
+import { drillSessions } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

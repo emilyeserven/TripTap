@@ -1,15 +1,8 @@
-import type {
-  Capture,
-  CreateSentenceInput,
-  Sentence,
-} from "@sentence-bank/types";
+import type { Capture, CreateSentenceInput, Sentence } from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
 
 import { Download } from "lucide-react";
-
-import { useCapture, useCaptures } from "../hooks/useCaptures";
-import { useCreateSentencesMany, useSentences } from "../hooks/useSentences";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,6 +22,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import { useCapture, useCaptures } from "../hooks/useCaptures";
+import { useCreateSentencesMany, useSentences } from "../hooks/useSentences";
 
 /** Toggle a value's membership in a Set (immutably). */
 function toggle<T>(set: Set<T>, value: T): Set<T> {
@@ -74,7 +70,7 @@ export function PracticeSentenceImportDialog() {
           <TabsContent value="capture">
             <CaptureImport
               pending={importMany.isPending}
-              onImport={async (inputs) => {
+              onImport={async inputs => {
                 await importMany.mutateAsync(inputs);
                 close();
               }}
@@ -83,7 +79,7 @@ export function PracticeSentenceImportDialog() {
           <TabsContent value="sentences">
             <SentenceImport
               pending={importMany.isPending}
-              onImport={async (inputs) => {
+              onImport={async inputs => {
                 await importMany.mutateAsync(inputs);
                 close();
               }}
@@ -108,13 +104,9 @@ function CaptureImport({
   pending: boolean;
   onImport: (inputs: CreateSentenceInput[]) => Promise<void>;
 }) {
-  const {
-    data: captures,
-  } = useCaptures();
+  const { data: captures } = useCaptures();
   const [captureId, setCaptureId] = useState<string>("");
-  const {
-    data: capture,
-  } = useCapture(captureId);
+  const { data: capture } = useCapture(captureId);
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
   const lines = useMemo(() => captureLines(capture), [capture]);
@@ -140,7 +132,7 @@ function CaptureImport({
     <div className="space-y-3 pt-2">
       <Select
         value={captureId}
-        onValueChange={(v) => {
+        onValueChange={v => {
           setCaptureId(v);
           setSelected(new Set());
         }}
@@ -160,35 +152,27 @@ function CaptureImport({
         </SelectContent>
       </Select>
 
-      {captureId && lines.length === 0
-        ? <p className="text-sm text-muted-foreground">This capture has no text lines.</p>
-        : null}
+      {captureId && lines.length === 0 ? (
+        <p className="text-sm text-muted-foreground">This capture has no text lines.</p>
+      ) : null}
 
-      {lines.length > 0
-        ? (
-          <div
-            className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-2"
-          >
-            {lines.map((line, i) => (
-              <label
-                key={i}
-                className="
-                  flex cursor-pointer items-start gap-2 rounded-sm px-1.5 py-1
-                  text-sm
-                  hover:bg-muted
-                "
-              >
-                <Checkbox
-                  className="mt-0.5"
-                  checked={selected.has(i)}
-                  onCheckedChange={() => setSelected(prev => toggle(prev, i))}
-                />
-                {line}
-              </label>
-            ))}
-          </div>
-        )
-        : null}
+      {lines.length > 0 ? (
+        <div className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-2">
+          {lines.map((line, i) => (
+            <label
+              key={i}
+              className="flex cursor-pointer items-start gap-2 rounded-sm px-1.5 py-1 text-sm hover:bg-muted"
+            >
+              <Checkbox
+                className="mt-0.5"
+                checked={selected.has(i)}
+                onCheckedChange={() => setSelected(prev => toggle(prev, i))}
+              />
+              {line}
+            </label>
+          ))}
+        </div>
+      ) : null}
 
       <Button
         disabled={selected.size === 0 || pending}
@@ -218,9 +202,7 @@ function SentenceImport({
   pending: boolean;
   onImport: (inputs: CreateSentenceInput[]) => Promise<void>;
 }) {
-  const {
-    data: sentences,
-  } = useSentences({
+  const { data: sentences } = useSentences({
     kind: "bank",
   });
   const [search, setSearch] = useState("");
@@ -230,8 +212,9 @@ function SentenceImport({
     const q = search.trim().toLowerCase();
     const all = sentences ?? [];
     if (!q) return all;
-    return all.filter(s =>
-      s.text.toLowerCase().includes(q) || (s.translation ?? "").toLowerCase().includes(q));
+    return all.filter(
+      s => s.text.toLowerCase().includes(q) || (s.translation ?? "").toLowerCase().includes(q),
+    );
   }, [sentences, search]);
 
   const submit = async () => {
@@ -262,16 +245,13 @@ function SentenceImport({
         aria-label="Search sentences"
       />
       <div className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-2">
-        {shown.length === 0
-          ? <p className="p-2 text-sm text-muted-foreground">No matching sentences.</p>
-          : shown.map(s => (
+        {shown.length === 0 ? (
+          <p className="p-2 text-sm text-muted-foreground">No matching sentences.</p>
+        ) : (
+          shown.map(s => (
             <label
               key={s.id}
-              className="
-                flex cursor-pointer items-start gap-2 rounded-sm px-1.5 py-1
-                text-sm
-                hover:bg-muted
-              "
+              className="flex cursor-pointer items-start gap-2 rounded-sm px-1.5 py-1 text-sm hover:bg-muted"
             >
               <Checkbox
                 className="mt-0.5"
@@ -280,12 +260,13 @@ function SentenceImport({
               />
               <span>
                 {s.text}
-                {s.translation
-                  ? <span className="block text-xs text-muted-foreground">{s.translation}</span>
-                  : null}
+                {s.translation ? (
+                  <span className="block text-xs text-muted-foreground">{s.translation}</span>
+                ) : null}
               </span>
             </label>
-          ))}
+          ))
+        )}
       </div>
       <Button
         disabled={selected.size === 0 || pending}

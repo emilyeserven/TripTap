@@ -3,13 +3,7 @@ import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,16 +14,14 @@ export function AiLessonPromptGenerator() {
   const [source, setSource] = useState("");
   const [level, setLevel] = useState("N4");
   const outputRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard({
+  const { copied, copy } = useCopyToClipboard({
     resetAfterMs: 1500,
   });
 
   const target = source.trim() || "<paste a URL, or describe a topic>";
-  const prompt
-    = `Use the sentence-bank-lesson skill. Read ${target} and produce a complete `
-      + `AI Lesson JSON at target level ${level}. Output only the JSON.`;
+  const prompt =
+    `Use the sentence-bank-lesson skill. Read ${target} and produce a complete ` +
+    `AI Lesson JSON at target level ${level}. Output only the JSON.`;
 
   return (
     <Card>
@@ -41,12 +33,7 @@ export function AiLessonPromptGenerator() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div
-          className="
-            grid gap-3
-            sm:grid-cols-[1fr_6rem]
-          "
-        >
+        <div className="grid gap-3 sm:grid-cols-[1fr_6rem]">
           <div className="space-y-1">
             <Label htmlFor="ai-lesson-source">Source URL or topic</Label>
             <Input

@@ -41,7 +41,7 @@ function binPath() {
 
 /** Run a one-shot command and resolve with its exit code (never rejects). */
 function runOnce(command, args, cwd) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const child = spawn(command, args, {
       cwd,
       stdio: "inherit",
@@ -50,7 +50,7 @@ function runOnce(command, args, cwd) {
         PATH: binPath(),
       },
     });
-    child.on("error", (err) => {
+    child.on("error", err => {
       console.error(`[gateway] "${command}" failed to start: ${err.message}`);
       resolve(1);
     });
@@ -60,7 +60,11 @@ function runOnce(command, args, cwd) {
 
 async function applySchema() {
   console.log("[gateway] running database migrations…");
-  const code = await runOnce(process.execPath, [join(middlewareDir, "dist", "db", "migrate.js")], middlewareDir);
+  const code = await runOnce(
+    process.execPath,
+    [join(middlewareDir, "dist", "db", "migrate.js")],
+    middlewareDir,
+  );
   if (code !== 0) {
     // Fail hard so the orchestrator (Docker/Coolify) restarts the container and retries, rather
     // than booting the API against an un-migrated database.
@@ -103,8 +107,7 @@ async function waitForMiddleware(timeoutMs = 30_000) {
     try {
       const res = await fetch(`${MIDDLEWARE_URL}/healthz`);
       if (res.ok) return true;
-    }
-    catch {
+    } catch {
       // not up yet
     }
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -124,7 +127,9 @@ async function startGateway() {
     host: "0.0.0.0",
   });
   const basePath = normalizeBasePath(process.env.BASE_URL);
-  console.log(`[gateway] listening on http://0.0.0.0:${GATEWAY_PORT}${basePath ? ` (base path ${basePath}/)` : ""}`);
+  console.log(
+    `[gateway] listening on http://0.0.0.0:${GATEWAY_PORT}${basePath ? ` (base path ${basePath}/)` : ""}`,
+  );
 }
 
 function shutdown(signal) {

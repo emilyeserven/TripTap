@@ -28,8 +28,7 @@ const ADD_RATE: Record<StudyLevel, number> = {
   advanced: 5,
 };
 
-const COMPREHENSION_FILTERS: { value: "all" | PracticeComprehension;
-  label: string; }[] = [
+const COMPREHENSION_FILTERS: { value: "all" | PracticeComprehension; label: string }[] = [
   {
     value: "all",
     label: "All",
@@ -57,22 +56,24 @@ function matchesSearch(query: string, ...fields: (string | null)[]): boolean {
 /** The Study Sentences view of the unified Sentences page: practice cards + curation gate. */
 export function PracticeSentencesView() {
   const {
-    data: practiceSentences, isLoading, error,
+    data: practiceSentences,
+    isLoading,
+    error,
   } = useSentences({
     kind: "practice",
   });
-  const {
-    data: sources,
-  } = useSources();
+  const { data: sources } = useSources();
   const sourceName = (id: string | null) =>
-    (id ? sources?.find(s => s.id === id)?.name ?? null : null);
+    id ? (sources?.find(s => s.id === id)?.name ?? null) : null;
   const showTranslations = useUiStore(s => s.showTranslations);
   const toggleShowTranslations = useUiStore(s => s.toggleShowTranslations);
   const studyLevel = useUiStore(s => s.studyLevel);
   const setStudyLevel = useUiStore(s => s.setStudyLevel);
 
   const [search, setSearch] = useState("");
-  const [comprehensionFilter, setComprehensionFilter] = useState<"all" | PracticeComprehension>("all");
+  const [comprehensionFilter, setComprehensionFilter] = useState<"all" | PracticeComprehension>(
+    "all",
+  );
 
   const all = practiceSentences ?? [];
 
@@ -83,9 +84,11 @@ export function PracticeSentencesView() {
 
   const shown = useMemo(
     () =>
-      all.filter(ps =>
-        (comprehensionFilter === "all" || ps.comprehension === comprehensionFilter)
-        && matchesSearch(search, ps.text, ps.translation, ps.target, ps.readingNote)),
+      all.filter(
+        ps =>
+          (comprehensionFilter === "all" || ps.comprehension === comprehensionFilter) &&
+          matchesSearch(search, ps.text, ps.translation, ps.target, ps.readingNote),
+      ),
     [all, search, comprehensionFilter],
   );
 
@@ -103,9 +106,7 @@ export function PracticeSentencesView() {
           </p>
         </div>
         <div className="flex items-center gap-4">
-          <label
-            className="flex items-center gap-2 text-sm text-muted-foreground"
-          >
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input
               type="checkbox"
               checked={showTranslations}
@@ -139,22 +140,12 @@ export function PracticeSentencesView() {
 
       {/* Add-rate guidance (Tofugu: pace beginner 1 / intermediate 3 / advanced 5 per day). */}
       <div
-        className={`
-          flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm
-          ${addedToday > cap
-      ? "border-destructive/40 text-destructive"
-      : "text-muted-foreground"}
-        `}
+        className={`flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm ${
+          addedToday > cap ? "border-destructive/40 text-destructive" : "text-muted-foreground"
+        } `}
       >
         <span>
-          Added
-          {" "}
-          <strong>{addedToday}</strong>
-          {" "}
-          today. Tofugu suggests ≤
-          {cap}
-          {" "}
-          for
+          Added <strong>{addedToday}</strong> today. Tofugu suggests ≤{cap} for
         </span>
         <Select
           value={studyLevel}
@@ -175,31 +166,22 @@ export function PracticeSentencesView() {
       </div>
 
       {/* "Ready" is the curation gate's exit: nudge the export so finished cards reach an SRS. */}
-      {readyCount > 0
-        ? (
-          <p className="text-sm text-muted-foreground">
-            <strong>{readyCount}</strong>
-            {" "}
-            {readyCount === 1 ? "sentence is" : "sentences are"}
-            {" "}
-            ready to card —
-            {" "}
-            <Link
-              to="/anki"
-              search={{
-                mode: "practice",
-              }}
-              className="
-                underline underline-offset-2
-                hover:text-foreground
-              "
-            >
-              export them to Anki
-            </Link>
-            .
-          </p>
-        )
-        : null}
+      {readyCount > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          <strong>{readyCount}</strong> {readyCount === 1 ? "sentence is" : "sentences are"} ready
+          to card —{" "}
+          <Link
+            to="/anki"
+            search={{
+              mode: "practice",
+            }}
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            export them to Anki
+          </Link>
+          .
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <Input
@@ -226,13 +208,11 @@ export function PracticeSentencesView() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No matching practice sentences. Add one, or import from a capture or your bank sentences.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">
+          No matching practice sentences. Add one, or import from a capture or your bank sentences.
+        </p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(ps => (

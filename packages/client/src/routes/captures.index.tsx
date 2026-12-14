@@ -9,12 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCaptures } from "@/hooks/useCaptures";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSources } from "@/hooks/useSources";
@@ -31,20 +26,15 @@ export const Route = createFileRoute("/captures/")({
 function CapturesPage() {
   usePageTitle("Captures");
   const navigate = useNavigate();
-  const {
-    data: captures, isLoading, error,
-  } = useCaptures();
-  const {
-    data: sources,
-  } = useSources();
-  const {
-    source: sourceParam,
-  } = Route.useSearch();
+  const { data: captures, isLoading, error } = useCaptures();
+  const { data: sources } = useSources();
+  const { source: sourceParam } = Route.useSearch();
   const [manualOpen, setManualOpen] = useState(false);
   const [sourceFilter, setSourceFilter] = useState(sourceParam ?? "all");
 
   // The full path, so a capture filed under "p. 12" still says which magazine that page is from.
-  const sourceLabel = (id: string | null) => (id ? sourcePathLabel(sources ?? [], id) || null : null);
+  const sourceLabel = (id: string | null) =>
+    id ? sourcePathLabel(sources ?? [], id) || null : null;
 
   const sourceOptions = useMemo(() => sourceFilterOptions(sources), [sources]);
 
@@ -87,7 +77,7 @@ function CapturesPage() {
           </DialogHeader>
           {manualOpen && (
             <ManualCaptureForm
-              onSaved={(id) => {
+              onSaved={id => {
                 setManualOpen(false);
                 void navigate({
                   to: "/captures/$id",
@@ -101,34 +91,27 @@ function CapturesPage() {
         </DialogContent>
       </Dialog>
 
-      {sources && sources.length > 0
-        ? (
-          <Combobox
-            value={sourceFilter}
-            onChange={setSourceFilter}
-            options={sourceOptions}
-            ariaLabel="Filter by source"
-            searchPlaceholder="Search sources…"
-            className="w-52"
-          />
-        )
-        : null}
+      {sources && sources.length > 0 ? (
+        <Combobox
+          value={sourceFilter}
+          onChange={setSourceFilter}
+          options={sourceOptions}
+          ariaLabel="Filter by source"
+          searchPlaceholder="Search sources…"
+          className="w-52"
+        />
+      ) : null}
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {!isLoading && captures && captures.length === 0
-        ? <p className="text-muted-foreground">No captures yet. Scan a page to get started.</p>
-        : null}
-      {!isLoading && captures && captures.length > 0 && shown.length === 0
-        ? <p className="text-muted-foreground">No captures match this source.</p>
-        : null}
+      {!isLoading && captures && captures.length === 0 ? (
+        <p className="text-muted-foreground">No captures yet. Scan a page to get started.</p>
+      ) : null}
+      {!isLoading && captures && captures.length > 0 && shown.length === 0 ? (
+        <p className="text-muted-foreground">No captures match this source.</p>
+      ) : null}
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         {shown.map(capture => (
           <Link
             key={capture.id}
@@ -138,28 +121,18 @@ function CapturesPage() {
             }}
             className="block"
           >
-            <Card
-              className="
-                h-full transition-colors
-                hover:border-ring
-              "
-            >
+            <Card className="h-full transition-colors hover:border-ring">
               <CardContent className="flex gap-3 p-4">
-                <div
-                  className="
-                    flex size-20 shrink-0 items-center justify-center
-                    overflow-hidden rounded-md border border-input bg-muted
-                  "
-                >
-                  {capture.hasImage
-                    ? (
-                      <img
-                        src={capturesApi.imageUrl(capture.id)}
-                        alt=""
-                        className="size-full object-contain"
-                      />
-                    )
-                    : <ImageOff className="size-6 text-muted-foreground" />}
+                <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-input bg-muted">
+                  {capture.hasImage ? (
+                    <img
+                      src={capturesApi.imageUrl(capture.id)}
+                      alt=""
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <ImageOff className="size-6 text-muted-foreground" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">

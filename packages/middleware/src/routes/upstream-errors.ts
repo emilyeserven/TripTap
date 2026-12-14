@@ -1,9 +1,6 @@
 import type { FastifyReply } from "fastify";
 
-import {
-  UpstreamNotConfiguredError,
-  UpstreamUnavailableError,
-} from "@/services/upstream-errors";
+import { UpstreamNotConfiguredError, UpstreamUnavailableError } from "@/services/upstream-errors";
 
 /**
  * Map an external-integration failure to its HTTP status; rethrow anything else so genuine bugs

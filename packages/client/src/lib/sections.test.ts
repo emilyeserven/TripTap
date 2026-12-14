@@ -52,38 +52,62 @@ describe("sectionRefToSegment", () => {
   });
 
   it("returns null for a non-timestamp section", () => {
-    expect(sectionRefToSegment(ref({
-      type: "page",
-      startValue: "12",
-      endValue: null,
-    }))).toBeNull();
+    expect(
+      sectionRefToSegment(
+        ref({
+          type: "page",
+          startValue: "12",
+          endValue: null,
+        }),
+      ),
+    ).toBeNull();
   });
 
   it("returns null when the start or end can't be parsed", () => {
-    expect(sectionRefToSegment(ref({
-      startValue: null,
-    }))).toBeNull();
-    expect(sectionRefToSegment(ref({
-      endValue: "",
-    }))).toBeNull();
+    expect(
+      sectionRefToSegment(
+        ref({
+          startValue: null,
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      sectionRefToSegment(
+        ref({
+          endValue: "",
+        }),
+      ),
+    ).toBeNull();
   });
 });
 
 describe("sectionRefStartMs", () => {
   it("returns the parsed start ms for a timestamp section", () => {
-    expect(sectionRefStartMs(ref({
-      startValue: "0:30",
-    }))).toBe(30_000);
+    expect(
+      sectionRefStartMs(
+        ref({
+          startValue: "0:30",
+        }),
+      ),
+    ).toBe(30_000);
   });
 
   it("returns null for null, non-timestamp, or unparseable sections", () => {
     expect(sectionRefStartMs(null)).toBeNull();
-    expect(sectionRefStartMs(ref({
-      type: "name",
-    }))).toBeNull();
-    expect(sectionRefStartMs(ref({
-      startValue: null,
-    }))).toBeNull();
+    expect(
+      sectionRefStartMs(
+        ref({
+          type: "name",
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      sectionRefStartMs(
+        ref({
+          startValue: null,
+        }),
+      ),
+    ).toBeNull();
   });
 });
 
@@ -188,11 +212,12 @@ describe("summarizeSectionRange", () => {
       name: "Chapter 3",
     }),
   ];
-  const chapter = (id: string, label: string) => ref({
-    id,
-    label,
-    type: "name",
-  });
+  const chapter = (id: string, label: string) =>
+    ref({
+      id,
+      label,
+      type: "name",
+    });
 
   it("returns null for no sections", () => {
     expect(summarizeSectionRange(TREE, [])).toBeNull();
@@ -214,10 +239,11 @@ describe("summarizeSectionRange", () => {
 });
 
 describe("sectionRangeLabel", () => {
-  const chapter = (label: string) => ref({
-    label,
-    type: "name",
-  });
+  const chapter = (label: string) =>
+    ref({
+      label,
+      type: "name",
+    });
 
   it("returns null for no sections", () => {
     expect(sectionRangeLabel([])).toBeNull();
@@ -245,8 +271,9 @@ describe("sectionRangeLabel", () => {
   });
 
   it("leaves both endpoints intact when no main section is shared", () => {
-    expect(sectionRangeLabel([chapter("PART1 › Unit1"), chapter("PART2 › Unit9")]))
-      .toBe("PART1 › Unit1 – PART2 › Unit9");
+    expect(sectionRangeLabel([chapter("PART1 › Unit1"), chapter("PART2 › Unit9")])).toBe(
+      "PART1 › Unit1 – PART2 › Unit9",
+    );
   });
 
   it("keeps at least the deepest level of each endpoint when one is a shared prefix", () => {

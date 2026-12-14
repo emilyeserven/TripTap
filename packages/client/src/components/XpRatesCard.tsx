@@ -75,9 +75,11 @@ export function XpRatesCard() {
 
   useEffect(() => {
     if (settings.data && draft === null) {
-      setDraft(Object.fromEntries(
-        XP_RATE_KEYS.map(key => [key, String(settings.data.rates[key])]),
-      ) as Record<XpRateKey, string>);
+      setDraft(
+        Object.fromEntries(
+          XP_RATE_KEYS.map(key => [key, String(settings.data.rates[key])]),
+        ) as Record<XpRateKey, string>,
+      );
     }
   }, [settings.data, draft]);
 
@@ -92,38 +94,50 @@ export function XpRatesCard() {
       }
       rates[key] = value;
     }
-    update.mutate({
-      rates,
-    }, {
-      onSuccess: (data) => {
-        setDraft(Object.fromEntries(
-          XP_RATE_KEYS.map(key => [key, String(data.rates[key])]),
-        ) as Record<XpRateKey, string>);
-        toast.success("XP rates saved — totals recalculated");
+    update.mutate(
+      {
+        rates,
       },
-      onError: err => toast.error("Couldn't save the XP rates", {
-        description: err instanceof Error ? err.message : undefined,
-      }),
-    });
+      {
+        onSuccess: data => {
+          setDraft(
+            Object.fromEntries(XP_RATE_KEYS.map(key => [key, String(data.rates[key])])) as Record<
+              XpRateKey,
+              string
+            >,
+          );
+          toast.success("XP rates saved — totals recalculated");
+        },
+        onError: err =>
+          toast.error("Couldn't save the XP rates", {
+            description: err instanceof Error ? err.message : undefined,
+          }),
+      },
+    );
   };
 
   const resetAll = () => {
-    update.mutate({
-      rates: null,
-    }, {
-      onSuccess: (data) => {
-        setDraft(Object.fromEntries(
-          XP_RATE_KEYS.map(key => [key, String(data.rates[key])]),
-        ) as Record<XpRateKey, string>);
-        toast.success("XP rates reset to defaults — totals recalculated");
+    update.mutate(
+      {
+        rates: null,
       },
-    });
+      {
+        onSuccess: data => {
+          setDraft(
+            Object.fromEntries(XP_RATE_KEYS.map(key => [key, String(data.rates[key])])) as Record<
+              XpRateKey,
+              string
+            >,
+          );
+          toast.success("XP rates reset to defaults — totals recalculated");
+        },
+      },
+    );
   };
 
   // Group the rate inputs by the learning area they feed; keys that split across a record's areas
   // (book-exercise and drill rates) land in a trailing "Varies" section.
-  const sections: { heading: string;
-    keys: XpRateKey[]; }[] = [
+  const sections: { heading: string; keys: XpRateKey[] }[] = [
     ...LEARNING_AREAS.map(area => ({
       heading: area,
       keys: XP_RATE_KEYS.filter(key => RATE_AREAS[key] === area),
@@ -144,59 +158,58 @@ export function XpRatesCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        {!draft
-          ? <p className="text-sm text-muted-foreground">Loading rates…</p>
-          : (
-            <div className="space-y-5">
-              {sections.map(section => (
-                <div
-                  key={section.heading}
-                  className="space-y-2"
-                >
-                  <h3 className="text-sm font-semibold">{section.heading}</h3>
-                  <div
-                    className="
-                      grid gap-x-6 gap-y-3
-                      sm:grid-cols-2
-                    "
-                  >
-                    {section.keys.map(key => (
-                      <div
-                        key={key}
-                        className="space-y-1"
+        {!draft ? (
+          <p className="text-sm text-muted-foreground">Loading rates…</p>
+        ) : (
+          <div className="space-y-5">
+            {sections.map(section => (
+              <div
+                key={section.heading}
+                className="space-y-2"
+              >
+                <h3 className="text-sm font-semibold">{section.heading}</h3>
+                <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {section.keys.map(key => (
+                    <div
+                      key={key}
+                      className="space-y-1"
+                    >
+                      <Label
+                        htmlFor={`xp-rate-${key}`}
+                        className="text-xs"
                       >
-                        <Label
-                          htmlFor={`xp-rate-${key}`}
-                          className="text-xs"
-                        >
-                          {RATE_LABELS[key]}
-                          {Number(draft[key]) !== DEFAULT_XP_RATES[key] && (
-                            <span className="ml-1 text-muted-foreground">
-                              (default {formatXp(DEFAULT_XP_RATES[key])})
-                            </span>
-                          )}
-                        </Label>
-                        <Input
-                          id={`xp-rate-${key}`}
-                          type="number"
-                          min={0}
-                          step={0.25}
-                          inputMode="decimal"
-                          value={draft[key]}
-                          onChange={e => setDraft(prev => (prev
-                            ? {
-                              ...prev,
-                              [key]: e.target.value,
-                            }
-                            : prev))}
-                        />
-                      </div>
-                    ))}
-                  </div>
+                        {RATE_LABELS[key]}
+                        {Number(draft[key]) !== DEFAULT_XP_RATES[key] && (
+                          <span className="ml-1 text-muted-foreground">
+                            (default {formatXp(DEFAULT_XP_RATES[key])})
+                          </span>
+                        )}
+                      </Label>
+                      <Input
+                        id={`xp-rate-${key}`}
+                        type="number"
+                        min={0}
+                        step={0.25}
+                        inputMode="decimal"
+                        value={draft[key]}
+                        onChange={e =>
+                          setDraft(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  [key]: e.target.value,
+                                }
+                              : prev,
+                          )
+                        }
+                      />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"

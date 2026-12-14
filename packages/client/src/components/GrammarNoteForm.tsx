@@ -15,8 +15,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useBookmarkRecords, useBookmarksGrammarVocabulary, useGrammarTagTree } from "@/hooks/useBookmarks";
-import { useCreateGrammarNote, useGrammarNotes, useUpdateGrammarNote } from "@/hooks/useGrammarNotes";
+import {
+  useBookmarkRecords,
+  useBookmarksGrammarVocabulary,
+  useGrammarTagTree,
+} from "@/hooks/useBookmarks";
+import {
+  useCreateGrammarNote,
+  useGrammarNotes,
+  useUpdateGrammarNote,
+} from "@/hooks/useGrammarNotes";
 import { usageLabel } from "@/lib/grammar-notes";
 
 /**
@@ -52,7 +60,9 @@ export function GrammarNoteForm({
   const [titleTouched, setTitleTouched] = useState(editing);
   const [nuance, setNuance] = useState(note?.nuance ?? "");
   const [summary, setSummary] = useState(note?.summary ?? "");
-  const [constructions, setConstructions] = useState<GrammarConstruction[]>(note?.constructions ?? []);
+  const [constructions, setConstructions] = useState<GrammarConstruction[]>(
+    note?.constructions ?? [],
+  );
   const [relations, setRelations] = useState<GrammarRelation[]>(note?.relations ?? []);
   const [resources, setResources] = useState<GrammarResourceRef[]>(note?.resources ?? []);
 
@@ -63,14 +73,14 @@ export function GrammarNoteForm({
 
   // Block creating a second note for a tag that already has one (intermediates stay drillable, so the
   // tree isn't filtered — the guard is on the final selection instead).
-  const selectedNote = editing ? null : (tagId ? noteByTagId.get(tagId) ?? null : null);
+  const selectedNote = editing ? null : tagId ? (noteByTagId.get(tagId) ?? null) : null;
 
   // Relation picker: every grammar tag except this note's own; label with the target's nuance if noted.
   const relationTagOptions = useMemo(
     () =>
       (grammarTags.data ?? [])
         .filter(t => t.id !== tagId)
-        .map((t) => {
+        .map(t => {
           const target = noteByTagId.get(t.id);
           return {
             value: t.id,
@@ -107,20 +117,20 @@ export function GrammarNoteForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: note.id,
-        input: base,
-      })
+          id: note.id,
+          input: base,
+        })
       : await create.mutateAsync({
-        ...base,
-        tagId,
-      });
+          ...base,
+          tagId,
+        });
     onSuccess?.(saved.id);
   };
 
   return (
     <form
       className="space-y-8"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
@@ -139,18 +149,13 @@ export function GrammarNoteForm({
       />
 
       {/* Title + nuance */}
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="grammar-title">Title</Label>
           <Input
             id="grammar-title"
             value={title}
-            onChange={(e) => {
+            onChange={e => {
               setTitle(e.target.value);
               setTitleTouched(true);
             }}
@@ -205,13 +210,13 @@ export function GrammarNoteForm({
         resources={resources}
         onChange={setResources}
         resourceOptions={resourceOptions}
-        resolveResource={(id) => {
+        resolveResource={id => {
           const picked = (resourceRecords.data ?? []).find(x => x.id === id);
           return picked
             ? {
-              title: picked.title,
-              url: picked.url,
-            }
+                title: picked.title,
+                url: picked.url,
+              }
             : undefined;
         }}
         loadError={Boolean(resourceRecords.error)}
@@ -222,11 +227,7 @@ export function GrammarNoteForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create note"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create note"}
         </Button>
       </div>
     </form>

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
 import { buildApp } from "@/app";
 
 /**
@@ -36,8 +37,7 @@ interface Operation {
 
 interface Spec {
   paths: Record<string, Partial<Record<(typeof METHODS)[number], Operation>>>;
-  tags?: { name: string;
-    description?: string; }[];
+  tags?: { name: string; description?: string }[];
 }
 
 function renderEndpoints(spec: Spec): string {
@@ -61,12 +61,12 @@ function renderEndpoints(spec: Spec): string {
   return [
     "# TripTap API: every route",
     "",
-    "Generated from the OpenAPI document by `pnpm --filter=@sentence-bank/middleware skill:endpoints`;"
-    + " do not edit by hand.",
+    "Generated from the OpenAPI document by `pnpm --filter=@sentence-bank/middleware skill:endpoints`;" +
+      " do not edit by hand.",
     "",
-    "This is an index, not the contract. Before calling a route you have not used yet, read its"
-    + " `description`, parameters and body schema in the live spec (`GET $TRIPTAP_BASE/docs/json`,"
-    + " under `paths[\"<path>\"].<method>`): that is where the write rules and error meanings are.",
+    "This is an index, not the contract. Before calling a route you have not used yet, read its" +
+      " `description`, parameters and body schema in the live spec (`GET $TRIPTAP_BASE/docs/json`," +
+      ' under `paths["<path>"].<method>`): that is where the write rules and error meanings are.',
     "",
     ...sections.flatMap(section => [section, ""]),
   ].join("\n");
@@ -86,7 +86,7 @@ test("the agent skill's route index lists every route", async () => {
   assert.equal(
     readFileSync(ENDPOINTS, "utf8"),
     actual,
-    "The API surface changed. Regenerate the skill's route index with "
-    + "`pnpm --filter=@sentence-bank/middleware skill:endpoints` and commit it.",
+    "The API surface changed. Regenerate the skill's route index with " +
+      "`pnpm --filter=@sentence-bank/middleware skill:endpoints` and commit it.",
   );
 });

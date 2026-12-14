@@ -17,9 +17,11 @@ describe("BlurReveal", () => {
 
     expect(el.className).toContain("blur-none");
     expect(el.className).not.toContain("blur-[3px]");
-    expect(screen.queryByRole("button", {
-      name: "Reveal translation",
-    })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: "Reveal translation",
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("reveals on Enter for keyboard users", () => {

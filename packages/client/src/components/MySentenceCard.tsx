@@ -6,8 +6,6 @@ import { Link } from "@tanstack/react-router";
 import { Check, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 
-import { CorrectionDiff } from "../lib/sentenceDiff";
-
 import { AddToSentenceListButton } from "@/components/AddToSentenceListButton";
 import { ExplainedSentence } from "@/components/ExplainedSentence";
 import { ExplanationBody } from "@/components/ExplanationBody";
@@ -20,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCreateSentence, useSentences, useUpdateSentence } from "@/hooks/useSentences";
 import { explainSentence } from "@/lib/explanationRefs";
+
+import { CorrectionDiff } from "../lib/sentenceDiff";
 
 /**
  * One learner-produced sentence in the list — the same correction flow as Answer Sheet entries. When it
@@ -51,13 +51,13 @@ export function MySentenceCard({
   // What the explanation's `phrase: note` references resolve against — the fix if there is one,
   // otherwise what the learner wrote, so an already-correct sentence can still be annotated.
   const explained = corrected ?? ms.text;
-  const {
-    hasRefs,
-  } = explainSentence(explained, ms.explanation);
+  const { hasRefs } = explainSentence(explained, ms.explanation);
 
-  function saveCorrection(r: { correction: string;
+  function saveCorrection(r: {
+    correction: string;
     marks: Sentence["marks"];
-    reasoning: string | null; }) {
+    reasoning: string | null;
+  }) {
     update.mutate(
       {
         id: ms.id,
@@ -82,9 +82,7 @@ export function MySentenceCard({
     });
   }
 
-  const {
-    data: bankSentences,
-  } = useSentences({
+  const { data: bankSentences } = useSentences({
     kind: "bank",
   });
   const createSentence = useCreateSentence();
@@ -116,9 +114,10 @@ export function MySentenceCard({
           setPromoted(true);
           toast.success("Added to the sentence bank");
         },
-        onError: err => toast.error("Couldn't add to the sentence bank", {
-          description: err instanceof Error ? err.message : undefined,
-        }),
+        onError: err =>
+          toast.error("Couldn't add to the sentence bank", {
+            description: err instanceof Error ? err.message : undefined,
+          }),
       },
     );
   }
@@ -127,195 +126,164 @@ export function MySentenceCard({
     <Card>
       <CardContent className="space-y-3 p-4">
         <div className="group flex items-start justify-between gap-2">
-          {showCorrector
-            ? <span className="text-lg font-semibold">Correct your sentence</span>
-            : hasRefs
-              // A link can't hold the hover targets: its own underline paints through them, and a
-              // focusable span inside an anchor breaks both tab order and clicking a phrase. The
-              // "Open" action below stands in for the headline link in this case.
-              ? (
-                <ExplainedSentence
-                  text={explained}
-                  explanation={ms.explanation}
-                  // Generated from `text`, so it only aligns when the correction isn't being shown.
-                  reading={corrected ? null : ms.reading}
-                  className="text-lg font-semibold"
-                />
-              )
-              : (
+          {showCorrector ? (
+            <span className="text-lg font-semibold">Correct your sentence</span>
+          ) : hasRefs ? (
+            // A link can't hold the hover targets: its own underline paints through them, and a
+            // focusable span inside an anchor breaks both tab order and clicking a phrase. The
+            // "Open" action below stands in for the headline link in this case.
+            <ExplainedSentence
+              text={explained}
+              explanation={ms.explanation}
+              // Generated from `text`, so it only aligns when the correction isn't being shown.
+              reading={corrected ? null : ms.reading}
+              className="text-lg font-semibold"
+            />
+          ) : (
+            <Link
+              to="/sentences/$id"
+              params={{
+                id: ms.id,
+              }}
+              className="text-lg font-semibold hover:underline"
+            >
+              {explained}
+            </Link>
+          )}
+          <div className="flex shrink-0 items-center gap-1">
+            <ShadowableToggle
+              sentence={ms}
+              className={
+                ms.shadowable === null
+                  ? `opacity-0 group-hover:opacity-100 focus-visible:opacity-100`
+                  : undefined
+              }
+            />
+            <AddToSentenceListButton id={ms.id} />
+            {!readOnly && corrected && !alreadyBanked ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Promote the corrected sentence to the bank"
+                title="Promote to bank"
+                disabled={promoted || createSentence.isPending}
+                className="size-8 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                onClick={promoteToBank}
+              >
+                <ScrollText className="size-4" />
+              </Button>
+            ) : null}
+            {!readOnly && unreviewed && !correcting ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Mark correct — no correction needed"
+                className="size-8 text-green-600 opacity-0 transition-opacity group-hover:opacity-100"
+                onClick={markCorrect}
+              >
+                <Check className="size-4" />
+              </Button>
+            ) : null}
+            {/* The headline stopped being a link to make room for the hover targets. */}
+            {hasRefs && !showCorrector && !onEdit ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+              >
                 <Link
                   to="/sentences/$id"
                   params={{
                     id: ms.id,
                   }}
-                  className="
-                    text-lg font-semibold
-                    hover:underline
-                  "
                 >
-                  {explained}
+                  Open
                 </Link>
-              )}
-          <div className="flex shrink-0 items-center gap-1">
-            <ShadowableToggle
-              sentence={ms}
-              className={ms.shadowable === null
-                ? `
-                  opacity-0
-                  group-hover:opacity-100
-                  focus-visible:opacity-100
-                `
-                : undefined}
-            />
-            <AddToSentenceListButton
-              id={ms.id}
-            />
-            {!readOnly && corrected && !alreadyBanked
-              ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Promote the corrected sentence to the bank"
-                  title="Promote to bank"
-                  disabled={promoted || createSentence.isPending}
-                  className="
-                    size-8 text-muted-foreground opacity-0 transition-opacity
-                    group-hover:opacity-100
-                  "
-                  onClick={promoteToBank}
-                >
-                  <ScrollText className="size-4" />
-                </Button>
-              )
-              : null}
-            {!readOnly && unreviewed && !correcting
-              ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Mark correct — no correction needed"
-                  className="
-                    size-8 text-green-600 opacity-0 transition-opacity
-                    group-hover:opacity-100
-                  "
-                  onClick={markCorrect}
-                >
-                  <Check className="size-4" />
-                </Button>
-              )
-              : null}
-            {/* The headline stopped being a link to make room for the hover targets. */}
-            {hasRefs && !showCorrector && !onEdit
-              ? (
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                >
-                  <Link
-                    to="/sentences/$id"
-                    params={{
-                      id: ms.id,
-                    }}
-                  >
-                    Open
-                  </Link>
-                </Button>
-              )
-              : null}
-            {onEdit && corrected && !correcting
-              ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCorrecting(true)}
-                >
-                  Edit corrections
-                </Button>
-              )
-              : null}
-            {onEdit
-              ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onEdit(ms.id)}
+              </Button>
+            ) : null}
+            {onEdit && corrected && !correcting ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCorrecting(true)}
+              >
+                Edit corrections
+              </Button>
+            ) : null}
+            {onEdit ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onEdit(ms.id)}
+              >
+                Edit
+              </Button>
+            ) : (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+              >
+                <Link
+                  to="/sentences/$id/edit"
+                  params={{
+                    id: ms.id,
+                  }}
                 >
                   Edit
-                </Button>
-              )
-              : (
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                >
-                  <Link
-                    to="/sentences/$id/edit"
-                    params={{
-                      id: ms.id,
-                    }}
-                  >
-                    Edit
-                  </Link>
-                </Button>
-              )}
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 
-        {showCorrector
-          ? (
-            <SentenceCorrector
-              // Re-editing an already-corrected sentence revises the correction; a first-time review
-              // starts from the learner's original.
-              text={correcting && corrected ? corrected : ms.text}
-              reasoning={ms.explanation}
-              onSave={saveCorrection}
-            />
-          )
-          : null}
+        {showCorrector ? (
+          <SentenceCorrector
+            // Re-editing an already-corrected sentence revises the correction; a first-time review
+            // starts from the learner's original.
+            text={correcting && corrected ? corrected : ms.text}
+            reasoning={ms.explanation}
+            onSave={saveCorrection}
+          />
+        ) : null}
 
-        {!showCorrector && corrected
-          ? (
-            <div className="space-y-1">
-              <ShowOriginalToggle
-                open={showOriginal}
-                onToggle={() => setShowOriginal(v => !v)}
-              />
-              {showOriginal
-                ? (
-                  <div className="space-y-1 rounded-md border bg-muted/30 p-2">
-                    <CorrectionDiff
-                      written={ms.text}
-                      correct={corrected}
-                      language={ms.language}
-                    />
-                  </div>
-                )
-                : null}
-            </div>
-          )
-          : null}
+        {!showCorrector && corrected ? (
+          <div className="space-y-1">
+            <ShowOriginalToggle
+              open={showOriginal}
+              onToggle={() => setShowOriginal(v => !v)}
+            />
+            {showOriginal ? (
+              <div className="space-y-1 rounded-md border bg-muted/30 p-2">
+                <CorrectionDiff
+                  written={ms.text}
+                  correct={corrected}
+                  language={ms.language}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* The correction note — why it was wrong. Shown whenever we're not actively correcting (the
             corrector already exposes it as an editable field), so it's visible in read-only/view mode. */}
-        {!showCorrector && ms.explanation?.trim()
-          ? (
-            <div className="space-y-0.5">
-              <p className="text-xs font-medium text-muted-foreground">Explanation</p>
-              <ExplanationBody
-                explanation={ms.explanation}
-                target={explained}
-              />
-            </div>
-          )
-          : null}
+        {!showCorrector && ms.explanation?.trim() ? (
+          <div className="space-y-0.5">
+            <p className="text-xs font-medium text-muted-foreground">Explanation</p>
+            <ExplanationBody
+              explanation={ms.explanation}
+              target={explained}
+            />
+          </div>
+        ) : null}
 
-        {ms.translation ? <p className="text-sm text-muted-foreground">Meant: {ms.translation}</p> : null}
+        {ms.translation ? (
+          <p className="text-sm text-muted-foreground">Meant: {ms.translation}</p>
+        ) : null}
 
         <MySentenceMetaBadges
           mySentence={ms}

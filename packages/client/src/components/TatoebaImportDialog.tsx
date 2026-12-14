@@ -33,11 +33,13 @@ function toInput(example: ExampleSentence): CreateSentenceInput {
  * attribution visible where reference material lives. Other providers (Renshuu) have no such
  * constraint and offer all three.
  */
-export function TatoebaImportDialog(props: {
-  /** Control the dialog externally (e.g. from a menu item); omit for the built-in trigger button. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-} = {}) {
+export function TatoebaImportDialog(
+  props: {
+    /** Control the dialog externally (e.g. from a menu item); omit for the built-in trigger button. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+  } = {},
+) {
   const search = useExampleSentences();
   return (
     <SentenceImportDialog
@@ -49,10 +51,9 @@ export function TatoebaImportDialog(props: {
       search={search}
       toInput={toInput}
       kinds={["bank"]}
-      footer={(
+      footer={
         <p className="text-xs text-muted-foreground">
-          Examples from
-          {" "}
+          Examples from{" "}
           <a
             href="https://tatoeba.org"
             target="_blank"
@@ -60,11 +61,10 @@ export function TatoebaImportDialog(props: {
             className="underline underline-offset-2"
           >
             Tatoeba
-          </a>
-          {" "}
+          </a>{" "}
           · CC-BY 2.0 FR
         </p>
-      )}
+      }
     />
   );
 }

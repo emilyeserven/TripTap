@@ -5,12 +5,22 @@
 
 import type { DocResponsesConfig, Schema } from "@/routes/schemas/docs";
 
-import { arr, errorResponse, int, nullableStr, num, obj, str, validationError } from "@/routes/schemas/docs";
+import {
+  arr,
+  errorResponse,
+  int,
+  nullableStr,
+  num,
+  obj,
+  str,
+  validationError,
+} from "@/routes/schemas/docs";
 import { vocabSchema } from "@/routes/schemas/vocab-docs";
 
-const strings = (description: string) => arr(description, {
-  type: "string",
-});
+const strings = (description: string) =>
+  arr(description, {
+    type: "string",
+  });
 
 const invalidId = errorResponse("The id is not a UUID.");
 const captureNotFound = errorResponse("`Capture not found`.");
@@ -28,22 +38,36 @@ const ocrBlock = obj("One recognized block of text.", {
   engine: str("The engine that produced the text."),
 });
 
-const cleanedBlocks = obj("The workbench cleanup of the OCR blocks, or null until first saved.", {
-  lines: arr("Editable lines.", obj("A line.", {
-    id: str("Line id."),
-    text: str("The (fixed) text."),
-    lang: str("Language code, e.g. `ja`."),
-    role: str("`text`, `furigana`, `translation`, `structure` (page furniture) or `ignore`. The last two are "
-      + "left out of derived items."),
-    group: str("The group (stitch) it belongs to."),
-  })),
-  groups: arr("Stitches: runs of lines that join into one item.", obj("A group.", {
-    id: str("Group id."),
-    kind: str("`sentence` or `vocab`."),
-    link: nullableStr("Groups sharing a link derive one item (e.g. text + translation); null = standalone."),
-  })),
-  ignoredLangs: strings("Language codes excluded from derivation, e.g. [\"zh\"]."),
-}, true);
+const cleanedBlocks = obj(
+  "The workbench cleanup of the OCR blocks, or null until first saved.",
+  {
+    lines: arr(
+      "Editable lines.",
+      obj("A line.", {
+        id: str("Line id."),
+        text: str("The (fixed) text."),
+        lang: str("Language code, e.g. `ja`."),
+        role: str(
+          "`text`, `furigana`, `translation`, `structure` (page furniture) or `ignore`. The last two are " +
+            "left out of derived items.",
+        ),
+        group: str("The group (stitch) it belongs to."),
+      }),
+    ),
+    groups: arr(
+      "Stitches: runs of lines that join into one item.",
+      obj("A group.", {
+        id: str("Group id."),
+        kind: str("`sentence` or `vocab`."),
+        link: nullableStr(
+          "Groups sharing a link derive one item (e.g. text + translation); null = standalone.",
+        ),
+      }),
+    ),
+    ignoredLangs: strings('Language codes excluded from derivation, e.g. ["zh"].'),
+  },
+  true,
+);
 
 const captureSummary: Record<string, Schema> = {
   id: str("Capture id (UUID)."),
@@ -70,17 +94,20 @@ const captureSummary: Record<string, Schema> = {
   createdAt: str("Saved (ISO timestamp)."),
 };
 
-const capture = obj("A capture: an OCR'd image and its text, the raw material for mining sentences and vocab.", {
-  ...captureSummary,
-  blocks: arr("Per-block OCR detail, top to bottom.", ocrBlock),
-  cleanedBlocks,
-  imageMime: nullableStr("The stored image's MIME type, or null."),
-});
+const capture = obj(
+  "A capture: an OCR'd image and its text, the raw material for mining sentences and vocab.",
+  {
+    ...captureSummary,
+    blocks: arr("Per-block OCR detail, top to bottom.", ocrBlock),
+    cleanedBlocks,
+    imageMime: nullableStr("The stored image's MIME type, or null."),
+  },
+);
 
-const sentences = arr("Sentences mined from the capture, in their manual order.", obj(
-  "A sentence, shaped like GET /api/sentences/{id}.",
-  {},
-));
+const sentences = arr(
+  "Sentences mined from the capture, in their manual order.",
+  obj("A sentence, shaped like GET /api/sentences/{id}.", {}),
+);
 
 export const captureDocs = {
   list: {
@@ -132,8 +159,10 @@ export const captureDocs = {
         ...capture,
         description: "Saved. The new capture.",
       },
-      400: errorResponse("`Expected a \\`payload\\` field with the capture JSON`, `\\`payload\\` must be valid JSON`, "
-        + "or `\\`payload\\` requires a non-empty text plus blocks[] and engines[]`."),
+      400: errorResponse(
+        "`Expected a \\`payload\\` field with the capture JSON`, `\\`payload\\` must be valid JSON`, " +
+          "or `\\`payload\\` requires a non-empty text plus blocks[] and engines[]`.",
+      ),
     },
   },
   update: {
@@ -149,7 +178,8 @@ export const captureDocs = {
   remove: {
     docResponses: {
       204: {
-        description: "Deleted, with its image. Sentences and vocab mined from it stay (their captureId is cleared).",
+        description:
+          "Deleted, with its image. Sentences and vocab mined from it stay (their captureId is cleared).",
         type: "null",
       },
       400: invalidId,
@@ -166,6 +196,8 @@ export const ocrDocs = {
     }),
     400: errorResponse("`Expected an image file upload` (no file part)."),
     502: errorResponse("Every configured OCR backend failed."),
-    503: errorResponse("No OCR backend is configured (self-hosted URL, OCR.space or Google Vision key)."),
+    503: errorResponse(
+      "No OCR backend is configured (self-hosted URL, OCR.space or Google Vision key).",
+    ),
   },
 } satisfies DocResponsesConfig;

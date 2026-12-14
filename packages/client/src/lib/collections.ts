@@ -38,7 +38,10 @@ function websiteKey(r: BookmarkResource): string {
 }
 
 /** Tally a keyed count over resources, ignoring the empty key. */
-function countBy(resources: BookmarkResource[], key: (r: BookmarkResource) => string): Map<string, number> {
+function countBy(
+  resources: BookmarkResource[],
+  key: (r: BookmarkResource) => string,
+): Map<string, number> {
   const counts = new Map<string, number>();
   for (const r of resources) {
     const k = key(r);
@@ -55,10 +58,12 @@ export function websiteFilterOptions(resources: BookmarkResource[]): FilterOptio
       value: ALL_FILTER,
       label: `All websites (${resources.length})`,
     },
-    ...[...counts.keys()].sort((a, b) => a.localeCompare(b)).map(name => ({
-      value: name,
-      label: `${name} (${counts.get(name) ?? 0})`,
-    })),
+    ...[...counts.keys()]
+      .sort((a, b) => a.localeCompare(b))
+      .map(name => ({
+        value: name,
+        label: `${name} (${counts.get(name) ?? 0})`,
+      })),
   ];
 }
 
@@ -80,10 +85,12 @@ export function mediaTypeFilterOptions(resources: BookmarkResource[]): FilterOpt
       value: ALL_FILTER,
       label: `All media types (${resources.length})`,
     },
-    ...[...counts.keys()].sort((a, b) => a.localeCompare(b)).map(name => ({
-      value: name,
-      label: `${name} (${counts.get(name) ?? 0})`,
-    })),
+    ...[...counts.keys()]
+      .sort((a, b) => a.localeCompare(b))
+      .map(name => ({
+        value: name,
+        label: `${name} (${counts.get(name) ?? 0})`,
+      })),
   ];
 }
 
@@ -118,7 +125,7 @@ export function learningAreaFilterOptions(
   map: LearningAreaTagMap,
   resources: BookmarkResource[],
 ): FilterOption[] {
-  return LEARNING_AREAS.filter(area => map[area]).map((area) => {
+  return LEARNING_AREAS.filter(area => map[area]).map(area => {
     const count = resources.filter(r => resourceLearningAreas(r.tagIds, map).includes(area)).length;
     return {
       value: area,
@@ -146,7 +153,7 @@ export function materialTypeFilterOptions(
   map: MaterialTypeTagMap,
   resources: BookmarkResource[],
 ): FilterOption[] {
-  return MATERIAL_TYPES.filter(type => map[type]).map((type) => {
+  return MATERIAL_TYPES.filter(type => map[type]).map(type => {
     const count = resources.filter(r => resourceMaterialTypes(r.tagIds, map).includes(type)).length;
     return {
       value: type,
@@ -174,7 +181,7 @@ export function drillTagFilterOptions(
   map: DrillTagMap,
   resources: BookmarkResource[],
 ): FilterOption[] {
-  return DRILL_TAGS.filter(tag => map[tag]).map((tag) => {
+  return DRILL_TAGS.filter(tag => map[tag]).map(tag => {
     const count = resources.filter(r => resourceDrillTags(r.tagIds, map).includes(tag)).length;
     return {
       value: tag,
@@ -196,7 +203,7 @@ export function matchesDrillTags(
 
 /** The theory tags a resource carries: the mapped theory tags whose tag is on the resource. */
 export function resourceTheoryTags(tagIds: string[], map: TheoryTagMap): TheoryTag[] {
-  return THEORY_TAGS.filter((tag) => {
+  return THEORY_TAGS.filter(tag => {
     const mapped = map[tag];
     return mapped ? tagIds.includes(mapped.id) : false;
   });
@@ -210,7 +217,7 @@ export function theoryTagFilterOptions(
   map: TheoryTagMap,
   resources: BookmarkResource[],
 ): FilterOption[] {
-  return THEORY_TAGS.filter(tag => map[tag]).map((tag) => {
+  return THEORY_TAGS.filter(tag => map[tag]).map(tag => {
     const count = resources.filter(r => resourceTheoryTags(r.tagIds, map).includes(tag)).length;
     return {
       value: tag,
@@ -251,7 +258,9 @@ const LEARNING_AREA_ACTIONS: Partial<Record<LearningArea, ResourceAction[]>> = {
  * no area that maps to an action, so untagged resources still get sensible buttons.
  */
 export function resourceActions(r: BookmarkResource, map: LearningAreaTagMap): ResourceAction[] {
-  const fromAreas = resourceLearningAreas(r.tagIds, map).flatMap(area => LEARNING_AREA_ACTIONS[area] ?? []);
+  const fromAreas = resourceLearningAreas(r.tagIds, map).flatMap(
+    area => LEARNING_AREA_ACTIONS[area] ?? [],
+  );
   if (fromAreas.length > 0) return [...new Set(fromAreas)];
   return hasRuntime(r) ? ["listening", "shadowing"] : ["reading", "writing"];
 }
@@ -276,7 +285,10 @@ export function defaultComplexitySchemeId(scale: ComplexityScale | null): string
  * The per-level labels for a chosen scheme, merged over the default scheme so a level the override omits
  * still gets a generic label. Falls back to the default labels when the scheme id is unknown.
  */
-export function complexitySchemeLabels(scale: ComplexityScale, schemeId: string): Record<string, string> {
+export function complexitySchemeLabels(
+  scale: ComplexityScale,
+  schemeId: string,
+): Record<string, string> {
   const scheme = scale.schemes.find(s => s.id === schemeId);
   return {
     ...scale.labels,
@@ -292,10 +304,8 @@ export function complexitySchemeLabels(scale: ComplexityScale, schemeId: string)
 export function complexityLevelOptions(
   scale: ComplexityScale,
   labels: Record<string, string> = scale.labels,
-): { value: number;
-  label: string; }[] {
-  const out: { value: number;
-    label: string; }[] = [];
+): { value: number; label: string }[] {
+  const out: { value: number; label: string }[] = [];
   for (let level = scale.min; level <= scale.max; level++) {
     out.push({
       value: level,
@@ -321,12 +331,17 @@ export function formatComplexity(
 }
 
 /** Sort by runtime; resources without a runtime always sort last regardless of direction. */
-export function sortByRuntime(resources: BookmarkResource[], dir: "asc" | "desc"): BookmarkResource[] {
+export function sortByRuntime(
+  resources: BookmarkResource[],
+  dir: "asc" | "desc",
+): BookmarkResource[] {
   return [...resources].sort((a, b) => {
     if (a.runtimeSeconds == null && b.runtimeSeconds == null) return 0;
     if (a.runtimeSeconds == null) return 1;
     if (b.runtimeSeconds == null) return -1;
-    return dir === "asc" ? a.runtimeSeconds - b.runtimeSeconds : b.runtimeSeconds - a.runtimeSeconds;
+    return dir === "asc"
+      ? a.runtimeSeconds - b.runtimeSeconds
+      : b.runtimeSeconds - a.runtimeSeconds;
   });
 }
 
@@ -337,10 +352,13 @@ export type ResourceSort = "runtime-desc" | "runtime-asc" | "progress-desc" | "p
  * Sort resources by the chosen key (runtime seconds, or progress percent). Resources missing the sorted
  * value sort last.
  */
-export function sortResources(resources: BookmarkResource[], sort: ResourceSort): BookmarkResource[] {
+export function sortResources(
+  resources: BookmarkResource[],
+  sort: ResourceSort,
+): BookmarkResource[] {
   const [key, dir] = sort.split("-") as ["runtime" | "progress", "asc" | "desc"];
   const value = (r: BookmarkResource): number | null =>
-    key === "runtime" ? r.runtimeSeconds : (r.progress ? r.progress.percent : null);
+    key === "runtime" ? r.runtimeSeconds : r.progress ? r.progress.percent : null;
   return [...resources].sort((a, b) => {
     const av = value(a);
     const bv = value(b);
@@ -352,7 +370,12 @@ export function sortResources(resources: BookmarkResource[], sort: ResourceSort)
 }
 
 /** The four valid `ResourceSort` values, for validating a value from the URL. */
-const RESOURCE_SORTS: ResourceSort[] = ["runtime-desc", "runtime-asc", "progress-desc", "progress-asc"];
+const RESOURCE_SORTS: ResourceSort[] = [
+  "runtime-desc",
+  "runtime-asc",
+  "progress-desc",
+  "progress-asc",
+];
 
 /**
  * The URL-search shape backing the Collections page filters. Every field is optional; a missing field
@@ -392,7 +415,9 @@ function optionalNumber(value: unknown): number | undefined {
 /** The members of `value` (a value or array) that are in `allowed`, or undefined when none. */
 function allowedMembers<T extends string>(value: unknown, allowed: readonly T[]): T[] | undefined {
   const raw = Array.isArray(value) ? value : [value];
-  const kept = raw.filter((v): v is T => typeof v === "string" && (allowed as readonly string[]).includes(v));
+  const kept = raw.filter(
+    (v): v is T => typeof v === "string" && (allowed as readonly string[]).includes(v),
+  );
   return kept.length > 0 ? [...new Set(kept)] : undefined;
 }
 

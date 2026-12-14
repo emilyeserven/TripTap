@@ -5,7 +5,9 @@
  * can be extracted lazily; the staging row only carries the parsed candidates.
  */
 
-import { desc, eq } from "drizzle-orm";
+import type { MigakuImportRow } from "@/db/schema";
+import type { StoredMedia } from "@/services/media";
+import type { StoredMigakuCandidate } from "@/services/migaku/types";
 import type {
   CommitMigakuImportInput,
   CommitMigakuImportResult,
@@ -16,17 +18,19 @@ import type {
   MigakuImportFormat,
   MigakuNoteGroup,
 } from "@sentence-bank/types";
+
+import { desc, eq } from "drizzle-orm";
+
 import { db } from "@/db";
-import { migakuImports, type MigakuImportRow } from "@/db/schema";
+import { migakuImports } from "@/db/schema";
 import { newId } from "@/lib/id";
-import { deleteMedia, getMedia, MEDIA_PREFIX, putMedia, type StoredMedia } from "@/services/media";
-import { extractApkgMedia } from "@/services/migaku/apkg";
-import { parseApkg } from "@/services/migaku/apkg";
+import { deleteMedia, getMedia, MEDIA_PREFIX, putMedia } from "@/services/media";
+import { extractApkgMedia, parseApkg } from "@/services/migaku/apkg";
 import { commitCandidates } from "@/services/migaku/commit";
 import { deckNameFromFilename, deleteImportCards } from "@/services/migaku/deck";
 import { candidateExists, getExistingKeys } from "@/services/migaku/dedup";
 import { MigakuImportNotFoundError } from "@/services/migaku/errors";
-import { toPublicCandidate, type StoredMigakuCandidate } from "@/services/migaku/types";
+import { toPublicCandidate } from "@/services/migaku/types";
 
 export { MigakuParseError, MigakuImportNotFoundError } from "@/services/migaku/errors";
 export { reconcileMedia } from "@/services/migaku/reconcile";
@@ -88,22 +92,23 @@ function toImport(row: MigakuImportRow): MigakuImport {
 
 /** Parse an uploaded `.apkg`, stash it in object storage, and stage its candidates for review. */
 export async function createImport(buffer: Buffer, filename: string): Promise<MigakuImportDetail> {
-  const {
-    deckName, candidates,
-  } = await parseApkg(buffer);
+  const { deckName, candidates } = await parseApkg(buffer);
   const id = newId();
   const apkgKey = `${MEDIA_PREFIX}imports/${id}.apkg`;
   await putMedia(apkgKey, buffer, "application/zip");
 
-  const [row] = await db.insert(migakuImports).values({
-    id,
-    filename,
-    deckName: deckName ?? deckNameFromFilename(filename),
-    status: "parsed",
-    apkgKey,
-    // Stored shape includes internal media filenames; the column is typed to the public candidate.
-    candidates: candidates as unknown as MigakuCandidate[],
-  }).returning();
+  const [row] = await db
+    .insert(migakuImports)
+    .values({
+      id,
+      filename,
+      deckName: deckName ?? deckNameFromFilename(filename),
+      status: "parsed",
+      apkgKey,
+      // Stored shape includes internal media filenames; the column is typed to the public candidate.
+      candidates: candidates as unknown as MigakuCandidate[],
+    })
+    .returning();
 
   return {
     ...toImport(row),
@@ -143,9 +148,9 @@ export async function getCandidateMedia(
   const media = extractApkgMedia(apkg.body, filename);
   return media
     ? {
-      body: media.body,
-      contentType: media.mime,
-    }
+        body: media.body,
+        contentType: media.mime,
+      }
     : null;
 }
 
@@ -167,7 +172,8 @@ export async function commitImport(
   const result = await commitCandidates(apkg.body, storedCandidates(row), input, id);
 
   await deleteMedia(row.apkgKey);
-  await db.update(migakuImports)
+  await db
+    .update(migakuImports)
     .set({
       status: "committed",
       apkgKey: null,

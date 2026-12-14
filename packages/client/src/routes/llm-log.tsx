@@ -37,8 +37,7 @@ const ENDPOINT_FILTERS = [
 ] as const;
 
 /** Local-midnight bounds of a YYYY-MM-DD day, as ISO strings. */
-function dayBounds(day: string): { since: string;
-  until: Date; } {
+function dayBounds(day: string): { since: string; until: Date } {
   const start = new Date(`${day}T00:00:00`);
   return {
     since: start.toISOString(),
@@ -46,10 +45,7 @@ function dayBounds(day: string): { since: string;
   };
 }
 
-function JsonBlock({
-  label, value,
-}: { label: string;
-  value: unknown; }) {
+function JsonBlock({ label, value }: { label: string; value: unknown }) {
   const text = value === null || value === undefined ? "" : JSON.stringify(value, null, 2);
   return (
     <div className="space-y-1">
@@ -68,14 +64,11 @@ function JsonBlock({
           </Button>
         )}
       </div>
-      {text
-        ? (
-          <pre
-            className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs"
-          >{text}
-          </pre>
-        )
-        : <p className="text-xs text-muted-foreground">(empty)</p>}
+      {text ? (
+        <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">{text}</pre>
+      ) : (
+        <p className="text-xs text-muted-foreground">(empty)</p>
+      )}
     </div>
   );
 }
@@ -99,11 +92,8 @@ function DailyOptionsPreview() {
       <div className="space-y-1">
         <h2 className="text-sm font-medium">Preview daily options</h2>
         <p className="text-xs text-muted-foreground">
-          See what an LLM would get from
-          {" "}
-          <code>GET /api/study/daily-options</code>
-          {" "}
-          right now. Nothing is saved: no daily snapshot, and the call isn&apos;t added to this log.
+          See what an LLM would get from <code>GET /api/study/daily-options</code> right now.
+          Nothing is saved: no daily snapshot, and the call isn&apos;t added to this log.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -142,22 +132,24 @@ function DailyOptionsPreview() {
         <Button
           type="button"
           size="sm"
-          onClick={() => preview.mutate({
-            verbose,
-            renshuu,
-          })}
+          onClick={() =>
+            preview.mutate({
+              verbose,
+              renshuu,
+            })
+          }
           disabled={preview.isPending}
         >
-          {preview.isPending
-            ? <Loader2 className="size-4 animate-spin" />
-            : <PlayIcon className="size-4" />}
+          {preview.isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <PlayIcon className="size-4" />
+          )}
           Run
         </Button>
         {preview.data !== undefined && (
           <span className="text-xs text-muted-foreground tabular-nums">
-            {sizeLabel(preview.data)}
-            {" "}
-            (whitespace removed)
+            {sizeLabel(preview.data)} (whitespace removed)
           </span>
         )}
       </div>
@@ -172,17 +164,11 @@ function DailyOptionsPreview() {
   );
 }
 
-function LogRow({
-  entry,
-}: { entry: StudyApiLogEntry }) {
+function LogRow({ entry }: { entry: StudyApiLogEntry }) {
   const ok = entry.statusCode < 400;
   return (
     <details className="rounded-md border">
-      <summary
-        className="
-          flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm
-        "
-      >
+      <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm">
         <span className="text-muted-foreground tabular-nums">
           {new Date(entry.createdAt).toLocaleString()}
         </span>
@@ -192,11 +178,7 @@ function LogRow({
           {entry.query ? `?${entry.query}` : ""}
         </span>
         <Badge variant={ok ? "secondary" : "destructive"}>{entry.statusCode}</Badge>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {entry.durationMs}
-          {" "}
-          ms
-        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">{entry.durationMs} ms</span>
       </summary>
       <div className="space-y-3 border-t p-3">
         <JsonBlock

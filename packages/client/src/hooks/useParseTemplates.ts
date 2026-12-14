@@ -17,9 +17,10 @@ export function useCreateParseTemplate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateParseTemplateInput) => parseTemplatesApi.create(input),
-    onSuccess: () => queryClient.invalidateQueries({
-      queryKey: TEMPLATES_KEY,
-    }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: TEMPLATES_KEY,
+      }),
   });
 }
 
@@ -27,8 +28,9 @@ export function useDeleteParseTemplate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => parseTemplatesApi.remove(id),
-    onSuccess: () => queryClient.invalidateQueries({
-      queryKey: TEMPLATES_KEY,
-    }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: TEMPLATES_KEY,
+      }),
   });
 }

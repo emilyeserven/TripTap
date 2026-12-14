@@ -51,13 +51,13 @@ function NewLessonPage() {
       </Button>
       <div>
         <p className="text-sm text-muted-foreground">
-          Pick the date to start a lesson — you can fill in the tutor, notes, and everything else next,
-          and it all saves automatically.
+          Pick the date to start a lesson — you can fill in the tutor, notes, and everything else
+          next, and it all saves automatically.
         </p>
       </div>
       <form
         className="flex flex-wrap items-end gap-3"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           void submit();
         }}

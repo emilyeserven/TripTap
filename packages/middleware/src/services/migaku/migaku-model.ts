@@ -6,10 +6,11 @@
  * **Sentences** (from Sentence/Translated Sentence/Sentence Audio/Images). See {@link parseMigakuModelNote}.
  */
 
+import type { StoredMigakuCandidate } from "@/services/migaku/types";
 import type { FuriToken, MigakuNoteGroup } from "@sentence-bank/types";
+
 import { newId } from "@/lib/id";
 import { parseMigakuSyntax } from "@/services/migaku/syntax";
-import type { StoredMigakuCandidate } from "@/services/migaku/types";
 
 const SOUND_RE = /\[sound:([^\]]+)\]/;
 const IMG_RE = /<img[^>]+src=["']?([^"'>\s]+)["']?[^>]*>/i;
@@ -73,7 +74,10 @@ function firstImage(field: string): string | null {
 function splitExampleSentences(field: string): string[] {
   const text = htmlToText(field);
   if (!text) return [];
-  return text.split("\n").map(s => s.trim()).filter(Boolean);
+  return text
+    .split("\n")
+    .map(s => s.trim())
+    .filter(Boolean);
 }
 
 /** Build a sentence candidate from raw Migaku sentence markup (strips `<t>`, spacing, media). */
@@ -85,9 +89,7 @@ function sentenceCandidate(
   tags: string,
   groupId: string,
 ): StoredMigakuCandidate | null {
-  const {
-    text, reading,
-  } = parseMigakuSyntax(rawSentence);
+  const { text, reading } = parseMigakuSyntax(rawSentence);
   if (!text.trim()) return null;
   return {
     id: newId(),
@@ -138,10 +140,12 @@ export function parseMigakuModelNote(
       kind: "vocab",
       text: word,
       reading: reading
-        ? [{
-          t: word,
-          r: reading,
-        }]
+        ? [
+            {
+              t: word,
+              r: reading,
+            },
+          ]
         : [],
       meaning: meaningFromDefinitions(definitions, reading),
       notes: htmlToText(get("notes")) || null,

@@ -10,9 +10,7 @@ import { useAttention } from "@/hooks/useAttention";
  * inbox group, all linking to the full /attention page. Renders nothing while empty.
  */
 export function AttentionCard() {
-  const {
-    groups,
-  } = useAttention();
+  const { groups } = useAttention();
   if (groups.length === 0) return null;
 
   return (
@@ -21,10 +19,7 @@ export function AttentionCard() {
         <CardTitle className="text-base">
           <Link
             to="/inbox"
-            className="
-              flex items-center gap-2
-              hover:text-primary
-            "
+            className="flex items-center gap-2 hover:text-primary"
           >
             <InboxIcon className="size-4" />
             Inbox
@@ -36,11 +31,7 @@ export function AttentionCard() {
           <Link
             key={group.kind}
             to="/inbox"
-            className="
-              flex items-center justify-between gap-2 rounded-md border p-2
-              text-sm transition-colors
-              hover:bg-accent
-            "
+            className="flex items-center justify-between gap-2 rounded-md border p-2 text-sm transition-colors hover:bg-accent"
           >
             <span className="font-medium">{group.label}</span>
             <Badge variant="secondary">{group.count}</Badge>

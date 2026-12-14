@@ -75,18 +75,22 @@ function partedSheet(overrides: Partial<QuestionSheet> = {}): QuestionSheet {
       {
         id: "q1",
         prompt: "One",
-        parts: [{
-          id: "pa",
-          label: "(a)",
-        }],
+        parts: [
+          {
+            id: "pa",
+            label: "(a)",
+          },
+        ],
       },
       {
         id: "q2",
         prompt: "Two",
-        parts: [{
-          id: "pb",
-          label: "(b)",
-        }],
+        parts: [
+          {
+            id: "pb",
+            label: "(b)",
+          },
+        ],
       },
     ],
     ...overrides,
@@ -113,9 +117,7 @@ describe("AnswerSheetPartScores", () => {
 
   it("renders nothing for a flat sheet with no sub-parts", () => {
     // A flat sheet collapses to a single part; its one score already sits in the header badge.
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <AnswerSheetPartScores
         questionSheet={sheet()}
         answerSheet={answer()}
@@ -125,9 +127,7 @@ describe("AnswerSheetPartScores", () => {
   });
 
   it("renders nothing before the sheet is complete", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <AnswerSheetPartScores
         questionSheet={partedSheet()}
         answerSheet={answer({
@@ -139,9 +139,7 @@ describe("AnswerSheetPartScores", () => {
   });
 
   it("renders nothing when nothing has been graded", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <AnswerSheetPartScores
         questionSheet={partedSheet()}
         answerSheet={answer({
@@ -158,26 +156,32 @@ describe("AnswerSheetPartScores", () => {
         {
           id: "q1",
           prompt: "One",
-          parts: [{
-            id: "pa",
-            label: "(a)",
-          }],
+          parts: [
+            {
+              id: "pa",
+              label: "(a)",
+            },
+          ],
         },
         {
           id: "q2",
           prompt: "Two",
-          parts: [{
-            id: "pb",
-            label: "(b)",
-          }],
+          parts: [
+            {
+              id: "pb",
+              label: "(b)",
+            },
+          ],
         },
         {
           id: "q3",
           prompt: "Three",
-          parts: [{
-            id: "pc",
-            label: "(c)",
-          }],
+          parts: [
+            {
+              id: "pc",
+              label: "(c)",
+            },
+          ],
         },
       ],
     });

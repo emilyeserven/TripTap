@@ -27,11 +27,7 @@ import { formatTime, parseYouTubeId } from "@/lib/time";
  * timestamped note-taker. The loop engine seeks/plays/pauses through the player handle; notes persist to
  * the session on every change.
  */
-export function ShadowingSessionView({
-  session,
-}: {
-  session: ShadowingSession;
-}) {
+export function ShadowingSessionView({ session }: { session: ShadowingSession }) {
   const update = useUpdateShadowingSession();
   const playerRef = useRef<PlayerHandle | null>(null);
   const [entries, setEntries] = useState<ListeningEntry[]>(session.entries ?? []);
@@ -68,14 +64,17 @@ export function ShadowingSessionView({
     flushTimerRef.current = setTimeout(persistLoops, 2000);
   };
 
-  useEffect(() => () => {
-    // Flush a pending count when leaving the page so the last reps aren't lost.
-    if (flushTimerRef.current) {
-      clearTimeout(flushTimerRef.current);
-      persistLoops();
-    }
+  useEffect(
+    () => () => {
+      // Flush a pending count when leaving the page so the last reps aren't lost.
+      if (flushTimerRef.current) {
+        clearTimeout(flushTimerRef.current);
+        persistLoops();
+      }
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    [],
+  );
 
   const loop = useSegmentLoop({
     playerRef,
@@ -101,39 +100,31 @@ export function ShadowingSessionView({
   return (
     <div className="space-y-4">
       <PinnablePlayer canPin={hasMedia}>
-        {audioSrc
-          ? (
-            <AudioFilePlayer
-              ref={playerRef}
-              src={audioSrc}
-            />
-          )
-          : videoId
-            ? (
-              <YouTubePlayer
-                ref={playerRef}
-                videoId={videoId}
-              />
-            )
-            : (
-              <StopwatchPlayer ref={playerRef} />
-            )}
+        {audioSrc ? (
+          <AudioFilePlayer
+            ref={playerRef}
+            src={audioSrc}
+          />
+        ) : videoId ? (
+          <YouTubePlayer
+            ref={playerRef}
+            videoId={videoId}
+          />
+        ) : (
+          <StopwatchPlayer ref={playerRef} />
+        )}
       </PinnablePlayer>
 
       {session.bookmarkId && session.bookmarkTitle && (
         <p className="text-sm text-muted-foreground">
-          From bookmark:
-          {" "}
+          From bookmark:{" "}
           <span className="font-medium text-foreground">{session.bookmarkTitle}</span>
           {session.bookmarkUrl && (
             <a
               href={session.bookmarkUrl}
               target="_blank"
               rel="noreferrer"
-              className="
-                ml-2 inline-flex items-center gap-1 text-primary
-                hover:underline
-              "
+              className="ml-2 inline-flex items-center gap-1 text-primary hover:underline"
             >
               open
               <ExternalLink className="size-3" />
@@ -144,15 +135,11 @@ export function ShadowingSessionView({
 
       {session.section && (
         <p className="text-sm text-muted-foreground">
-          Section:
-          {" "}
-          <span className="font-medium text-foreground">{session.section.label}</span>
+          Section: <span className="font-medium text-foreground">{session.section.label}</span>
         </p>
       )}
 
-      {session.sentenceListId
-        ? <ShadowingScript listId={session.sentenceListId} />
-        : null}
+      {session.sentenceListId ? <ShadowingScript listId={session.sentenceListId} /> : null}
 
       <div className="space-y-3 rounded-md border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -162,28 +149,26 @@ export function ShadowingSessionView({
               <span className="text-sm text-muted-foreground">
                 Loops: {loopsDone} this run · {loopsBaselineRef.current + loopsDone} total
               </span>
-              {loop.isRunning
-                ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={loop.stop}
-                  >
-                    <Square className="size-4" />
-                    Stop
-                  </Button>
-                )
-                : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={loop.start}
-                  >
-                    <Play className="size-4" />
-                    Start practice
-                  </Button>
-                )}
+              {loop.isRunning ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={loop.stop}
+                >
+                  <Square className="size-4" />
+                  Stop
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={loop.start}
+                >
+                  <Play className="size-4" />
+                  Start practice
+                </Button>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -208,53 +193,44 @@ export function ShadowingSessionView({
           )}
         </div>
 
-        {segments.length === 0
-          ? (
-            <p className="text-sm text-muted-foreground">
-              No segments defined. Add some on the edit page.
-            </p>
-          )
-          : (
-            <ul className="divide-y rounded-md border">
-              {segments.map((seg, index) => {
-                const active = loop.isRunning && index === loop.currentIndex;
-                return (
-                  <li
-                    key={seg.id}
-                    className={`
-                      flex items-center gap-3 p-2
-                      ${active
-                    ? "bg-primary/10"
-                    : ""}
-                    `}
+        {segments.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No segments defined. Add some on the edit page.
+          </p>
+        ) : (
+          <ul className="divide-y rounded-md border">
+            {segments.map((seg, index) => {
+              const active = loop.isRunning && index === loop.currentIndex;
+              return (
+                <li
+                  key={seg.id}
+                  className={`flex items-center gap-3 p-2 ${active ? "bg-primary/10" : ""} `}
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={active ? "default" : "ghost"}
+                    onClick={() => loop.jumpTo(index)}
+                    aria-label={`Play segment ${index + 1}`}
                   >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={active ? "default" : "ghost"}
-                      onClick={() => loop.jumpTo(index)}
-                      aria-label={`Play segment ${index + 1}`}
-                    >
-                      <Play className="size-4" />
-                    </Button>
-                    <span className="flex-1">
-                      {seg.label ?? `Segment ${index + 1}`}
-                      <span
-                        className="ml-2 font-mono text-xs text-muted-foreground"
-                      >
-                        {formatTime(seg.startMs)} – {formatTime(seg.endMs)}
-                      </span>
+                    <Play className="size-4" />
+                  </Button>
+                  <span className="flex-1">
+                    {seg.label ?? `Segment ${index + 1}`}
+                    <span className="ml-2 font-mono text-xs text-muted-foreground">
+                      {formatTime(seg.startMs)} – {formatTime(seg.endMs)}
                     </span>
-                    {active && (
-                      <span className="shrink-0 text-sm text-muted-foreground">
-                        Rep {Math.min(loop.repCount + 1, currentMax)}/{currentMax}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                  </span>
+                  {active && (
+                    <span className="shrink-0 text-sm text-muted-foreground">
+                      Rep {Math.min(loop.repCount + 1, currentMax)}/{currentMax}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -282,36 +258,30 @@ export function ShadowingSessionView({
  * script, with a count, since a list is a general collection. Rendered only when the session was
  * started from a list.
  */
-function ShadowingScript({
-  listId,
-}: {
-  listId: string;
-}) {
-  const {
-    data: lists,
-  } = useSentenceLists();
+function ShadowingScript({ listId }: { listId: string }) {
+  const { data: lists } = useSentenceLists();
   const list = lists?.find(l => l.id === listId) ?? null;
-  const {
-    data: sentences,
-  } = useSentences();
+  const { data: sentences } = useSentences();
 
   if (!list) return null;
 
   const byId = new Map((sentences ?? []).map(s => [s.id, s] as const));
   // For a corrected mine-kind sentence, the fix is what gets shadowed.
   let skipped = 0;
-  const lines = list.sentenceIds.flatMap((id) => {
+  const lines = list.sentenceIds.flatMap(id => {
     const s = byId.get(id);
     if (s && effectiveShadowable(s) === false) {
       skipped += 1;
       return [];
     }
     return s
-      ? [{
-        key: s.id,
-        text: s.correction?.trim() ? s.correction : s.text,
-        translation: s.translation,
-      }]
+      ? [
+          {
+            key: s.id,
+            text: s.correction?.trim() ? s.correction : s.text,
+            translation: s.translation,
+          },
+        ]
       : [];
   });
 
@@ -323,13 +293,11 @@ function ShadowingScript({
         <h2 className="text-lg font-semibold">Practice script</h2>
         <span className="text-sm text-muted-foreground">{list.name}</span>
       </div>
-      {skipped > 0
-        ? (
-          <p className="text-xs text-muted-foreground">
-            {skipped} {skipped === 1 ? "sentence" : "sentences"} marked not shadowable left out.
-          </p>
-        )
-        : null}
+      {skipped > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {skipped} {skipped === 1 ? "sentence" : "sentences"} marked not shadowable left out.
+        </p>
+      ) : null}
       <ol className="space-y-2">
         {lines.map(line => (
           <li
@@ -352,9 +320,9 @@ function ShadowingScript({
               >
                 {line.text}
               </p>
-              {line.translation
-                ? <p className="text-sm text-muted-foreground">{line.translation}</p>
-                : null}
+              {line.translation ? (
+                <p className="text-sm text-muted-foreground">{line.translation}</p>
+              ) : null}
             </div>
           </li>
         ))}

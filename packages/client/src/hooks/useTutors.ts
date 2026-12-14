@@ -1,6 +1,6 @@
-import { createEntityHooks } from "./createEntityHooks";
-
 import { tutorsApi } from "@/lib/api";
+
+import { createEntityHooks } from "./createEntityHooks";
 
 const hooks = createEntityHooks({
   key: ["tutors"] as const,

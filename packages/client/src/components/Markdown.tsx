@@ -86,13 +86,7 @@ const components: Components = {
 };
 
 /** Render `content` as Markdown inside a styled block. */
-export function Markdown({
-  content,
-  className,
-}: {
-  content: string;
-  className?: string;
-}) {
+export function Markdown({ content, className }: { content: string; className?: string }) {
   return (
     <div className={cn("text-sm", className)}>
       <ReactMarkdown components={components}>{content}</ReactMarkdown>

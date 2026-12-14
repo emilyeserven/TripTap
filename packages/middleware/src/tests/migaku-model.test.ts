@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { isMigakuModel } from "@/services/migaku/detect";
 import { parseMigakuModelNote } from "@/services/migaku/migaku-model";
 
@@ -15,7 +16,7 @@ const NOTE = {
   "Definitions": "<p>ドジっ子 (どじっこ) ★</p><p>∙ clumsy girl</p><p>∙ Noun</p>",
   "Example Sentences": "",
   "Notes": "An endearingly clumsy girl.",
-  "Images": "<img src=\"pic.webp\">",
+  "Images": '<img src="pic.webp">',
   "Sentence Audio": "[sound:sentence.m4a]",
   "Word Audio": "[sound:word.m4a]",
 };
@@ -34,9 +35,7 @@ describe("parseMigakuModelNote", () => {
   it("maps a note to a linked vocab + sentence, splitting fields by word vs sentence", () => {
     const parsed = parseMigakuModelNote(fields(NOTE), "migaku, n5");
     assert.ok(parsed);
-    const {
-      candidates, group,
-    } = parsed;
+    const { candidates, group } = parsed;
 
     const vocab = candidates.find(c => c.kind === "vocab");
     const sentence = candidates.find(c => c.kind === "sentence");
@@ -45,10 +44,12 @@ describe("parseMigakuModelNote", () => {
 
     // Vocab ← Word / Definitions (reading + gloss, header dropped) / Notes / Word Audio.
     assert.equal(vocab.text, "ドジっ子");
-    assert.deepEqual(vocab.reading, [{
-      t: "ドジっ子",
-      r: "どじっこ",
-    }]);
+    assert.deepEqual(vocab.reading, [
+      {
+        t: "ドジっ子",
+        r: "どじっこ",
+      },
+    ]);
     assert.ok(vocab.meaning?.includes("clumsy girl"));
     assert.ok(!vocab.meaning?.includes("どじっこ")); // the header line is dropped
     assert.equal(vocab.notes, "An endearingly clumsy girl.");

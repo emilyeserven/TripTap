@@ -24,7 +24,7 @@ export function DrillTypeSelect({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {DRILL_TYPES.map((type) => {
+      {DRILL_TYPES.map(type => {
         const selected = value === type;
         return (
           <Button

@@ -49,19 +49,17 @@ export function useKanji(char: string) {
  */
 export function useSetKanjiStatus() {
   const queryClient = useQueryClient();
-  return useMutation<KanjiDetail, Error, { char: string;
-    input: UpdateKanjiStatusInput; }>({
-    mutationFn: ({
-      char, input,
-    }) => kanjiApi.setStatus(char, input),
-    onSuccess: (detail) => {
+  return useMutation<KanjiDetail, Error, { char: string; input: UpdateKanjiStatusInput }>({
+    mutationFn: ({ char, input }) => kanjiApi.setStatus(char, input),
+    onSuccess: detail => {
       queryClient.setQueryData([...KANJI_KEY, "char", detail.char], detail);
       void queryClient.invalidateQueries({
         queryKey: KANJI_KEY,
       });
     },
-    onError: err => toast.error("Couldn't update the kanji status", {
-      description: err.message,
-    }),
+    onError: err =>
+      toast.error("Couldn't update the kanji status", {
+        description: err.message,
+      }),
   });
 }

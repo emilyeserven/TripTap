@@ -4,8 +4,10 @@
  * to the target language). Matching is on trimmed text/term — exact, case-sensitive.
  */
 
-import { eq } from "drizzle-orm";
 import type { MigakuCandidateKind } from "@sentence-bank/types";
+
+import { eq } from "drizzle-orm";
+
 import { db } from "@/db";
 import { sentences, vocab } from "@/db/schema";
 
@@ -19,12 +21,16 @@ const norm = (value: string): string => value.trim();
 /** Existing sentence texts + vocab terms across all languages, for the review "already exists" hint. */
 export async function getExistingKeys(): Promise<ExistingBankKeys> {
   const [sentenceRows, vocabRows] = await Promise.all([
-    db.select({
-      text: sentences.text,
-    }).from(sentences),
-    db.select({
-      term: vocab.term,
-    }).from(vocab),
+    db
+      .select({
+        text: sentences.text,
+      })
+      .from(sentences),
+    db
+      .select({
+        term: vocab.term,
+      })
+      .from(vocab),
   ]);
   return {
     sentenceTexts: new Set(sentenceRows.map(r => norm(r.text))),
@@ -35,12 +41,18 @@ export async function getExistingKeys(): Promise<ExistingBankKeys> {
 /** Existing texts/terms scoped to one language, for authoritative commit-time dedup. */
 export async function getExistingKeysForLanguage(language: string): Promise<ExistingBankKeys> {
   const [sentenceRows, vocabRows] = await Promise.all([
-    db.select({
-      text: sentences.text,
-    }).from(sentences).where(eq(sentences.language, language)),
-    db.select({
-      term: vocab.term,
-    }).from(vocab).where(eq(vocab.language, language)),
+    db
+      .select({
+        text: sentences.text,
+      })
+      .from(sentences)
+      .where(eq(sentences.language, language)),
+    db
+      .select({
+        term: vocab.term,
+      })
+      .from(vocab)
+      .where(eq(vocab.language, language)),
   ]);
   return {
     sentenceTexts: new Set(sentenceRows.map(r => norm(r.text))),
@@ -61,17 +73,24 @@ export interface ExistingBankIds {
  */
 export async function getExistingIdsForLanguage(language: string): Promise<ExistingBankIds> {
   const [sentenceRows, vocabRows] = await Promise.all([
-    db.select({
-      id: sentences.id,
-      text: sentences.text,
-    }).from(sentences).where(eq(sentences.language, language)),
-    db.select({
-      id: vocab.id,
-      term: vocab.term,
-    }).from(vocab).where(eq(vocab.language, language)),
+    db
+      .select({
+        id: sentences.id,
+        text: sentences.text,
+      })
+      .from(sentences)
+      .where(eq(sentences.language, language)),
+    db
+      .select({
+        id: vocab.id,
+        term: vocab.term,
+      })
+      .from(vocab)
+      .where(eq(vocab.language, language)),
   ]);
   const sentenceIds = new Map<string, string>();
-  for (const r of sentenceRows) if (!sentenceIds.has(norm(r.text))) sentenceIds.set(norm(r.text), r.id);
+  for (const r of sentenceRows)
+    if (!sentenceIds.has(norm(r.text))) sentenceIds.set(norm(r.text), r.id);
   const vocabIds = new Map<string, string>();
   for (const r of vocabRows) if (!vocabIds.has(norm(r.term))) vocabIds.set(norm(r.term), r.id);
   return {

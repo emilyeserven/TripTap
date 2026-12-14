@@ -1,21 +1,13 @@
 import type { Capture } from "@sentence-bank/types";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { capturesApi } from "@/lib/api";
 
 /**
  * The Source Reference tab of the capture detail page: the original captured image (when stored)
  * and the raw OCR blocks table, preserved read-only for later parsing.
  */
-export function CaptureSourceReference({
-  capture,
-}: { capture: Capture }) {
+export function CaptureSourceReference({ capture }: { capture: Capture }) {
   return (
     <>
       {capture.hasImage && (
@@ -37,9 +29,7 @@ export function CaptureSourceReference({
         <CardHeader>
           <CardTitle>Blocks</CardTitle>
           <CardDescription>
-            {capture.blocks.length}
-            {" "}
-            recognized region(s), preserved for later parsing.
+            {capture.blocks.length} recognized region(s), preserved for later parsing.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -63,8 +53,7 @@ export function CaptureSourceReference({
                     <td className="py-1 pr-4 text-muted-foreground">{block.lang}</td>
                     <td className="py-1 pr-4 text-muted-foreground">{block.engine}</td>
                     <td className="py-1 text-muted-foreground">
-                      {Math.round(block.confidence * 100)}
-                      %
+                      {Math.round(block.confidence * 100)}%
                     </td>
                   </tr>
                 ))}

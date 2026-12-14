@@ -53,8 +53,8 @@ function isPureKana(text: string): boolean {
  * extensions + halfwidth), Han (unified + ext-A + compatibility), and Hangul. The ideographic space
  * (U+3000) is intentionally excluded so it falls through to `\s` and is dropped between runs.
  */
-const CJK_CLASS
-  = "\\u3001-\\u303f\\u3040-\\u30ff\\u31f0-\\u31ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uac00-\\ud7af\\uff66-\\uff9f";
+const CJK_CLASS =
+  "\\u3001-\\u303f\\u3040-\\u30ff\\u31f0-\\u31ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uac00-\\ud7af\\uff66-\\uff9f";
 const CJK_HEAD = new RegExp(`^[${CJK_CLASS}]`);
 /** Language codes retained on a CJK segment; anything else defaults CJK segments to Japanese. */
 const CJK_LANG_CODES = new Set(["ja", "zh", "zh-Hans", "zh-Hant", "ko"]);
@@ -63,8 +63,7 @@ const CJK_LANG_CODES = new Set(["ja", "zh", "zh-Hans", "zh-Hant", "ko"]);
  * Split text into maximal runs of CJK vs non-CJK, dropping the whitespace between runs. A block like
  * `"heel 脚后銀"` → `[{ text: "heel", cjk: false }, { text: "脚后銀", cjk: true }]`.
  */
-function segmentByScript(text: string): { text: string;
-  cjk: boolean; }[] {
+function segmentByScript(text: string): { text: string; cjk: boolean }[] {
   const re = new RegExp(`[${CJK_CLASS}]+|[^${CJK_CLASS}\\s]+`, "g");
   return [...text.matchAll(re)].map(m => ({
     text: m[0],
@@ -104,8 +103,7 @@ export function joinLines(texts: string[], langCode: string): string {
 }
 
 /** Join a role partition using its own first line's language for the separator. */
-function joinPartition(lines: CleanedLine[]): { text: string;
-  lang: string; } {
+function joinPartition(lines: CleanedLine[]): { text: string; lang: string } {
   if (lines.length === 0) {
     return {
       text: "",
@@ -114,7 +112,10 @@ function joinPartition(lines: CleanedLine[]): { text: string;
   }
   const lang = lines[0].lang;
   return {
-    text: joinLines(lines.map(l => l.text), lang),
+    text: joinLines(
+      lines.map(l => l.text),
+      lang,
+    ),
     lang,
   };
 }
@@ -150,8 +151,7 @@ export function seedCleanedBlocks(capture: Capture): CleanedBlocks {
     for (const block of blocks) {
       pushLine(block.text, block.lang);
     }
-  }
-  else {
+  } else {
     const raw = capture.cleanedText ?? capture.text ?? "";
     for (const rawLine of raw.split("\n")) {
       const text = rawLine.trim();
@@ -253,8 +253,7 @@ export function deriveItems(cb: CleanedBlocks, opts: DeriveOptions): DerivedItem
         captureId: opts.captureId,
         vocabIds: opts.suggestLinks(primary),
       });
-    }
-    else {
+    } else {
       vocab.push({
         term: primary,
         reading: readingPart.text || null,
@@ -288,7 +287,11 @@ function pruneGroups(cb: CleanedBlocks): CleanedBlocks {
   };
 }
 
-function mapLine(cb: CleanedBlocks, id: string, fn: (line: CleanedLine) => CleanedLine): CleanedBlocks {
+function mapLine(
+  cb: CleanedBlocks,
+  id: string,
+  fn: (line: CleanedLine) => CleanedLine,
+): CleanedBlocks {
   return {
     ...cb,
     lines: cb.lines.map(l => (l.id === id ? fn(l) : l)),
@@ -308,27 +311,35 @@ export function updateLineLang(cb: CleanedBlocks, id: string, lang: string): Cle
   if (!line) return cb;
   return {
     ...cb,
-    lines: cb.lines.map(l => (l.group === line.group
-      ? {
-        ...l,
-        lang,
-      }
-      : l)),
+    lines: cb.lines.map(l =>
+      l.group === line.group
+        ? {
+            ...l,
+            lang,
+          }
+        : l,
+    ),
   };
 }
 
 /** Set the role on every line in the same stitch (continuation lines share a role). */
-export function updateLineRole(cb: CleanedBlocks, id: string, role: CleanedLineRole): CleanedBlocks {
+export function updateLineRole(
+  cb: CleanedBlocks,
+  id: string,
+  role: CleanedLineRole,
+): CleanedBlocks {
   const line = cb.lines.find(l => l.id === id);
   if (!line) return cb;
   return {
     ...cb,
-    lines: cb.lines.map(l => (l.group === line.group
-      ? {
-        ...l,
-        role,
-      }
-      : l)),
+    lines: cb.lines.map(l =>
+      l.group === line.group
+        ? {
+            ...l,
+            role,
+          }
+        : l,
+    ),
   };
 }
 
@@ -362,13 +373,14 @@ export function normalizeOrder(cb: CleanedBlocks): CleanedBlocks {
   }
 
   const lines = itemOrder.flatMap(key =>
-    (stitchOrder.get(key) ?? []).flatMap(gid => byStitch.get(gid) ?? []));
+    (stitchOrder.get(key) ?? []).flatMap(gid => byStitch.get(gid) ?? []),
+  );
   const changed = lines.some((l, i) => l !== cb.lines[i]);
   return changed
     ? {
-      ...cb,
-      lines,
-    }
+        ...cb,
+        lines,
+      }
     : cb;
 }
 
@@ -401,12 +413,14 @@ export function stitchLines(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
   const target = anchor.group;
   const relinked = {
     ...cb,
-    lines: cb.lines.map(l => (select.has(l.id)
-      ? {
-        ...l,
-        group: target,
-      }
-      : l)),
+    lines: cb.lines.map(l =>
+      select.has(l.id)
+        ? {
+            ...l,
+            group: target,
+          }
+        : l,
+    ),
   };
   return normalizeOrder(pruneGroups(relinked));
 }
@@ -416,7 +430,7 @@ export function unstitchLines(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
   const select = new Set(ids);
   if (select.size === 0) return cb;
   const added: CleanedBlocks["groups"] = [];
-  const lines = cb.lines.map((l) => {
+  const lines = cb.lines.map(l => {
     if (!select.has(l.id)) return l;
     const group = newId();
     added.push({
@@ -429,11 +443,13 @@ export function unstitchLines(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
       group,
     };
   });
-  return normalizeOrder(pruneGroups({
-    ...cb,
-    lines,
-    groups: [...cb.groups, ...added],
-  }));
+  return normalizeOrder(
+    pruneGroups({
+      ...cb,
+      lines,
+      groups: [...cb.groups, ...added],
+    }),
+  );
 }
 
 /**
@@ -445,11 +461,10 @@ export function unstitchLines(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
 function splitInto(
   cb: CleanedBlocks,
   target: CleanedLine,
-  pieces: { text: string;
-    lang: string; }[],
+  pieces: { text: string; lang: string }[],
 ): CleanedBlocks {
   const added: CleanedBlocks["groups"] = [];
-  const replacement: CleanedLine[] = pieces.map((piece) => {
+  const replacement: CleanedLine[] = pieces.map(piece => {
     const group = newId();
     added.push({
       id: group,
@@ -465,11 +480,13 @@ function splitInto(
     };
   });
   const lines = cb.lines.flatMap(l => (l.id === target.id ? replacement : [l]));
-  return normalizeOrder(pruneGroups({
-    ...cb,
-    lines,
-    groups: [...cb.groups, ...added],
-  }));
+  return normalizeOrder(
+    pruneGroups({
+      ...cb,
+      lines,
+      groups: [...cb.groups, ...added],
+    }),
+  );
 }
 
 /**
@@ -529,13 +546,15 @@ export function linkGroups(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
   const anchorGroup = cb.groups.find(g => g.id === anchor.group);
   const link = anchorGroup?.link ?? newId();
   const kind = anchorGroup?.kind ?? "sentence";
-  const groups = cb.groups.map(g => (groupIds.has(g.id)
-    ? {
-      ...g,
-      link,
-      kind,
-    }
-    : g));
+  const groups = cb.groups.map(g =>
+    groupIds.has(g.id)
+      ? {
+          ...g,
+          link,
+          kind,
+        }
+      : g,
+  );
   return normalizeOrder({
     ...cb,
     groups,
@@ -547,12 +566,14 @@ export function unlinkGroups(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
   const select = new Set(ids);
   const groupIds = new Set(cb.lines.filter(l => select.has(l.id)).map(l => l.group));
   if (groupIds.size === 0) return cb;
-  const groups = cb.groups.map(g => (groupIds.has(g.id)
-    ? {
-      ...g,
-      link: null,
-    }
-    : g));
+  const groups = cb.groups.map(g =>
+    groupIds.has(g.id)
+      ? {
+          ...g,
+          link: null,
+        }
+      : g,
+  );
   return normalizeOrder({
     ...cb,
     groups,
@@ -560,17 +581,23 @@ export function unlinkGroups(cb: CleanedBlocks, ids: string[]): CleanedBlocks {
 }
 
 /** Bulk-set the role (e.g. `ignore`) on every selected line. */
-export function setLinesRole(cb: CleanedBlocks, ids: string[], role: CleanedLineRole): CleanedBlocks {
+export function setLinesRole(
+  cb: CleanedBlocks,
+  ids: string[],
+  role: CleanedLineRole,
+): CleanedBlocks {
   const select = new Set(ids);
   if (select.size === 0) return cb;
   return {
     ...cb,
-    lines: cb.lines.map(l => (select.has(l.id)
-      ? {
-        ...l,
-        role,
-      }
-      : l)),
+    lines: cb.lines.map(l =>
+      select.has(l.id)
+        ? {
+            ...l,
+            role,
+          }
+        : l,
+    ),
   };
 }
 
@@ -578,7 +605,11 @@ export function setLinesRole(cb: CleanedBlocks, ids: string[], role: CleanedLine
  * Set the kind on every stitch that owns a selected line, plus every stitch linked to those (bulk
  * → Vocab / → Sentence), so linked items stay one consistent kind.
  */
-export function setKindForLines(cb: CleanedBlocks, ids: string[], kind: CleanedGroupKind): CleanedBlocks {
+export function setKindForLines(
+  cb: CleanedBlocks,
+  ids: string[],
+  kind: CleanedGroupKind,
+): CleanedBlocks {
   const select = new Set(ids);
   const groupIds = new Set(cb.lines.filter(l => select.has(l.id)).map(l => l.group));
   if (groupIds.size === 0) return cb;
@@ -587,12 +618,14 @@ export function setKindForLines(cb: CleanedBlocks, ids: string[], kind: CleanedG
   );
   return {
     ...cb,
-    groups: cb.groups.map(g => (groupIds.has(g.id) || (g.link != null && links.has(g.link))
-      ? {
-        ...g,
-        kind,
-      }
-      : g)),
+    groups: cb.groups.map(g =>
+      groupIds.has(g.id) || (g.link != null && links.has(g.link))
+        ? {
+            ...g,
+            kind,
+          }
+        : g,
+    ),
   };
 }
 
@@ -630,18 +663,24 @@ export function moveItem(cb: CleanedBlocks, groupId: string, dir: "up" | "down")
 }
 
 /** Set the kind on a stitch and every stitch sharing its link (linked items are one kind). */
-export function setGroupKind(cb: CleanedBlocks, groupId: string, kind: CleanedGroupKind): CleanedBlocks {
+export function setGroupKind(
+  cb: CleanedBlocks,
+  groupId: string,
+  kind: CleanedGroupKind,
+): CleanedBlocks {
   const group = cb.groups.find(g => g.id === groupId);
   if (!group) return cb;
   const link = group.link;
   return {
     ...cb,
-    groups: cb.groups.map(g => (g.id === groupId || (link != null && g.link === link)
-      ? {
-        ...g,
-        kind,
-      }
-      : g)),
+    groups: cb.groups.map(g =>
+      g.id === groupId || (link != null && g.link === link)
+        ? {
+            ...g,
+            kind,
+          }
+        : g,
+    ),
   };
 }
 

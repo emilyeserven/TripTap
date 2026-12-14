@@ -15,14 +15,12 @@ export const Route = createFileRoute("/reading-sessions/")({
 
 function ReadingSessionsPage() {
   usePageTitle("Reading Sessions");
-  const {
-    data: sessions, isLoading, error,
-  } = useReadingSessions();
+  const { data: sessions, isLoading, error } = useReadingSessions();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (sessions ?? []).filter((s) => {
+    return (sessions ?? []).filter(s => {
       if (!q) return true;
       return s.title.toLowerCase().includes(q);
     });
@@ -57,13 +55,11 @@ function ReadingSessionsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No reading sessions yet. Create one with “New reading session”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">
+          No reading sessions yet. Create one with “New reading session”.
+        </p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(session => (

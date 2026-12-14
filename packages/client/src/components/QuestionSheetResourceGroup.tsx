@@ -13,9 +13,7 @@ import { sectionRangeLabel } from "@/lib/sections";
  * progress, or the plain chevron when untouched — replacing the old bare "›". Fixed-width so the labels
  * stay aligned whichever marker shows.
  */
-function StatusMarker({
-  status,
-}: { status: QuestionSheetProgress }) {
+function StatusMarker({ status }: { status: QuestionSheetProgress }) {
   if (status === "finished") {
     return (
       <CircleCheck
@@ -43,11 +41,7 @@ function StatusMarker({
 }
 
 /** One section-link row: a progress marker, the sheet's section range (title fallback), and a page hint. */
-function SheetLink({
-  sheet,
-  status,
-}: { sheet: QuestionSheet;
-  status: QuestionSheetProgress; }) {
+function SheetLink({ sheet, status }: { sheet: QuestionSheet; status: QuestionSheetProgress }) {
   // The book is already the group heading, so show just the sections as a "first – last" range (with the
   // shared breadcrumb collapsed); fall back to the stored title when the sheet has no sections.
   const label = sectionRangeLabel(sheet.sections) ?? sheet.title;
@@ -60,16 +54,11 @@ function SheetLink({
           params={{
             id: sheet.id,
           }}
-          className="
-            font-medium
-            hover:underline
-          "
+          className="font-medium hover:underline"
         >
           {label}
         </Link>
-        {sheet.page
-          ? <span className="text-muted-foreground">{" "}— {sheet.page}</span>
-          : null}
+        {sheet.page ? <span className="text-muted-foreground"> — {sheet.page}</span> : null}
       </span>
     </li>
   );
@@ -117,35 +106,33 @@ export function QuestionSheetResourceGroup({
       </ul>
       {/* Pre-fills the new-sheet form with this resource. Only for real resources — the "no resource"
           group is covered by the page-level "New exercise" button. */}
-      {bookmarkId
-        ? (
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-          >
-            <Link
-              to="/exercises/new"
-              search={{
-                bookmarkId,
-                ...(bookmarkTitle
-                  ? {
+      {bookmarkId ? (
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+        >
+          <Link
+            to="/exercises/new"
+            search={{
+              bookmarkId,
+              ...(bookmarkTitle
+                ? {
                     bookmarkTitle,
                   }
-                  : {}),
-                ...(bookmarkUrl
-                  ? {
+                : {}),
+              ...(bookmarkUrl
+                ? {
                     bookmarkUrl,
                   }
-                  : {}),
-              }}
-            >
-              <Plus className="size-4" />
-              New sheet
-            </Link>
-          </Button>
-        )
-        : null}
+                : {}),
+            }}
+          >
+            <Plus className="size-4" />
+            New sheet
+          </Link>
+        </Button>
+      ) : null}
     </ResourceGroupCard>
   );
 }

@@ -25,14 +25,16 @@ export function changesToApply(
   suggestions: RuleLinkSuggestion[],
   choices: Record<string, string>,
 ): RuleLinkChange[] {
-  return suggestions.flatMap((s) => {
+  return suggestions.flatMap(s => {
     const choice = choices[s.pointId] ?? initialChoice(s);
     const ruleSlug = choice === NO_RULE ? null : choice;
     return ruleSlug === s.currentSlug
       ? []
-      : [{
-        pointId: s.pointId,
-        ruleSlug,
-      }];
+      : [
+          {
+            pointId: s.pointId,
+            ruleSlug,
+          },
+        ];
   });
 }

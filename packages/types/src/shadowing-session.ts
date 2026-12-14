@@ -103,11 +103,12 @@ export const createShadowingSessionJsonSchema = objectJsonSchema(createShadowing
  * `endMs`, while {@link ShadowingSegment} declares `label`/`maxReplays`/`gapMs` present-but-nullable.
  * See {@link bookmarkRefWriteFields} on the bookmark `Omit`.
  */
-export type CreateShadowingSessionInput
-  = Omit<
-    z.infer<typeof createShadowingSessionSchema>,
-    keyof BookmarkRef | keyof SessionXpInput | "segments"
-  > & Partial<BookmarkRef> & SessionXpInput & {
+export type CreateShadowingSessionInput = Omit<
+  z.infer<typeof createShadowingSessionSchema>,
+  keyof BookmarkRef | keyof SessionXpInput | "segments"
+> &
+  Partial<BookmarkRef> &
+  SessionXpInput & {
     segments?: ShadowingSegment[] | null;
   };
 

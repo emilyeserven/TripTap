@@ -8,25 +8,25 @@ import { useForm } from "@tanstack/react-form";
 import { PenLine } from "lucide-react";
 import { z } from "zod";
 
-import { FuriganaEditor } from "./FuriganaEditor";
-import { SentenceTrustFields } from "./SentenceTrustFields";
-import { SourcePicker } from "./SourcePicker";
-import { TermPicker } from "./TermPicker";
-import { ThemePicker } from "./ThemePicker";
-import { VocabLinkPicker } from "./VocabLinkPicker";
-import {
-  useCreateSentence,
-  useDeleteSentence,
-  useSentences,
-  useUpdateSentence,
-} from "../hooks/useSentences";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Textarea } from "@/components/ui/textarea";
 import { groupTermsByCategory } from "@/lib/terms";
+
+import {
+  useCreateSentence,
+  useDeleteSentence,
+  useSentences,
+  useUpdateSentence,
+} from "../hooks/useSentences";
+import { FuriganaEditor } from "./FuriganaEditor";
+import { SentenceTrustFields } from "./SentenceTrustFields";
+import { SourcePicker } from "./SourcePicker";
+import { TermPicker } from "./TermPicker";
+import { ThemePicker } from "./ThemePicker";
+import { VocabLinkPicker } from "./VocabLinkPicker";
 
 const sentenceSchema = z.object({
   text: z.string().min(1, "Sentence text is required"),
@@ -40,7 +40,10 @@ const sentenceSchema = z.object({
 
 /** Split the free-text comma-separated `tags` string into trimmed, non-empty tag names. */
 function splitTags(value: string): string[] {
-  return value.split(",").map(tag => tag.trim()).filter(Boolean);
+  return value
+    .split(",")
+    .map(tag => tag.trim())
+    .filter(Boolean);
 }
 
 /** The prefillable text fields — a subset of the form used to seed it (e.g. from the Capture flow). */
@@ -77,9 +80,7 @@ export function SentenceForm({
   const mutation = isEdit ? updateSentence : createSentence;
 
   // All existing bank tags, offered as combobox options (plus whatever is already selected).
-  const {
-    data: allSentences,
-  } = useSentences({
+  const { data: allSentences } = useSentences({
     kind: "bank",
   });
   const allTags = useMemo(() => {
@@ -124,9 +125,7 @@ export function SentenceForm({
     validators: {
       onChange: sentenceSchema,
     },
-    onSubmit: async ({
-      value,
-    }) => {
+    onSubmit: async ({ value }) => {
       const terms = [...vocabTerms, ...grammarTerms, ...generalTerms, ...resourceTerms];
       const input = {
         text: value.text,
@@ -143,8 +142,8 @@ export function SentenceForm({
         // On create, an untouched "Not recorded" is left out so the server can infer it from the row.
         ...(sentence || trust.authorship
           ? {
-            authorship: trust.authorship,
-          }
+              authorship: trust.authorship,
+            }
           : {}),
       };
       if (sentence) {
@@ -153,8 +152,7 @@ export function SentenceForm({
           id: sentence.id,
           input,
         });
-      }
-      else {
+      } else {
         await createSentence.mutateAsync({
           ...input,
           vocabIds,
@@ -181,11 +179,8 @@ export function SentenceForm({
 
   return (
     <form
-      className="
-        grid gap-4
-        sm:grid-cols-2
-      "
-      onSubmit={(event) => {
+      className="grid gap-4 sm:grid-cols-2"
+      onSubmit={event => {
         event.preventDefault();
         event.stopPropagation();
         void form.handleSubmit();
@@ -245,19 +240,14 @@ export function SentenceForm({
       </form.Field>
 
       <form.Field name="tags">
-        {(field) => {
+        {field => {
           const selected = splitTags(field.state.value);
           const options = [...new Set([...allTags, ...selected])].map(tag => ({
             value: tag,
             label: tag,
           }));
           return (
-            <div
-              className="
-                space-y-1.5
-                sm:col-span-2
-              "
-            >
+            <div className="space-y-1.5 sm:col-span-2">
               <Label>Tags</Label>
               <MultiSelect
                 value={selected}
@@ -268,7 +258,7 @@ export function SentenceForm({
                 searchPlaceholder="Search or create a tag…"
                 emptyText="No tags yet — type to create one."
                 creatable
-                onCreate={(name) => {
+                onCreate={name => {
                   if (!selected.includes(name)) field.handleChange([...selected, name].join(", "));
                 }}
               />
@@ -277,12 +267,7 @@ export function SentenceForm({
         }}
       </form.Field>
 
-      <div
-        className="
-          grid gap-4
-          sm:col-span-2 sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
         <TermPicker
           category="vocabulary"
           label="Vocabulary tags"
@@ -309,12 +294,7 @@ export function SentenceForm({
         />
       </div>
 
-      <div
-        className="
-          space-y-1.5
-          sm:col-span-2
-        "
-      >
+      <div className="space-y-1.5 sm:col-span-2">
         <Label>Themes</Label>
         <ThemePicker
           value={themeIds}
@@ -327,25 +307,18 @@ export function SentenceForm({
         onChange={setTrust}
       />
 
-      {isEdit
-        ? null
-        : (
-          <div className="sm:col-span-2">
-            <VocabLinkPicker
-              value={vocabIds}
-              onChange={setVocabIds}
-            />
-          </div>
-        )}
+      {isEdit ? null : (
+        <div className="sm:col-span-2">
+          <VocabLinkPicker
+            value={vocabIds}
+            onChange={setVocabIds}
+          />
+        </div>
+      )}
 
       <form.Field name="notes">
         {field => (
-          <div
-            className="
-              space-y-1.5
-              sm:col-span-2
-            "
-          >
+          <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="sentence-notes">Notes</Label>
             <Textarea
               id="sentence-notes"
@@ -358,41 +331,27 @@ export function SentenceForm({
         )}
       </form.Field>
 
-      {isEdit && sentence && hasKanji
-        ? (
-          <div
-            className="
-              space-y-2
-              sm:col-span-2
-            "
+      {isEdit && sentence && hasKanji ? (
+        <div className="space-y-2 sm:col-span-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setEditFuri(v => !v)}
           >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setEditFuri(v => !v)}
-            >
-              <PenLine className="size-4" />
-              {editFuri ? "Close furigana" : "Edit furigana"}
-            </Button>
-            {editFuri
-              ? (
-                <FuriganaEditor
-                  sentence={sentence}
-                  onClose={() => setEditFuri(false)}
-                />
-              )
-              : null}
-          </div>
-        )
-        : null}
+            <PenLine className="size-4" />
+            {editFuri ? "Close furigana" : "Edit furigana"}
+          </Button>
+          {editFuri ? (
+            <FuriganaEditor
+              sentence={sentence}
+              onClose={() => setEditFuri(false)}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
-      <div
-        className="
-          space-y-2
-          sm:col-span-2
-        "
-      >
+      <div className="space-y-2 sm:col-span-2">
         <div className="flex items-center gap-3">
           <form.Subscribe selector={state => [state.canSubmit, state.isSubmitting] as const}>
             {([canSubmit, isSubmitting]) => (
@@ -404,21 +363,21 @@ export function SentenceForm({
               </Button>
             )}
           </form.Subscribe>
-          {isEdit
-            ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="ml-auto text-destructive"
-                disabled={deleteSentence.isPending}
-                onClick={remove}
-              >
-                {deleteSentence.isPending ? "Deleting…" : "Delete"}
-              </Button>
-            )
-            : null}
+          {isEdit ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="ml-auto text-destructive"
+              disabled={deleteSentence.isPending}
+              onClick={remove}
+            >
+              {deleteSentence.isPending ? "Deleting…" : "Delete"}
+            </Button>
+          ) : null}
         </div>
-        {mutation.isError ? <p className="text-sm text-destructive">{mutation.error?.message}</p> : null}
+        {mutation.isError ? (
+          <p className="text-sm text-destructive">{mutation.error?.message}</p>
+        ) : null}
       </div>
     </form>
   );
@@ -439,9 +398,7 @@ function fieldMessages(errors: unknown[]): string[] {
     .filter((message): message is string => Boolean(message));
 }
 
-function TextField({
-  label, value, errors, type = "text", onBlur, onChange,
-}: TextFieldProps) {
+function TextField({ label, value, errors, type = "text", onBlur, onChange }: TextFieldProps) {
   const id = useId();
   const messages = fieldMessages(errors);
 
@@ -455,7 +412,9 @@ function TextField({
         onBlur={onBlur}
         onChange={event => onChange(event.target.value)}
       />
-      {messages.length > 0 ? <p className="text-xs text-destructive">{messages.join(", ")}</p> : null}
+      {messages.length > 0 ? (
+        <p className="text-xs text-destructive">{messages.join(", ")}</p>
+      ) : null}
     </div>
   );
 }
@@ -468,9 +427,7 @@ interface TextAreaFieldProps {
   onChange: (value: string) => void;
 }
 
-function TextAreaField({
-  label, value, errors, onBlur, onChange,
-}: TextAreaFieldProps) {
+function TextAreaField({ label, value, errors, onBlur, onChange }: TextAreaFieldProps) {
   const id = useId();
   const messages = fieldMessages(errors);
 
@@ -484,7 +441,9 @@ function TextAreaField({
         onBlur={onBlur}
         onChange={event => onChange(event.target.value)}
       />
-      {messages.length > 0 ? <p className="text-xs text-destructive">{messages.join(", ")}</p> : null}
+      {messages.length > 0 ? (
+        <p className="text-xs text-destructive">{messages.join(", ")}</p>
+      ) : null}
     </div>
   );
 }

@@ -20,11 +20,7 @@ import { formatTime, parseYouTubeId } from "@/lib/time";
  * The interactive listen-and-shadow surface: the YouTube player (or stopwatch fallback) plus the
  * timestamped note-taker. Notes persist to the session via the update mutation on every change.
  */
-export function ListeningSessionView({
-  session,
-}: {
-  session: ListeningSession;
-}) {
+export function ListeningSessionView({ session }: { session: ListeningSession }) {
   const update = useUpdateListeningSession();
   const playerRef = useRef<PlayerHandle>(null);
   const [entries, setEntries] = useState<ListeningEntry[]>(session.entries ?? []);
@@ -43,32 +39,26 @@ export function ListeningSessionView({
   return (
     <div className="space-y-4">
       <PinnablePlayer canPin={!!videoId}>
-        {videoId
-          ? (
-            <YouTubePlayer
-              ref={playerRef}
-              videoId={videoId}
-            />
-          )
-          : (
-            <StopwatchPlayer ref={playerRef} />
-          )}
+        {videoId ? (
+          <YouTubePlayer
+            ref={playerRef}
+            videoId={videoId}
+          />
+        ) : (
+          <StopwatchPlayer ref={playerRef} />
+        )}
       </PinnablePlayer>
 
       {session.bookmarkId && session.bookmarkTitle && (
         <p className="text-sm text-muted-foreground">
-          From bookmark:
-          {" "}
+          From bookmark:{" "}
           <span className="font-medium text-foreground">{session.bookmarkTitle}</span>
           {session.bookmarkUrl && (
             <a
               href={session.bookmarkUrl}
               target="_blank"
               rel="noreferrer"
-              className="
-                ml-2 inline-flex items-center gap-1 text-primary
-                hover:underline
-              "
+              className="ml-2 inline-flex items-center gap-1 text-primary hover:underline"
             >
               open
               <ExternalLink className="size-3" />
@@ -79,8 +69,7 @@ export function ListeningSessionView({
 
       {session.passive && (
         <p className="text-sm text-muted-foreground">
-          Passive listening ·
-          {" "}
+          Passive listening ·{" "}
           <span className="font-medium text-foreground">
             {session.durationMinutes} {session.durationMinutes === 1 ? "minute" : "minutes"}
           </span>
@@ -88,15 +77,9 @@ export function ListeningSessionView({
       )}
 
       {session.section && (
-        <p
-          className="
-            flex flex-wrap items-center gap-2 text-sm text-muted-foreground
-          "
-        >
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>
-            Section:
-            {" "}
-            <span className="font-medium text-foreground">{session.section.label}</span>
+            Section: <span className="font-medium text-foreground">{session.section.label}</span>
           </span>
           {sectionRefStartMs(session.section) !== null && (
             <Button

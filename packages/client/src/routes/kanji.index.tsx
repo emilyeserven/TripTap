@@ -47,12 +47,10 @@ function KanjiPage() {
     ...(status === ANY
       ? {}
       : {
-        status,
-      }),
+          status,
+        }),
   };
-  const {
-    data: kanji, isLoading, error,
-  } = useKanjiList(query);
+  const { data: kanji, isLoading, error } = useKanjiList(query);
 
   return (
     <section className="space-y-6">
@@ -111,16 +109,14 @@ function KanjiPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {kanji
-        ? (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {`${kanji.length} ${kanji.length === 1 ? "character" : "characters"}`}
-            </p>
-            <KanjiGrid kanji={kanji} />
-          </>
-        )
-        : null}
+      {kanji ? (
+        <>
+          <p className="text-sm text-muted-foreground">
+            {`${kanji.length} ${kanji.length === 1 ? "character" : "characters"}`}
+          </p>
+          <KanjiGrid kanji={kanji} />
+        </>
+      ) : null}
     </section>
   );
 }

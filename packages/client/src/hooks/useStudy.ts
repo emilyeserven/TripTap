@@ -24,7 +24,7 @@ export function useAdvanceGoal() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: studyApi.advanceGoal,
-    onSuccess: (data) => {
+    onSuccess: data => {
       queryClient.setQueryData(DAILY_OPTIONS_KEY, data);
       void queryClient.invalidateQueries({
         queryKey: LEARNER_PROFILE_KEY,
@@ -41,8 +41,7 @@ export function usePreviewDailyOptions() {
   });
 }
 
-export function useStudyLog(filters: { path?: string;
-  since?: string; }) {
+export function useStudyLog(filters: { path?: string; since?: string }) {
   return useQuery({
     queryKey: ["study-log", filters],
     queryFn: () => studyApi.log(filters),

@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { QuestionSheetForm } from "./QuestionSheetForm";
-
 import { partLabel, toLetters, toRoman } from "@/lib/question-sheet-parts";
+
+import { QuestionSheetForm } from "./QuestionSheetForm";
 
 vi.mock("@/hooks/useQuestionSheets", () => ({
   useCreateQuestionSheet: () => ({
@@ -35,9 +35,7 @@ vi.mock("@/hooks/useBookmarks", () => ({
 
 /** Read the current labels of every rendered part input, in order. */
 function partLabels(): string[] {
-  return screen
-    .getAllByLabelText("Part label")
-    .map(el => (el as HTMLInputElement).value);
+  return screen.getAllByLabelText("Part label").map(el => (el as HTMLInputElement).value);
 }
 
 describe("part label helpers", () => {
@@ -64,9 +62,11 @@ describe("part label helpers", () => {
 
 describe("QuestionSheetForm quick-add parts", () => {
   function addQuestion() {
-    fireEvent.click(screen.getByRole("button", {
-      name: /Add question/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Add question/,
+      }),
+    );
   }
 
   it("generates numbered parts by count (default style)", () => {
@@ -78,9 +78,11 @@ describe("QuestionSheetForm quick-add parts", () => {
         value: "3",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add parts$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add parts$/,
+      }),
+    );
 
     expect(partLabels()).toEqual(["(1)", "(2)", "(3)"]);
   });
@@ -95,22 +97,28 @@ describe("QuestionSheetForm quick-add parts", () => {
         value: "2",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add parts$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add parts$/,
+      }),
+    );
 
     // Adding collapsed the adder; re-open it (the only "Add parts" button now is the toggle).
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add parts$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add parts$/,
+      }),
+    );
     fireEvent.change(screen.getByLabelText("Number of parts to add"), {
       target: {
         value: "2",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add parts$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add parts$/,
+      }),
+    );
 
     expect(partLabels()).toEqual(["(1)", "(2)", "(3)", "(4)"]);
   });
@@ -119,35 +127,47 @@ describe("QuestionSheetForm quick-add parts", () => {
     render(<QuestionSheetForm />);
     addQuestion();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add part$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add part$/,
+      }),
+    );
 
     // The inline count adder is gone (collapsed) and replaced by a compact toggle.
     expect(screen.queryByLabelText("Number of parts to add")).toBeNull();
-    expect(screen.getByRole("button", {
-      name: /^Add parts$/,
-    })).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /^Add parts$/,
+      }),
+    ).toBeTruthy();
     // The new part exposes its own collapsed sub-part adder.
-    expect(screen.getByRole("button", {
-      name: /^Add sub-parts$/,
-    })).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /^Add sub-parts$/,
+      }),
+    ).toBeTruthy();
   });
 
   it("adds a sub-part under a part", () => {
     render(<QuestionSheetForm />);
     addQuestion();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add part$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add part$/,
+      }),
+    );
     // Expand the nested sub-part adder, then add one sub-part.
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add sub-parts$/,
-    }));
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add sub-part$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add sub-parts$/,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add sub-part$/,
+      }),
+    );
 
     expect(screen.getByLabelText("Sub-part label")).toBeTruthy();
   });
@@ -161,9 +181,11 @@ describe("QuestionSheetForm quick-add parts", () => {
         value: "(x)\n\n  (y)  \n(z)\n",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /^Add$/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Add$/,
+      }),
+    );
 
     expect(partLabels()).toEqual(["(x)", "(y)", "(z)"]);
   });

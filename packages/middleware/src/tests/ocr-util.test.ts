@@ -73,10 +73,15 @@ describe("fetchOcr", () => {
   });
 
   it("maps a non-2xx response to OcrUnavailableError with the status", async () => {
-    mock.method(globalThis, "fetch", async () => ({
-      ok: false,
-      status: 429,
-    } as Response));
+    mock.method(
+      globalThis,
+      "fetch",
+      async () =>
+        ({
+          ok: false,
+          status: 429,
+        }) as Response,
+    );
 
     await assert.rejects(
       () => fetchOcr("Google Vision", "https://ocr.test", {}),

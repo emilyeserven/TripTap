@@ -1,9 +1,11 @@
 import type { ReadingDifficulty } from "@sentence-bank/types";
 
 /** The four difficulty levels, ascending, with the XP multiplier each applies to the session. */
-export const READING_DIFFICULTIES: { value: ReadingDifficulty;
+export const READING_DIFFICULTIES: {
+  value: ReadingDifficulty;
   label: string;
-  multiplier: string; }[] = [
+  multiplier: string;
+}[] = [
   {
     value: "very-easy",
     label: "Very easy",

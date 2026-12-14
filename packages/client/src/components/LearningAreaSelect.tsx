@@ -17,7 +17,7 @@ export function LearningAreaSelect({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {LEARNING_AREAS.map((area) => {
+      {LEARNING_AREAS.map(area => {
         const selected = value === area;
         return (
           <Button

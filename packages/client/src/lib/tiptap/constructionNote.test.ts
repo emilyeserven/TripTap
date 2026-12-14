@@ -39,13 +39,17 @@ describe("noteToDoc", () => {
   it("wraps plain text in one paragraph", () => {
     expect(noteToDoc("just text", slots)).toEqual({
       type: "doc",
-      content: [{
-        type: "paragraph",
-        content: [{
-          type: "text",
-          text: "just text",
-        }],
-      }],
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "just text",
+            },
+          ],
+        },
+      ],
     });
   });
 
@@ -100,9 +104,11 @@ describe("noteToDoc", () => {
     for (const note of [null, ""]) {
       expect(noteToDoc(note, slots)).toEqual({
         type: "doc",
-        content: [{
-          type: "paragraph",
-        }],
+        content: [
+          {
+            type: "paragraph",
+          },
+        ],
       });
     }
   });
@@ -114,34 +120,42 @@ describe("docToNote", () => {
   });
 
   it("turns hardBreak into a newline", () => {
-    expect(docToNote({
-      type: "doc",
-      content: [{
-        type: "paragraph",
+    expect(
+      docToNote({
+        type: "doc",
         content: [
           {
-            type: "text",
-            text: "a",
-          },
-          {
-            type: "hardBreak",
-          },
-          {
-            type: "text",
-            text: "b",
+            type: "paragraph",
+            content: [
+              {
+                type: "text",
+                text: "a",
+              },
+              {
+                type: "hardBreak",
+              },
+              {
+                type: "text",
+                text: "b",
+              },
+            ],
           },
         ],
-      }],
-    })).toBe("a\nb");
+      }),
+    ).toBe("a\nb");
   });
 
   it("returns null for an empty doc", () => {
-    expect(docToNote({
-      type: "doc",
-      content: [{
-        type: "paragraph",
-      }],
-    })).toBeNull();
+    expect(
+      docToNote({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+          },
+        ],
+      }),
+    ).toBeNull();
   });
 
   it("round-trips every note shape", () => {
@@ -170,9 +184,7 @@ describe("slashRange", () => {
       schema,
       doc,
     });
-    return state.apply(
-      state.tr.setSelection(TextSelection.create(doc, end - cursorOffsetFromEnd)),
-    );
+    return state.apply(state.tr.setSelection(TextSelection.create(doc, end - cursorOffsetFromEnd)));
   }
 
   it("detects a slash at the start of a block", () => {

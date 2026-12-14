@@ -16,6 +16,8 @@ import type {
 
 import { describe, expect, it } from "vitest";
 
+import { makeSentence } from "@/test-utils/sentence";
+
 import {
   ATTENTION_GROUP_DISPLAY_LIMIT,
   buildAttention,
@@ -30,8 +32,6 @@ import {
   ungradedSheets,
   wordNotesToBank,
 } from "./attention";
-
-import { makeSentence } from "@/test-utils/sentence";
 
 const NOW = new Date("2026-08-09T12:00:00Z");
 
@@ -76,12 +76,14 @@ function questionSheet(over: Partial<QuestionSheet>): QuestionSheet {
     id: "qs1",
     title: "Particles",
     layout: "list",
-    questions: [{
-      id: "q1",
-      prompt: "Fill in the particle",
-      parts: null,
-      answerType: null,
-    }],
+    questions: [
+      {
+        id: "q1",
+        prompt: "Fill in the particle",
+        parts: null,
+        answerType: null,
+      },
+    ],
     grid: null,
     firstQuestionNumber: null,
     learningAreas: [],
@@ -233,14 +235,16 @@ function writing(over: Partial<Writing>): Writing {
     id: "wr1",
     date: "2026-07-30",
     text: "今日は暑かったです。",
-    corrections: [{
-      id: "c1",
-      original: "暑かった",
-      corrected: "暑かったです",
-      note: null,
-      marks: null,
-      mySentenceId: null,
-    }],
+    corrections: [
+      {
+        id: "c1",
+        original: "暑かった",
+        corrected: "暑かったです",
+        note: null,
+        marks: null,
+        mySentenceId: null,
+      },
+    ],
     readyToReview: false,
     terms: null,
     promptId: null,
@@ -254,20 +258,23 @@ function writing(over: Partial<Writing>): Writing {
 
 describe("sentencesToCorrect", () => {
   it("keeps only sentences flagged needsCorrection, newest first", () => {
-    const items = sentencesToCorrect([
-      mySentence({
-        id: "old",
-        createdAt: "2026-08-01T00:00:00Z",
-      }),
-      mySentence({
-        id: "done",
-        needsCorrection: false,
-      }),
-      mySentence({
-        id: "new",
-        createdAt: "2026-08-08T00:00:00Z",
-      }),
-    ], NOW);
+    const items = sentencesToCorrect(
+      [
+        mySentence({
+          id: "old",
+          createdAt: "2026-08-01T00:00:00Z",
+        }),
+        mySentence({
+          id: "done",
+          needsCorrection: false,
+        }),
+        mySentence({
+          id: "new",
+          createdAt: "2026-08-08T00:00:00Z",
+        }),
+      ],
+      NOW,
+    );
     expect(items.map(i => i.id)).toEqual(["new", "old"]);
     expect(items[0].to).toBe("/sentences/$id");
   });
@@ -276,18 +283,25 @@ describe("sentencesToCorrect", () => {
 describe("ungradedSheets", () => {
   const qs = questionSheet({});
   it("flags complete attempts with ungraded slots", () => {
-    const items = ungradedSheets([qs], [answerSheet({
-      entries: [{
-        slotId: "q1",
-        value: "は",
-        correct: null,
-        correction: null,
-        reasoning: null,
-        intendedMeaning: null,
-        actualMeaning: null,
-        marks: null,
-      }],
-    })]);
+    const items = ungradedSheets(
+      [qs],
+      [
+        answerSheet({
+          entries: [
+            {
+              slotId: "q1",
+              value: "は",
+              correct: null,
+              correction: null,
+              reasoning: null,
+              intendedMeaning: null,
+              actualMeaning: null,
+              marks: null,
+            },
+          ],
+        }),
+      ],
+    );
     expect(items).toHaveLength(1);
     expect(items[0].detail).toBe("0 of 1 graded");
     expect(items[0].to).toBe("/attempts/$id/edit");
@@ -300,16 +314,18 @@ describe("ungradedSheets", () => {
     });
     const graded = answerSheet({
       id: "as-graded",
-      entries: [{
-        slotId: "q1",
-        value: "は",
-        correct: true,
-        correction: null,
-        reasoning: null,
-        intendedMeaning: null,
-        actualMeaning: null,
-        marks: null,
-      }],
+      entries: [
+        {
+          slotId: "q1",
+          value: "は",
+          correct: true,
+          correction: null,
+          reasoning: null,
+          intendedMeaning: null,
+          actualMeaning: null,
+          marks: null,
+        },
+      ],
     });
     expect(ungradedSheets([qs], [incomplete, graded])).toHaveLength(0);
   });
@@ -317,55 +333,69 @@ describe("ungradedSheets", () => {
 
 describe("wordNotesToBank", () => {
   it("counts flagged words with no My Sentence, one item per session", () => {
-    const items = wordNotesToBank([readingSession({
-      wordNotes: [
-        wordNote({}),
-        wordNote({
-          id: "w2",
-          mySentenceId: "ms1",
-        }),
-      ],
-    })]);
+    const items = wordNotesToBank([
+      readingSession({
+        wordNotes: [
+          wordNote({}),
+          wordNote({
+            id: "w2",
+            mySentenceId: "ms1",
+          }),
+        ],
+      }),
+    ]);
     expect(items).toHaveLength(1);
     expect(items[0].detail).toBe("1 word to bank");
   });
 
   it("skips sessions whose notes are all banked", () => {
-    expect(wordNotesToBank([readingSession({
-      wordNotes: [wordNote({
-        mySentenceId: "ms1",
-      })],
-    })])).toHaveLength(0);
+    expect(
+      wordNotesToBank([
+        readingSession({
+          wordNotes: [
+            wordNote({
+              mySentenceId: "ms1",
+            }),
+          ],
+        }),
+      ]),
+    ).toHaveLength(0);
   });
 });
 
 describe("flashcardsPending", () => {
   it("counts flagged notes with no card made, across reading sessions and lessons", () => {
     const items = flashcardsPending(
-      [readingSession({
-        wordNotes: [
-          wordNote({
-            flashcard: true,
-          }),
-          wordNote({
-            id: "w2",
-            flashcard: true,
-            flashcardMadeAt: "2026-08-06T00:00:00Z",
-          }),
-        ],
-      })],
-      [lesson({
-        wordNotes: [{
-          id: "lw1",
-          word: "犬",
-          reading: null,
-          meaning: null,
-          notes: null,
-          status: "shaky",
-          flashcard: true,
-          flashcardMadeAt: null,
-        }],
-      })],
+      [
+        readingSession({
+          wordNotes: [
+            wordNote({
+              flashcard: true,
+            }),
+            wordNote({
+              id: "w2",
+              flashcard: true,
+              flashcardMadeAt: "2026-08-06T00:00:00Z",
+            }),
+          ],
+        }),
+      ],
+      [
+        lesson({
+          wordNotes: [
+            {
+              id: "lw1",
+              word: "犬",
+              reading: null,
+              meaning: null,
+              notes: null,
+              status: "shaky",
+              flashcard: true,
+              flashcardMadeAt: null,
+            },
+          ],
+        }),
+      ],
     );
     expect(items).toHaveLength(2);
     expect(items.find(i => i.to === "/reading-sessions/$id")?.detail).toBe("1 flashcard to make");
@@ -377,25 +407,41 @@ describe("flashcardsPending", () => {
       flashcard: true,
     });
     delete (legacy as Partial<WordNote>).flashcardMadeAt;
-    expect(flashcardsPending([readingSession({
-      wordNotes: [legacy],
-    })], [])).toHaveLength(1);
+    expect(
+      flashcardsPending(
+        [
+          readingSession({
+            wordNotes: [legacy],
+          }),
+        ],
+        [],
+      ),
+    ).toHaveLength(1);
   });
 
   it("ignores unflagged notes", () => {
-    expect(flashcardsPending([readingSession({
-      wordNotes: [wordNote({})],
-    })], [])).toHaveLength(0);
+    expect(
+      flashcardsPending(
+        [
+          readingSession({
+            wordNotes: [wordNote({})],
+          }),
+        ],
+        [],
+      ),
+    ).toHaveLength(0);
   });
 });
 
 describe("recurringDrills", () => {
   it("flags questions missed in three recent sessions, not two", () => {
-    const sessions = ["2026-08-07", "2026-08-08", "2026-08-09"].map((date, i) => drillSession({
-      id: `d${i}`,
-      date,
-      mistakes: [mistake("これ vs それ")],
-    }));
+    const sessions = ["2026-08-07", "2026-08-08", "2026-08-09"].map((date, i) =>
+      drillSession({
+        id: `d${i}`,
+        date,
+        mistakes: [mistake("これ vs それ")],
+      }),
+    );
     expect(recurringDrills(sessions.slice(0, 2), NOW)).toHaveLength(0);
     const items = recurringDrills(sessions, NOW);
     expect(items).toHaveLength(1);
@@ -416,9 +462,11 @@ describe("ruleGroupsReady", () => {
         meetsGate: false,
       }),
     ]);
-    const items = ruleGroupsReady(log, [{
-      ruleTagKey: "built",
-    } as RuleGroup]);
+    const items = ruleGroupsReady(log, [
+      {
+        ruleTagKey: "built",
+      } as RuleGroup,
+    ]);
     expect(items.map(i => i.id)).toEqual(["particle-ni"]);
     expect(items[0].title).toBe("に after time words");
     expect(items[0].detail).toBe("3 strikes");
@@ -427,17 +475,20 @@ describe("ruleGroupsReady", () => {
 
 describe("rewriteReady", () => {
   it("keeps corrected writings at least seven days old", () => {
-    const items = rewriteReady([
-      writing({}),
-      writing({
-        id: "young",
-        createdAt: "2026-08-04T00:00:00Z",
-      }),
-      writing({
-        id: "uncorrected",
-        corrections: [],
-      }),
-    ], NOW);
+    const items = rewriteReady(
+      [
+        writing({}),
+        writing({
+          id: "young",
+          createdAt: "2026-08-04T00:00:00Z",
+        }),
+        writing({
+          id: "uncorrected",
+          corrections: [],
+        }),
+      ],
+      NOW,
+    );
     expect(items.map(i => i.id)).toEqual(["wr1"]);
     expect(items[0].detail).toContain("1 correction");
   });
@@ -472,16 +523,18 @@ describe("dueSheets", () => {
     });
     const met = answerSheet({
       date: "2026-08-05T00:00:00Z",
-      entries: [{
-        slotId: "q1",
-        value: "は",
-        correct: null,
-        correction: null,
-        reasoning: null,
-        intendedMeaning: null,
-        actualMeaning: null,
-        marks: null,
-      }],
+      entries: [
+        {
+          slotId: "q1",
+          value: "は",
+          correct: null,
+          correction: null,
+          reasoning: null,
+          intendedMeaning: null,
+          actualMeaning: null,
+          marks: null,
+        },
+      ],
     });
     expect(dueSheets([qs], [met], NOW)).toHaveLength(0);
   });
@@ -502,11 +555,15 @@ describe("buildAttention", () => {
   });
 
   it("caps displayed items while counting the total", () => {
-    const many = Array.from({
-      length: 8,
-    }, (_, i) => mySentence({
-      id: `ms${i}`,
-    }));
+    const many = Array.from(
+      {
+        length: 8,
+      },
+      (_, i) =>
+        mySentence({
+          id: `ms${i}`,
+        }),
+    );
     const [group] = buildAttention({
       ...emptyInputs,
       mySentences: many,
@@ -516,11 +573,15 @@ describe("buildAttention", () => {
   });
 
   it("drops hidden rows from their group before the cap, and from the count", () => {
-    const many = Array.from({
-      length: 8,
-    }, (_, i) => mySentence({
-      id: `ms${i}`,
-    }));
+    const many = Array.from(
+      {
+        length: 8,
+      },
+      (_, i) =>
+        mySentence({
+          id: `ms${i}`,
+        }),
+    );
     const [group] = buildAttention({
       ...emptyInputs,
       mySentences: many,
@@ -540,9 +601,11 @@ describe("buildAttention", () => {
   it("only hides a row within its own kind (ids are unique per kind, not globally)", () => {
     const groups = buildAttention({
       ...emptyInputs,
-      mySentences: [mySentence({
-        id: "shared-id",
-      })],
+      mySentences: [
+        mySentence({
+          id: "shared-id",
+        }),
+      ],
       hidden: {
         hiddenKinds: [],
         hiddenItems: [hiddenItem("rewrite-ready", "shared-id")],
@@ -554,9 +617,12 @@ describe("buildAttention", () => {
   it("drops a hidden kind entirely, however many items it has", () => {
     const groups = buildAttention({
       ...emptyInputs,
-      mySentences: [mySentence({}), mySentence({
-        id: "ms2",
-      })],
+      mySentences: [
+        mySentence({}),
+        mySentence({
+          id: "ms2",
+        }),
+      ],
       hidden: {
         hiddenKinds: ["sentence-correction"],
         hiddenItems: [],
@@ -568,17 +634,23 @@ describe("buildAttention", () => {
 
 describe("hiddenItemKey", () => {
   it("keys by kind and id together", () => {
-    expect(hiddenItemKey({
-      kind: "rewrite-ready",
-      id: "wr1",
-    })).toBe("rewrite-ready:wr1");
-    expect(hiddenItemKey({
-      kind: "sentence-correction",
-      id: "wr1",
-    })).not.toBe(hiddenItemKey({
-      kind: "rewrite-ready",
-      id: "wr1",
-    }));
+    expect(
+      hiddenItemKey({
+        kind: "rewrite-ready",
+        id: "wr1",
+      }),
+    ).toBe("rewrite-ready:wr1");
+    expect(
+      hiddenItemKey({
+        kind: "sentence-correction",
+        id: "wr1",
+      }),
+    ).not.toBe(
+      hiddenItemKey({
+        kind: "rewrite-ready",
+        id: "wr1",
+      }),
+    );
   });
 });
 

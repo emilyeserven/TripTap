@@ -6,13 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useOcrSettings, useUpdateOcrSettings } from "@/hooks/useSettings";
@@ -54,18 +48,16 @@ function KeyRow({
           onChange={event => onChange(event.target.value)}
           disabled={disabled}
         />
-        {state?.configured
-          ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClear}
-              disabled={disabled}
-            >
-              Clear
-            </Button>
-          )
-          : null}
+        {state?.configured ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClear}
+            disabled={disabled}
+          >
+            Clear
+          </Button>
+        ) : null}
       </div>
       <p className="text-xs text-muted-foreground">{help}</p>
     </div>
@@ -78,9 +70,7 @@ function KeyRow({
  * unchanged. See {@link ../routes/settings.tsx}.
  */
 export function OcrKeysCard() {
-  const {
-    data, isLoading,
-  } = useOcrSettings();
+  const { data, isLoading } = useOcrSettings();
   const update = useUpdateOcrSettings();
   const [ocrSpace, setOcrSpace] = useState("");
   const [googleVision, setGoogleVision] = useState("");
@@ -119,75 +109,74 @@ export function OcrKeysCard() {
       <CardHeader>
         <CardTitle>Cloud OCR API keys</CardTitle>
         <CardDescription>
-          Credentials for the cloud OCR backends used by
-          {" "}
+          Credentials for the cloud OCR backends used by{" "}
           <Link
             to="/capture"
             className="underline underline-offset-2"
-          >Capture
+          >
+            Capture
           </Link>
-          . Stored on the server and used for recognition — never shown again after saving.
-          Leave a field blank to keep its current key.
+          . Stored on the server and used for recognition — never shown again after saving. Leave a
+          field blank to keep its current key.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        {isLoading
-          ? <p className="text-sm text-muted-foreground">Loading…</p>
-          : (
-            <>
-              <KeyRow
-                id="ocr-space-key"
-                label="OCR.space API key"
-                state={data?.ocrSpace}
-                value={ocrSpace}
-                onChange={setOcrSpace}
-                onClear={() => void clear("ocrSpaceApiKey")}
-                disabled={busy}
-                help={(
-                  <>
-                    Free tier: 25k requests/month, no card. Get one at
-                    {" "}
-                    <a
-                      href="https://ocr.space/ocrapi"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-2"
-                    >
-                      ocr.space
-                    </a>
-                    .
-                  </>
-                )}
-              />
-              <KeyRow
-                id="google-vision-key"
-                label="Google Cloud Vision API key"
-                state={data?.googleVision}
-                value={googleVision}
-                onChange={setGoogleVision}
-                onClear={() => void clear("googleVisionApiKey")}
-                disabled={busy}
-                help="A Cloud API key with the Vision API enabled. 1k requests/month free."
-              />
-              <div className="flex items-center gap-3">
-                <Button
-                  type="button"
-                  onClick={() => void save()}
-                  disabled={busy || nothingToSave}
-                >
-                  {busy
-                    ? <Loader2 className="size-4 animate-spin" />
-                    : saved
-                      ? <Check className="size-4" />
-                      : null}
-                  {saved ? "Saved" : "Save keys"}
-                </Button>
-                {update.isError
-                  ? <p className="text-sm text-destructive">{update.error.message}</p>
-                  : null}
-              </div>
-            </>
-          )}
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : (
+          <>
+            <KeyRow
+              id="ocr-space-key"
+              label="OCR.space API key"
+              state={data?.ocrSpace}
+              value={ocrSpace}
+              onChange={setOcrSpace}
+              onClear={() => void clear("ocrSpaceApiKey")}
+              disabled={busy}
+              help={
+                <>
+                  Free tier: 25k requests/month, no card. Get one at{" "}
+                  <a
+                    href="https://ocr.space/ocrapi"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    ocr.space
+                  </a>
+                  .
+                </>
+              }
+            />
+            <KeyRow
+              id="google-vision-key"
+              label="Google Cloud Vision API key"
+              state={data?.googleVision}
+              value={googleVision}
+              onChange={setGoogleVision}
+              onClear={() => void clear("googleVisionApiKey")}
+              disabled={busy}
+              help="A Cloud API key with the Vision API enabled. 1k requests/month free."
+            />
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                onClick={() => void save()}
+                disabled={busy || nothingToSave}
+              >
+                {busy ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : saved ? (
+                  <Check className="size-4" />
+                ) : null}
+                {saved ? "Saved" : "Save keys"}
+              </Button>
+              {update.isError ? (
+                <p className="text-sm text-destructive">{update.error.message}</p>
+              ) : null}
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

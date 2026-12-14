@@ -16,18 +16,20 @@ import type { FuriToken } from "@sentence-bank/types";
 
 /** Strip Anki/Migaku field markup that isn't part of the sentence: media refs, HTML tags, entities. */
 function stripMarkup(raw: string): string {
-  return raw
-    // Anki media references live in dedicated fields, but strip any that bled into the text field.
-    .replace(/\[sound:[^\]]*\]/g, "")
-    .replace(/<img[^>]*>/gi, "")
-    // Convert explicit line breaks to nothing (single-line sentences) and drop other tags.
-    .replace(/<br\s*\/?>/gi, "")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .trim();
+  return (
+    raw
+      // Anki media references live in dedicated fields, but strip any that bled into the text field.
+      .replace(/\[sound:[^\]]*\]/g, "")
+      .replace(/<img[^>]*>/gi, "")
+      // Convert explicit line breaks to nothing (single-line sentences) and drop other tags.
+      .replace(/<br\s*\/?>/gi, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .trim()
+  );
 }
 
 /** Reading before the first `,` (dictionary form) or `;` (pitch accent); trimmed, or null when empty. */
@@ -41,10 +43,11 @@ function pushPlain(tokens: FuriToken[], text: string): void {
   if (!text) return;
   const last = tokens[tokens.length - 1];
   if (last && last.r === null) last.t += text;
-  else tokens.push({
-    t: text,
-    r: null,
-  });
+  else
+    tokens.push({
+      t: text,
+      r: null,
+    });
 }
 
 /**
@@ -53,8 +56,7 @@ function pushPlain(tokens: FuriToken[], text: string): void {
  * `reading` is empty when the field carried no bracket readings — the caller then falls back to
  * generating furigana with kuroshiro.
  */
-export function parseMigakuSyntax(raw: string): { text: string;
-  reading: FuriToken[]; } {
+export function parseMigakuSyntax(raw: string): { text: string; reading: FuriToken[] } {
   const source = stripMarkup(raw);
   const tokens: FuriToken[] = [];
   let base = "";
@@ -77,20 +79,17 @@ export function parseMigakuSyntax(raw: string): { text: string;
         });
         sawReading = true;
         base = "";
-      }
-      else {
+      } else {
         // Bracket with no usable reading (or nothing to attach to) → keep base as plain text.
         pushPlain(tokens, base);
         base = "";
       }
       i = end;
-    }
-    else if (ch === " " || ch === "\t") {
+    } else if (ch === " " || ch === "\t") {
       // Migaku's inter-word spacing hint — flush the current word and drop the space.
       pushPlain(tokens, base);
       base = "";
-    }
-    else {
+    } else {
       base += ch;
     }
   }

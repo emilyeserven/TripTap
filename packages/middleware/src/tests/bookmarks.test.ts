@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 import { toBookmarkResource } from "@/services/bookmarks";
 
@@ -162,8 +163,7 @@ test("GET /api/bookmarks/tags returns 502 when the configured host is unreachabl
     });
     assert.equal(res.statusCode, 502);
     await app.close();
-  }
-  finally {
+  } finally {
     if (prev === undefined) delete process.env.BOOKMARKS_API_URL;
     else process.env.BOOKMARKS_API_URL = prev;
   }
@@ -180,8 +180,7 @@ test("GET /api/bookmarks/by-tag/:tagId returns 502 when the configured host is u
     });
     assert.equal(res.statusCode, 502);
     await app.close();
-  }
-  finally {
+  } finally {
     if (prev === undefined) delete process.env.BOOKMARKS_API_URL;
     else process.env.BOOKMARKS_API_URL = prev;
   }
@@ -251,13 +250,15 @@ test("toBookmarkResource composes the progress label like the bookmarks app", ()
   const raw = {
     id: "bp",
     title: "Reader",
-    progressValues: [{
-      propertyId: PROGRESS_PROP,
-      current: 12,
-      total: 200,
-      textOverride: null,
-      autoSpace: null,
-    }],
+    progressValues: [
+      {
+        propertyId: PROGRESS_PROP,
+        current: 12,
+        total: 200,
+        textOverride: null,
+        autoSpace: null,
+      },
+    ],
   };
   const props = {
     runtimePropId: null,
@@ -277,15 +278,20 @@ test("toBookmarkResource composes the progress label like the bookmarks app", ()
   });
   // No progress for a bookmark that carries only another itemInItems property's value.
   assert.equal(
-    toBookmarkResource({
-      id: "bp2",
-      title: "Other",
-      progressValues: [{
-        propertyId: "some-other-prop",
-        current: 1,
-        total: 2,
-      }],
-    }, props)?.progress,
+    toBookmarkResource(
+      {
+        id: "bp2",
+        title: "Other",
+        progressValues: [
+          {
+            propertyId: "some-other-prop",
+            current: 1,
+            total: 2,
+          },
+        ],
+      },
+      props,
+    )?.progress,
     null,
   );
 });
@@ -359,14 +365,17 @@ test("toBookmarkResource honors imageDisplayPreference 'screenshot'", () => {
   assert.equal(toBookmarkResource(raw, PROPS)?.imageUrl, "/api/bookmarks/b3/screenshot?v=2");
   // …but still falls back to the image when there's no screenshot.
   assert.equal(
-    toBookmarkResource({
-      id: "b3b",
-      title: "No screenshot",
-      image: {
-        url: "/api/bookmarks/b3b/images/i/?v=1",
+    toBookmarkResource(
+      {
+        id: "b3b",
+        title: "No screenshot",
+        image: {
+          url: "/api/bookmarks/b3b/images/i/?v=1",
+        },
+        imageDisplayPreference: "screenshot",
       },
-      imageDisplayPreference: "screenshot",
-    }, PROPS)?.imageUrl,
+      PROPS,
+    )?.imageUrl,
     "/api/bookmarks/b3b/images/i/?v=1",
   );
 });
@@ -375,11 +384,13 @@ test("toBookmarkResource normalizes a complexity range into a band", () => {
   const raw = {
     id: "br",
     title: "Ranged",
-    numberValues: [{
-      propertyId: COMPLEXITY_PROP,
-      value: 4,
-      valueEnd: 1,
-    }],
+    numberValues: [
+      {
+        propertyId: COMPLEXITY_PROP,
+        value: 4,
+        valueEnd: 1,
+      },
+    ],
   };
   assert.deepEqual(toBookmarkResource(raw, PROPS)?.complexity, {
     min: 1,
@@ -407,30 +418,41 @@ test("toBookmarkResource prefers the primary name over the stale title (reflects
 
 test("toBookmarkResource falls back to the first name, then to title, when no primary name", () => {
   assert.equal(
-    toBookmarkResource({
-      id: "b1",
-      title: "Stale",
-      names: [{
-        value: "Only name",
-      }],
-    }, PROPS)?.title,
+    toBookmarkResource(
+      {
+        id: "b1",
+        title: "Stale",
+        names: [
+          {
+            value: "Only name",
+          },
+        ],
+      },
+      PROPS,
+    )?.title,
     "Only name",
   );
   assert.equal(
-    toBookmarkResource({
-      id: "b2",
-      title: "Only title",
-      names: [],
-    }, PROPS)?.title,
+    toBookmarkResource(
+      {
+        id: "b2",
+        title: "Only title",
+        names: [],
+      },
+      PROPS,
+    )?.title,
     "Only title",
   );
 });
 
 test("toBookmarkResource degrades missing website/runtime/mediaType/complexity to null", () => {
-  const res = toBookmarkResource({
-    id: "b2",
-    title: "No metadata",
-  }, PROPS);
+  const res = toBookmarkResource(
+    {
+      id: "b2",
+      title: "No metadata",
+    },
+    PROPS,
+  );
   assert.deepEqual(res, {
     id: "b2",
     title: "No metadata",
@@ -455,25 +477,35 @@ test("toBookmarkResource reads the favorite boolean property", () => {
     favoritePropId: FAV,
   };
   assert.equal(
-    toBookmarkResource({
-      id: "f1",
-      title: "Fav",
-      booleanValues: [{
-        propertyId: FAV,
-        value: true,
-      }],
-    }, props)?.favorite,
+    toBookmarkResource(
+      {
+        id: "f1",
+        title: "Fav",
+        booleanValues: [
+          {
+            propertyId: FAV,
+            value: true,
+          },
+        ],
+      },
+      props,
+    )?.favorite,
     true,
   );
   assert.equal(
-    toBookmarkResource({
-      id: "f2",
-      title: "Not fav",
-      booleanValues: [{
-        propertyId: FAV,
-        value: false,
-      }],
-    }, props)?.favorite,
+    toBookmarkResource(
+      {
+        id: "f2",
+        title: "Not fav",
+        booleanValues: [
+          {
+            propertyId: FAV,
+            value: false,
+          },
+        ],
+      },
+      props,
+    )?.favorite,
     false,
   );
 });
@@ -482,10 +514,12 @@ test("toBookmarkResource ignores number values from other properties", () => {
   const raw = {
     id: "b3",
     title: "Other props",
-    numberValues: [{
-      propertyId: "some-other-prop",
-      value: 42,
-    }],
+    numberValues: [
+      {
+        propertyId: "some-other-prop",
+        value: 42,
+      },
+    ],
   };
   const res = toBookmarkResource(raw, PROPS);
   assert.equal(res?.runtimeSeconds, null);
@@ -493,8 +527,14 @@ test("toBookmarkResource ignores number values from other properties", () => {
 });
 
 test("toBookmarkResource rejects a record without id/title", () => {
-  assert.equal(toBookmarkResource({
-    title: "no id",
-  }, PROPS), null);
+  assert.equal(
+    toBookmarkResource(
+      {
+        title: "no id",
+      },
+      PROPS,
+    ),
+    null,
+  );
   assert.equal(toBookmarkResource(null, PROPS), null);
 });

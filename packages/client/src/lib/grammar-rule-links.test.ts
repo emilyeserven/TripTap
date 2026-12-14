@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import { changesToApply, initialChoice, NO_RULE, rowGroup } from "@/lib/grammar-rule-links";
 
-function row(pointId: string, currentSlug: string | null, suggested: string | null): RuleLinkSuggestion {
+function row(
+  pointId: string,
+  currentSlug: string | null,
+  suggested: string | null,
+): RuleLinkSuggestion {
   return {
     pointId,
     title: pointId,
@@ -12,12 +16,12 @@ function row(pointId: string, currentSlug: string | null, suggested: string | nu
     currentSlug,
     suggestion: suggested
       ? {
-        slug: suggested,
-        title: suggested,
-        score: 3,
-        reasons: [],
-        alsoLinkedTo: [],
-      }
+          slug: suggested,
+          title: suggested,
+          score: 3,
+          reasons: [],
+          alsoLinkedTo: [],
+        }
       : null,
     alternatives: [],
     examplesChecked: 0,
@@ -38,21 +42,33 @@ describe("grammar rule links", () => {
   });
 
   it("writes accepted proposals and explicit changes only", () => {
-    const rows = [row("a", null, "tai"), row("b", "nagara", "nagara"), row("c", null, null), row("d", "tara", null)];
-    expect(changesToApply(rows, {
-      d: NO_RULE,
-    })).toEqual([{
-      pointId: "a",
-      ruleSlug: "tai",
-    }, {
-      pointId: "d",
-      ruleSlug: null,
-    }]);
+    const rows = [
+      row("a", null, "tai"),
+      row("b", "nagara", "nagara"),
+      row("c", null, null),
+      row("d", "tara", null),
+    ];
+    expect(
+      changesToApply(rows, {
+        d: NO_RULE,
+      }),
+    ).toEqual([
+      {
+        pointId: "a",
+        ruleSlug: "tai",
+      },
+      {
+        pointId: "d",
+        ruleSlug: null,
+      },
+    ]);
   });
 
   it("a proposal set back to no rule is not written", () => {
-    expect(changesToApply([row("a", null, "tai")], {
-      a: NO_RULE,
-    })).toEqual([]);
+    expect(
+      changesToApply([row("a", null, "tai")], {
+        a: NO_RULE,
+      }),
+    ).toEqual([]);
   });
 });

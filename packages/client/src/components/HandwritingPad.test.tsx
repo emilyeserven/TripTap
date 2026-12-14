@@ -83,37 +83,49 @@ describe("HandwritingPad", () => {
   it("renders every recognized candidate as an insertable choice", () => {
     render(<HandwritingPad onPick={vi.fn()} />);
     for (const char of ["日", "目", "曰"]) {
-      expect(screen.getByRole("button", {
-        name: `Insert ${char}`,
-      })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", {
+          name: `Insert ${char}`,
+        }),
+      ).toBeInTheDocument();
     }
   });
 
   it("hands the chosen character to the caller", () => {
     const onPick = vi.fn();
     render(<HandwritingPad onPick={onPick} />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Insert 目",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Insert 目",
+      }),
+    );
     expect(onPick).toHaveBeenCalledWith("目");
   });
 
   it("clears the pad after a character is chosen, ready for the next one", () => {
     render(<HandwritingPad onPick={vi.fn()} />);
-    drawStroke(screen.getByRole("img", {
-      name: /Drawing area/,
-    }));
-    expect(screen.getByRole("button", {
-      name: /Undo/,
-    })).toBeEnabled();
+    drawStroke(
+      screen.getByRole("img", {
+        name: /Drawing area/,
+      }),
+    );
+    expect(
+      screen.getByRole("button", {
+        name: /Undo/,
+      }),
+    ).toBeEnabled();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: "Insert 日",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Insert 日",
+      }),
+    );
     expect(reset).toHaveBeenCalled();
-    expect(screen.getByRole("button", {
-      name: /Undo/,
-    })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: /Undo/,
+      }),
+    ).toBeDisabled();
   });
 
   it("recognizes once the drawing pauses, not on every stroke", () => {
@@ -165,9 +177,11 @@ describe("HandwritingPad", () => {
     });
     expect(undo).toBeEnabled();
     fireEvent.click(undo);
-    expect(screen.getByRole("button", {
-      name: /Undo/,
-    })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: /Undo/,
+      }),
+    ).toBeDisabled();
   });
 
   it("tells the learner when the recognizer found nothing", () => {

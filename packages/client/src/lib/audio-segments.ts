@@ -73,8 +73,7 @@ export function detectFromSamples(
       if (segStart === null) segStart = w;
       lastVoiced = w;
       silenceRun = 0;
-    }
-    else if (segStart !== null) {
+    } else if (segStart !== null) {
       silenceRun += 1;
       if (silenceRun >= minSilenceWindows) {
         ranges.push([segStart, lastVoiced]);
@@ -98,14 +97,11 @@ export function detectFromSamples(
 
 /** Mix an AudioBuffer down to mono and run {@link detectFromSamples}. */
 export function detectSegments(buffer: AudioBuffer, opts: DetectOptions = {}): SegmentRange[] {
-  const {
-    numberOfChannels, length, sampleRate,
-  } = buffer;
+  const { numberOfChannels, length, sampleRate } = buffer;
   let mono: Float32Array;
   if (numberOfChannels === 1) {
     mono = buffer.getChannelData(0);
-  }
-  else {
+  } else {
     mono = new Float32Array(length);
     for (let ch = 0; ch < numberOfChannels; ch += 1) {
       const data = buffer.getChannelData(ch);
@@ -118,14 +114,15 @@ export function detectSegments(buffer: AudioBuffer, opts: DetectOptions = {}): S
 /** Decode a File or ArrayBuffer into an AudioBuffer using the Web Audio API. */
 export async function decodeAudioFile(source: File | ArrayBuffer): Promise<AudioBuffer> {
   const arrayBuffer = source instanceof ArrayBuffer ? source : await source.arrayBuffer();
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Ctx =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) throw new Error("Web Audio is not available in this browser");
   const ctx = new Ctx();
   try {
     // `decodeAudioData` copies the buffer, so it's safe to close the context afterwards.
     return await ctx.decodeAudioData(arrayBuffer.slice(0));
-  }
-  finally {
+  } finally {
     void ctx.close();
   }
 }

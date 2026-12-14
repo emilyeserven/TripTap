@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  countKanji,
-  extractKanji,
-  hasKanji,
-  isKanji,
-  uniqueKanji,
-} from "@sentence-bank/types";
+
+import { countKanji, extractKanji, hasKanji, isKanji, uniqueKanji } from "@sentence-bank/types";
 
 // The character helpers are pure functions shared by the API and the client, so they need no
 // database and no Fastify — these exercise them directly.

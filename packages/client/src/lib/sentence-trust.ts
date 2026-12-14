@@ -26,8 +26,7 @@ export type AuthorshipFilter = "all" | SentenceAuthorship | "unknown";
 export type SortStateFilter = "all" | SentenceSortState;
 export type TextLevelFilter = "all" | TextLevel | "unknown";
 
-export const AUTHORSHIP_FILTER_OPTIONS: { value: AuthorshipFilter;
-  label: string; }[] = [
+export const AUTHORSHIP_FILTER_OPTIONS: { value: AuthorshipFilter; label: string }[] = [
   {
     value: "all",
     label: "Written by anyone",
@@ -42,8 +41,7 @@ export const AUTHORSHIP_FILTER_OPTIONS: { value: AuthorshipFilter;
   },
 ];
 
-export const SORT_STATE_FILTER_OPTIONS: { value: SortStateFilter;
-  label: string; }[] = [
+export const SORT_STATE_FILTER_OPTIONS: { value: SortStateFilter; label: string }[] = [
   {
     value: "all",
     label: "Sorted or not",
@@ -54,8 +52,7 @@ export const SORT_STATE_FILTER_OPTIONS: { value: SortStateFilter;
   })),
 ];
 
-export const TEXT_LEVEL_FILTER_OPTIONS: { value: TextLevelFilter;
-  label: string; }[] = [
+export const TEXT_LEVEL_FILTER_OPTIONS: { value: TextLevelFilter; label: string }[] = [
   {
     value: "all",
     label: "Any text level",

@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useUiStore } from "@/stores/uiStore";
 
-const SCRIPTS: { value: KanaScript;
-  label: string; }[] = [
+const SCRIPTS: { value: KanaScript; label: string }[] = [
   {
     value: "hiragana",
     label: "あ",
@@ -42,9 +41,7 @@ export function KanaEntryToggle() {
           role="group"
           aria-label="Kana script"
         >
-          {SCRIPTS.map(({
-            value, label,
-          }) => (
+          {SCRIPTS.map(({ value, label }) => (
             <Button
               key={value}
               type="button"

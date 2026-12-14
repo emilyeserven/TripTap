@@ -25,14 +25,8 @@ interface Member {
  * member is shadowable (the session's script skips the rest). Each row can be removed from the list (which PATCHes the list's id array); ids that no
  * longer resolve are silently dropped.
  */
-export function SentenceListView({
-  list,
-}: {
-  list: SentenceList;
-}) {
-  const {
-    data: sentences,
-  } = useSentences();
+export function SentenceListView({ list }: { list: SentenceList }) {
+  const { data: sentences } = useSentences();
   const update = useUpdateSentenceList();
 
   const byId = new Map((sentences ?? []).map(s => [s.id, s] as const));
@@ -64,88 +58,76 @@ export function SentenceListView({
           <h1 className="text-2xl font-bold">{list.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {members.length} {members.length === 1 ? "sentence" : "sentences"}
-            {shadowableCount < members.length
-              ? ` · ${shadowableCount} shadowable`
-              : null}
+            {shadowableCount < members.length ? ` · ${shadowableCount} shadowable` : null}
           </p>
-          {list.notes
-            ? <p className="mt-2 text-sm whitespace-pre-wrap">{list.notes}</p>
-            : null}
+          {list.notes ? <p className="mt-2 text-sm whitespace-pre-wrap">{list.notes}</p> : null}
         </div>
-        {shadowableCount > 0
-          ? (
-            <Button asChild>
-              <Link
-                to="/shadowing-sessions/new"
-                search={{
-                  listId: list.id,
-                }}
-              >
-                <Repeat2 className="size-4" />
-                Practice this list
-              </Link>
-            </Button>
-          )
-          : null}
+        {shadowableCount > 0 ? (
+          <Button asChild>
+            <Link
+              to="/shadowing-sessions/new"
+              search={{
+                listId: list.id,
+              }}
+            >
+              <Repeat2 className="size-4" />
+              Practice this list
+            </Link>
+          </Button>
+        ) : null}
       </div>
 
-      {members.length === 0
-        ? (
-          <p className="text-muted-foreground">
-            No sentences yet. Add some from the
-            {" "}
-            <Link
-              to="/sentences"
-              className="underline"
-            >
-              Sentences
-            </Link>
-            {" "}
-            page using the “Add to sentence list” button on a card.
-          </p>
-        )
-        : (
-          <div className="space-y-3">
-            {members.map(m => (
-              <Card key={m.id}>
-                <CardContent
-                  className="flex items-start justify-between gap-3 p-4"
-                >
-                  <div className="flex min-w-0 items-start gap-2">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-6 shrink-0 translate-y-0.5"
-                      aria-label="Hear"
-                      onClick={() => speak(m.text)}
-                    >
-                      <Volume2 className="size-4" />
-                    </Button>
-                    <div className="min-w-0">
-                      <p className="text-lg font-semibold">{m.text}</p>
-                      {m.translation
-                        ? <p className="text-sm text-muted-foreground">{m.translation}</p>
-                        : null}
-                    </div>
+      {members.length === 0 ? (
+        <p className="text-muted-foreground">
+          No sentences yet. Add some from the{" "}
+          <Link
+            to="/sentences"
+            className="underline"
+          >
+            Sentences
+          </Link>{" "}
+          page using the “Add to sentence list” button on a card.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {members.map(m => (
+            <Card key={m.id}>
+              <CardContent className="flex items-start justify-between gap-3 p-4">
+                <div className="flex min-w-0 items-start gap-2">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-6 shrink-0 translate-y-0.5"
+                    aria-label="Hear"
+                    onClick={() => speak(m.text)}
+                  >
+                    <Volume2 className="size-4" />
+                  </Button>
+                  <div className="min-w-0">
+                    <p className="text-lg font-semibold">{m.text}</p>
+                    {m.translation ? (
+                      <p className="text-sm text-muted-foreground">{m.translation}</p>
+                    ) : null}
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <ShadowableToggle sentence={m.sentence} />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-8 shrink-0 text-muted-foreground"
-                      aria-label="Remove from this list"
-                      disabled={update.isPending}
-                      onClick={() => removeMember(m.id)}
-                    >
-                      <X className="size-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <ShadowableToggle sentence={m.sentence} />
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-8 shrink-0 text-muted-foreground"
+                    aria-label="Remove from this list"
+                    disabled={update.isPending}
+                    onClick={() => removeMember(m.id)}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

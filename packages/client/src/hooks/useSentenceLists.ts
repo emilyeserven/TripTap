@@ -1,6 +1,6 @@
-import { createEntityHooks } from "./createEntityHooks";
-
 import { sentenceListsApi } from "@/lib/api";
+
+import { createEntityHooks } from "./createEntityHooks";
 
 const hooks = createEntityHooks({
   key: ["sentence-lists"] as const,

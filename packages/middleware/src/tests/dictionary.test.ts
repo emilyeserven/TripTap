@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 import { parseJisho, parseJotoba } from "@/services/dictionary";
 
@@ -39,8 +40,7 @@ test("GET /api/dictionary/search returns 502 when the configured host is unreach
     });
     assert.equal(res.statusCode, 502);
     await app.close();
-  }
-  finally {
+  } finally {
     if (prev === undefined) delete process.env.DICTIONARY_API_URL;
     else process.env.DICTIONARY_API_URL = prev;
   }
@@ -53,10 +53,12 @@ test("parseJisho normalizes a Jisho response into dictionary entries", () => {
         slug: "食べる",
         is_common: true,
         jlpt: ["jlpt-n5"],
-        japanese: [{
-          word: "食べる",
-          reading: "たべる",
-        }],
+        japanese: [
+          {
+            word: "食べる",
+            reading: "たべる",
+          },
+        ],
         senses: [
           {
             english_definitions: ["to eat", "to live on (e.g. a salary)"],
@@ -89,12 +91,16 @@ test("parseJisho falls back to the reading for kana-only entries and drops malfo
       {}, // no japanese/senses → no word or reading → dropped
       {
         is_common: false,
-        japanese: [{
-          reading: "ありがとう",
-        }],
-        senses: [{
-          english_definitions: ["thank you"],
-        }],
+        japanese: [
+          {
+            reading: "ありがとう",
+          },
+        ],
+        senses: [
+          {
+            english_definitions: ["thank you"],
+          },
+        ],
       },
     ],
   };
@@ -110,9 +116,12 @@ test("parseJisho falls back to the reading for kana-only entries and drops malfo
 test("parseJisho returns an empty array for a non-object or missing data", () => {
   assert.deepEqual(parseJisho(null), []);
   assert.deepEqual(parseJisho({}), []);
-  assert.deepEqual(parseJisho({
-    data: "nope",
-  }), []);
+  assert.deepEqual(
+    parseJisho({
+      data: "nope",
+    }),
+    [],
+  );
 });
 
 test("parseJotoba normalizes a Jotoba response into dictionary entries", () => {
@@ -128,9 +137,12 @@ test("parseJotoba normalizes a Jotoba response into dictionary entries", () => {
         senses: [
           {
             glosses: ["to eat"],
-            pos: [{
-              Verb: "Ichidan",
-            }, "Transitive"],
+            pos: [
+              {
+                Verb: "Ichidan",
+              },
+              "Transitive",
+            ],
           },
         ],
       },
@@ -155,9 +167,11 @@ test("parseJotoba uses the kana form when there is no kanji", () => {
         reading: {
           kana: "ありがとう",
         },
-        senses: [{
-          glosses: ["thank you"],
-        }],
+        senses: [
+          {
+            glosses: ["thank you"],
+          },
+        ],
       },
     ],
   };

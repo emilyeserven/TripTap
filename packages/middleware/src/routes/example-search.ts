@@ -8,9 +8,9 @@
  * that drifts between copies.
  */
 
+import type { DocResponsesConfig } from "@/routes/schemas/docs";
 import type { FastifyInstance } from "fastify";
 
-import type { DocResponsesConfig } from "@/routes/schemas/docs";
 import { handleUpstreamError } from "@/routes/upstream-errors";
 
 const searchQuery = {
@@ -48,24 +48,24 @@ export function exampleSearchRoute(
     docs: DocResponsesConfig;
   },
 ): void {
-  app.get(options.path, {
-    schema: {
-      tags: [options.tag],
-      summary: options.summary,
-      description: options.description,
-      querystring: searchQuery,
+  app.get(
+    options.path,
+    {
+      schema: {
+        tags: [options.tag],
+        summary: options.summary,
+        description: options.description,
+        querystring: searchQuery,
+      },
+      config: options.docs,
     },
-    config: options.docs,
-  }, async (req, reply) => {
-    const {
-      query, limit,
-    } = req.query as { query: string;
-      limit?: number; };
-    try {
-      return await options.search(query, limit);
-    }
-    catch (err) {
-      return handleUpstreamError(err, reply);
-    }
-  });
+    async (req, reply) => {
+      const { query, limit } = req.query as { query: string; limit?: number };
+      try {
+        return await options.search(query, limit);
+      } catch (err) {
+        return handleUpstreamError(err, reply);
+      }
+    },
+  );
 }

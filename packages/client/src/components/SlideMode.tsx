@@ -13,7 +13,7 @@ import { useDisplayStore } from "@/stores/displayStore";
  * index.css so navigation lines up with what the user sees.
  */
 function collectPanels(): HTMLElement[] {
-  const form = document.querySelector<HTMLElement>("[data-slide-mode=\"on\"] form");
+  const form = document.querySelector<HTMLElement>('[data-slide-mode="on"] form');
   if (!form) {
     return [];
   }
@@ -22,14 +22,13 @@ function collectPanels(): HTMLElement[] {
     if (!(child instanceof HTMLElement)) {
       continue;
     }
-    if (child.matches("[class*=\"grid-cols\"], .flex-wrap")) {
+    if (child.matches('[class*="grid-cols"], .flex-wrap')) {
       for (const grandchild of Array.from(child.children)) {
         if (grandchild instanceof HTMLElement) {
           panels.push(grandchild);
         }
       }
-    }
-    else {
+    } else {
       panels.push(child);
     }
   }
@@ -38,7 +37,7 @@ function collectPanels(): HTMLElement[] {
 
 function focusFirstField(panel: HTMLElement) {
   const focusable = panel.querySelector<HTMLElement>(
-    "input, textarea, select, button, [tabindex]:not([tabindex=\"-1\"])",
+    'input, textarea, select, button, [tabindex]:not([tabindex="-1"])',
   );
   focusable?.focus({
     preventScroll: true,
@@ -54,9 +53,7 @@ function focusFirstField(panel: HTMLElement) {
 export function SlideMode() {
   const slideMode = useDisplayStore(s => s.slideMode);
   const slideProgress = useDisplayStore(s => s.slideProgress);
-  const {
-    pathname,
-  } = useLocation();
+  const { pathname } = useLocation();
 
   const panelsRef = useRef<HTMLElement[]>([]);
   const currentRef = useRef(0);
@@ -94,35 +91,35 @@ export function SlideMode() {
       setCount(0);
       return;
     }
-    const wrapper = document.querySelector<HTMLElement>("[data-slide-mode=\"on\"]");
+    const wrapper = document.querySelector<HTMLElement>('[data-slide-mode="on"]');
     if (!wrapper) {
       return;
     }
 
     const ratios = new Map<Element, number>();
-    const observer
-      = "IntersectionObserver" in globalThis
+    const observer =
+      "IntersectionObserver" in globalThis
         ? new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              ratios.set(entry.target, entry.intersectionRatio);
-            }
-            let best = 0;
-            let bestRatio = -1;
-            panelsRef.current.forEach((panel, index) => {
-              const ratio = ratios.get(panel) ?? 0;
-              if (ratio > bestRatio) {
-                bestRatio = ratio;
-                best = index;
+            entries => {
+              for (const entry of entries) {
+                ratios.set(entry.target, entry.intersectionRatio);
               }
-            });
-            currentRef.current = best;
-            setCurrent(best);
-          },
-          {
-            threshold: [0, 0.25, 0.5, 0.75, 1],
-          },
-        )
+              let best = 0;
+              let bestRatio = -1;
+              panelsRef.current.forEach((panel, index) => {
+                const ratio = ratios.get(panel) ?? 0;
+                if (ratio > bestRatio) {
+                  bestRatio = ratio;
+                  best = index;
+                }
+              });
+              currentRef.current = best;
+              setCurrent(best);
+            },
+            {
+              threshold: [0, 0.25, 0.5, 0.75, 1],
+            },
+          )
         : null;
 
     const refresh = () => {
@@ -166,12 +163,11 @@ export function SlideMode() {
       // otherwise picking a kanji / moving the caret jarringly jumps slides. The chevron buttons stay.
       if (event.isComposing) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable=\"true\"]")) return;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       if (event.key === "ArrowDown" || event.key === "PageDown") {
         event.preventDefault();
         go(1);
-      }
-      else if (event.key === "ArrowUp" || event.key === "PageUp") {
+      } else if (event.key === "ArrowUp" || event.key === "PageUp") {
         event.preventDefault();
         go(-1);
       }
@@ -204,14 +200,11 @@ export function SlideMode() {
       )}
 
       {slideProgress === "boxes" && (
-        <div
-          className="fixed inset-x-0 bottom-4 z-50 flex justify-center gap-1.5"
-        >
+        <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center gap-1.5">
           {Array.from({
             length: count,
           }).map((_, index) => (
             <span
-
               key={index}
               className={cn(
                 "size-2.5 rounded-sm border",

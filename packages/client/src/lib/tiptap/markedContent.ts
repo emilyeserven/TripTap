@@ -15,18 +15,22 @@ export function markedContent(text: string, marks: SentenceMark[] | null | undef
   const nodes: JSONContent[] = [];
   const push = (slice: string, marked: boolean) => {
     if (!slice) return;
-    nodes.push(marked
-      ? {
-        type: "text",
-        text: slice,
-        marks: [{
-          type: "correct",
-        }],
-      }
-      : {
-        type: "text",
-        text: slice,
-      });
+    nodes.push(
+      marked
+        ? {
+            type: "text",
+            text: slice,
+            marks: [
+              {
+                type: "correct",
+              },
+            ],
+          }
+        : {
+            type: "text",
+            text: slice,
+          },
+    );
   };
 
   let cursor = 0;
@@ -41,13 +45,15 @@ export function markedContent(text: string, marks: SentenceMark[] | null | undef
 
   return {
     type: "doc",
-    content: [{
-      type: "paragraph",
-      ...(nodes.length > 0
-        ? {
-          content: nodes,
-        }
-        : {}),
-    }],
+    content: [
+      {
+        type: "paragraph",
+        ...(nodes.length > 0
+          ? {
+              content: nodes,
+            }
+          : {}),
+      },
+    ],
   };
 }

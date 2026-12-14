@@ -31,7 +31,9 @@ export function buildQuestionSheetImportPrompt(context: QuestionSheetPromptConte
   const source = [
     resource ? `The exercise is from "${resource}".` : null,
     page ? `It is on ${page}.` : null,
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return `I've attached photos/screenshots of a Japanese textbook or worksheet exercise. Turn them into JSON for my study app's question sheet so I can answer each question without the book open.${source ? `\n\n${source}` : ""}
 
@@ -75,11 +77,9 @@ Shape:
 }
 
 /** The outcome of parsing pasted AI output: the validated data, or human-readable errors. */
-export type QuestionSheetImportResult
-  = | { ok: true;
-    data: QuestionSheetImport; }
-    | { ok: false;
-      errors: string[]; };
+export type QuestionSheetImportResult =
+  | { ok: true; data: QuestionSheetImport }
+  | { ok: false; errors: string[] };
 
 /** Strip a ```json … ``` fence the AI may wrap its answer in, leaving the bare JSON. */
 function stripCodeFence(text: string): string {
@@ -93,8 +93,7 @@ export function parseQuestionSheetImport(text: string): QuestionSheetImportResul
   let parsed: unknown;
   try {
     parsed = JSON.parse(stripCodeFence(text));
-  }
-  catch (err) {
+  } catch (err) {
     return {
       ok: false,
       errors: [`Invalid JSON: ${(err as Error).message}`],
@@ -117,7 +116,7 @@ export function parseQuestionSheetImport(text: string): QuestionSheetImportResul
 
 /** Give an imported part tree fresh ids, dropping blank text so it stays optional on the stored part. */
 function toParts(parts: QuestionSheetImportPart[]): QuestionSheetPart[] {
-  return parts.map((part) => {
+  return parts.map(part => {
     const out: QuestionSheetPart = {
       id: newSheetItemId("p"),
       label: part.label.trim(),
@@ -131,7 +130,7 @@ function toParts(parts: QuestionSheetImportPart[]): QuestionSheetPart[] {
 
 /** The imported questions as form-ready {@link QuestionSheetQuestion}s with fresh ids. */
 export function importedQuestions(data: QuestionSheetImport): QuestionSheetQuestion[] {
-  return (data.questions ?? []).map((q) => {
+  return (data.questions ?? []).map(q => {
     const out: QuestionSheetQuestion = {
       id: newSheetItemId("q"),
       prompt: q.prompt?.trim() ?? "",
@@ -154,5 +153,5 @@ export function importedGridRows(data: QuestionSheetImport): QuestionSheetGridRo
 /** The layout an import describes: an explicit `layout`, else grid when only a grid was sent. */
 export function importedLayout(data: QuestionSheetImport): "list" | "grid" {
   if (data.layout) return data.layout;
-  return data.grid && !(data.questions?.length) ? "grid" : "list";
+  return data.grid && !data.questions?.length ? "grid" : "list";
 }

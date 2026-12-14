@@ -1,6 +1,6 @@
 import type { ParsedItem } from "@/lib/parseTemplate";
-import type { ReactNode } from "react";
 
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 import { Upload } from "lucide-react";
@@ -97,7 +97,7 @@ export function BulkPasteDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) reset();
       }}
@@ -114,12 +114,7 @@ export function BulkPasteDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div
-          className="
-            grid gap-4
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="bulk-paste">Pasted content</Label>
             <Textarea
@@ -140,11 +135,7 @@ export function BulkPasteDialog({
               rows={templateRows}
               className="font-mono text-sm"
             />
-            <ol
-              className="
-                ml-4 list-decimal space-y-0.5 text-xs text-muted-foreground
-              "
-            >
+            <ol className="ml-4 list-decimal space-y-0.5 text-xs text-muted-foreground">
               {templateFields.map(field => (
                 <li key={field}>{fieldLabels[field] ?? field}</li>
               ))}
@@ -153,39 +144,24 @@ export function BulkPasteDialog({
           </div>
         </div>
 
-        {paste.trim()
-          ? (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">
-                Preview —
-                {" "}
-                {parsed.validCount}
-                {" "}
-                to add
-                {parsed.invalidCount > 0 ? ` · ${parsed.invalidCount} skipped (${skippedHint})` : ""}
-              </p>
-              <div
-                className="
-                  max-h-64 space-y-2 overflow-y-auto rounded-md border p-2
-                "
-              >
-                {parsed.items.map((item, i) => (
-                  <div
-                    key={i}
-                    className={`
-                      rounded-sm border p-2 text-sm
-                      ${item.valid
-                    ? ""
-                    : "opacity-50"}
-                    `}
-                  >
-                    {renderPreview(item)}
-                  </div>
-                ))}
-              </div>
+        {paste.trim() ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">
+              Preview — {parsed.validCount} to add
+              {parsed.invalidCount > 0 ? ` · ${parsed.invalidCount} skipped (${skippedHint})` : ""}
+            </p>
+            <div className="max-h-64 space-y-2 overflow-y-auto rounded-md border p-2">
+              {parsed.items.map((item, i) => (
+                <div
+                  key={i}
+                  className={`rounded-sm border p-2 text-sm ${item.valid ? "" : "opacity-50"} `}
+                >
+                  {renderPreview(item)}
+                </div>
+              ))}
             </div>
-          )
-          : null}
+          </div>
+        ) : null}
 
         <DialogFooter>
           <Button

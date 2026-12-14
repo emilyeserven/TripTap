@@ -48,17 +48,21 @@ describe("hasBlocks", () => {
   });
 
   it("is false for empty slots", () => {
-    expect(hasBlocks({
-      ...base,
-      slots: [],
-    })).toBe(false);
+    expect(
+      hasBlocks({
+        ...base,
+        slots: [],
+      }),
+    ).toBe(false);
   });
 
   it("is true when slots exist", () => {
-    expect(hasBlocks({
-      ...base,
-      slots: exampleSlots,
-    })).toBe(true);
+    expect(
+      hasBlocks({
+        ...base,
+        slots: exampleSlots,
+      }),
+    ).toBe(true);
   });
 });
 
@@ -76,9 +80,13 @@ describe("alternativeDisplay", () => {
   });
 
   it("renders a literal bare even with forms", () => {
-    expect(alternativeDisplay(alt("a", "の", ["Short"], {
-      literal: true,
-    }))).toBe("の");
+    expect(
+      alternativeDisplay(
+        alt("a", "の", ["Short"], {
+          literal: true,
+        }),
+      ),
+    ).toBe("の");
   });
 
   it("is empty for an empty label", () => {
@@ -96,20 +104,23 @@ describe("derivePattern", () => {
   });
 
   it("skips slots whose alternatives are all empty", () => {
-    expect(derivePattern([
-      slot("s1", [alt("a1", "")]),
-      slot("s2", [alt("a2", "Noun")]),
-    ])).toBe("Noun");
+    expect(derivePattern([slot("s1", [alt("a1", "")]), slot("s2", [alt("a2", "Noun")])])).toBe(
+      "Noun",
+    );
   });
 
   it("renders literals bare between slots", () => {
-    expect(derivePattern([
-      slot("s1", [alt("a1", "Noun")]),
-      slot("s2", [alt("a2", "の", [], {
-        literal: true,
-      })]),
-      slot("s3", [alt("a3", "Noun")]),
-    ])).toBe("Noun + の + Noun");
+    expect(
+      derivePattern([
+        slot("s1", [alt("a1", "Noun")]),
+        slot("s2", [
+          alt("a2", "の", [], {
+            literal: true,
+          }),
+        ]),
+        slot("s3", [alt("a3", "Noun")]),
+      ]),
+    ).toBe("Noun + の + Noun");
   });
 });
 
@@ -125,9 +136,7 @@ describe("slotToken", () => {
 });
 
 describe("constructionLiterals", () => {
-  const construction = (
-    over: Partial<GrammarConstruction>,
-  ): GrammarConstruction => ({
+  const construction = (over: Partial<GrammarConstruction>): GrammarConstruction => ({
     id: "c",
     pattern: "",
     note: null,
@@ -135,48 +144,76 @@ describe("constructionLiterals", () => {
   });
 
   it("collects literal alternative labels from blocks", () => {
-    expect(constructionLiterals(construction({
-      slots: [
-        slot("s1", [alt("a1", "Verb", ["Nai"])]),
-        slot("s2", [alt("a2", "と", [], {
-          literal: true,
-        })]),
-        slot("s3", [alt("a3", "いけない", [], {
-          literal: true,
-        })]),
-      ],
-    }))).toEqual(["と", "いけない"]);
+    expect(
+      constructionLiterals(
+        construction({
+          slots: [
+            slot("s1", [alt("a1", "Verb", ["Nai"])]),
+            slot("s2", [
+              alt("a2", "と", [], {
+                literal: true,
+              }),
+            ]),
+            slot("s3", [
+              alt("a3", "いけない", [], {
+                literal: true,
+              }),
+            ]),
+          ],
+        }),
+      ),
+    ).toEqual(["と", "いけない"]);
   });
 
   it("is empty for a block construction with no literals", () => {
-    expect(constructionLiterals(construction({
-      slots: [slot("s1", [alt("a1", "Noun")])],
-    }))).toEqual([]);
+    expect(
+      constructionLiterals(
+        construction({
+          slots: [slot("s1", [alt("a1", "Noun")])],
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("uses the stripped pattern for a flat construction", () => {
-    expect(constructionLiterals(construction({
-      pattern: "〜ないと いけない",
-    }))).toEqual(["ないといけない"]);
+    expect(
+      constructionLiterals(
+        construction({
+          pattern: "〜ないと いけない",
+        }),
+      ),
+    ).toEqual(["ないといけない"]);
   });
 
   it("normalizes width and strips tilde variants", () => {
-    expect(constructionLiterals(construction({
-      pattern: "～ｶﾞ",
-    }))).toEqual(["ガ"]);
+    expect(
+      constructionLiterals(
+        construction({
+          pattern: "～ｶﾞ",
+        }),
+      ),
+    ).toEqual(["ガ"]);
   });
 
   it("dedupes repeated literals", () => {
-    expect(constructionLiterals(construction({
-      slots: [
-        slot("s1", [alt("a1", "の", [], {
-          literal: true,
-        })]),
-        slot("s2", [alt("a2", "の", [], {
-          literal: true,
-        })]),
-      ],
-    }))).toEqual(["の"]);
+    expect(
+      constructionLiterals(
+        construction({
+          slots: [
+            slot("s1", [
+              alt("a1", "の", [], {
+                literal: true,
+              }),
+            ]),
+            slot("s2", [
+              alt("a2", "の", [], {
+                literal: true,
+              }),
+            ]),
+          ],
+        }),
+      ),
+    ).toEqual(["の"]);
   });
 });
 
@@ -187,12 +224,16 @@ describe("matchesConstruction", () => {
     note: null,
     slots: [
       slot("s1", [alt("a1", "Verb", ["Nai"])]),
-      slot("s2", [alt("a2", "と", [], {
-        literal: true,
-      })]),
-      slot("s3", [alt("a3", "いけない", [], {
-        literal: true,
-      })]),
+      slot("s2", [
+        alt("a2", "と", [], {
+          literal: true,
+        }),
+      ]),
+      slot("s3", [
+        alt("a3", "いけない", [], {
+          literal: true,
+        }),
+      ]),
     ],
   };
 
@@ -202,28 +243,34 @@ describe("matchesConstruction", () => {
   });
 
   it("never matches without literals", () => {
-    expect(matchesConstruction("なんでも", {
-      id: "c2",
-      pattern: "",
-      note: null,
-      slots: [slot("s1", [alt("a1", "Noun")])],
-    })).toBe(false);
+    expect(
+      matchesConstruction("なんでも", {
+        id: "c2",
+        pattern: "",
+        note: null,
+        slots: [slot("s1", [alt("a1", "Noun")])],
+      }),
+    ).toBe(false);
   });
 
   it("matches a flat construction by contained pattern", () => {
-    expect(matchesConstruction("勉強しないといけない。", {
-      id: "c3",
-      pattern: "〜ないといけない",
-      note: null,
-    })).toBe(true);
+    expect(
+      matchesConstruction("勉強しないといけない。", {
+        id: "c3",
+        pattern: "〜ないといけない",
+        note: null,
+      }),
+    ).toBe(true);
   });
 
   it("normalizes the sentence side", () => {
-    expect(matchesConstruction("ｲｹﾅｲと言った。", {
-      id: "c4",
-      pattern: "〜イケナイ",
-      note: null,
-    })).toBe(true);
+    expect(
+      matchesConstruction("ｲｹﾅｲと言った。", {
+        id: "c4",
+        pattern: "〜イケナイ",
+        note: null,
+      }),
+    ).toBe(true);
   });
 });
 

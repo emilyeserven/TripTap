@@ -27,8 +27,7 @@ export function PinnablePlayer({
   const setPinnedWidth = useDisplayStore(s => s.setPinnedVideoWidth);
   // Drag state for the resize handle. The box is centered (`mx-auto`), so a drag of `dx` moves each
   // side by `dx` — width changes by `2·dx` to keep the handle under the cursor.
-  const drag = useRef<{ startX: number;
-    startWidth: number; } | null>(null);
+  const drag = useRef<{ startX: number; startWidth: number } | null>(null);
 
   function onResizePointerDown(e: React.PointerEvent) {
     e.preventDefault();
@@ -50,19 +49,17 @@ export function PinnablePlayer({
   return (
     // Outer = the "bar": spans the column and gets an opaque bg when pinned so notes scroll cleanly
     // under it. top-12 clears the sticky h-12 header; z-20 sits under the header (z-30), above notes.
-    <div
-      className={cn(isPinned && `
-        sticky top-12 z-20 bg-background py-2 shadow-sm
-      `)}
-    >
+    <div className={cn(isPinned && `sticky top-12 z-20 bg-background py-2 shadow-sm`)}>
       {/* Inner = the video box + button anchor; constrained to a resizable width when pinned. */}
       <div
         className={cn("relative", isPinned && "mx-auto max-w-full")}
-        style={isPinned
-          ? {
-            width: pinnedWidth,
-          }
-          : undefined}
+        style={
+          isPinned
+            ? {
+                width: pinnedWidth,
+              }
+            : undefined
+        }
       >
         {children}
         {isPinned && (
@@ -74,12 +71,7 @@ export function PinnablePlayer({
             onPointerMove={onResizePointerMove}
             onPointerUp={onResizePointerEnd}
             onPointerCancel={onResizePointerEnd}
-            className="
-              absolute top-1/2 right-0 z-10 h-12 w-2 translate-x-1/2
-              -translate-y-1/2 cursor-ew-resize touch-none rounded-full
-              bg-border
-              hover:bg-foreground/40
-            "
+            className="absolute top-1/2 right-0 z-10 h-12 w-2 translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none rounded-full bg-border hover:bg-foreground/40"
           />
         )}
         {canPin && (
@@ -89,10 +81,7 @@ export function PinnablePlayer({
             variant="secondary"
             onClick={() => setPinned(p => !p)}
             aria-label={isPinned ? "Unpin video" : "Pin video"}
-            className="
-              absolute top-2 right-2 z-10 size-7 opacity-80
-              hover:opacity-100
-            "
+            className="absolute top-2 right-2 z-10 size-7 opacity-80 hover:opacity-100"
           >
             {isPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
           </Button>

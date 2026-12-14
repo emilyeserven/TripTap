@@ -7,8 +7,9 @@ import { describe, expect, it } from "vitest";
 
 import { BookmarkSectionSelect } from "./BookmarkSectionSelect";
 
-function node(over: Partial<BookmarkSectionNode> & { id: string;
-  name: string; }): BookmarkSectionNode {
+function node(
+  over: Partial<BookmarkSectionNode> & { id: string; name: string },
+): BookmarkSectionNode {
   return {
     parentId: null,
     type: "name",
@@ -41,15 +42,13 @@ const NODES: BookmarkSectionNode[] = [
 ];
 
 /** Controlled wrapper so the deepest pick flows back in as `value`. */
-function Harness({
-  onRef,
-}: { onRef?: (ref: BookmarkSectionRef | null) => void }) {
+function Harness({ onRef }: { onRef?: (ref: BookmarkSectionRef | null) => void }) {
   const [value, setValue] = useState("");
   return (
     <BookmarkSectionSelect
       nodes={NODES}
       value={value}
-      onChange={(ref) => {
+      onChange={ref => {
         setValue(ref?.id ?? "");
         onRef?.(ref);
       }}
@@ -69,9 +68,11 @@ describe("BookmarkSectionSelect", () => {
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
 
     // Drill into "Lesson 1" (a leaf) → still two comboboxes, and the ref carries the breadcrumb + page.
-    fireEvent.click(screen.getByRole("combobox", {
-      name: "Section — sub-section 1",
-    }));
+    fireEvent.click(
+      screen.getByRole("combobox", {
+        name: "Section — sub-section 1",
+      }),
+    );
     fireEvent.click(screen.getByText("Lesson 1"));
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
     const last = refs.at(-1);
@@ -94,9 +95,11 @@ describe("BookmarkSectionSelect", () => {
     fireEvent.click(screen.getByText("Chapter 1"));
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
 
-    fireEvent.click(screen.getByRole("combobox", {
-      name: "Section",
-    }));
+    fireEvent.click(
+      screen.getByRole("combobox", {
+        name: "Section",
+      }),
+    );
     fireEvent.click(screen.getByText("Reasons"));
     expect(screen.getAllByRole("combobox")).toHaveLength(1);
   });
@@ -106,9 +109,11 @@ describe("BookmarkSectionSelect", () => {
     render(<Harness onRef={r => refs.push(r)} />);
     fireEvent.click(screen.getByRole("combobox"));
     fireEvent.click(screen.getByText("Chapter 1"));
-    fireEvent.click(screen.getByRole("combobox", {
-      name: "Section",
-    }));
+    fireEvent.click(
+      screen.getByRole("combobox", {
+        name: "Section",
+      }),
+    );
     fireEvent.click(screen.getByText("Whole bookmark (no section)"));
     expect(refs.at(-1)).toBeNull();
     expect(screen.getAllByRole("combobox")).toHaveLength(1);

@@ -11,12 +11,8 @@ export const Route = createFileRoute("/listening-sessions/$id/")({
 });
 
 function ViewListeningSessionPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useListeningSession(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useListeningSession(id);
 
   usePageTitle(data?.title ?? "");
 

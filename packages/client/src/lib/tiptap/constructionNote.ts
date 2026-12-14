@@ -24,15 +24,15 @@ export const BlockChip = Node.create({
       default: "",
     },
   }),
-  parseHTML: () => [{
-    tag: "span[data-block-chip]",
-    getAttrs: el => ({
-      label: (el as HTMLElement).getAttribute("data-block-chip") ?? "",
-    }),
-  }],
-  renderHTML: ({
-    node, HTMLAttributes,
-  }) => [
+  parseHTML: () => [
+    {
+      tag: "span[data-block-chip]",
+      getAttrs: el => ({
+        label: (el as HTMLElement).getAttribute("data-block-chip") ?? "",
+      }),
+    },
+  ],
+  renderHTML: ({ node, HTMLAttributes }) => [
     "span",
     mergeAttributes(HTMLAttributes, {
       "data-block-chip": node.attrs.label as string,
@@ -49,7 +49,7 @@ export const BlockChip = Node.create({
  * round-trip old notes that happen to contain literal brackets without data loss.
  */
 export function noteToDoc(note: string | null, slots: ConstructionSlot[]): JSONContent {
-  const paragraphs = (note ?? "").split("\n").map((line) => {
+  const paragraphs = (note ?? "").split("\n").map(line => {
     const children: JSONContent[] = [];
     const pushText = (text: string) => {
       if (text) {
@@ -70,8 +70,7 @@ export function noteToDoc(note: string | null, slots: ConstructionSlot[]): JSONC
             label: token,
           },
         });
-      }
-      else {
+      } else {
         pushText(line.slice(last, match.index + match[0].length));
       }
       last = match.index + match[0].length;
@@ -81,8 +80,8 @@ export function noteToDoc(note: string | null, slots: ConstructionSlot[]): JSONC
       type: "paragraph",
       ...(children.length > 0
         ? {
-          content: children,
-        }
+            content: children,
+          }
         : {}),
     };
   });
@@ -97,11 +96,12 @@ export function noteToDoc(note: string | null, slots: ConstructionSlot[]): JSONC
  * hardBreak → "\n" (defensive — the editor disables it), paragraphs join with "\n". Empty → null.
  */
 export function docToNote(doc: JSONContent): string | null {
-  const lines = (doc.content ?? []).map((block) => {
+  const lines = (doc.content ?? []).map(block => {
     let line = "";
     for (const child of block.content ?? []) {
       if (child.type === "text") line += child.text ?? "";
-      else if (child.type === "blockChip") line += `[${(child.attrs?.label as string | undefined) ?? ""}]`;
+      else if (child.type === "blockChip")
+        line += `[${(child.attrs?.label as string | undefined) ?? ""}]`;
       else if (child.type === "hardBreak") line += "\n";
     }
     return line;
@@ -123,9 +123,7 @@ export interface SlashRange {
  * range covering `/query` so committing can `deleteRange` it.
  */
 export function slashRange(state: EditorState): SlashRange | null {
-  const {
-    $from, empty,
-  } = state.selection;
+  const { $from, empty } = state.selection;
   if (!empty || !$from.parent.isTextblock) return null;
   const before = $from.parent.textBetween(0, $from.parentOffset, undefined, "￼");
   const slash = before.lastIndexOf("/");

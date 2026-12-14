@@ -17,10 +17,12 @@ import { useUpdateLesson } from "@/hooks/useLessons";
 
 /** A word note is worth keeping if any of word/reading/meaning/notes has content. */
 function isWordNoteFilled(w: LessonWordNote): boolean {
-  return Boolean(w.word?.trim())
-    || Boolean(w.reading?.trim())
-    || Boolean(w.meaning?.trim())
-    || Boolean(w.notes?.trim());
+  return (
+    Boolean(w.word?.trim()) ||
+    Boolean(w.reading?.trim()) ||
+    Boolean(w.meaning?.trim()) ||
+    Boolean(w.notes?.trim())
+  );
 }
 
 const SAVE_LABEL: Record<string, string> = {
@@ -35,11 +37,7 @@ const SAVE_LABEL: Record<string, string> = {
  * (debounced) — so there is no Save button. Sections render as cards or tabs per the shared View
  * options (same pref as the view page).
  */
-export function LessonForm({
-  lesson,
-}: {
-  lesson: Lesson;
-}) {
+export function LessonForm({ lesson }: { lesson: Lesson }) {
   const update = useUpdateLesson();
   const answerSheets = useAnswerSheets();
 
@@ -53,15 +51,13 @@ export function LessonForm({
   const [durationMinutes, setDurationMinutes] = useState(String(lesson.durationMinutes ?? 0));
 
   const input = useMemo(() => {
-    const cleanWords = wordNotes
-      .filter(isWordNoteFilled)
-      .map(w => ({
-        ...w,
-        word: w.word?.trim() || null,
-        reading: w.reading?.trim() || null,
-        meaning: w.meaning?.trim() || null,
-        notes: w.notes?.trim() || null,
-      }));
+    const cleanWords = wordNotes.filter(isWordNoteFilled).map(w => ({
+      ...w,
+      word: w.word?.trim() || null,
+      reading: w.reading?.trim() || null,
+      meaning: w.meaning?.trim() || null,
+      notes: w.notes?.trim() || null,
+    }));
     return {
       title: title.trim() || null,
       date,
@@ -74,18 +70,19 @@ export function LessonForm({
     };
   }, [title, date, language, tutorId, notes, wordNotes, answerSheetIds, durationMinutes]);
 
-  const {
-    status, flush,
-  } = useAutosave(input, i => update.mutateAsync({
-    id: lesson.id,
-    input: i,
-  }));
+  const { status, flush } = useAutosave(input, i =>
+    update.mutateAsync({
+      id: lesson.id,
+      input: i,
+    }),
+  );
 
   const sections: LessonSection[] = [
     {
       id: "notes",
       title: "Notes (Markdown)",
-      description: "General notes for the lesson. Highlight text to capture a word card, prompt, or sentence.",
+      description:
+        "General notes for the lesson. Highlight text to capture a word card, prompt, or sentence.",
       node: (
         <NotesEditor
           notesMarkdown={notes}
@@ -147,12 +144,7 @@ export function LessonForm({
         <span className="text-xs text-muted-foreground">{SAVE_LABEL[status]}</span>
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="lesson-date">Date</Label>
           <Input
@@ -174,12 +166,7 @@ export function LessonForm({
         </div>
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="lesson-title">Title (optional)</Label>
           <Input

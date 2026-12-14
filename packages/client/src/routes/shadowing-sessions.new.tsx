@@ -7,7 +7,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 export const Route = createFileRoute("/shadowing-sessions/new")({
   component: NewShadowingSessionPage,
-  validateSearch: (search: Record<string, unknown>): {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     bookmarkId?: string;
     bookmarkTitle?: string;
     bookmarkUrl?: string;
@@ -23,15 +25,13 @@ export const Route = createFileRoute("/shadowing-sessions/new")({
 function NewShadowingSessionPage() {
   usePageTitle("New shadowing session");
   const navigate = useNavigate();
-  const {
-    bookmarkId, bookmarkTitle, bookmarkUrl, listId,
-  } = Route.useSearch();
+  const { bookmarkId, bookmarkTitle, bookmarkUrl, listId } = Route.useSearch();
   const initialBookmark = bookmarkId
     ? {
-      id: bookmarkId,
-      title: bookmarkTitle ?? "",
-      url: bookmarkUrl ?? null,
-    }
+        id: bookmarkId,
+        title: bookmarkTitle ?? "",
+        url: bookmarkUrl ?? null,
+      }
     : undefined;
 
   return (
@@ -48,7 +48,8 @@ function NewShadowingSessionPage() {
       </Button>
       <div>
         <p className="text-sm text-muted-foreground">
-          Set a video and define segments to loop. You can import segments from a bookmark’s sections.
+          Set a video and define segments to loop. You can import segments from a bookmark’s
+          sections.
         </p>
       </div>
       <ShadowingSessionForm
@@ -60,7 +61,8 @@ function NewShadowingSessionPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

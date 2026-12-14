@@ -28,8 +28,7 @@ export type TriageNodeId = "q1" | "q2" | "q3" | "q4";
 export interface TriageNode {
   id: TriageNodeId;
   question: string;
-  options: { label: string;
-    next: TriageNodeId | CorrectionBucket; }[];
+  options: { label: string; next: TriageNodeId | CorrectionBucket }[];
 }
 
 /**
@@ -97,7 +96,9 @@ export const TRIAGE_TREE: Record<TriageNodeId, TriageNode> = {
 };
 
 /** True when `next` names a terminal bucket rather than another question node. */
-export function isCorrectionBucket(next: TriageNodeId | CorrectionBucket): next is CorrectionBucket {
+export function isCorrectionBucket(
+  next: TriageNodeId | CorrectionBucket,
+): next is CorrectionBucket {
   return next === "slip" || next === "rule_gap" || next === "collocation" || next === "register";
 }
 
@@ -106,14 +107,13 @@ export function isCorrectionBucket(next: TriageNodeId | CorrectionBucket): next 
  * bucket, or null if the path doesn't reach one. Pure — used by the client flow and unit tests.
  */
 export function resolveTriagePath(
-  answers: { node: TriageNodeId;
-    option: number; }[],
+  answers: { node: TriageNodeId; option: number }[],
 ): CorrectionBucket | null {
   let node: TriageNodeId = "q1";
   for (const step of answers) {
     if (step.node !== node) return null;
-    const option: TriageNode["options"][number] | undefined
-      = TRIAGE_TREE[node].options[step.option];
+    const option: TriageNode["options"][number] | undefined =
+      TRIAGE_TREE[node].options[step.option];
     if (!option) return null;
     if (isCorrectionBucket(option.next)) return option.next;
     node = option.next;
@@ -144,12 +144,12 @@ export const DEFAULT_RECURRENCE_GATE = 2;
 export const BATCH_CARD_CAP = 3;
 
 /** The kind of existing entity a correction was imported from (spec §M2). */
-export type CorrectionImportKind
-  = | "my_sentence"
-    | "writing"
-    | "answer_sheet"
-    | "reading_session"
-    | "practice_sentence";
+export type CorrectionImportKind =
+  | "my_sentence"
+  | "writing"
+  | "answer_sheet"
+  | "reading_session"
+  | "practice_sentence";
 
 /** The importable sources, for iterating in schemas and the import dialog's tabs. */
 export const CORRECTION_IMPORT_KINDS: readonly CorrectionImportKind[] = [
@@ -225,10 +225,12 @@ const triageVerdictSchema = z.object({
 });
 
 /** A persisted triage verdict, as embedded on a correction row. */
-const triageRefSchema = triageVerdictSchema.extend({
-  triagedAt: z.string(),
-  producedCardIds: z.array(z.string()),
-}).nullable();
+const triageRefSchema = triageVerdictSchema
+  .extend({
+    triagedAt: z.string(),
+    producedCardIds: z.array(z.string()),
+  })
+  .nullable();
 
 const importRefSchema = z.object({
   kind: z.enum(CORRECTION_IMPORT_KINDS),

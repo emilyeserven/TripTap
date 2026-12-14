@@ -27,21 +27,13 @@ export function DualJP({
   const otherLabel = level === "easy" ? "くわしい" : "やさしい";
 
   return (
-    <div
-      className={`
-        space-y-1.5 rounded-md border bg-muted/30 p-3
-        ${className ?? ""}
-      `}
-    >
+    <div className={`space-y-1.5 rounded-md border bg-muted/30 p-3 ${className ?? ""} `}>
       <p className="text-sm/relaxed">{peek && secondary ? secondary : primary}</p>
       {hasOther && (
         <button
           type="button"
           onClick={() => setPeek(p => !p)}
-          className="
-            text-xs text-muted-foreground
-            hover:text-foreground hover:underline
-          "
+          className="text-xs text-muted-foreground hover:text-foreground hover:underline"
         >
           {peek ? "もどす" : otherLabel}
         </button>

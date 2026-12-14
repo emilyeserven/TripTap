@@ -1,5 +1,6 @@
-import { asc, eq } from "drizzle-orm";
 import type { Vocab } from "@sentence-bank/types";
+
+import { asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { sentences, sentenceVocab, vocab } from "@/db/schema";
@@ -21,9 +22,7 @@ export async function getVocabForSentence(sentenceId: string): Promise<Vocab[]> 
     .innerJoin(vocab, eq(sentenceVocab.vocabId, vocab.id))
     .where(eq(sentenceVocab.sentenceId, sentenceId))
     .orderBy(asc(vocab.term));
-  return rows.map(({
-    v,
-  }) => toVocab(v));
+  return rows.map(({ v }) => toVocab(v));
 }
 
 /**
@@ -35,7 +34,7 @@ export async function setVocabForSentence(
   vocabIds: string[],
 ): Promise<Vocab[] | null> {
   const deduped = [...new Set(vocabIds.filter(Boolean))];
-  const result = await db.transaction(async (tx) => {
+  const result = await db.transaction(async tx => {
     const [exists] = await tx
       .select({
         id: sentences.id,
@@ -45,10 +44,12 @@ export async function setVocabForSentence(
     if (!exists) return null;
     await tx.delete(sentenceVocab).where(eq(sentenceVocab.sentenceId, sentenceId));
     if (deduped.length > 0) {
-      await tx.insert(sentenceVocab).values(deduped.map(vocabId => ({
-        sentenceId,
-        vocabId,
-      })));
+      await tx.insert(sentenceVocab).values(
+        deduped.map(vocabId => ({
+          sentenceId,
+          vocabId,
+        })),
+      );
     }
     return true;
   });

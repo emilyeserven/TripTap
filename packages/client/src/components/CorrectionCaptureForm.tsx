@@ -68,18 +68,13 @@ export function CorrectionCaptureForm() {
       <CardHeader>
         <CardTitle>Capture corrections</CardTitle>
         <CardDescription>
-          Paste a correction — what you wrote, and the fix. The fix is optional: leave it blank to add
-          a sentence as-is. Add the whole batch, then triage it. Most corrections turn out to be slips
-          and get thrown away; that’s the point.
+          Paste a correction — what you wrote, and the fix. The fix is optional: leave it blank to
+          add a sentence as-is. Add the whole batch, then triage it. Most corrections turn out to be
+          slips and get thrown away; that’s the point.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div
-          className="
-            grid gap-4
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="correction-original">What you wrote</Label>
             <Textarea
@@ -102,12 +97,7 @@ export function CorrectionCaptureForm() {
           </div>
         </div>
 
-        <div
-          className="
-            grid gap-4
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="correction-note">Corrector’s note (optional)</Label>
             <Textarea
@@ -156,20 +146,16 @@ export function CorrectionCaptureForm() {
             </Select>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground">
-              {added} added this batch
-            </span>
-            {added > 0
-              ? (
-                <Button
-                  variant="ghost"
-                  onClick={startNewBatch}
-                  disabled={create.isPending}
-                >
-                  Start new batch
-                </Button>
-              )
-              : null}
+            <span className="text-sm text-muted-foreground">{added} added this batch</span>
+            {added > 0 ? (
+              <Button
+                variant="ghost"
+                onClick={startNewBatch}
+                disabled={create.isPending}
+              >
+                Start new batch
+              </Button>
+            ) : null}
             <Button
               onClick={handleAdd}
               disabled={!canSubmit || create.isPending}

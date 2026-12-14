@@ -16,11 +16,7 @@ function measureLabel(session: TheorySession): string {
 }
 
 /** Compact list-item for one theory session: title/date link and a measure + notes count. */
-export function TheorySessionCard({
-  session,
-}: {
-  session: TheorySession;
-}) {
+export function TheorySessionCard({ session }: { session: TheorySession }) {
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
@@ -29,27 +25,18 @@ export function TheorySessionCard({
           params={{
             id: session.id,
           }}
-          className="
-            text-lg font-semibold
-            hover:underline
-          "
+          className="text-lg font-semibold hover:underline"
         >
           {session.title ?? session.date}
         </Link>
-        <div
-          className="
-            flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-          "
-        >
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{session.date}</span>
           <Badge variant="secondary">{measureLabel(session)}</Badge>
-          {session.notesCount > 0
-            ? (
-              <Badge variant="secondary">
-                {session.notesCount} {session.notesCount === 1 ? "note" : "notes"}
-              </Badge>
-            )
-            : null}
+          {session.notesCount > 0 ? (
+            <Badge variant="secondary">
+              {session.notesCount} {session.notesCount === 1 ? "note" : "notes"}
+            </Badge>
+          ) : null}
           <Badge variant="outline">{session.learningArea ?? "Grammar"}</Badge>
         </div>
       </CardContent>

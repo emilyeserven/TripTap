@@ -1,7 +1,7 @@
 import { SourcePicker } from "@/components/SourcePicker";
 
-const fieldClass
-  = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring focus:outline-none";
+const fieldClass =
+  "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring focus:outline-none";
 
 /**
  * The "shared values" grid used by both capture workbenches (parse + cleaned blocks): source, page,
@@ -34,12 +34,7 @@ export function SharedCaptureFields({
   onNotesChange: (value: string) => void;
 }) {
   return (
-    <div
-      className="
-        grid gap-3
-        sm:grid-cols-2
-      "
-    >
+    <div className="grid gap-3 sm:grid-cols-2">
       <SourcePicker
         value={sourceId}
         onChange={onSourceIdChange}
@@ -68,12 +63,7 @@ export function SharedCaptureFields({
           onChange={e => onTagsChange(e.target.value)}
         />
       </label>
-      <label
-        className="
-          block text-sm font-medium text-foreground
-          sm:col-span-2
-        "
-      >
+      <label className="block text-sm font-medium text-foreground sm:col-span-2">
         Notes (shared)
         <input
           className={fieldClass}

@@ -2,10 +2,10 @@ import type { CategoryItem, VocabItem } from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+
 import { AiLessonIcon } from "./icon-map";
 import { VocabCard } from "./VocabCard";
-
-import { Button } from "@/components/ui/button";
 
 export function VocabPane({
   vocab,
@@ -47,13 +47,7 @@ export function VocabPane({
         ))}
       </div>
       <p className="text-sm text-muted-foreground">Tap a card to flip it.</p>
-      <div
-        className="
-          grid gap-3
-          sm:grid-cols-2
-          lg:grid-cols-3
-        "
-      >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.map(v => (
           <VocabCard
             key={v.id}

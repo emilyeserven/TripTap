@@ -6,16 +6,19 @@
  * Newer `.anki21b` collections are zstd-compressed and unsupported — callers get a friendly error.
  */
 
+import type { StoredMigakuCandidate } from "@/services/migaku/types";
+import type { FuriToken } from "@sentence-bank/types";
+
 import { createRequire } from "node:module";
+
 import { unzipSync } from "fflate";
 import initSqlJs from "sql.js";
-import type { FuriToken } from "@sentence-bank/types";
+
 import { newId } from "@/lib/id";
-import { MigakuParseError } from "@/services/migaku/errors";
 import { detectKind, isMigakuModel } from "@/services/migaku/detect";
+import { MigakuParseError } from "@/services/migaku/errors";
 import { parseMigakuModelNote } from "@/services/migaku/migaku-model";
 import { parseMigakuSyntax } from "@/services/migaku/syntax";
-import type { StoredMigakuCandidate } from "@/services/migaku/types";
 
 const require = createRequire(import.meta.url);
 /** The SQLite WASM binary shipped with sql.js; resolved from node_modules in src and dist alike. */
@@ -25,8 +28,27 @@ const WASM_PATH = require.resolve("sql.js/dist/sql-wasm.wasm");
 const SQLITE_MAGIC = "SQLite format 3\0";
 
 // Field names (lowercased) we recognize, in priority order.
-const TEXT_FIELDS = ["expression", "sentence", "target", "japanese", "front", "word", "vocabulary", "term", "kanji", "reading question"];
-const MEANING_FIELDS = ["meaning", "definition", "translation", "english", "back", "glossary", "notes"];
+const TEXT_FIELDS = [
+  "expression",
+  "sentence",
+  "target",
+  "japanese",
+  "front",
+  "word",
+  "vocabulary",
+  "term",
+  "kanji",
+  "reading question",
+];
+const MEANING_FIELDS = [
+  "meaning",
+  "definition",
+  "translation",
+  "english",
+  "back",
+  "glossary",
+  "notes",
+];
 
 const MIME_BY_EXT: Record<string, string> = {
   mp3: "audio/mpeg",
@@ -54,22 +76,27 @@ export function mimeForFilename(name: string): string {
 const SOUND_RE = /\[sound:([^\]]+)\]/;
 const IMG_RE = /<img[^>]+src=["']?([^"'>\s]+)["']?[^>]*>/i;
 
-interface AnkiModelField { name: string;
-  ord: number; }
-interface AnkiModel { name: string;
-  flds: AnkiModelField[]; }
+interface AnkiModelField {
+  name: string;
+  ord: number;
+}
+interface AnkiModel {
+  name: string;
+  flds: AnkiModelField[];
+}
 
 /** Decompress just the collection DB and the media name-map from the package. */
-function readZip(buffer: Buffer): { collection: Uint8Array;
-  mediaMap: Record<string, string>; } {
+function readZip(buffer: Buffer): { collection: Uint8Array; mediaMap: Record<string, string> } {
   let entries: Record<string, Uint8Array>;
   try {
     entries = unzipSync(new Uint8Array(buffer), {
-      filter: f => f.name === "collection.anki2" || f.name === "collection.anki21"
-        || f.name === "collection.anki21b" || f.name === "media",
+      filter: f =>
+        f.name === "collection.anki2" ||
+        f.name === "collection.anki21" ||
+        f.name === "collection.anki21b" ||
+        f.name === "media",
     });
-  }
-  catch (err) {
+  } catch (err) {
     throw new MigakuParseError(`Not a readable .apkg archive: ${String(err)}`);
   }
 
@@ -77,8 +104,8 @@ function readZip(buffer: Buffer): { collection: Uint8Array;
   if (!collection) {
     if (entries["collection.anki21b"]) {
       throw new MigakuParseError(
-        "This .apkg uses Anki's newer compressed format, which isn't supported. Re-export it from "
-        + "Migaku/Anki using the legacy export option (uncompressed).",
+        "This .apkg uses Anki's newer compressed format, which isn't supported. Re-export it from " +
+          "Migaku/Anki using the legacy export option (uncompressed).",
       );
     }
     throw new MigakuParseError("No Anki collection found in the .apkg.");
@@ -87,8 +114,8 @@ function readZip(buffer: Buffer): { collection: Uint8Array;
   const header = Buffer.from(collection.slice(0, SQLITE_MAGIC.length)).toString("binary");
   if (header !== SQLITE_MAGIC) {
     throw new MigakuParseError(
-      "The Anki collection isn't an uncompressed SQLite database (likely a newer/compressed export). "
-      + "Re-export using the legacy option.",
+      "The Anki collection isn't an uncompressed SQLite database (likely a newer/compressed export). " +
+        "Re-export using the legacy option.",
     );
   }
 
@@ -96,8 +123,7 @@ function readZip(buffer: Buffer): { collection: Uint8Array;
   if (entries.media) {
     try {
       mediaMap = JSON.parse(Buffer.from(entries.media).toString("utf8")) as Record<string, string>;
-    }
-    catch {
+    } catch {
       mediaMap = {};
     }
   }
@@ -136,7 +162,11 @@ function findMedia(fields: Map<string, string>, re: RegExp): string | null {
 }
 
 function stripTags(html: string): string {
-  return html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .trim();
 }
 
 /**
@@ -147,7 +177,9 @@ function stripTags(html: string): string {
  * Best-effort Anki deck name from the collection: the most-populated non-"Default" deck. Legacy
  * `.apkg`s keep decks as a JSON map in `col.decks`; returns null when unavailable.
  */
-function extractDeckName(db: InstanceType<Awaited<ReturnType<typeof initSqlJs>>["Database"]>): string | null {
+function extractDeckName(
+  db: InstanceType<Awaited<ReturnType<typeof initSqlJs>>["Database"]>,
+): string | null {
   try {
     const decksRes = db.exec("SELECT decks FROM col LIMIT 1");
     if (!decksRes.length || !decksRes[0].values.length) return null;
@@ -157,8 +189,7 @@ function extractDeckName(db: InstanceType<Awaited<ReturnType<typeof initSqlJs>>[
     try {
       const cardsRes = db.exec("SELECT did, COUNT(*) AS n FROM cards GROUP BY did ORDER BY n DESC");
       if (cardsRes.length) didByCount = cardsRes[0].values.map(v => String(v[0]));
-    }
-    catch {
+    } catch {
       // `cards` table missing or unreadable — fall back to the raw decks map below.
     }
 
@@ -173,8 +204,7 @@ function extractDeckName(db: InstanceType<Awaited<ReturnType<typeof initSqlJs>>[
       if (isReal(deck?.name)) return deck.name.trim();
     }
     return null;
-  }
-  catch {
+  } catch {
     return null;
   }
 }
@@ -186,9 +216,7 @@ export interface ParsedApkg {
 }
 
 export async function parseApkg(buffer: Buffer): Promise<ParsedApkg> {
-  const {
-    collection,
-  } = readZip(buffer);
+  const { collection } = readZip(buffer);
 
   const SQL = await initSqlJs({
     locateFile: () => WASM_PATH,
@@ -203,10 +231,11 @@ export async function parseApkg(buffer: Buffer): Promise<ParsedApkg> {
     const models = JSON.parse(String(colRes[0].values[0][0])) as Record<string, AnkiModel>;
 
     const notesRes = db.exec("SELECT mid, flds, tags FROM notes");
-    if (!notesRes.length) return {
-      deckName,
-      candidates: [],
-    };
+    if (!notesRes.length)
+      return {
+        deckName,
+        candidates: [],
+      };
 
     const candidates: StoredMigakuCandidate[] = [];
     for (const row of notesRes[0].values) {
@@ -227,9 +256,7 @@ export async function parseApkg(buffer: Buffer): Promise<ParsedApkg> {
 
       // Generic path: one flat sentence-or-vocab row per note, guessing the text/meaning fields.
       const rawText = pick(fields, TEXT_FIELDS) ?? [...fields.values()].find(v => v.trim()) ?? "";
-      const {
-        text, reading,
-      } = parseMigakuSyntax(rawText);
+      const { text, reading } = parseMigakuSyntax(rawText);
       if (!text.trim()) continue;
 
       const rawMeaning = pick(fields, MEANING_FIELDS);
@@ -256,8 +283,7 @@ export async function parseApkg(buffer: Buffer): Promise<ParsedApkg> {
       deckName,
       candidates,
     };
-  }
-  finally {
+  } finally {
     db.close();
   }
 }
@@ -266,11 +292,8 @@ export async function parseApkg(buffer: Buffer): Promise<ParsedApkg> {
 export function extractApkgMedia(
   buffer: Buffer,
   filename: string,
-): { body: Buffer;
-  mime: string; } | null {
-  const {
-    mediaMap,
-  } = readZip(buffer);
+): { body: Buffer; mime: string } | null {
+  const { mediaMap } = readZip(buffer);
   // The media JSON maps numeric zip-entry name → original filename; reverse it.
   const entryName = Object.keys(mediaMap).find(key => mediaMap[key] === filename);
   if (entryName === undefined) return null;
@@ -279,8 +302,7 @@ export function extractApkgMedia(
     entries = unzipSync(new Uint8Array(buffer), {
       filter: f => f.name === entryName,
     });
-  }
-  catch {
+  } catch {
     return null;
   }
   const bytes = entries[entryName];

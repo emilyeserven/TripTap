@@ -33,7 +33,7 @@ export function AnswerCorrectionModal({
   return (
     <Dialog
       open={slotId !== null}
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose();
       }}
     >
@@ -43,73 +43,62 @@ export function AnswerCorrectionModal({
           <DialogDescription>{label}</DialogDescription>
         </DialogHeader>
 
-        {slotId && entry
-          ? (
-            <div className="space-y-4">
-              <div className="space-y-0.5">
-                <p className="text-xs text-muted-foreground">Your answer</p>
-                <p className="text-lg font-semibold">
-                  {entry.value.trim() || (
-                    <span
-                      className="
-                        text-base font-normal text-muted-foreground italic
-                      "
-                    >
-                      No answer
-                    </span>
-                  )}
-                </p>
-              </div>
+        {slotId && entry ? (
+          <div className="space-y-4">
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">Your answer</p>
+              <p className="text-lg font-semibold">
+                {entry.value.trim() || (
+                  <span className="text-base font-normal text-muted-foreground italic">
+                    No answer
+                  </span>
+                )}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="corr-modal">Correction</Label>
+              <Textarea
+                id="corr-modal"
+                value={entry.correction ?? ""}
+                onChange={e => setField(slotId, "correction", e.target.value)}
+                placeholder="The corrected answer"
+                rows={2}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="reason-modal">Explanation (Markdown)</Label>
+              <Textarea
+                id="reason-modal"
+                value={entry.reasoning ?? ""}
+                onChange={e => setField(slotId, "reasoning", e.target.value)}
+                placeholder="Why it was wrong — Markdown & multiple lines supported"
+                rows={4}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="corr-modal">Correction</Label>
+                <Label htmlFor="intended-modal">Intended meaning</Label>
                 <Textarea
-                  id="corr-modal"
-                  value={entry.correction ?? ""}
-                  onChange={e => setField(slotId, "correction", e.target.value)}
-                  placeholder="The corrected answer"
+                  id="intended-modal"
+                  value={entry.intendedMeaning ?? ""}
+                  onChange={e => setField(slotId, "intendedMeaning", e.target.value)}
+                  placeholder="What you meant to say"
                   rows={2}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="reason-modal">Explanation (Markdown)</Label>
+                <Label htmlFor="actual-modal">What it actually says</Label>
                 <Textarea
-                  id="reason-modal"
-                  value={entry.reasoning ?? ""}
-                  onChange={e => setField(slotId, "reasoning", e.target.value)}
-                  placeholder="Why it was wrong — Markdown & multiple lines supported"
-                  rows={4}
+                  id="actual-modal"
+                  value={entry.actualMeaning ?? ""}
+                  onChange={e => setField(slotId, "actualMeaning", e.target.value)}
+                  placeholder="The literal reading of your answer, if different"
+                  rows={2}
                 />
               </div>
-              <div
-                className="
-                  grid gap-4
-                  sm:grid-cols-2
-                "
-              >
-                <div className="space-y-1.5">
-                  <Label htmlFor="intended-modal">Intended meaning</Label>
-                  <Textarea
-                    id="intended-modal"
-                    value={entry.intendedMeaning ?? ""}
-                    onChange={e => setField(slotId, "intendedMeaning", e.target.value)}
-                    placeholder="What you meant to say"
-                    rows={2}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="actual-modal">What it actually says</Label>
-                  <Textarea
-                    id="actual-modal"
-                    value={entry.actualMeaning ?? ""}
-                    onChange={e => setField(slotId, "actualMeaning", e.target.value)}
-                    placeholder="The literal reading of your answer, if different"
-                    rows={2}
-                  />
-                </div>
-              </div>
             </div>
-          )
-          : null}
+          </div>
+        ) : null}
 
         <DialogFooter>
           <Button

@@ -1,6 +1,7 @@
-import { and, desc, eq, sql } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { TermUsage, TermUsageKind, TermUsageSummary } from "@sentence-bank/types";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -24,9 +25,11 @@ import {
 
 /** A jsonb term-ref column contains the given term id. */
 function hasTerm(column: AnyPgColumn, termId: string) {
-  return sql`${column} @> ${JSON.stringify([{
-    id: termId,
-  }])}::jsonb`;
+  return sql`${column} @> ${JSON.stringify([
+    {
+      id: termId,
+    },
+  ])}::jsonb`;
 }
 
 interface UsageSource {
@@ -39,19 +42,16 @@ interface UsageSource {
 function source<T extends Record<string, unknown>>(
   kind: TermUsageKind,
   find: (termId: string) => Promise<T[]>,
-  map: (row: T) => { title: string;
-    subtitle: string | null; },
+  map: (row: T) => { title: string; subtitle: string | null },
   incorrect = false,
 ): UsageSource {
   return {
     kind,
-    find: async (termId) => {
+    find: async termId => {
       const rows = await find(termId);
       return rows
-        .map((row) => {
-          const {
-            title, subtitle,
-          } = map(row);
+        .map(row => {
+          const { title, subtitle } = map(row);
           return {
             kind,
             id: String(row.id),
@@ -68,13 +68,16 @@ function source<T extends Record<string, unknown>>(
 const SOURCES: UsageSource[] = [
   source(
     "sentence",
-    termId => db.select({
-      id: sentences.id,
-      text: sentences.text,
-      translation: sentences.translation,
-    }).from(sentences)
-      .where(and(hasTerm(sentences.terms, termId), eq(sentences.kind, "bank")))
-      .orderBy(desc(sentences.createdAt)),
+    termId =>
+      db
+        .select({
+          id: sentences.id,
+          text: sentences.text,
+          translation: sentences.translation,
+        })
+        .from(sentences)
+        .where(and(hasTerm(sentences.terms, termId), eq(sentences.kind, "bank")))
+        .orderBy(desc(sentences.createdAt)),
     r => ({
       title: r.text,
       subtitle: r.translation,
@@ -82,14 +85,17 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "my_sentence",
-    termId => db.select({
-      id: sentences.id,
-      text: sentences.text,
-      correction: sentences.correction,
-      translation: sentences.translation,
-    }).from(sentences)
-      .where(and(hasTerm(sentences.terms, termId), eq(sentences.kind, "mine")))
-      .orderBy(desc(sentences.createdAt)),
+    termId =>
+      db
+        .select({
+          id: sentences.id,
+          text: sentences.text,
+          correction: sentences.correction,
+          translation: sentences.translation,
+        })
+        .from(sentences)
+        .where(and(hasTerm(sentences.terms, termId), eq(sentences.kind, "mine")))
+        .orderBy(desc(sentences.createdAt)),
     // Show the corrected form when there is one — that's the sentence the learner should re-read.
     r => ({
       title: r.correction?.trim() ? r.correction : r.text,
@@ -98,13 +104,16 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "my_sentence",
-    termId => db.select({
-      id: sentences.id,
-      text: sentences.text,
-      translation: sentences.translation,
-    }).from(sentences)
-      .where(and(hasTerm(sentences.incorrectGrammarTerms, termId), eq(sentences.kind, "mine")))
-      .orderBy(desc(sentences.createdAt)),
+    termId =>
+      db
+        .select({
+          id: sentences.id,
+          text: sentences.text,
+          translation: sentences.translation,
+        })
+        .from(sentences)
+        .where(and(hasTerm(sentences.incorrectGrammarTerms, termId), eq(sentences.kind, "mine")))
+        .orderBy(desc(sentences.createdAt)),
     // The misuse is the point here, so show it as written, never the correction.
     r => ({
       title: r.text,
@@ -114,13 +123,16 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "practice_sentence",
-    termId => db.select({
-      id: sentences.id,
-      text: sentences.text,
-      translation: sentences.translation,
-    }).from(sentences)
-      .where(and(hasTerm(sentences.terms, termId), eq(sentences.kind, "practice")))
-      .orderBy(desc(sentences.createdAt)),
+    termId =>
+      db
+        .select({
+          id: sentences.id,
+          text: sentences.text,
+          translation: sentences.translation,
+        })
+        .from(sentences)
+        .where(and(hasTerm(sentences.terms, termId), eq(sentences.kind, "practice")))
+        .orderBy(desc(sentences.createdAt)),
     r => ({
       title: r.text,
       subtitle: r.translation,
@@ -128,11 +140,16 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "writing",
-    termId => db.select({
-      id: writings.id,
-      date: writings.date,
-      text: writings.text,
-    }).from(writings).where(hasTerm(writings.terms, termId)).orderBy(desc(writings.date)),
+    termId =>
+      db
+        .select({
+          id: writings.id,
+          date: writings.date,
+          text: writings.text,
+        })
+        .from(writings)
+        .where(hasTerm(writings.terms, termId))
+        .orderBy(desc(writings.date)),
     r => ({
       title: r.text.split("\n")[0] ?? "",
       subtitle: r.date,
@@ -140,10 +157,15 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "question_sheet",
-    termId => db.select({
-      id: questionSheets.id,
-      title: questionSheets.title,
-    }).from(questionSheets).where(hasTerm(questionSheets.grammarTerms, termId)).orderBy(desc(questionSheets.createdAt)),
+    termId =>
+      db
+        .select({
+          id: questionSheets.id,
+          title: questionSheets.title,
+        })
+        .from(questionSheets)
+        .where(hasTerm(questionSheets.grammarTerms, termId))
+        .orderBy(desc(questionSheets.createdAt)),
     r => ({
       title: r.title ?? "",
       subtitle: null,
@@ -151,11 +173,16 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "listening_session",
-    termId => db.select({
-      id: listeningSessions.id,
-      title: listeningSessions.title,
-      date: listeningSessions.date,
-    }).from(listeningSessions).where(hasTerm(listeningSessions.terms, termId)).orderBy(desc(listeningSessions.date)),
+    termId =>
+      db
+        .select({
+          id: listeningSessions.id,
+          title: listeningSessions.title,
+          date: listeningSessions.date,
+        })
+        .from(listeningSessions)
+        .where(hasTerm(listeningSessions.terms, termId))
+        .orderBy(desc(listeningSessions.date)),
     r => ({
       title: r.title,
       subtitle: r.date,
@@ -163,11 +190,16 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "shadowing_session",
-    termId => db.select({
-      id: shadowingSessions.id,
-      title: shadowingSessions.title,
-      date: shadowingSessions.date,
-    }).from(shadowingSessions).where(hasTerm(shadowingSessions.terms, termId)).orderBy(desc(shadowingSessions.date)),
+    termId =>
+      db
+        .select({
+          id: shadowingSessions.id,
+          title: shadowingSessions.title,
+          date: shadowingSessions.date,
+        })
+        .from(shadowingSessions)
+        .where(hasTerm(shadowingSessions.terms, termId))
+        .orderBy(desc(shadowingSessions.date)),
     r => ({
       title: r.title,
       subtitle: r.date,
@@ -175,11 +207,15 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "ai_lesson_grammar",
-    termId => db.select({
-      id: aiLessonGrammar.id,
-      pat: aiLessonGrammar.pat,
-      gloss: aiLessonGrammar.gloss,
-    }).from(aiLessonGrammar).where(hasTerm(aiLessonGrammar.grammarTerms, termId)),
+    termId =>
+      db
+        .select({
+          id: aiLessonGrammar.id,
+          pat: aiLessonGrammar.pat,
+          gloss: aiLessonGrammar.gloss,
+        })
+        .from(aiLessonGrammar)
+        .where(hasTerm(aiLessonGrammar.grammarTerms, termId)),
     r => ({
       title: r.pat,
       subtitle: r.gloss,
@@ -187,11 +223,15 @@ const SOURCES: UsageSource[] = [
   ),
   source(
     "ai_lesson_sentence",
-    termId => db.select({
-      id: aiLessonSourceSentences.id,
-      jp: aiLessonSourceSentences.jp,
-      en: aiLessonSourceSentences.en,
-    }).from(aiLessonSourceSentences).where(hasTerm(aiLessonSourceSentences.grammarTerms, termId)),
+    termId =>
+      db
+        .select({
+          id: aiLessonSourceSentences.id,
+          jp: aiLessonSourceSentences.jp,
+          en: aiLessonSourceSentences.en,
+        })
+        .from(aiLessonSourceSentences)
+        .where(hasTerm(aiLessonSourceSentences.grammarTerms, termId)),
     r => ({
       title: r.jp,
       subtitle: r.en,

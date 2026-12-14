@@ -194,8 +194,9 @@ function gateSequentialSections(
   const out: BookmarkSectionMatch[] = [];
   for (const [bookmarkId, group] of byBookmark) {
     const resource = input.resourcesById?.[bookmarkId];
-    const sequential = resource
-      && resourceMaterialTypes(resource.tagIds, materialTypeTags).includes("Sequential Material");
+    const sequential =
+      resource &&
+      resourceMaterialTypes(resource.tagIds, materialTypeTags).includes("Sequential Material");
     if (!sequential) {
       // Completed sections are never suggested, whatever the material type.
       out.push(...group.filter(s => !s.section.completed));
@@ -226,8 +227,8 @@ function bookmarkSearch(match: BookmarkSectionMatch): Record<string, string> {
     bookmarkTitle: match.bookmarkTitle,
     ...(match.bookmarkUrl
       ? {
-        bookmarkUrl: match.bookmarkUrl,
-      }
+          bookmarkUrl: match.bookmarkUrl,
+        }
       : {}),
   };
 }
@@ -267,8 +268,8 @@ function resourceSessionSearch(resource: BookmarkResource): Record<string, strin
     bookmarkTitle: resource.title,
     ...(resource.url
       ? {
-        bookmarkUrl: resource.url,
-      }
+          bookmarkUrl: resource.url,
+        }
       : {}),
   };
 }
@@ -296,8 +297,8 @@ function speakingSuggestion(
     to: "/shadowing-sessions/new",
     ...(resource
       ? {
-        search: resourceSessionSearch(resource),
-      }
+          search: resourceSessionSearch(resource),
+        }
       : {}),
   };
 }
@@ -320,15 +321,13 @@ function listeningSuggestion(
   }
   return {
     ...base,
-    title: resource
-      ? `Listen to a bit of ${resource.title}`
-      : "Start a short listening session",
+    title: resource ? `Listen to a bit of ${resource.title}` : "Start a short listening session",
     description: why,
     to: "/listening-sessions/new",
     ...(resource
       ? {
-        search: resourceSessionSearch(resource),
-      }
+          search: resourceSessionSearch(resource),
+        }
       : {}),
   };
 }
@@ -347,12 +346,12 @@ function readingSuggestion(
       : "Start a short reading session";
   const search = section
     ? sessionSearch(
-      "/reading-sessions/new",
-      section.bookmarkId,
-      section.bookmarkTitle,
-      section.bookmarkUrl,
-      section.section,
-    )
+        "/reading-sessions/new",
+        section.bookmarkId,
+        section.bookmarkTitle,
+        section.bookmarkUrl,
+        section.section,
+      )
     : resource
       ? sessionSearch("/reading-sessions/new", resource.id, resource.title, resource.url)
       : null;
@@ -363,24 +362,28 @@ function readingSuggestion(
     to: "/reading-sessions/new",
     ...(search
       ? {
-        search,
-        ...(section
-          ? {
-            resourceId: section.bookmarkId,
-            sectionId: section.section.id,
-          }
-          : resource
+          search,
+          ...(section
             ? {
-              resourceId: resource.id,
-            }
-            : {}),
-      }
+                resourceId: section.bookmarkId,
+                sectionId: section.section.id,
+              }
+            : resource
+              ? {
+                  resourceId: resource.id,
+                }
+              : {}),
+        }
       : {}),
   };
 }
 
 /** Writing pick: the first writing prompt if there is one, else the free My Writing entry. */
-function writingSuggestion(base: AreaBase, input: StartRecommendationInput, why: string): StartSuggestion {
+function writingSuggestion(
+  base: AreaBase,
+  input: StartRecommendationInput,
+  why: string,
+): StartSuggestion {
   const prompt = input.writingPrompts?.[0];
   if (prompt) {
     return {
@@ -402,7 +405,11 @@ function writingSuggestion(base: AreaBase, input: StartRecommendationInput, why:
 }
 
 /** Grammar pick: a basketed note first, then a goal-aligned note, else the grammar-notes list. */
-function grammarSuggestion(base: AreaBase, input: StartRecommendationInput, why: string): StartSuggestion {
+function grammarSuggestion(
+  base: AreaBase,
+  input: StartRecommendationInput,
+  why: string,
+): StartSuggestion {
   const starred = (input.grammarNotes ?? []).find(note => note.starred);
   // A note-backed grammar point shares its note's id, so a goal's point ids find notes directly.
   const goalPointIds = new Set((input.profile?.goals ?? []).flatMap(goal => goal.grammarPointIds));
@@ -494,65 +501,77 @@ function goalSuggestions(
   alreadySuggested: Set<string>,
 ): StartSuggestion[] {
   const notes = input.grammarNotes ?? [];
-  return (input.profile?.goals ?? []).flatMap((goal) => {
+  return (input.profile?.goals ?? []).flatMap(goal => {
     const note = goal.grammarPointIds
       .map(id => notes.find(n => n.id === id))
       .find(n => n && !alreadySuggested.has(n.id));
     if (!note) return [];
     alreadySuggested.add(note.id);
-    return [{
-      id: `goal-${goal.id}`,
-      kind: "goal" as const,
-      area: "Grammar" as const,
-      title: `Work on "${note.title}"`,
-      description: `Part of your goal "${goal.title}".`,
-      to: "/grammar/$id",
-      params: {
-        id: note.id,
+    return [
+      {
+        id: `goal-${goal.id}`,
+        kind: "goal" as const,
+        area: "Grammar" as const,
+        title: `Work on "${note.title}"`,
+        description: `Part of your goal "${goal.title}".`,
+        to: "/grammar/$id",
+        params: {
+          id: note.id,
+        },
       },
-    }];
+    ];
   });
 }
 
 /** The "why this area" line, mentioning a matching goal and whether it's the lowest-XP area. */
-function areaReason(input: StartRecommendationInput, area: LearningArea, isLowest: boolean): string {
+function areaReason(
+  input: StartRecommendationInput,
+  area: LearningArea,
+  isLowest: boolean,
+): string {
   const goals = goalsForArea(input.profile, area);
   const lead = isLowest ? `${area} is your lowest area` : `Some ${area} practice`;
   return goals.length > 0 ? `${lead} and part of "${goals[0].title}".` : `${lead}.`;
 }
 
 /** The session route + verb for consuming a resource in a given area (defaults to reading it). */
-export function sessionLinkFor(area: LearningArea | null): { to: string;
-  verb: string; } {
+export function sessionLinkFor(area: LearningArea | null): { to: string; verb: string } {
   switch (area) {
-    case "Speaking": return {
-      to: "/shadowing-sessions/new",
-      verb: "Shadow",
-    };
-    case "Listening": return {
-      to: "/listening-sessions/new",
-      verb: "Listen to",
-    };
-    case "Reading": return {
-      to: "/reading-sessions/new",
-      verb: "Read",
-    };
-    case "Writing": return {
-      to: "/my-writing",
-      verb: "Write from",
-    };
-    case "Grammar": return {
-      to: "/grammar",
-      verb: "Study",
-    };
-    case "Vocabulary": return {
-      to: "/practice",
-      verb: "Practice",
-    };
-    default: return {
-      to: "/reading-sessions/new",
-      verb: "Study",
-    };
+    case "Speaking":
+      return {
+        to: "/shadowing-sessions/new",
+        verb: "Shadow",
+      };
+    case "Listening":
+      return {
+        to: "/listening-sessions/new",
+        verb: "Listen to",
+      };
+    case "Reading":
+      return {
+        to: "/reading-sessions/new",
+        verb: "Read",
+      };
+    case "Writing":
+      return {
+        to: "/my-writing",
+        verb: "Write from",
+      };
+    case "Grammar":
+      return {
+        to: "/grammar",
+        verb: "Study",
+      };
+    case "Vocabulary":
+      return {
+        to: "/practice",
+        verb: "Practice",
+      };
+    default:
+      return {
+        to: "/reading-sessions/new",
+        verb: "Study",
+      };
   }
 }
 
@@ -576,21 +595,22 @@ export function sessionSearch(
     bookmarkTitle,
     ...(bookmarkUrl
       ? {
-        bookmarkUrl,
-      }
+          bookmarkUrl,
+        }
       : {}),
     // The reading form resolves a preselected section from this JSON-encoded ref.
     ...(section
       ? {
-        section: JSON.stringify(section),
-      }
+          section: JSON.stringify(section),
+        }
       : {}),
   };
   // The reading form also prefills its title box; other session forms leave the title empty.
-  if (to === "/reading-sessions/new") return {
-    title: bookmarkTitle,
-    ...bookmark,
-  };
+  if (to === "/reading-sessions/new")
+    return {
+      title: bookmarkTitle,
+      ...bookmark,
+    };
   return bookmark;
 }
 
@@ -606,9 +626,7 @@ export function retargetLineupItem(
   resource: BookmarkResource,
   section: BookmarkSectionRef | null,
 ): LineupItem {
-  const {
-    verb,
-  } = sessionLinkFor(item.area);
+  const { verb } = sessionLinkFor(item.area);
   const title = section
     ? `${verb} "${section.label}" of ${resource.title}`
     : `${verb} a bit of ${resource.title}`;
@@ -668,7 +686,7 @@ function contentRank(
 ): [number, number, number, number] {
   const byXp = new Map(input.summary.areas.map(a => [a.area, a.xp]));
   return [
-    area ? byXp.get(area) ?? 0 : Number.MAX_SAFE_INTEGER,
+    area ? (byXp.get(area) ?? 0) : Number.MAX_SAFE_INTEGER,
     resource && favoriteIds.includes(resource.id) ? 0 : resource?.favorite ? 1 : 2,
     isStarted(resource, sections) ? 0 : 1,
     contentStatusRank(resource?.contentStatus ?? null),
@@ -693,8 +711,7 @@ function interleaveByBookmark(picks: ContentPick[]): ContentPick[] {
     const q = queues.get(pick.bookmarkId);
     if (q) {
       q.push(pick);
-    }
-    else {
+    } else {
       queues.set(pick.bookmarkId, [pick]);
       order.push(pick.bookmarkId);
     }
@@ -750,20 +767,22 @@ function buildContentPicks(
     }));
   }
 
-  return [{
-    suggestion: {
-      id: `resource-${resource.id}`,
-      kind: "area",
-      area,
-      title: `${verb} a bit of ${resource.title}`,
-      description,
-      to,
-      search: sessionSearch(to, resource.id, resource.title, resource.url),
-      resourceId: resource.id,
+  return [
+    {
+      suggestion: {
+        id: `resource-${resource.id}`,
+        kind: "area",
+        area,
+        title: `${verb} a bit of ${resource.title}`,
+        description,
+        to,
+        search: sessionSearch(to, resource.id, resource.title, resource.url),
+        resourceId: resource.id,
+      },
+      rank,
+      bookmarkId: resource.id,
     },
-    rank,
-    bookmarkId: resource.id,
-  }];
+  ];
 }
 
 /**
@@ -773,9 +792,7 @@ function buildContentPicks(
  * their next uncompleted section.
  */
 function contentSuggestions(input: StartRecommendationInput, favoriteIds: string[]): ContentPick[] {
-  const {
-    exclusions,
-  } = input;
+  const { exclusions } = input;
   const sectionsByBookmark = new Map<string, BookmarkSectionMatch[]>();
   for (const s of input.sections ?? []) {
     const list = sectionsByBookmark.get(s.bookmarkId) ?? [];
@@ -790,15 +807,16 @@ function contentSuggestions(input: StartRecommendationInput, favoriteIds: string
     const area = resourceArea(resource, input);
     if (area === "excluded") continue;
 
-    const {
-      to, verb,
-    } = sessionLinkFor(area);
+    const { to, verb } = sessionLinkFor(area);
     // If today's session type for this area is excluded, skip the whole resource.
-    if ((exclusions?.sessionTypes ?? []).some(type => SESSION_TYPE_ROUTES[type].includes(to))) continue;
+    if ((exclusions?.sessionTypes ?? []).some(type => SESSION_TYPE_ROUTES[type].includes(to)))
+      continue;
 
     const rawSections = sectionsByBookmark.get(resource.id) ?? [];
     const sections = gateSequentialSections(rawSections, input);
-    picks.push(...buildContentPicks(resource, area, to, verb, sections, rawSections, input, favoriteIds));
+    picks.push(
+      ...buildContentPicks(resource, area, to, verb, sections, rawSections, input, favoriteIds),
+    );
   }
   return picks;
 }
@@ -810,9 +828,7 @@ function contentSuggestions(input: StartRecommendationInput, favoriteIds: string
  * whole pool — the page shows a window of it and rerolls through the rest.
  */
 export function buildStartSuggestions(input: StartRecommendationInput): StartSuggestion[] {
-  const {
-    exclusions,
-  } = input;
+  const { exclusions } = input;
   const favoriteIds = input.favoriteResourceIds ?? [];
   const excludedAreas = exclusions?.learningAreas ?? [];
   const byXp = new Map(input.summary.areas.map(a => [a.area, a.xp]));
@@ -832,11 +848,13 @@ export function buildStartSuggestions(input: StartRecommendationInput): StartSug
 
   // Built-in per-area picks (generic session link, or a writing prompt / grammar note / practice pass
   // for areas Resources don't cover), one per non-excluded area, lowest XP first — baseline variety.
-  const rankedAreas = LEARNING_AREAS
-    .filter(area => !excludedAreas.includes(area))
-    .sort((a, b) => (byXp.get(a) ?? 0) - (byXp.get(b) ?? 0));
+  const rankedAreas = LEARNING_AREAS.filter(area => !excludedAreas.includes(area)).sort(
+    (a, b) => (byXp.get(a) ?? 0) - (byXp.get(b) ?? 0),
+  );
   rankedAreas.forEach((area, i) => {
-    suggestions.push(areaSuggestion(input, area, undefined, undefined, areaReason(input, area, i === 0)));
+    suggestions.push(
+      areaSuggestion(input, area, undefined, undefined, areaReason(input, area, i === 0)),
+    );
   });
 
   // A standing drill nudge: drills were previously never suggested at all, making the "exclude
@@ -870,11 +888,13 @@ export function buildStartSuggestions(input: StartRecommendationInput): StartSug
   const excludedRoutes = new Set(
     (exclusions?.sessionTypes ?? []).flatMap(type => SESSION_TYPE_ROUTES[type]),
   );
-  return suggestions.filter((s) => {
+  return suggestions.filter(s => {
     if (seen.has(s.id)) return false;
     seen.add(s.id);
-    return !excludedRoutes.has(s.to)
-      && !(s.area && excludedAreas.includes(s.area) && s.kind !== "due-sheet");
+    return (
+      !excludedRoutes.has(s.to) &&
+      !(s.area && excludedAreas.includes(s.area) && s.kind !== "due-sheet")
+    );
   });
 }
 
@@ -892,9 +912,11 @@ function childrenByParent(
   }
   if (sequential) {
     for (const list of map.values()) {
-      list.sort((a, b) =>
-        (parseStartValue(a.startValue) ?? Number.POSITIVE_INFINITY)
-        - (parseStartValue(b.startValue) ?? Number.POSITIVE_INFINITY));
+      list.sort(
+        (a, b) =>
+          (parseStartValue(a.startValue) ?? Number.POSITIVE_INFINITY) -
+          (parseStartValue(b.startValue) ?? Number.POSITIVE_INFINITY),
+      );
     }
   }
   return map;
@@ -929,13 +951,9 @@ export function nextUncompletedSection(
 ): BookmarkSectionNode | null {
   if (tree.length === 0) return null;
   const ordered = preorder(tree, sequential);
-  const hasChildren = new Set(
-    tree.map(n => n.parentId).filter((id): id is string => Boolean(id)),
-  );
+  const hasChildren = new Set(tree.map(n => n.parentId).filter((id): id is string => Boolean(id)));
   const isLeaf = (n: BookmarkSectionNode) => !hasChildren.has(n.id);
-  return ordered.find(n => !n.completed && isLeaf(n))
-    ?? ordered.find(n => !n.completed)
-    ?? null;
+  return ordered.find(n => !n.completed && isLeaf(n)) ?? ordered.find(n => !n.completed) ?? null;
 }
 
 /** Build a stored section reference (id/type/values + a `Parent › Child` breadcrumb) from a tree node. */
@@ -996,7 +1014,13 @@ export function resolveDailyTaskAction({
       kind: "reading-section",
       label: ref.label,
       to: "/reading-sessions/new",
-      search: sessionSearch("/reading-sessions/new", resource.id, resource.title, resource.url, ref),
+      search: sessionSearch(
+        "/reading-sessions/new",
+        resource.id,
+        resource.title,
+        resource.url,
+        ref,
+      ),
     };
   }
   if (sectionTree.length === 0 && resourceDrillTags(resource.tagIds, drillTags).length > 0) {
@@ -1009,8 +1033,8 @@ export function resolveDailyTaskAction({
         bookmarkTitle: resource.title,
         ...(resource.url
           ? {
-            bookmarkUrl: resource.url,
-          }
+              bookmarkUrl: resource.url,
+            }
           : {}),
       },
     };

@@ -21,9 +21,7 @@ const OPTIONS = [
 ];
 
 /** Controlled wrapper so selection changes are reflected back into the component under test. */
-function Harness({
-  single = false,
-}: { single?: boolean }) {
+function Harness({ single = false }: { single?: boolean }) {
   const [value, setValue] = useState<string[]>([]);
   return (
     <MultiSelect
@@ -44,23 +42,33 @@ describe("MultiSelect", () => {
     fireEvent.click(screen.getByText("Gamma"));
 
     // Both selected options appear as removable badges.
-    expect(screen.getByRole("button", {
-      name: "Remove Alpha",
-    })).toBeInTheDocument();
-    expect(screen.getByRole("button", {
-      name: "Remove Gamma",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Remove Alpha",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Remove Gamma",
+      }),
+    ).toBeInTheDocument();
 
     // Removing one drops just that badge.
-    fireEvent.click(screen.getByRole("button", {
-      name: "Remove Alpha",
-    }));
-    expect(screen.queryByRole("button", {
-      name: "Remove Alpha",
-    })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", {
-      name: "Remove Gamma",
-    })).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Remove Alpha",
+      }),
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: "Remove Alpha",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Remove Gamma",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("offers a create row for a novel query and calls onCreate", () => {
@@ -127,11 +135,15 @@ describe("MultiSelect", () => {
     fireEvent.click(screen.getByRole("combobox"));
     fireEvent.click(screen.getByText("Beta"));
 
-    expect(screen.queryByRole("button", {
-      name: "Remove Alpha",
-    })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", {
-      name: "Remove Beta",
-    })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: "Remove Alpha",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Remove Beta",
+      }),
+    ).toBeInTheDocument();
   });
 });

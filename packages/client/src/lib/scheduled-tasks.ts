@@ -45,8 +45,8 @@ export function scheduledTaskOpen(
         },
         search: target.partId
           ? {
-            part: target.partId,
-          }
+              part: target.partId,
+            }
           : {},
       },
     };

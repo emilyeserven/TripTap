@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import type { CaptureRow } from "@/db/schema";
 import type {
   Capture,
   CaptureStatus,
@@ -6,8 +6,11 @@ import type {
   CleanedBlocks,
   CreateCaptureInput,
 } from "@sentence-bank/types";
+
+import { desc, eq, sql } from "drizzle-orm";
+
 import { db } from "@/db";
-import { captures, type CaptureRow } from "@/db/schema";
+import { captures } from "@/db/schema";
 import { toIso } from "@/services/rows";
 
 /** The image-carrying details of a stored capture, for the dedicated image endpoint. */
@@ -35,7 +38,18 @@ const summaryColumns = {
 
 type SummaryRow = Pick<
   CaptureRow,
-  "id" | "title" | "text" | "cleanedText" | "engines" | "sourceId" | "page" | "notes" | "status" | "imageWidth" | "imageHeight" | "createdAt"
+  | "id"
+  | "title"
+  | "text"
+  | "cleanedText"
+  | "engines"
+  | "sourceId"
+  | "page"
+  | "notes"
+  | "status"
+  | "imageWidth"
+  | "imageHeight"
+  | "createdAt"
 > & { hasImage: boolean };
 
 function toSummary(row: SummaryRow): CaptureSummary {
@@ -57,10 +71,7 @@ function toSummary(row: SummaryRow): CaptureSummary {
 }
 
 export async function listCaptures(): Promise<CaptureSummary[]> {
-  const rows = await db
-    .select(summaryColumns)
-    .from(captures)
-    .orderBy(desc(captures.createdAt));
+  const rows = await db.select(summaryColumns).from(captures).orderBy(desc(captures.createdAt));
   return rows.map(toSummary);
 }
 

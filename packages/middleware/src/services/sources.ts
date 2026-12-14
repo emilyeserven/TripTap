@@ -1,7 +1,10 @@
-import { asc } from "drizzle-orm";
+import type { SourceRow } from "@/db/schema";
 import type { CreateSourceInput, Source, UpdateSourceInput } from "@sentence-bank/types";
+
 import { wouldCreateSourceCycle } from "@sentence-bank/types";
-import { sources, type SourceRow } from "@/db/schema";
+import { asc } from "drizzle-orm";
+
+import { sources } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 
@@ -85,10 +88,7 @@ export async function createSource(input: CreateSourceInput): Promise<Source> {
 }
 
 /** Patch a source, rejecting a `parentId` that is unknown or would create a cycle. */
-export async function updateSource(
-  id: string,
-  input: UpdateSourceInput,
-): Promise<Source | null> {
+export async function updateSource(id: string, input: UpdateSourceInput): Promise<Source | null> {
   if (input.parentId !== undefined) await assertUsableParent(id, input.parentId ?? null);
   return crud.update(id, input);
 }

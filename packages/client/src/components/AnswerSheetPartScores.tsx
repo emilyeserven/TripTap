@@ -38,11 +38,7 @@ export function AnswerSheetPartScores({
 
   return (
     <div className="space-y-1 rounded-md border p-3 text-sm">
-      <p
-        className="
-          text-xs font-semibold tracking-wide text-muted-foreground uppercase
-        "
-      >
+      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         Scores by part
       </p>
       <ul className="space-y-0.5">
@@ -61,11 +57,7 @@ export function AnswerSheetPartScores({
           </li>
         ))}
       </ul>
-      <div
-        className="
-          flex items-center justify-between gap-3 border-t pt-1 font-medium
-        "
-      >
+      <div className="flex items-center justify-between gap-3 border-t pt-1 font-medium">
         <span>Total</span>
         <span className="tabular-nums">
           {correct}/{total} · {percent(correct, total)}%

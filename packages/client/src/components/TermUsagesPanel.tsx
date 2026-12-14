@@ -45,14 +45,9 @@ const GROUPS = [
     label: "Shadowing sessions",
     to: "/shadowing-sessions/$id",
   },
-] as const satisfies readonly { kind: TermUsageKind;
-  label: string;
-  to: string; }[];
+] as const satisfies readonly { kind: TermUsageKind; label: string; to: string }[];
 
-function UsageRow({
-  usage, to,
-}: { usage: TermUsage;
-  to: (typeof GROUPS)[number]["to"]; }) {
+function UsageRow({ usage, to }: { usage: TermUsage; to: (typeof GROUPS)[number]["to"] }) {
   return (
     <li className="space-y-0.5 border-l-2 pl-3 text-sm">
       <Link
@@ -63,35 +58,25 @@ function UsageRow({
         className="hover:underline"
       >
         <p>{usage.title}</p>
-        {usage.subtitle
-          ? <p className="text-muted-foreground">{usage.subtitle}</p>
-          : null}
+        {usage.subtitle ? <p className="text-muted-foreground">{usage.subtitle}</p> : null}
       </Link>
     </li>
   );
 }
 
-export function TermUsagesPanel({
-  termId,
-}: { termId: string }) {
-  const {
-    data,
-  } = useTermUsages(termId);
+export function TermUsagesPanel({ termId }: { termId: string }) {
+  const { data } = useTermUsages(termId);
 
   const extra = (data?.usages ?? []).filter(u => !ALREADY_SHOWN.has(u.kind));
   if (extra.length === 0) return null;
 
   return (
     <section className="space-y-2">
-      <h3
-        className="
-          text-sm font-semibold tracking-wide text-muted-foreground uppercase
-        "
-      >
+      <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
         {`Also used in (${extra.length})`}
       </h3>
       <div className="space-y-3">
-        {GROUPS.map((group) => {
+        {GROUPS.map(group => {
           const rows = extra.filter(u => u.kind === group.kind);
           if (rows.length === 0) return null;
           return (

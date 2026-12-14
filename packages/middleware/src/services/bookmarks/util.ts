@@ -14,7 +14,10 @@ export type FetchBookmarksOptions = FetchJsonOptions;
  * {@link BookmarksUnavailableError}: a thrown request (DNS/connection/timeout) and a non-2xx
  * response. Returns the parsed JSON body. Supports a JSON POST/PATCH body via {@link FetchBookmarksOptions}.
  */
-export async function fetchBookmarksJson<T>(url: string, opts: FetchBookmarksOptions = {}): Promise<T> {
+export async function fetchBookmarksJson<T>(
+  url: string,
+  opts: FetchBookmarksOptions = {},
+): Promise<T> {
   return fetchJsonWithTimeout<T>(
     url,
     opts,
@@ -47,12 +50,10 @@ export async function fetchBookmarksImage(url: string): Promise<BookmarksImage> 
         Accept: "image/*",
       },
     });
-  }
-  catch (err) {
+  } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     throw new BookmarksUnavailableError(`Bookmarks host unreachable: ${reason}`);
-  }
-  finally {
+  } finally {
     clearTimeout(timeout);
   }
 

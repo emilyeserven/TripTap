@@ -5,16 +5,11 @@ import { useSyncExternalStore } from "react";
 import { EyeIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { resolveTheme, useDisplayStore } from "@/stores/displayStore";
 
-const TEXT_SIZES: { value: TextSize;
-  label: string; }[] = [
+const TEXT_SIZES: { value: TextSize; label: string }[] = [
   {
     value: "regular",
     label: "Regular",
@@ -33,8 +28,7 @@ const TEXT_SIZES: { value: TextSize;
   },
 ];
 
-const SPACE_OPTIONS: { value: SuperFocusSpace;
-  label: string; }[] = [
+const SPACE_OPTIONS: { value: SuperFocusSpace; label: string }[] = [
   {
     value: "s",
     label: "S",
@@ -49,8 +43,7 @@ const SPACE_OPTIONS: { value: SuperFocusSpace;
   },
 ];
 
-const PROGRESS_OPTIONS: { value: SlideProgress;
-  label: string; }[] = [
+const PROGRESS_OPTIONS: { value: SlideProgress; label: string }[] = [
   {
     value: "none",
     label: "None",
@@ -125,9 +118,7 @@ export function DisplayOptions() {
             role="group"
             aria-label="Text size"
           >
-            {TEXT_SIZES.map(({
-              value, label,
-            }) => (
+            {TEXT_SIZES.map(({ value, label }) => (
               <Button
                 key={value}
                 type="button"
@@ -178,9 +169,7 @@ export function DisplayOptions() {
               role="group"
               aria-label="Field spacing"
             >
-              {SPACE_OPTIONS.map(({
-                value, label,
-              }) => (
+              {SPACE_OPTIONS.map(({ value, label }) => (
                 <Button
                   key={value}
                   type="button"
@@ -214,9 +203,7 @@ export function DisplayOptions() {
               role="group"
               aria-label="Progress bar"
             >
-              {PROGRESS_OPTIONS.map(({
-                value, label,
-              }) => (
+              {PROGRESS_OPTIONS.map(({ value, label }) => (
                 <Button
                   key={value}
                   type="button"

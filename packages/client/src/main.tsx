@@ -38,9 +38,7 @@ const router = createRouter({
   // Old page addresses (bookmarks, stored plan items, links handed to the LLM) are mapped to the
   // current ones before a route is matched, so no redirect stub routes are needed.
   rewrite: {
-    input: ({
-      url,
-    }) => {
+    input: ({ url }) => {
       const current = resolveLegacyRoute({
         pathname: url.pathname,
         search: Object.fromEntries(url.searchParams),

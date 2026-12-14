@@ -14,12 +14,8 @@ export const Route = createFileRoute("/attempts/$id/edit")({
 
 function EditAnswerSheetPage() {
   usePageTitle("Edit attempt");
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    part,
-  } = Route.useSearch();
+  const { id } = Route.useParams();
+  const { part } = Route.useSearch();
   const navigate = useNavigate();
   const remove = useDeleteAnswerSheet();
 
@@ -27,7 +23,7 @@ function EditAnswerSheetPage() {
     <EntityEditPage
       query={useAnswerSheet(id)}
       noun="Attempt"
-      backLink={(
+      backLink={
         <Link
           to="/attempts/$id"
           params={{
@@ -37,17 +33,19 @@ function EditAnswerSheetPage() {
           <BackIcon className="size-4" />
           Done — back to attempt
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/exercises",
-            search: {
-              tab: "answers",
-            },
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/exercises",
+              search: {
+                tab: "answers",
+              },
+            }),
+        })
+      }
     >
       {/* The form autosaves, so there's no onSuccess — `activePart` scopes it to one part. */}
       {answerSheet => (

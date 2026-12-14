@@ -33,10 +33,7 @@ export function AnswerHoverActions({
           "size-6 text-green-600 transition-opacity",
           correct === true && persistentCorrect
             ? "opacity-100"
-            : `
-              opacity-0
-              group-hover:opacity-100
-            `,
+            : `opacity-0 group-hover:opacity-100`,
         )}
         onClick={() => markCorrect(slotId)}
       >
@@ -46,10 +43,7 @@ export function AnswerHoverActions({
         type="button"
         variant="ghost"
         size="icon"
-        className="
-          size-6 text-destructive opacity-0 transition-opacity
-          group-hover:opacity-100
-        "
+        className="size-6 text-destructive opacity-0 transition-opacity group-hover:opacity-100"
         aria-label="Mark wrong and add a correction"
         onClick={() => markWrong(slotId)}
       >

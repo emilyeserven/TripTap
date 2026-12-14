@@ -20,9 +20,7 @@ export function TermCategoryBadges({
   const termGroups = groupTermsByCategory(terms ?? []);
   return (
     <>
-      {TERM_CATEGORIES.map(({
-        category, label,
-      }) => {
+      {TERM_CATEGORIES.map(({ category, label }) => {
         const grouped = termGroups[category];
         if (grouped.length === 0 || omitCategories?.includes(category)) return null;
         // Grammar tags become links to their note (GrammarTermBadges supplies its own "Grammar:" label).

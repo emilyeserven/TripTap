@@ -1,16 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseRenshuuGrammarId, readRenshuuGrammarSearch, renshuuGrammarUrl } from "@sentence-bank/types";
+
+import {
+  parseRenshuuGrammarId,
+  readRenshuuGrammarSearch,
+  renshuuGrammarUrl,
+} from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 
 const POINT = "11111111-1111-4111-8111-111111111111";
 
 test("parseRenshuuGrammarId reads a bare id and both renshuu.org link forms", () => {
   assert.equal(parseRenshuuGrammarId(" 184 "), "184");
-  assert.equal(parseRenshuuGrammarId("https://www.renshuu.org/grammar/184/%E3%81%95%E3%81%88~%E3%81%B0"), "184");
+  assert.equal(
+    parseRenshuuGrammarId("https://www.renshuu.org/grammar/184/%E3%81%95%E3%81%88~%E3%81%B0"),
+    "184",
+  );
   assert.equal(parseRenshuuGrammarId("https://renshuu.org/grammar/473/"), "473");
   assert.equal(parseRenshuuGrammarId("https://www.renshuu.org/grammar/63"), "63");
-  assert.equal(parseRenshuuGrammarId("https://renshuu.org/index.php?id=150&page=grammar%2Findividual"), "150");
+  assert.equal(
+    parseRenshuuGrammarId("https://renshuu.org/index.php?id=150&page=grammar%2Findividual"),
+    "150",
+  );
 });
 
 test("parseRenshuuGrammarId rejects anything else", () => {
@@ -67,21 +79,32 @@ test("readRenshuuGrammarSearch reads entries, tolerating shapes and skipping id-
       url: "https://www.renshuu.org/grammar/6/",
     },
   ]);
-  assert.deepEqual(readRenshuuGrammarSearch({
-    results: [{
-      id: 1,
-    }],
-  })?.map(e => e.id), ["1"]);
-  assert.deepEqual(readRenshuuGrammarSearch({
-    grammar: [],
-  }), []);
+  assert.deepEqual(
+    readRenshuuGrammarSearch({
+      results: [
+        {
+          id: 1,
+        },
+      ],
+    })?.map(e => e.id),
+    ["1"],
+  );
+  assert.deepEqual(
+    readRenshuuGrammarSearch({
+      grammar: [],
+    }),
+    [],
+  );
 });
 
 test("readRenshuuGrammarSearch returns null for an unreadable body", () => {
   assert.equal(readRenshuuGrammarSearch("nope"), null);
-  assert.equal(readRenshuuGrammarSearch({
-    error: "bad",
-  }), null);
+  assert.equal(
+    readRenshuuGrammarSearch({
+      error: "bad",
+    }),
+    null,
+  );
 });
 
 test("GET /api/renshuu/grammar/search requires a query", async () => {

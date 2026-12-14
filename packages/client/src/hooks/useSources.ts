@@ -2,9 +2,9 @@ import type { CreateSourceInput, UpdateSourceInput } from "@sentence-bank/types"
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { sourcesApi } from "../lib/api";
-
 import { useEntityCacheSync } from "@/hooks/useEntityCacheSync";
+
+import { sourcesApi } from "../lib/api";
 
 const SOURCES_KEY = ["sources"] as const;
 
@@ -17,9 +17,7 @@ export function useSources() {
 
 /** Invalidate sources plus everything that displays a source name / reference. */
 function useSourceInvalidator() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(SOURCES_KEY, [["sentences"], ["captures"], ["vocab"]]);
+  const { invalidate } = useEntityCacheSync(SOURCES_KEY, [["sentences"], ["captures"], ["vocab"]]);
   return invalidate;
 }
 
@@ -34,10 +32,8 @@ export function useCreateSource() {
 export function useUpdateSource() {
   const invalidate = useSourceInvalidator();
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateSourceInput; }) => sourcesApi.update(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateSourceInput }) =>
+      sourcesApi.update(id, input),
     onSuccess: invalidate,
   });
 }

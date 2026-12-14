@@ -114,15 +114,16 @@ export function BookmarkSectionSelect({
           label: sectionNodeLabel(n),
           ...(usedSectionIds?.has(n.id)
             ? {
-              muted: true,
-            }
+                muted: true,
+              }
             : {}),
         }));
         // The top level can clear back to the whole bookmark; deeper levels reset via a higher change.
-        if (i === 0) options.unshift({
-          value: "",
-          label: "Whole bookmark (no section)",
-        });
+        if (i === 0)
+          options.unshift({
+            value: "",
+            label: "Whole bookmark (no section)",
+          });
         return (
           <Combobox
             key={level.parentId ?? `root-${i}`}

@@ -9,15 +9,16 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { sentencesApi } from "../lib/api";
-
 import { useEntityCacheSync } from "@/hooks/useEntityCacheSync";
+
+import { sentencesApi } from "../lib/api";
 
 const SENTENCES_KEY = ["sentences"] as const;
 
 /** A stable list key for a filter set — normalized so `{}`/omitted and kind order don't fork caches. */
 function listKey(filters: SentenceListFilters = {}) {
-  const kinds = filters.kind == null ? [] : Array.isArray(filters.kind) ? filters.kind : [filters.kind];
+  const kinds =
+    filters.kind == null ? [] : Array.isArray(filters.kind) ? filters.kind : [filters.kind];
   return [
     ...SENTENCES_KEY,
     "list",
@@ -35,9 +36,7 @@ function listKey(filters: SentenceListFilters = {}) {
 
 /** Invalidate every sentence query (lists, details, vocab) and any capture-scoped sentence lists. */
 function useSentenceInvalidator() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
+  const { invalidate } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
   return invalidate;
 }
 
@@ -46,7 +45,9 @@ function toastReadingErrors(result: Sentence | Sentence[]) {
   const errored = (Array.isArray(result) ? result : [result]).filter(s => s.readingError);
   if (errored.length === 0) return;
   toast.error(
-    errored.length === 1 ? "Furigana generation failed" : `Furigana failed for ${errored.length} sentences`,
+    errored.length === 1
+      ? "Furigana generation failed"
+      : `Furigana failed for ${errored.length} sentences`,
     {
       description: errored[0].readingError ?? undefined,
     },
@@ -95,54 +96,48 @@ export function useSentenceVocab(id: string, enabled = true) {
 }
 
 export function useCreateSentence() {
-  const {
-    seed,
-  } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
+  const { seed } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
   return useMutation({
     mutationFn: (input: CreateSentenceInput) => sentencesApi.create(input),
-    onSuccess: (sentence) => {
+    onSuccess: sentence => {
       seed(sentence);
       toastReadingErrors(sentence);
     },
-    onError: err => toast.error("Couldn't save the sentence", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't save the sentence", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useCreateSentencesMany() {
-  const {
-    seedMany,
-  } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
+  const { seedMany } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
   return useMutation({
     mutationFn: (inputs: CreateSentenceInput[]) => sentencesApi.createMany(inputs),
-    onSuccess: (created) => {
+    onSuccess: created => {
       seedMany(created);
       toastReadingErrors(created);
     },
-    onError: err => toast.error("Couldn't import the sentences", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't import the sentences", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useUpdateSentence() {
-  const {
-    seed,
-  } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
+  const { seed } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateSentenceInput; }) =>
+    mutationFn: ({ id, input }: { id: string; input: UpdateSentenceInput }) =>
       sentencesApi.update(id, input),
-    onSuccess: (sentence) => {
+    onSuccess: sentence => {
       seed(sentence);
       toastReadingErrors(sentence);
     },
-    onError: err => toast.error("Couldn't update the sentence", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't update the sentence", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -151,40 +146,36 @@ export function useDeleteSentence() {
   return useMutation({
     mutationFn: (id: string) => sentencesApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the sentence", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't delete the sentence", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 /** Import a pasted AI breakdown as one practice-kind sentence. */
 export function useImportSentence() {
-  const {
-    seed,
-  } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
+  const { seed } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
   return useMutation({
     mutationFn: (input: SentenceImportInput) => sentencesApi.import(input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't import the breakdown", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't import the breakdown", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 /** Upload (or replace) a sentence's inline context screenshot. */
 export function useUploadSentenceImage() {
-  const {
-    seed,
-  } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
+  const { seed } = useEntityCacheSync(SENTENCES_KEY, [["captures"]]);
   return useMutation({
-    mutationFn: ({
-      id, file,
-    }: { id: string;
-      file: File; }) => sentencesApi.uploadImage(id, file),
+    mutationFn: ({ id, file }: { id: string; file: File }) => sentencesApi.uploadImage(id, file),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't upload the screenshot", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't upload the screenshot", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -194,9 +185,10 @@ export function useRemoveSentenceImage() {
   return useMutation({
     mutationFn: (id: string) => sentencesApi.removeImage(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't remove the screenshot", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't remove the screenshot", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -204,14 +196,9 @@ export function useRemoveSentenceImage() {
 export function useSetSentenceVocab() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, vocabIds,
-    }: { id: string;
-      vocabIds: string[]; }) =>
+    mutationFn: ({ id, vocabIds }: { id: string; vocabIds: string[] }) =>
       sentencesApi.setVocab(id, vocabIds),
-    onSuccess: (_data, {
-      id,
-    }) => {
+    onSuccess: (_data, { id }) => {
       queryClient.invalidateQueries({
         queryKey: [...SENTENCES_KEY, id, "vocab"],
       });
@@ -220,9 +207,10 @@ export function useSetSentenceVocab() {
         queryKey: ["vocab"],
       });
     },
-    onError: err => toast.error("Couldn't update linked vocab", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't update linked vocab", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -231,17 +219,16 @@ export function useBackfillFurigana() {
   const invalidate = useSentenceInvalidator();
   return useMutation({
     mutationFn: () => sentencesApi.backfillFurigana(),
-    onSuccess: ({
-      updated, errors,
-    }) => {
+    onSuccess: ({ updated, errors }) => {
       invalidate();
       if (errors > 0) toast.error(`Furigana failed for ${errors} sentence(s)`);
       if (updated > 0) toast.success(`Generated furigana for ${updated} sentence(s)`);
       if (updated === 0 && errors === 0) toast("No sentences needed furigana");
     },
-    onError: err => toast.error("Couldn't generate furigana", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't generate furigana", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -250,12 +237,13 @@ export function useRegenerateFurigana() {
   const invalidate = useSentenceInvalidator();
   return useMutation({
     mutationFn: (id: string) => sentencesApi.regenerateFurigana(id),
-    onSuccess: (sentence) => {
+    onSuccess: sentence => {
       invalidate();
       toastReadingErrors(sentence);
     },
-    onError: err => toast.error("Couldn't generate furigana", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't generate furigana", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

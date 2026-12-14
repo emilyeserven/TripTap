@@ -24,23 +24,25 @@ export function AnswerSheetListView({
   editCorrections: (slotId: string) => void;
   saveCorrection: SaveCorrection;
 }) {
-  const cards = questions.map((q, i) => {
-    const base = q.prompt.trim() || `Question ${i + 1}`;
-    const hasParts = (q.parts?.length ?? 0) > 0;
-    // Leaf slots, recursing through nested parts — a heading part (with sub-parts) is not itself a
-    // slot, so its leaves ((1) → (i)…) are what carry answers and must be the ones rendered.
-    const slots = questionLeafSlots(q).map(s => ({
-      id: s.id,
-      label: (s.label ? (s.text ? `${s.label} ${s.text}` : s.label) : null) as string | null,
-    }));
-    return {
-      key: q.id || `q${i}`,
-      base,
-      hasParts,
-      slots,
-      anyAnswered: slots.some(s => isEntryAnswered(getEntry(s.id))),
-    };
-  }).filter(c => c.anyAnswered);
+  const cards = questions
+    .map((q, i) => {
+      const base = q.prompt.trim() || `Question ${i + 1}`;
+      const hasParts = (q.parts?.length ?? 0) > 0;
+      // Leaf slots, recursing through nested parts — a heading part (with sub-parts) is not itself a
+      // slot, so its leaves ((1) → (i)…) are what carry answers and must be the ones rendered.
+      const slots = questionLeafSlots(q).map(s => ({
+        id: s.id,
+        label: (s.label ? (s.text ? `${s.label} ${s.text}` : s.label) : null) as string | null,
+      }));
+      return {
+        key: q.id || `q${i}`,
+        base,
+        hasParts,
+        slots,
+        anyAnswered: slots.some(s => isEntryAnswered(getEntry(s.id))),
+      };
+    })
+    .filter(c => c.anyAnswered);
 
   if (cards.length === 0) {
     return <p className="text-sm text-muted-foreground">No answers recorded.</p>;
@@ -58,13 +60,7 @@ export function AnswerSheetListView({
             {c.slots.map(s => (
               <div
                 key={s.id}
-                className={c.hasParts
-                  ? `
-                    py-3
-                    first:pt-0
-                    last:pb-0
-                  `
-                  : undefined}
+                className={c.hasParts ? `py-3 first:pt-0 last:pb-0` : undefined}
               >
                 <AnswerEntry
                   slotId={s.id}

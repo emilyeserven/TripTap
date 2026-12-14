@@ -68,8 +68,7 @@ export function ChunkCardForm({
           wrongForm: wrongForm.trim() || null,
         },
       });
-    }
-    else {
+    } else {
       if (!batchId) return;
       await create.mutateAsync({
         batchId,
@@ -87,12 +86,7 @@ export function ChunkCardForm({
 
   return (
     <div className="space-y-3">
-      <div
-        className="
-          grid gap-3
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="chunk">Chunk</Label>
           <Input
@@ -140,15 +134,18 @@ export function ChunkCardForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="chunk-prompt">
-          Front {format === "situation_production" ? "(English situation)" : "(sentence with a blank)"}
+          Front{" "}
+          {format === "situation_production" ? "(English situation)" : "(sentence with a blank)"}
         </Label>
         <Textarea
           id="chunk-prompt"
           value={prompt}
           onChange={e => setPrompt(e.target.value)}
-          placeholder={format === "situation_production"
-            ? "Say that the light went out on its own."
-            : "電気が ___ 。( 消す / 消える )"}
+          placeholder={
+            format === "situation_production"
+              ? "Say that the light went out on its own."
+              : "電気が ___ 。( 消す / 消える )"
+          }
           rows={2}
         />
       </div>
@@ -177,17 +174,15 @@ export function ChunkCardForm({
       </div>
 
       <div className="flex justify-end gap-2">
-        {onCancel
-          ? (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onCancel}
-            >
-              Cancel
-            </Button>
-          )
-          : null}
+        {onCancel ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onCancel}
+          >
+            Cancel
+          </Button>
+        ) : null}
         <Button
           type="button"
           onClick={save}

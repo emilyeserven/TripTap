@@ -67,9 +67,11 @@ describe("RenshuuExamplePicker", () => {
 
   it("imports a sentence into the bank with a renshuu tag and source note", async () => {
     render(<RenshuuExamplePicker defaultQuery="食べる" />);
-    fireEvent.click(screen.getAllByRole("button", {
-      name: "Add to sentence bank",
-    })[0]);
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: "Add to sentence bank",
+      })[0],
+    );
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
     expect(mutateAsync).toHaveBeenCalledWith({
@@ -83,8 +85,12 @@ describe("RenshuuExamplePicker", () => {
     });
 
     // After importing, the row's action flips to a disabled "Added" state.
-    await waitFor(() => expect(screen.getByRole("button", {
-      name: "Added to bank",
-    })).toBeDisabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", {
+          name: "Added to bank",
+        }),
+      ).toBeDisabled(),
+    );
   });
 });

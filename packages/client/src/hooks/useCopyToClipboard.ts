@@ -9,9 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Pass `resetAfterMs` for callers that flash "Copied" briefly; callers that clear the flag on
  * their own events (e.g. the export selection changing) use the returned `reset` instead.
  */
-export function useCopyToClipboard({
-  resetAfterMs,
-}: { resetAfterMs?: number } = {}) {
+export function useCopyToClipboard({ resetAfterMs }: { resetAfterMs?: number } = {}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
 
@@ -30,46 +28,50 @@ export function useCopyToClipboard({
     setCopied(false);
   }, [clearTimer]);
 
-  const markCopied = useCallback((value: boolean) => {
-    clearTimer();
-    setCopied(value);
-    if (value && resetAfterMs !== undefined) {
-      timer.current = globalThis.setTimeout(() => {
-        timer.current = null;
-        setCopied(false);
-      }, resetAfterMs);
-    }
-  }, [clearTimer, resetAfterMs]);
+  const markCopied = useCallback(
+    (value: boolean) => {
+      clearTimer();
+      setCopied(value);
+      if (value && resetAfterMs !== undefined) {
+        timer.current = globalThis.setTimeout(() => {
+          timer.current = null;
+          setCopied(false);
+        }, resetAfterMs);
+      }
+    },
+    [clearTimer, resetAfterMs],
+  );
 
-  const copy = useCallback(async (
-    text: string,
-    fallbackEl?: HTMLTextAreaElement | HTMLInputElement | null,
-  ): Promise<boolean> => {
-    try {
-      if (globalThis.navigator?.clipboard?.writeText) {
-        await globalThis.navigator.clipboard.writeText(text);
-        markCopied(true);
-        return true;
-      }
-    }
-    catch {
-      // fall through to the execCommand path below (needed on plain HTTP)
-    }
-    if (fallbackEl) {
-      fallbackEl.focus();
-      fallbackEl.select();
+  const copy = useCallback(
+    async (
+      text: string,
+      fallbackEl?: HTMLTextAreaElement | HTMLInputElement | null,
+    ): Promise<boolean> => {
       try {
-        globalThis.document.execCommand("copy");
-        markCopied(true);
-        return true;
+        if (globalThis.navigator?.clipboard?.writeText) {
+          await globalThis.navigator.clipboard.writeText(text);
+          markCopied(true);
+          return true;
+        }
+      } catch {
+        // fall through to the execCommand path below (needed on plain HTTP)
       }
-      catch {
-        // ignore — reported via the reset below
+      if (fallbackEl) {
+        fallbackEl.focus();
+        fallbackEl.select();
+        try {
+          globalThis.document.execCommand("copy");
+          markCopied(true);
+          return true;
+        } catch {
+          // ignore — reported via the reset below
+        }
       }
-    }
-    markCopied(false);
-    return false;
-  }, [markCopied]);
+      markCopied(false);
+      return false;
+    },
+    [markCopied],
+  );
 
   return {
     copied,

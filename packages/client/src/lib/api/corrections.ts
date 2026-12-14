@@ -68,9 +68,10 @@ export const correctionsApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/corrections/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/corrections/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 export const ruleTagsApi = {
@@ -82,7 +83,9 @@ export const ruleTagsApi = {
     }),
 };
 
-export const ruleGroupsApi = crudApi<RuleGroup, CreateRuleGroupInput, UpdateRuleGroupInput>("/rule-groups");
+export const ruleGroupsApi = crudApi<RuleGroup, CreateRuleGroupInput, UpdateRuleGroupInput>(
+  "/rule-groups",
+);
 
 export const chunkCardsApi = {
   ...crudApi<ChunkCard, CreateChunkCardInput, UpdateChunkCardInput>("/chunk-cards"),

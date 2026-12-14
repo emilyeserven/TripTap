@@ -26,10 +26,7 @@ export function ParseSavedTemplatesBar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <select
-        className={`
-          ${FIELD_CLASS}
-          mt-0 max-w-52
-        `}
+        className={` ${FIELD_CLASS} mt-0 max-w-52`}
         value={savedId}
         onChange={e => onLoad(e.target.value)}
         aria-label="Load saved template"
@@ -53,18 +50,16 @@ export function ParseSavedTemplatesBar({
       >
         Save template
       </Button>
-      {savedId
-        ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => onDelete(savedId)}
-          >
-            Delete
-          </Button>
-        )
-        : null}
+      {savedId ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => onDelete(savedId)}
+        >
+          Delete
+        </Button>
+      ) : null}
     </div>
   );
 }

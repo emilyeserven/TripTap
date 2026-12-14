@@ -1,13 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AiLessonPasteBox } from "./AiLessonPasteBox";
-
 import { aiLessonImportFixture } from "@/test-utils/aiLessonFixture";
 
-const {
-  mutateAsync, navigate,
-} = vi.hoisted(() => ({
+import { AiLessonPasteBox } from "./AiLessonPasteBox";
+
+const { mutateAsync, navigate } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
   navigate: vi.fn(),
 }));
@@ -35,9 +33,11 @@ describe("AiLessonPasteBox", () => {
         value: "{ not json",
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /Validate & import/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Validate & import/,
+      }),
+    );
 
     expect(await screen.findByText(/Invalid JSON/)).toBeInTheDocument();
     expect(mutateAsync).not.toHaveBeenCalled();
@@ -52,9 +52,11 @@ describe("AiLessonPasteBox", () => {
         }),
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /Validate & import/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Validate & import/,
+      }),
+    );
 
     expect((await screen.findAllByText(/Invalid input/)).length).toBeGreaterThan(0);
     expect(mutateAsync).not.toHaveBeenCalled();
@@ -72,20 +74,25 @@ describe("AiLessonPasteBox", () => {
         value: JSON.stringify(aiLessonImportFixture),
       },
     });
-    fireEvent.click(screen.getByRole("button", {
-      name: /Validate & import/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Validate & import/,
+      }),
+    );
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledOnce());
-    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
-      slug: "cafe-basics",
-    }));
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: "cafe-basics",
+      }),
+    );
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith({
         to: "/ai-lessons/$slug",
         params: {
           slug: "cafe-basics",
         },
-      }));
+      }),
+    );
   });
 });

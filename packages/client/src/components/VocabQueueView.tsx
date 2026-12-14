@@ -30,26 +30,28 @@ const EMPTY: Record<QueueTab, string> = {
 };
 
 const INTRO: Record<QueueTab, string> = {
-  "to-add": "Copy these into Renshuu's bulk word import, then mark them as added. If Renshuu can't find a word, flag it as not in Renshuu.",
+  "to-add":
+    "Copy these into Renshuu's bulk word import, then mark them as added. If Renshuu can't find a word, flag it as not in Renshuu.",
   "not-in-renshuu": "Renshuu's dictionary doesn't have these, so they need adding there by hand.",
   "added": "Words that are in Renshuu now. They stay here so sentence links keep working.",
-  "ejected": "Words you decided not to study. They are on the blocklist, so nothing can queue them again.",
+  "ejected":
+    "Words you decided not to study. They are on the blocklist, so nothing can queue them again.",
 };
 
 function CardAction({
-  label, onClick, tone = "default",
-}: { label: string;
+  label,
+  onClick,
+  tone = "default",
+}: {
+  label: string;
   onClick: () => void;
-  tone?: "default" | "danger"; }) {
+  tone?: "default" | "danger";
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`
-        text-xs
-        hover:underline
-        ${tone === "danger" ? "text-destructive" : "text-blue-700"}
-      `}
+      className={`text-xs hover:underline ${tone === "danger" ? "text-destructive" : "text-blue-700"} `}
     >
       {label}
     </button>
@@ -61,7 +63,10 @@ function CardAction({
  * written to Renshuu itself — the learner pastes the copied list there.
  */
 export function VocabQueueView({
-  tab, words, sourceName, onDelete,
+  tab,
+  words,
+  sourceName,
+  onDelete,
 }: {
   tab: QueueTab;
   /** The words filed under this tab, already narrowed by the page's search. */
@@ -85,25 +90,23 @@ export function VocabQueueView({
     try {
       await navigator.clipboard.writeText(text);
       toast.success(`Copied ${batch.length} word${batch.length === 1 ? "" : "s"} for Renshuu`);
-    }
-    catch {
+    } catch {
       toast.message("Couldn't reach the clipboard. Copy the list from the box below.");
     }
   };
 
-  const runCheck = () => check.mutate(ids, {
-    onSuccess: ({
-      checked, unreadable,
-    }) => {
-      const studying = checked.filter(w => w.renshuuStatus === "studying").length;
-      const missing = checked.filter(w => w.renshuuStatus === "not_found").length;
-      toast.success(
-        `Checked ${checked.length}: ${studying} already studying, ${missing} not in Renshuu`
-        + (unreadable ? `, ${unreadable} couldn't be read` : ""),
-      );
-    },
-    onError: err => toast.error(err.message),
-  });
+  const runCheck = () =>
+    check.mutate(ids, {
+      onSuccess: ({ checked, unreadable }) => {
+        const studying = checked.filter(w => w.renshuuStatus === "studying").length;
+        const missing = checked.filter(w => w.renshuuStatus === "not_found").length;
+        toast.success(
+          `Checked ${checked.length}: ${studying} already studying, ${missing} not in Renshuu` +
+            (unreadable ? `, ${unreadable} couldn't be read` : ""),
+        );
+      },
+      onError: err => toast.error(err.message),
+    });
 
   const actionsFor = (w: Vocab) => {
     if (tab === "added" || tab === "ejected") {
@@ -120,25 +123,27 @@ export function VocabQueueView({
           label={tab === "to-add" ? "Mark added" : "Added by hand"}
           onClick={() => markAdded.mutate([w.id])}
         />
-        {tab === "to-add"
-          ? (
-            <CardAction
-              label="Not in Renshuu"
-              onClick={() => setStatus.mutate({
+        {tab === "to-add" ? (
+          <CardAction
+            label="Not in Renshuu"
+            onClick={() =>
+              setStatus.mutate({
                 id: w.id,
                 status: "not_found",
-              })}
-            />
-          )
-          : (
-            <CardAction
-              label="Renshuu has it"
-              onClick={() => setStatus.mutate({
+              })
+            }
+          />
+        ) : (
+          <CardAction
+            label="Renshuu has it"
+            onClick={() =>
+              setStatus.mutate({
                 id: w.id,
                 status: "available",
-              })}
-            />
-          )}
+              })
+            }
+          />
+        )}
         <CardAction
           label="Eject"
           tone="danger"
@@ -152,81 +157,73 @@ export function VocabQueueView({
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">{INTRO[tab]}</p>
 
-      {tab === "to-add" && words.length > 0
-        ? (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => void copy()}
-              >
-                {`Copy ${batch.length} for Renshuu`}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={markAdded.isPending}
-                onClick={() => {
-                  if (globalThis.confirm(`Mark ${batch.length} word${batch.length === 1 ? "" : "s"} as added to Renshuu?`)) {
-                    markAdded.mutate(ids);
-                    setCopyText(null);
-                  }
-                }}
-              >
-                {`Mark ${batch.length} as added`}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={check.isPending}
-                onClick={runCheck}
-              >
-                {check.isPending ? "Checking…" : "Check with Renshuu"}
-              </Button>
-              {words.length > BULK_LIMIT
-                ? (
-                  <span className="text-xs text-muted-foreground">
-                    {`Working on the first ${BULK_LIMIT} of ${words.length}.`}
-                  </span>
-                )
-                : null}
-            </div>
-            {copyText === null
-              ? null
-              : (
-                <Textarea
-                  readOnly
-                  value={copyText}
-                  aria-label="Words to paste into Renshuu"
-                  className="max-h-48 font-mono text-sm"
-                  onFocus={e => e.currentTarget.select()}
-                />
-              )}
+      {tab === "to-add" && words.length > 0 ? (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              onClick={() => void copy()}
+            >
+              {`Copy ${batch.length} for Renshuu`}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={markAdded.isPending}
+              onClick={() => {
+                if (
+                  globalThis.confirm(
+                    `Mark ${batch.length} word${batch.length === 1 ? "" : "s"} as added to Renshuu?`,
+                  )
+                ) {
+                  markAdded.mutate(ids);
+                  setCopyText(null);
+                }
+              }}
+            >
+              {`Mark ${batch.length} as added`}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={check.isPending}
+              onClick={runCheck}
+            >
+              {check.isPending ? "Checking…" : "Check with Renshuu"}
+            </Button>
+            {words.length > BULK_LIMIT ? (
+              <span className="text-xs text-muted-foreground">
+                {`Working on the first ${BULK_LIMIT} of ${words.length}.`}
+              </span>
+            ) : null}
           </div>
-        )
-        : null}
+          {copyText === null ? null : (
+            <Textarea
+              readOnly
+              value={copyText}
+              aria-label="Words to paste into Renshuu"
+              className="max-h-48 font-mono text-sm"
+              onFocus={e => e.currentTarget.select()}
+            />
+          )}
+        </div>
+      ) : null}
 
-      {words.length === 0
-        ? <p className="text-muted-foreground">{EMPTY[tab]}</p>
-        : (
-          <div
-            className="
-              grid gap-3
-              sm:grid-cols-2
-              lg:grid-cols-3
-            "
-          >
-            {words.map(w => (
-              <VocabBankCard
-                key={w.id}
-                vocab={w}
-                sourceName={sourceName(w.sourceId)}
-                onDelete={onDelete}
-                actions={actionsFor(w)}
-              />
-            ))}
-          </div>
-        )}
+      {words.length === 0 ? (
+        <p className="text-muted-foreground">{EMPTY[tab]}</p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {words.map(w => (
+            <VocabBankCard
+              key={w.id}
+              vocab={w}
+              sourceName={sourceName(w.sourceId)}
+              onDelete={onDelete}
+              actions={actionsFor(w)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

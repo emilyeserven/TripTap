@@ -40,8 +40,7 @@ export function parseForMode(opts: {
   vocabTemplate: string;
   boundary: ParseBoundary;
   ignoreBlankLines: boolean;
-}): { sentence?: ParseResult;
-  vocab?: ParseResult; } {
+}): { sentence?: ParseResult; vocab?: ParseResult } {
   const shared = {
     boundary: opts.boundary,
     ignoreBlankLines: opts.ignoreBlankLines,
@@ -86,12 +85,8 @@ export function buildSentenceInputs(
       item,
       index,
     }))
-    .filter(({
-      item,
-    }) => item.valid)
-    .map(({
-      item, index,
-    }) => ({
+    .filter(({ item }) => item.valid)
+    .map(({ item, index }) => ({
       text: item.fields.text,
       translation: (item.fields.translation ?? "").trim() || null,
       language: pick(item.fields.language, shared.language) || "Japanese",

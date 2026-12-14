@@ -7,6 +7,7 @@
  */
 
 import type { FuriToken, KanjiOccurrence, KanjiSourceKind } from "@sentence-bank/types";
+
 import { KANJI_SOURCE_KINDS, extractKanji } from "@sentence-bank/types";
 
 /** One row of the learner's corpus, normalized across the six source tables. */

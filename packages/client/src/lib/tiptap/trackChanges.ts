@@ -32,9 +32,7 @@ function strikeOrDeleteRange(
   correct: MarkType,
   incorrect: MarkType,
 ): void {
-  const segments: { from: number;
-    to: number;
-    kind: MarkKind; }[] = [];
+  const segments: { from: number; to: number; kind: MarkKind }[] = [];
   doc.nodesBetween(from, to, (node, pos) => {
     if (!node.isText) return;
     const a = Math.max(from, pos);
@@ -61,15 +59,11 @@ export function makeDeleteCommand(dir: -1 | 1): Command {
     const correct = state.schema.marks.correct;
     const incorrect = state.schema.marks.incorrect;
     if (!correct || !incorrect) return false;
-    const {
-      selection, doc,
-    } = state;
+    const { selection, doc } = state;
 
     // Range deletion: strike originals / remove insertions across the whole selection.
     if (!selection.empty) {
-      const {
-        from, to,
-      } = selection;
+      const { from, to } = selection;
       const tr = state.tr;
       strikeOrDeleteRange(tr, doc, from, to, correct, incorrect);
       tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map(from)));
@@ -88,11 +82,9 @@ export function makeDeleteCommand(dir: -1 | 1): Command {
     const tr = state.tr;
     if (kind === "correct") {
       tr.delete(charFrom, charTo); // remove your own insertion
-    }
-    else if (kind === "incorrect") {
+    } else if (kind === "incorrect") {
       tr.setSelection(TextSelection.create(doc, dir < 0 ? charFrom : charTo)); // already struck — skip past
-    }
-    else {
+    } else {
       tr.addMark(charFrom, charTo, incorrect.create()); // strike an original char
       tr.setSelection(TextSelection.create(tr.doc, dir < 0 ? charFrom : charTo));
     }
@@ -125,9 +117,7 @@ export const TrackChanges = Extension.create({
           // Selection-replace typing: strike/remove the selection, then insert the text as `correct`.
           handleTextInput(view, from, to, text) {
             if (from === to) return false; // collapsed insert — handled by appendTransaction below.
-            const {
-              state,
-            } = view;
+            const { state } = view;
             const correct = state.schema.marks.correct;
             const incorrect = state.schema.marks.incorrect;
             if (!correct || !incorrect) return false;

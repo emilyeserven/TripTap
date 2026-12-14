@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { buildApp } from "@/app";
 
 // These tests use Fastify's `inject` and JSON-schema validation, so they run without a live database.
@@ -97,7 +98,7 @@ test("POST /api/drill-sessions accepts an attached bookmark resource + section",
     url: "/api/drill-sessions",
     payload: {
       date: "2026-07-20",
-      title: "Drill \"Ch. 3\" of Genki I",
+      title: 'Drill "Ch. 3" of Genki I',
       bookmarkId: "bk-1",
       bookmarkTitle: "Genki I",
       bookmarkUrl: null,

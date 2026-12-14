@@ -1,4 +1,5 @@
 import type { WordNote } from "@sentence-bank/types";
+
 import type { ReactElement } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

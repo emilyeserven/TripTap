@@ -37,9 +37,9 @@ export function TutorForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: tutor.id,
-        input,
-      })
+          id: tutor.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -47,7 +47,7 @@ export function TutorForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
@@ -78,11 +78,7 @@ export function TutorForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create tutor"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create tutor"}
         </Button>
       </div>
     </form>

@@ -48,7 +48,7 @@ let apiPromise: Promise<YTNamespace> | null = null;
 /** Load the IFrame API script once and resolve when `window.YT` is ready. */
 export function loadYouTubeApi(): Promise<YTNamespace> {
   if (apiPromise) return apiPromise;
-  apiPromise = new Promise<YTNamespace>((resolve) => {
+  apiPromise = new Promise<YTNamespace>(resolve => {
     if (window.YT?.Player) {
       resolve(window.YT);
       return;

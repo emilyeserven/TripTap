@@ -22,9 +22,7 @@ import { correctedText, isUnchanged, splitLines } from "@/lib/writing-correction
  * (trimmed equality on `original`, same as `fullyCorrectedText`), so a line edited since it was
  * corrected simply falls back to its current text.
  */
-export function CorrectedVersionView({
-  writing,
-}: { writing: Writing }) {
+export function CorrectedVersionView({ writing }: { writing: Writing }) {
   const [showChanges, setShowChanges] = useState(false);
 
   const lines = useMemo(() => {
@@ -43,20 +41,16 @@ export function CorrectedVersionView({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <Label className="text-sm">Corrected version</Label>
-        {anyChanged
-          ? (
-            <ShowOriginalToggle
-              open={showChanges}
-              onToggle={() => setShowChanges(v => !v)}
-              showLabel="Show changes"
-              hideLabel="Hide changes"
-            />
-          )
-          : null}
+        {anyChanged ? (
+          <ShowOriginalToggle
+            open={showChanges}
+            onToggle={() => setShowChanges(v => !v)}
+            showLabel="Show changes"
+            hideLabel="Hide changes"
+          />
+        ) : null}
       </div>
-      <div
-        className="space-y-1 rounded-md border bg-muted/30 p-3"
-      >
+      <div className="space-y-1 rounded-md border bg-muted/30 p-3">
         {lines.map((l, i) => (
           <CorrectedLine
             key={i}
@@ -91,50 +85,41 @@ function CorrectedLine({
     <div>
       <div className="group flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1 text-lg whitespace-pre-wrap">
-          {showChanges && changed && correction
-            ? (
-              <CorrectionDiff
-                written={correction.original}
-                correct={text}
-                language={language}
-                className="text-lg"
-              />
-            )
-            : text}
+          {showChanges && changed && correction ? (
+            <CorrectionDiff
+              written={correction.original}
+              correct={text}
+              language={language}
+              className="text-lg"
+            />
+          ) : (
+            text
+          )}
         </div>
-        {hasNote
-          ? (
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className={cn(
-                "size-6 shrink-0 text-muted-foreground transition-opacity",
-                open
-                  ? "opacity-100"
-                  : `
-                    opacity-0
-                    group-hover:opacity-100
-                  `,
-              )}
-              aria-label={open ? "Hide explanation" : "Show explanation"}
-              aria-expanded={open}
-              onClick={() => setOpen(o => !o)}
-            >
-              {open ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </Button>
-          )
-          : null}
+        {hasNote ? (
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className={cn(
+              "size-6 shrink-0 text-muted-foreground transition-opacity",
+              open ? "opacity-100" : `opacity-0 group-hover:opacity-100`,
+            )}
+            aria-label={open ? "Hide explanation" : "Show explanation"}
+            aria-expanded={open}
+            onClick={() => setOpen(o => !o)}
+          >
+            {open ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </Button>
+        ) : null}
       </div>
-      {open && hasNote
-        ? (
-          <ExplanationBody
-            explanation={correction?.note}
-            target={text}
-            className="pl-1 text-muted-foreground"
-          />
-        )
-        : null}
+      {open && hasNote ? (
+        <ExplanationBody
+          explanation={correction?.note}
+          target={text}
+          className="pl-1 text-muted-foreground"
+        />
+      ) : null}
     </div>
   );
 }

@@ -5,9 +5,11 @@
  * Garage media is cleaned up too.
  */
 
-import { eq, isNull, or } from "drizzle-orm";
 import type { DeleteDeckCardsResult } from "@sentence-bank/types";
+
 import { hasDeckTag } from "@sentence-bank/types";
+import { eq, isNull, or } from "drizzle-orm";
+
 import { db } from "@/db";
 import { sentences, vocab } from "@/db/schema";
 import { deleteSentence } from "@/services/sentences";
@@ -46,7 +48,8 @@ export function planDeckDeletion(
   const legacyKeptIds: string[] = [];
   for (const row of rows) {
     if (row.migakuImportId === importId) deleteIds.push(row.id);
-    else if (row.migakuImportId === null && hasDeckTag(row.tags, deckName)) legacyKeptIds.push(row.id);
+    else if (row.migakuImportId === null && hasDeckTag(row.tags, deckName))
+      legacyKeptIds.push(row.id);
   }
   return {
     deleteIds,
@@ -59,19 +62,26 @@ export function planDeckDeletion(
  * `deleteVocab` so each row's Garage media is removed too. Returns how many of each were deleted and
  * how many deck-tagged legacy rows were left in place.
  */
-export async function deleteImportCards(importId: string, deckName: string): Promise<DeleteDeckCardsResult> {
+export async function deleteImportCards(
+  importId: string,
+  deckName: string,
+): Promise<DeleteDeckCardsResult> {
   const [sentenceRows, vocabRows] = await Promise.all([
-    db.select({
-      id: sentences.id,
-      tags: sentences.tags,
-      migakuImportId: sentences.migakuImportId,
-    }).from(sentences)
+    db
+      .select({
+        id: sentences.id,
+        tags: sentences.tags,
+        migakuImportId: sentences.migakuImportId,
+      })
+      .from(sentences)
       .where(or(eq(sentences.migakuImportId, importId), isNull(sentences.migakuImportId))),
-    db.select({
-      id: vocab.id,
-      tags: vocab.tags,
-      migakuImportId: vocab.migakuImportId,
-    }).from(vocab)
+    db
+      .select({
+        id: vocab.id,
+        tags: vocab.tags,
+        migakuImportId: vocab.migakuImportId,
+      })
+      .from(vocab)
       .where(or(eq(vocab.migakuImportId, importId), isNull(vocab.migakuImportId))),
   ]);
   const sentencePlan = planDeckDeletion(sentenceRows, importId, deckName);

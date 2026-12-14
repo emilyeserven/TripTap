@@ -9,21 +9,19 @@ export const Route = createFileRoute("/tutors/$id/")({
 });
 
 function ViewTutorPage() {
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
 
   return (
     <EntityDetailPage
       query={useTutor(id)}
       noun="Tutor"
-      backLink={(
+      backLink={
         <Link to="/tutors">
           <BackIcon className="size-4" />
           All tutors
         </Link>
-      )}
-      editLink={(
+      }
+      editLink={
         <Link
           to="/tutors/$id/edit"
           params={{
@@ -33,7 +31,7 @@ function ViewTutorPage() {
           <EditIcon className="size-4" />
           Edit
         </Link>
-      )}
+      }
     >
       {tutor => <TutorView tutor={tutor} />}
     </EntityDetailPage>

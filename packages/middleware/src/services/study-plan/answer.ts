@@ -7,7 +7,10 @@ import { getQuestionSheet } from "@/services/question-sheets";
 
 /** The sheet or slot named in an answer doesn't exist (404), or the sheet is already finished (409). */
 export class StudyAnswerError extends Error {
-  constructor(message: string, readonly statusCode: number) {
+  constructor(
+    message: string,
+    readonly statusCode: number,
+  ) {
     super(message);
     this.name = "StudyAnswerError";
   }
@@ -20,16 +23,18 @@ export function withFeedback(
   feedback: AnswerStudyQuestionInput["feedback"],
 ): AnswerSheetEntry[] {
   if (!feedback) return entries;
-  return entries.map(entry => (entry.slotId === slotId
-    ? {
-      ...entry,
-      correct: feedback.correct,
-      correction: feedback.correction ?? entry.correction,
-      reasoning: feedback.reasoning ?? entry.reasoning,
-      intendedMeaning: feedback.intendedMeaning ?? entry.intendedMeaning,
-      actualMeaning: feedback.actualMeaning ?? entry.actualMeaning,
-    }
-    : entry));
+  return entries.map(entry =>
+    entry.slotId === slotId
+      ? {
+          ...entry,
+          correct: feedback.correct,
+          correction: feedback.correction ?? entry.correction,
+          reasoning: feedback.reasoning ?? entry.reasoning,
+          intendedMeaning: feedback.intendedMeaning ?? entry.intendedMeaning,
+          actualMeaning: feedback.actualMeaning ?? entry.actualMeaning,
+        }
+      : entry,
+  );
 }
 
 /**
@@ -37,16 +42,23 @@ export function withFeedback(
  * — the same attempt the Today page's card writes to — starting a dated attempt when there is none.
  * `date` is the caller's calendar day (YYYY-MM-DD).
  */
-export async function answerStudyQuestion(input: AnswerStudyQuestionInput, date: string): Promise<AnswerSheet> {
+export async function answerStudyQuestion(
+  input: AnswerStudyQuestionInput,
+  date: string,
+): Promise<AnswerSheet> {
   const sheet = await getQuestionSheet(input.questionSheetId);
   if (!sheet) throw new StudyAnswerError("Question sheet not found", 404);
   if (!questionSheetSlots(sheet).some(slot => slot.id === input.slotId)) {
     throw new StudyAnswerError(`Slot ${input.slotId} is not on this sheet`, 404);
   }
-  const attempt = workingAnswerSheet(sheet, await listAnswerSheets({
-    questionSheetId: sheet.id,
-  }));
-  if (attempt === undefined) throw new StudyAnswerError("This sheet already has a complete attempt", 409);
+  const attempt = workingAnswerSheet(
+    sheet,
+    await listAnswerSheets({
+      questionSheetId: sheet.id,
+    }),
+  );
+  if (attempt === undefined)
+    throw new StudyAnswerError("This sheet already has a complete attempt", 409);
 
   const entries = withFeedback(
     entriesWithAnswer(sheet, attempt?.entries ?? [], input.slotId, input.value.trim()),
@@ -60,8 +72,8 @@ export async function answerStudyQuestion(input: AnswerStudyQuestionInput, date:
       ...(attempt.date
         ? {}
         : {
-          date: dayIso,
-        }),
+            date: dayIso,
+          }),
     });
     if (!saved) throw new StudyAnswerError("Answer sheet not found", 404);
     return saved;
@@ -95,9 +107,12 @@ export interface StudySheetSlots {
 export async function getStudySheetSlots(id: string): Promise<StudySheetSlots> {
   const sheet = await getQuestionSheet(id);
   if (!sheet) throw new StudyAnswerError("Question sheet not found", 404);
-  const attempt = workingAnswerSheet(sheet, await listAnswerSheets({
-    questionSheetId: sheet.id,
-  }));
+  const attempt = workingAnswerSheet(
+    sheet,
+    await listAnswerSheets({
+      questionSheetId: sheet.id,
+    }),
+  );
   const answers = new Map((attempt?.entries ?? []).map(entry => [entry.slotId, entry.value]));
   return {
     questionSheetId: sheet.id,

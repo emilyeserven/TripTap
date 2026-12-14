@@ -21,9 +21,12 @@ function hourLabel(hour: number): string {
   return `${h12}:00 ${period}${suffix}`;
 }
 
-const HOURS = Array.from({
-  length: 24,
-}, (_, hour) => hour);
+const HOURS = Array.from(
+  {
+    length: 24,
+  },
+  (_, hour) => hour,
+);
 
 /**
  * Sets the hour a new day starts for XP/activity counting. Lives on the Profile page with the daily
@@ -43,14 +46,18 @@ export function DayStartHourCard() {
 
   const save = (next: string) => {
     setValue(next);
-    update.mutate({
-      dayStartHour: Number(next),
-    }, {
-      onSuccess: () => toast.success(`New day starts at ${hourLabel(Number(next))}`),
-      onError: err => toast.error("Couldn't save the day start time", {
-        description: err instanceof Error ? err.message : undefined,
-      }),
-    });
+    update.mutate(
+      {
+        dayStartHour: Number(next),
+      },
+      {
+        onSuccess: () => toast.success(`New day starts at ${hourLabel(Number(next))}`),
+        onError: err =>
+          toast.error("Couldn't save the day start time", {
+            description: err instanceof Error ? err.message : undefined,
+          }),
+      },
+    );
   };
 
   return (
@@ -58,8 +65,8 @@ export function DayStartHourCard() {
       <CardHeader>
         <CardTitle className="text-base">Start of day</CardTitle>
         <CardDescription>
-          When a new day begins for XP and activity counting. Work before this hour counts toward the
-          previous day — handy if you often study past midnight.
+          When a new day begins for XP and activity counting. Work before this hour counts toward
+          the previous day — handy if you often study past midnight.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-end gap-2">

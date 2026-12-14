@@ -19,9 +19,11 @@ export interface CultureFilters {
 export function filterCultureNotes(notes: CultureNote[], f: CultureFilters): CultureNote[] {
   const shown = f.scope !== "lessons" && (f.scope === "yours" || f.aiLesson === "all");
   if (!shown) return [];
-  return notes.filter(n =>
-    (f.topic === "all" || n.topicIds.includes(f.topic))
-    && matches(f.search, n.titleJp, n.titleEn, n.bodyJa, n.bodyEn));
+  return notes.filter(
+    n =>
+      (f.topic === "all" || n.topicIds.includes(f.topic)) &&
+      matches(f.search, n.titleJp, n.titleEn, n.bodyJa, n.bodyEn),
+  );
 }
 
 /** The AI-lesson culture cards to show, applying every refinement plus the text search. */
@@ -30,8 +32,10 @@ export function filterAiLessonCulture(
   f: CultureFilters,
 ): WithAiLesson<CultureItem>[] {
   if (f.scope === "yours") return [];
-  return items.filter(c =>
-    (f.aiLesson === "all" || c.aiLessonSlug === f.aiLesson)
-    && (f.topic === "all" || (c.topicIds ?? []).includes(f.topic))
-    && matches(f.search, c.jp, c.en, c.body));
+  return items.filter(
+    c =>
+      (f.aiLesson === "all" || c.aiLessonSlug === f.aiLesson) &&
+      (f.topic === "all" || (c.topicIds ?? []).includes(f.topic)) &&
+      matches(f.search, c.jp, c.en, c.body),
+  );
 }

@@ -37,7 +37,8 @@ function NewDialoguePage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

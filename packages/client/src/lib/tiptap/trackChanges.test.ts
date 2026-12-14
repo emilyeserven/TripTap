@@ -14,7 +14,10 @@ const schema: Schema = getSchema([StarterKit, CorrectMark, IncorrectMark, TrackC
 
 /** A text node with the named marks (e.g. "correct", "incorrect") applied. */
 function t(value: string, ...markNames: string[]): PMNode {
-  return schema.text(value, markNames.map(n => schema.marks[n].create()));
+  return schema.text(
+    value,
+    markNames.map(n => schema.marks[n].create()),
+  );
 }
 
 /** A single-paragraph doc from the given inline text nodes. */
@@ -30,7 +33,7 @@ function run(doc: PMNode, selFrom: number, selTo: number, cmd: Command): PMState
     selection: TextSelection.create(doc, selFrom, selTo),
   });
   let next = state;
-  cmd(state, (tr) => {
+  cmd(state, tr => {
     next = state.apply(tr);
   });
   return next;

@@ -11,12 +11,8 @@ export const Route = createFileRoute("/tutor-lessons/$id/")({
 });
 
 function ViewLessonPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useLesson(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useLesson(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

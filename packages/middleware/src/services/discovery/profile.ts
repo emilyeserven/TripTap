@@ -17,14 +17,16 @@
  */
 
 import type { MasteryProfile, VocabMastery } from "@/services/discovery/select";
+import type { CachedRenshuuWord } from "@/services/renshuu/word-cache";
 
-import { asc, inArray } from "drizzle-orm";
-import { db } from "@/db";
 import { KNOWN_THRESHOLD } from "@sentence-bank/types";
+import { asc, inArray } from "drizzle-orm";
+
+import { db } from "@/db";
 import { sentences, studyFeedback, vocab, vocabBlocklist } from "@/db/schema";
 import { isContentToken, lemmaOf, vocabMastery } from "@/services/discovery/select";
 import { normalizeText, tokenize } from "@/services/nlp/tokenize";
-import { type CachedRenshuuWord, loadRenshuuWordCache, lookUpUncachedRenshuuWords } from "@/services/renshuu/word-cache";
+import { loadRenshuuWordCache, lookUpUncachedRenshuuWords } from "@/services/renshuu/word-cache";
 import { getLearnerProfile } from "@/services/settings";
 import { applyFeedbackEvent } from "@/services/study-feedback/mastery";
 
@@ -49,10 +51,8 @@ const SENTENCE_KIND_MASTERY = {
 const CORPUS_TTL_MS = 10 * 60_000;
 const PROFILE_TTL_MS = 60_000;
 
-let corpusCache: { at: number;
-  lemmas: Map<string, number>; } | null = null;
-let profileCache: { at: number;
-  profile: MasteryProfile; } | null = null;
+let corpusCache: { at: number; lemmas: Map<string, number> } | null = null;
+let profileCache: { at: number; profile: MasteryProfile } | null = null;
 
 /** Highest mastery each lemma earns from the sentences it appears in. */
 async function corpusLemmas(now: number): Promise<Map<string, number>> {
@@ -94,7 +94,10 @@ export function invalidateMasteryProfile(): void {
  * Apply Renshuu's answers: a word studied there outranks the queue and the corpus (Renshuu is where
  * vocab is studied). Ignored words stay ignored; other answers (`available`, `not_found`) change nothing.
  */
-export function applyRenshuuWords(vocabMap: Map<string, VocabMastery>, words: Pick<CachedRenshuuWord, "term" | "status">[]): void {
+export function applyRenshuuWords(
+  vocabMap: Map<string, VocabMastery>,
+  words: Pick<CachedRenshuuWord, "term" | "status">[],
+): void {
   for (const word of words) {
     if (word.status !== "studying") continue;
     const key = normalizeText(word.term);
@@ -118,7 +121,14 @@ export function unknownWordsForRenshuu(lemmas: string[], profile: MasteryProfile
   const counts = new Map<string, number>();
   for (const lemma of lemmas) {
     const entry = vocabMastery(lemma, profile);
-    if (!entry || entry.overridden || entry.inQueue || entry.inRenshuu || entry.mastery >= KNOWN_THRESHOLD) continue;
+    if (
+      !entry ||
+      entry.overridden ||
+      entry.inQueue ||
+      entry.inRenshuu ||
+      entry.mastery >= KNOWN_THRESHOLD
+    )
+      continue;
     counts.set(lemma, (counts.get(lemma) ?? 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([lemma]) => lemma);
@@ -132,7 +142,9 @@ export function unknownWordsForRenshuu(lemmas: string[], profile: MasteryProfile
 export async function lookUpUnknownRenshuuWords(
   lemmas: string[],
   profile: MasteryProfile,
-  lookUp: (terms: string[]) => Promise<Pick<CachedRenshuuWord, "term" | "status">[]> = lookUpUncachedRenshuuWords,
+  lookUp: (
+    terms: string[],
+  ) => Promise<Pick<CachedRenshuuWord, "term" | "status">[]> = lookUpUncachedRenshuuWords,
 ): Promise<MasteryProfile> {
   const terms = unknownWordsForRenshuu(lemmas, profile);
   if (terms.length === 0) return profile;
@@ -153,29 +165,37 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
 
   const [lemmas, words, blocked, learner, studied, feedback] = await Promise.all([
     corpusLemmas(now),
-    db.select({
-      term: vocab.term,
-      reading: vocab.reading,
-      meaning: vocab.meaning,
-      queueState: vocab.queueState,
-      renshuuStatus: vocab.renshuuStatus,
-    }).from(vocab),
-    db.select({
-      term: vocabBlocklist.term,
-    }).from(vocabBlocklist),
+    db
+      .select({
+        term: vocab.term,
+        reading: vocab.reading,
+        meaning: vocab.meaning,
+        queueState: vocab.queueState,
+        renshuuStatus: vocab.renshuuStatus,
+      })
+      .from(vocab),
+    db
+      .select({
+        term: vocabBlocklist.term,
+      })
+      .from(vocabBlocklist),
     getLearnerProfile(),
     loadRenshuuWordCache(),
-    db.select({
-      difficulty: studyFeedback.difficulty,
-      target: studyFeedback.target,
-      units: studyFeedback.units,
-    }).from(studyFeedback).orderBy(asc(studyFeedback.createdAt)),
+    db
+      .select({
+        difficulty: studyFeedback.difficulty,
+        target: studyFeedback.target,
+        units: studyFeedback.units,
+      })
+      .from(studyFeedback)
+      .orderBy(asc(studyFeedback.createdAt)),
   ]);
 
   const vocabMap = new Map<string, VocabMastery>();
-  for (const [lemma, mastery] of lemmas) vocabMap.set(lemma, {
-    mastery,
-  });
+  for (const [lemma, mastery] of lemmas)
+    vocabMap.set(lemma, {
+      mastery,
+    });
   for (const word of words) {
     const term = normalizeText(word.term);
     const base = {
@@ -188,15 +208,13 @@ export async function loadMasteryProfile(now = Date.now()): Promise<MasteryProfi
         mastery: 0,
         ignored: true,
       });
-    }
-    else if (word.queueState === "added" || word.renshuuStatus === "studying") {
+    } else if (word.queueState === "added" || word.renshuuStatus === "studying") {
       vocabMap.set(term, {
         ...base,
         mastery: MASTERY.inRenshuu,
         inRenshuu: true,
       });
-    }
-    else {
+    } else {
       vocabMap.set(term, {
         ...base,
         mastery: MASTERY.queued,
@@ -242,26 +260,28 @@ export interface ProfileOverride {
  * Parse `profileOverride` (JSON). Returns the override, or an error message. Values must be numbers
  * from 0 to 1.
  */
-export function parseProfileOverride(raw: string): { override: ProfileOverride } | { error: string } {
+export function parseProfileOverride(
+  raw: string,
+): { override: ProfileOverride } | { error: string } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-  }
-  catch {
+  } catch {
     return {
       error: "profileOverride is not valid JSON",
     };
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return {
-      error: "profileOverride must be an object like {\"vocab\":{\"走る\":0.9}}",
+      error: 'profileOverride must be an object like {"vocab":{"走る":0.9}}',
     };
   }
   const out: ProfileOverride = {};
   for (const key of Object.keys(parsed)) {
-    if (key !== "vocab" && key !== "grammar") return {
-      error: `profileOverride key "${key}" is not vocab or grammar`,
-    };
+    if (key !== "vocab" && key !== "grammar")
+      return {
+        error: `profileOverride key "${key}" is not vocab or grammar`,
+      };
     const map = (parsed as Record<string, unknown>)[key];
     if (!map || typeof map !== "object" || Array.isArray(map)) {
       return {

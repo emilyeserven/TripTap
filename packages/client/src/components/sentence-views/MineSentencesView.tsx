@@ -20,7 +20,9 @@ export function MineSentencesView({
   needsCorrectionParam?: boolean;
 }) {
   const {
-    data: mySentences, isLoading, error,
+    data: mySentences,
+    isLoading,
+    error,
   } = useSentences({
     kind: "mine",
   });
@@ -30,13 +32,15 @@ export function MineSentencesView({
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (mySentences ?? []).filter((ms) => {
+    return (mySentences ?? []).filter(ms => {
       if (onlyNeedsCorrection && !ms.needsCorrection) return false;
       if (!matchesShadowableFilter(ms, shadowableFilter)) return false;
       if (!q) return true;
-      return ms.text.toLowerCase().includes(q)
-        || (ms.translation ?? "").toLowerCase().includes(q)
-        || (ms.correction ?? "").toLowerCase().includes(q);
+      return (
+        ms.text.toLowerCase().includes(q) ||
+        (ms.translation ?? "").toLowerCase().includes(q) ||
+        (ms.correction ?? "").toLowerCase().includes(q)
+      );
     });
   }, [mySentences, search, onlyNeedsCorrection, shadowableFilter]);
 
@@ -47,8 +51,9 @@ export function MineSentencesView({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            Sentences you produced yourself — from the practice worksheet or logged here (e.g. ones you
-            got wrong in an AI Lesson). Diff them against a correction and attach an explanation.
+            Sentences you produced yourself — from the practice worksheet or logged here (e.g. ones
+            you got wrong in an AI Lesson). Diff them against a correction and attach an
+            explanation.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -85,10 +90,7 @@ export function MineSentencesView({
         </label>
         <select
           aria-label="Filter by shadowability"
-          className="
-            rounded-md border bg-background px-2 py-1 text-sm
-            text-muted-foreground
-          "
+          className="rounded-md border bg-background px-2 py-1 text-sm text-muted-foreground"
           value={shadowableFilter}
           onChange={e => setShadowableFilter(e.target.value as ShadowableFilter)}
         >
@@ -105,14 +107,12 @@ export function MineSentencesView({
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No sentences yet. Add one with “New sentence”, paste several with “Bulk add”, or write your
-            own on the Output tab of a practice sentence.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">
+          No sentences yet. Add one with “New sentence”, paste several with “Bulk add”, or write
+          your own on the Output tab of a practice sentence.
+        </p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(ms => (

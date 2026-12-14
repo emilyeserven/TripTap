@@ -2,11 +2,11 @@ import type { OcrBlock } from "@sentence-bank/types";
 
 import { useState } from "react";
 
-import { SourcePicker } from "./SourcePicker";
 import { useCreateCapture } from "../hooks/useCaptures";
+import { SourcePicker } from "./SourcePicker";
 
-const fieldClass
-  = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring focus:outline-none";
+const fieldClass =
+  "mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring focus:outline-none";
 
 /**
  * Save-capture form. Persists the OCR result (text + per-block detail) plus its image and metadata
@@ -52,7 +52,7 @@ export function CaptureForm({
   return (
     <form
       className="grid gap-4"
-      onSubmit={(event) => {
+      onSubmit={event => {
         void submit(event);
       }}
     >
@@ -93,18 +93,13 @@ export function CaptureForm({
       <button
         type="submit"
         disabled={createCapture.isPending || !text.trim()}
-        className="
-          justify-self-start rounded-md bg-primary px-4 py-2 text-sm font-medium
-          text-primary-foreground
-          hover:bg-primary/90
-          disabled:opacity-50
-        "
+        className="justify-self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
       >
         {createCapture.isPending ? "Saving…" : "Save capture"}
       </button>
-      {createCapture.isError
-        ? <p className="text-sm text-destructive">{createCapture.error?.message}</p>
-        : null}
+      {createCapture.isError ? (
+        <p className="text-sm text-destructive">{createCapture.error?.message}</p>
+      ) : null}
     </form>
   );
 }

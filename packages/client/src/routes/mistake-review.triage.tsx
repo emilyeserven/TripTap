@@ -13,9 +13,7 @@ export const Route = createFileRoute("/mistake-review/triage")({
 function TriagePage() {
   usePageTitle("Triage corrections");
   const navigate = useNavigate();
-  const {
-    data: untriaged, isLoading,
-  } = useCorrections({
+  const { data: untriaged, isLoading } = useCorrections({
     untriaged: true,
   });
 
@@ -38,40 +36,35 @@ function TriagePage() {
 
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
 
-      {!isLoading && current
-        ? (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {queue.length} left in the batch
-            </p>
-            <CorrectionTriageFlow
-              key={current.id}
-              correction={current}
-              onDone={() => {
-                // The query invalidates on triage; nothing to do but let the queue shrink.
-              }}
-            />
-          </>
-        )
-        : null}
+      {!isLoading && current ? (
+        <>
+          <p className="text-sm text-muted-foreground">{queue.length} left in the batch</p>
+          <CorrectionTriageFlow
+            key={current.id}
+            correction={current}
+            onDone={() => {
+              // The query invalidates on triage; nothing to do but let the queue shrink.
+            }}
+          />
+        </>
+      ) : null}
 
-      {!isLoading && !current
-        ? (
-          <div className="space-y-4">
-            <p className="text-muted-foreground">
-              Nothing left to triage. Everything’s been triaged.
-            </p>
-            <Button
-              onClick={() =>
-                navigate({
-                  to: "/mistake-review/log",
-                })}
-            >
-              See the log
-            </Button>
-          </div>
-        )
-        : null}
+      {!isLoading && !current ? (
+        <div className="space-y-4">
+          <p className="text-muted-foreground">
+            Nothing left to triage. Everything’s been triaged.
+          </p>
+          <Button
+            onClick={() =>
+              navigate({
+                to: "/mistake-review/log",
+              })
+            }
+          >
+            See the log
+          </Button>
+        </div>
+      ) : null}
     </section>
   );
 }

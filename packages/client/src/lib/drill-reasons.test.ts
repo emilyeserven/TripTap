@@ -25,24 +25,30 @@ const taxonomy: DrillReasonCategory[] = [
       {
         id: "sub-1",
         name: "Verb conjugation",
-        reasons: [{
-          id: "r-1",
-          name: "Wrong tense",
-        }],
+        reasons: [
+          {
+            id: "r-1",
+            name: "Wrong tense",
+          },
+        ],
       },
     ],
-    reasons: [{
-      id: "r-2",
-      name: "Particle mix-up",
-    }],
+    reasons: [
+      {
+        id: "r-2",
+        name: "Particle mix-up",
+      },
+    ],
   }),
   category({
     id: "cat-2",
     name: "Vocab",
-    reasons: [{
-      id: "r-3",
-      name: "Wrong word",
-    }],
+    reasons: [
+      {
+        id: "r-3",
+        name: "Wrong word",
+      },
+    ],
   }),
 ];
 
@@ -131,15 +137,19 @@ describe("planReasonAddition", () => {
   const makeId = () => "generated-id";
 
   it("creates a new category holding the reason directly", () => {
-    const plan = planReasonAddition({
-      category: {
-        kind: "new",
-        name: " Grammar ",
+    const plan = planReasonAddition(
+      {
+        category: {
+          kind: "new",
+          name: " Grammar ",
+        },
+        sub: {
+          kind: "none",
+        },
       },
-      sub: {
-        kind: "none",
-      },
-    }, reason, makeId);
+      reason,
+      makeId,
+    );
     expect(plan).toEqual({
       kind: "create",
       input: {
@@ -151,16 +161,20 @@ describe("planReasonAddition", () => {
   });
 
   it("creates a new category with a new subcategory holding the reason", () => {
-    const plan = planReasonAddition({
-      category: {
-        kind: "new",
-        name: "Grammar",
+    const plan = planReasonAddition(
+      {
+        category: {
+          kind: "new",
+          name: "Grammar",
+        },
+        sub: {
+          kind: "new",
+          name: "Particles",
+        },
       },
-      sub: {
-        kind: "new",
-        name: "Particles",
-      },
-    }, reason, makeId);
+      reason,
+      makeId,
+    );
     expect(plan.kind).toBe("create");
     expect(plan.subId).toBe("generated-id");
     if (plan.kind === "create") {
@@ -174,15 +188,19 @@ describe("planReasonAddition", () => {
 
   it("attaches the reason directly to an existing category", () => {
     const category = taxonomy[1]; // "Vocab", one direct reason
-    const plan = planReasonAddition({
-      category: {
-        kind: "existing",
-        category,
+    const plan = planReasonAddition(
+      {
+        category: {
+          kind: "existing",
+          category,
+        },
+        sub: {
+          kind: "none",
+        },
       },
-      sub: {
-        kind: "none",
-      },
-    }, reason, makeId);
+      reason,
+      makeId,
+    );
     expect(plan).toMatchObject({
       kind: "update",
       categoryId: "cat-2",
@@ -195,16 +213,20 @@ describe("planReasonAddition", () => {
 
   it("appends the reason to an existing subcategory", () => {
     const category = taxonomy[0]; // "Grammar" with sub-1
-    const plan = planReasonAddition({
-      category: {
-        kind: "existing",
-        category,
+    const plan = planReasonAddition(
+      {
+        category: {
+          kind: "existing",
+          category,
+        },
+        sub: {
+          kind: "existing",
+          id: "sub-1",
+        },
       },
-      sub: {
-        kind: "existing",
-        id: "sub-1",
-      },
-    }, reason, makeId);
+      reason,
+      makeId,
+    );
     expect(plan.subId).toBe("sub-1");
     if (plan.kind === "update") {
       const sub = plan.input.subcategories?.find(s => s.id === "sub-1");
@@ -214,16 +236,20 @@ describe("planReasonAddition", () => {
 
   it("adds a new subcategory to an existing category", () => {
     const category = taxonomy[0];
-    const plan = planReasonAddition({
-      category: {
-        kind: "existing",
-        category,
+    const plan = planReasonAddition(
+      {
+        category: {
+          kind: "existing",
+          category,
+        },
+        sub: {
+          kind: "new",
+          name: "Conjugation",
+        },
       },
-      sub: {
-        kind: "new",
-        name: "Conjugation",
-      },
-    }, reason, makeId);
+      reason,
+      makeId,
+    );
     expect(plan.subId).toBe("generated-id");
     if (plan.kind === "update") {
       expect(plan.input.subcategories?.map(s => s.id)).toEqual(["sub-1", "generated-id"]);

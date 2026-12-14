@@ -47,9 +47,11 @@ describe("DrillQuestionsCounter", () => {
         })}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: "Add a question",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add a question",
+      }),
+    );
     expect(mutate).toHaveBeenCalledWith({
       id: "ds-1",
       input: {
@@ -66,9 +68,11 @@ describe("DrillQuestionsCounter", () => {
         })}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: "Remove a question",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Remove a question",
+      }),
+    );
     expect(mutate).toHaveBeenCalledWith({
       id: "ds-1",
       input: {
@@ -85,12 +89,16 @@ describe("DrillQuestionsCounter", () => {
         })}
       />,
     );
-    expect(screen.getByRole("button", {
-      name: "Remove a question",
-    })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Remove a question",
-    }));
+    expect(
+      screen.getByRole("button", {
+        name: "Remove a question",
+      }),
+    ).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Remove a question",
+      }),
+    );
     expect(mutate).not.toHaveBeenCalled();
   });
 });

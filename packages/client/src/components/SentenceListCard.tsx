@@ -6,11 +6,7 @@ import { Headphones } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 /** Compact list-item for one sentence list: name link, member count, and a snippet of notes. */
-export function SentenceListCard({
-  list,
-}: {
-  list: SentenceList;
-}) {
+export function SentenceListCard({ list }: { list: SentenceList }) {
   const count = list.sentenceIds.length;
   return (
     <Card>
@@ -21,27 +17,18 @@ export function SentenceListCard({
             params={{
               id: list.id,
             }}
-            className="
-              text-lg font-semibold
-              hover:underline
-            "
+            className="text-lg font-semibold hover:underline"
           >
             {list.name}
           </Link>
-          <span
-            className="
-              flex shrink-0 items-center gap-1 text-sm text-muted-foreground
-            "
-          >
+          <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
             <Headphones className="size-3.5" />
-            {count}
-            {" "}
-            {count === 1 ? "sentence" : "sentences"}
+            {count} {count === 1 ? "sentence" : "sentences"}
           </span>
         </div>
-        {list.notes
-          ? <p className="line-clamp-2 text-sm text-muted-foreground">{list.notes}</p>
-          : null}
+        {list.notes ? (
+          <p className="line-clamp-2 text-sm text-muted-foreground">{list.notes}</p>
+        ) : null}
       </CardContent>
     </Card>
   );

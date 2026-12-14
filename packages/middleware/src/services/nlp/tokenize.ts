@@ -15,11 +15,11 @@ import KuromojiAnalyzerImport from "kuroshiro-analyzer-kuromoji";
 
 // CJS→ESM interop is inconsistent across these two packages: kuroshiro's real class hides under
 // `.default`, the analyzer's does not. Unwrap defensively.
-const Kuroshiro = (KuroshiroImport as unknown as { default?: typeof KuroshiroImport }).default
-  ?? KuroshiroImport;
-const KuromojiAnalyzer
-  = (KuromojiAnalyzerImport as unknown as { default?: typeof KuromojiAnalyzerImport }).default
-    ?? KuromojiAnalyzerImport;
+const Kuroshiro =
+  (KuroshiroImport as unknown as { default?: typeof KuroshiroImport }).default ?? KuroshiroImport;
+const KuromojiAnalyzer =
+  (KuromojiAnalyzerImport as unknown as { default?: typeof KuromojiAnalyzerImport }).default ??
+  KuromojiAnalyzerImport;
 
 type KuroshiroInstance = InstanceType<typeof Kuroshiro>;
 
@@ -132,7 +132,7 @@ function orNull(value: string | undefined): string | null {
 /** Convert raw analyzer output for `text` into {@link AnalyzedToken}s with character offsets. */
 export function toAnalyzedTokens(raw: RawKuromojiToken[]): AnalyzedToken[] {
   let offset = 0;
-  return raw.map((t) => {
+  return raw.map(t => {
     const start = offset;
     offset += t.surface_form.length;
     return {
@@ -152,8 +152,6 @@ export function toAnalyzedTokens(raw: RawKuromojiToken[]): AnalyzedToken[] {
 /** Tokenize already-normalized text. Throws if the dictionary fails to load. */
 export async function tokenize(text: string): Promise<AnalyzedToken[]> {
   if (!text) return [];
-  const {
-    analyzer,
-  } = await getNlp();
+  const { analyzer } = await getNlp();
   return toAnalyzedTokens(await analyzer.parse(text));
 }

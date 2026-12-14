@@ -15,18 +15,18 @@ export const Route = createFileRoute("/theory-sessions/")({
 
 function TheorySessionsPage() {
   usePageTitle("Theory Sessions");
-  const {
-    data: sessions, isLoading, error,
-  } = useTheorySessions();
+  const { data: sessions, isLoading, error } = useTheorySessions();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (sessions ?? []).filter((s) => {
+    return (sessions ?? []).filter(s => {
       if (!q) return true;
-      return (s.title ?? "").toLowerCase().includes(q)
-        || s.date.includes(q)
-        || (s.notes ?? "").toLowerCase().includes(q);
+      return (
+        (s.title ?? "").toLowerCase().includes(q) ||
+        s.date.includes(q) ||
+        (s.notes ?? "").toLowerCase().includes(q)
+      );
     });
   }, [sessions, search]);
 
@@ -59,13 +59,11 @@ function TheorySessionsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No theory sessions yet. Create one with “New session”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">
+          No theory sessions yet. Create one with “New session”.
+        </p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(session => (

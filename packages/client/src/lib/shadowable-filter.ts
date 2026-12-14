@@ -5,8 +5,7 @@ import { effectiveShadowable, stateFromShadowable } from "@sentence-bank/types";
 /** A sentence-list filter on shadowability: everything, or one of the three states. */
 export type ShadowableFilter = "all" | ShadowableState;
 
-export const SHADOWABLE_FILTER_OPTIONS: { value: ShadowableFilter;
-  label: string; }[] = [
+export const SHADOWABLE_FILTER_OPTIONS: { value: ShadowableFilter; label: string }[] = [
   {
     value: "all",
     label: "Any shadowability",

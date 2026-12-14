@@ -60,8 +60,7 @@ export function XpRadarChart({
 }: {
   areas: XpAreaSummary[];
   /** Per-area XP for the selected day (sparse; areas with none are omitted). */
-  dayAreas?: { area: LearningArea;
-    xp: number; }[];
+  dayAreas?: { area: LearningArea; xp: number }[];
   /** The outer-ring value for the day series — fixed across days for comparability. */
   dayMax: number;
   /** How to name the selected day in the legend/caption (e.g. "Today", "Jul 28"). */
@@ -106,9 +105,9 @@ export function XpRadarChart({
         className="mx-auto w-full max-w-sm overflow-visible"
         role="img"
         aria-label={
-          `XP per learning area. All-time: ${areas.map(a => `${a.area} ${formatXp(a.xp)}`).join(", ")}. `
-          + `${dayLabel}: ${hasDay ? dayAreas.map(a => `${a.area} ${formatXp(a.xp)}`).join(", ") : "none"}, `
-          + `scaled to a max of ${formatXp(dayMax)} xp.`
+          `XP per learning area. All-time: ${areas.map(a => `${a.area} ${formatXp(a.xp)}`).join(", ")}. ` +
+          `${dayLabel}: ${hasDay ? dayAreas.map(a => `${a.area} ${formatXp(a.xp)}`).join(", ") : "none"}, ` +
+          `scaled to a max of ${formatXp(dayMax)} xp.`
         }
       >
         {/* Recessive grid: concentric rings + one spoke per area. */}
@@ -163,20 +162,22 @@ export function XpRadarChart({
               strokeWidth={2.5}
               strokeLinejoin="round"
             />
-            {points.filter(p => p.dayXp > 0).map(p => (
-              <circle
-                key={p.area.area}
-                cx={p.dayPoint.x}
-                cy={p.dayPoint.y}
-                r={3.5}
-                className="fill-chart-1"
-              />
-            ))}
+            {points
+              .filter(p => p.dayXp > 0)
+              .map(p => (
+                <circle
+                  key={p.area.area}
+                  cx={p.dayPoint.x}
+                  cy={p.dayPoint.y}
+                  r={3.5}
+                  className="fill-chart-1"
+                />
+              ))}
           </>
         )}
 
         {/* Direct labels: area name + all-time XP at each vertex, in text tokens. */}
-        {points.map((p) => {
+        {points.map(p => {
           const anchor = labelAnchor(p.label.angle);
           const above = Math.sin(p.label.angle) < -0.3;
           return (
@@ -205,29 +206,19 @@ export function XpRadarChart({
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-primary/70" />
           <span className="text-muted-foreground">
-            All-time
-            {" "}
-            <span className="text-foreground tabular-nums">{formatXp(totalXp)}</span>
+            All-time <span className="text-foreground tabular-nums">{formatXp(totalXp)}</span>
           </span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-chart-1" />
           <span className="text-muted-foreground">
-            {dayLabel}
-            {" "}
-            <span className="text-foreground tabular-nums">{formatXp(dayTotal)}</span>
+            {dayLabel} <span className="text-foreground tabular-nums">{formatXp(dayTotal)}</span>
           </span>
         </span>
       </div>
       {/* The day overlay uses its own fixed scale, consistent across days. */}
       <p className="text-center text-[11px] text-muted-foreground">
-        {dayLabel}
-        {" "}
-        scaled to
-        {" "}
-        <span className="tabular-nums">{formatXp(dayMax)}</span>
-        {" "}
-        xp
+        {dayLabel} scaled to <span className="tabular-nums">{formatXp(dayMax)}</span> xp
       </p>
     </div>
   );

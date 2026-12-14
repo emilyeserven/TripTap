@@ -13,11 +13,9 @@ import type {
 
 import { crudApi } from "./crud";
 
-export const cultureNotesApi = crudApi<
-  CultureNote,
-  CreateCultureNoteInput,
-  UpdateCultureNoteInput
->("/culture-notes");
+export const cultureNotesApi = crudApi<CultureNote, CreateCultureNoteInput, UpdateCultureNoteInput>(
+  "/culture-notes",
+);
 
 export const cultureTopicsApi = crudApi<
   CultureTopic,

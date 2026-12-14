@@ -25,13 +25,7 @@ import { splitLines } from "@/lib/writing-corrections";
  * with the corrected text, hide the original behind a "Show your original" diff, and offer "Edit
  * corrections" to revise it (and the linked My Sentence) in place.
  */
-export function WritingCorrections({
-  writing,
-  text,
-}: {
-  writing: Writing;
-  text: string;
-}) {
+export function WritingCorrections({ writing, text }: { writing: Writing; text: string }) {
   const createMySentence = useCreateSentence();
   const updateMySentence = useUpdateSentence();
   const updateWriting = useUpdateWriting();
@@ -53,7 +47,7 @@ export function WritingCorrections({
       const created = await createMySentence.mutateAsync({
         kind: "mine",
         text: original,
-        correction: unchanged ? null : (r.correction.trim() || null),
+        correction: unchanged ? null : r.correction.trim() || null,
         marks: unchanged ? null : r.marks,
         explanation: r.reasoning,
         needsCorrection: false,
@@ -83,8 +77,7 @@ export function WritingCorrections({
         },
       });
       setAddingIndex(null);
-    }
-    catch {
+    } catch {
       // Errors are surfaced by the mutations' onError toasts; keep the editor open for a retry.
     }
   };
@@ -96,7 +89,7 @@ export function WritingCorrections({
         await updateMySentence.mutateAsync({
           id: existing.mySentenceId,
           input: {
-            correction: unchanged ? null : (r.correction.trim() || null),
+            correction: unchanged ? null : r.correction.trim() || null,
             marks: unchanged ? null : r.marks,
             explanation: r.reasoning,
           },
@@ -105,12 +98,13 @@ export function WritingCorrections({
       const next = corrections.map(c =>
         c.id === existing.id
           ? {
-            ...c,
-            corrected: unchanged ? "" : r.correction.trim(),
-            note: r.reasoning,
-            marks: unchanged ? null : r.marks,
-          }
-          : c);
+              ...c,
+              corrected: unchanged ? "" : r.correction.trim(),
+              note: r.reasoning,
+              marks: unchanged ? null : r.marks,
+            }
+          : c,
+      );
       await updateWriting.mutateAsync({
         id: writing.id,
         input: {
@@ -118,8 +112,7 @@ export function WritingCorrections({
         },
       });
       setEditingId(null);
-    }
-    catch {
+    } catch {
       // Errors are surfaced by the mutations' onError toasts; keep the editor open for a retry.
     }
   };
@@ -141,82 +134,67 @@ export function WritingCorrections({
   }));
   const uncorrected = items.filter(i => !i.existing);
   const corrected = items.filter((i): i is typeof i & { existing: WritingCorrection } =>
-    Boolean(i.existing));
+    Boolean(i.existing),
+  );
 
   return (
     <div className="space-y-5">
       <div className="space-y-2">
         <Label className="text-sm">Correction mode</Label>
         <p className="text-xs text-muted-foreground">
-          Click
-          {" "}
-          <PlusIcon className="inline size-3" />
-          {" "}
-          after a sentence to correct it, or
-          {" "}
-          <CheckIcon className="inline size-3 text-green-600" />
-          {" "}
-          if it was already right. Either way it&rsquo;s added to My Sentences.
+          Click <PlusIcon className="inline size-3" /> after a sentence to correct it, or{" "}
+          <CheckIcon className="inline size-3 text-green-600" /> if it was already right. Either way
+          it&rsquo;s added to My Sentences.
         </p>
-        {uncorrected.length === 0
-          ? (
-            <p className="text-sm text-muted-foreground">
-              Every sentence has been corrected.
-            </p>
-          )
-          : (
-            <ol className="space-y-2">
-              {uncorrected.map(({
-                segment, index,
-              }) => (
-                <li
-                  key={`${index}-${segment}`}
-                  className="rounded-md border p-3"
-                >
-                  <WritingUncorrectedSegment
-                    segment={segment}
-                    adding={addingIndex === index}
-                    onStartAdd={() => setAddingIndex(index)}
-                    onSave={r => void officiallyAdd(segment, r)}
-                    onMarkCorrect={() => void officiallyAdd(segment, {
+        {uncorrected.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Every sentence has been corrected.</p>
+        ) : (
+          <ol className="space-y-2">
+            {uncorrected.map(({ segment, index }) => (
+              <li
+                key={`${index}-${segment}`}
+                className="rounded-md border p-3"
+              >
+                <WritingUncorrectedSegment
+                  segment={segment}
+                  adding={addingIndex === index}
+                  onStartAdd={() => setAddingIndex(index)}
+                  onSave={r => void officiallyAdd(segment, r)}
+                  onMarkCorrect={() =>
+                    void officiallyAdd(segment, {
                       correction: segment,
                       marks: [],
                       reasoning: null,
-                    })}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
+                    })
+                  }
+                />
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
-      {corrected.length > 0
-        ? (
-          <div className="space-y-2">
-            <Label className="text-sm text-muted-foreground">
-              Corrected ({corrected.length})
-            </Label>
-            <ul className="space-y-2">
-              {corrected.map(({
-                index, segment, existing,
-              }) => (
-                <li
-                  key={`${index}-${segment}`}
-                  className="rounded-md border bg-muted/20 p-3"
-                >
-                  <WritingCorrectedSegment
-                    correction={existing}
-                    language={writing.language}
-                    editing={editingId === existing.id}
-                    onStartEdit={() => setEditingId(existing.id)}
-                    onSaveEdit={r => void saveEdit(existing, r)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-        : null}
+      {corrected.length > 0 ? (
+        <div className="space-y-2">
+          <Label className="text-sm text-muted-foreground">Corrected ({corrected.length})</Label>
+          <ul className="space-y-2">
+            {corrected.map(({ index, segment, existing }) => (
+              <li
+                key={`${index}-${segment}`}
+                className="rounded-md border bg-muted/20 p-3"
+              >
+                <WritingCorrectedSegment
+                  correction={existing}
+                  language={writing.language}
+                  editing={editingId === existing.id}
+                  onStartEdit={() => setEditingId(existing.id)}
+                  onSaveEdit={r => void saveEdit(existing, r)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

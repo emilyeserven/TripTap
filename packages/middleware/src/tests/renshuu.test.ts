@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import { toExampleSentence } from "@/services/renshuu";
 import { normalizeJapaneseOrthography } from "@/services/renshuu/orthography";
 
@@ -33,38 +34,56 @@ describe("renshuu toExampleSentence", () => {
   });
 
   it("nulls the translation when meaning is missing or has no English", () => {
-    assert.equal(toExampleSentence({
-      id: 1,
-      japanese: "犬。",
-      meaning: null,
-    })?.translation, null);
-    assert.equal(toExampleSentence({
-      id: 2,
-      japanese: "猫。",
-      meaning: {},
-    })?.translation, null);
+    assert.equal(
+      toExampleSentence({
+        id: 1,
+        japanese: "犬。",
+        meaning: null,
+      })?.translation,
+      null,
+    );
+    assert.equal(
+      toExampleSentence({
+        id: 2,
+        japanese: "猫。",
+        meaning: {},
+      })?.translation,
+      null,
+    );
   });
 
   it("drops a reibun missing an id or text", () => {
-    assert.equal(toExampleSentence({
-      japanese: "no id",
-    }), null);
-    assert.equal(toExampleSentence({
-      id: 3,
-      japanese: "   ",
-    }), null);
+    assert.equal(
+      toExampleSentence({
+        japanese: "no id",
+      }),
+      null,
+    );
+    assert.equal(
+      toExampleSentence({
+        id: 3,
+        japanese: "   ",
+      }),
+      null,
+    );
   });
 });
 
 describe("normalizeJapaneseOrthography", () => {
   it("rewrites conventionally-kana words from rare kanji", () => {
-    assert.equal(normalizeJapaneseOrthography("此れは兎に角沢山有ると思う。"), "これはとにかくたくさんあると思う。");
+    assert.equal(
+      normalizeJapaneseOrthography("此れは兎に角沢山有ると思う。"),
+      "これはとにかくたくさんあると思う。",
+    );
     assert.equal(normalizeJapaneseOrthography("此の辺りで勉強為る。"), "この辺りで勉強する。");
   });
 
   it("leaves real compounds and ordinary kanji untouched", () => {
     // 行為 / 事件 / 様子 contain 為/事/様 but must not be mangled.
-    assert.equal(normalizeJapaneseOrthography("彼の行為は事件の様子を変えた。"), "あの行為は事件の様子を変えた。");
+    assert.equal(
+      normalizeJapaneseOrthography("彼の行為は事件の様子を変えた。"),
+      "あの行為は事件の様子を変えた。",
+    );
     assert.equal(normalizeJapaneseOrthography("日本語を勉強する。"), "日本語を勉強する。");
   });
 

@@ -11,9 +11,7 @@ export const Route = createFileRoute("/drill-log/$id/edit")({
 
 function EditDrillSessionPage() {
   usePageTitle("Edit drill session");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteDrillSession();
 
@@ -21,7 +19,7 @@ function EditDrillSessionPage() {
     <EntityEditPage
       query={useDrillSession(id)}
       noun="Drill session"
-      backLink={(
+      backLink={
         <Link
           to="/drill-log/$id"
           params={{
@@ -31,14 +29,16 @@ function EditDrillSessionPage() {
           <BackIcon className="size-4" />
           Back to session
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/drill-log",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/drill-log",
+            }),
+        })
+      }
     >
       {entity => (
         <DrillSessionForm
@@ -49,7 +49,8 @@ function EditDrillSessionPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

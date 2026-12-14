@@ -39,9 +39,10 @@ export const aiLessonsApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
-  remove: (id: string) => request<undefined>(`/ai-lessons/${id}`, {
-    method: "DELETE",
-  }),
+  remove: (id: string) =>
+    request<undefined>(`/ai-lessons/${id}`, {
+      method: "DELETE",
+    }),
   updateVocab: (id: string, patch: VocabRenshuuUpdate) =>
     request<VocabItem>(`/ai-lesson-vocab/${id}`, {
       method: "PATCH",

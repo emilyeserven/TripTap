@@ -10,11 +10,7 @@ import { speakerAccent } from "@/lib/dialogue";
 import { cn } from "@/lib/utils";
 
 /** One dialogue in the index list. Links to its transcript view. */
-export function DialogueCard({
-  dialogue,
-}: {
-  dialogue: Dialogue;
-}) {
+export function DialogueCard({ dialogue }: { dialogue: Dialogue }) {
   const lineCount = dialogue.lines?.length ?? 0;
   const speakers = dialogueSpeakers(dialogue.lines);
 
@@ -26,12 +22,7 @@ export function DialogueCard({
       }}
       className="block"
     >
-      <Card
-        className="
-          transition-colors
-          hover:border-primary
-        "
-      >
+      <Card className="transition-colors hover:border-primary">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessagesSquare className="size-4 shrink-0 text-muted-foreground" />
@@ -66,9 +57,7 @@ export function DialogueCard({
             </div>
           )}
           {dialogue.countsTowardXp && (
-            <Badge variant="secondary">
-              Earns XP · {dialogue.learningArea ?? "Speaking"}
-            </Badge>
+            <Badge variant="secondary">Earns XP · {dialogue.learningArea ?? "Speaking"}</Badge>
           )}
         </CardContent>
       </Card>

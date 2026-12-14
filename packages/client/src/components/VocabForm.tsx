@@ -1,15 +1,13 @@
 import { useState } from "react";
 
-import { SourcePicker } from "./SourcePicker";
 import { useCreateVocab } from "../hooks/useVocab";
+import { SourcePicker } from "./SourcePicker";
 
-const fieldClass
-  = "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
+const fieldClass =
+  "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
 
 /** Create-vocab form. Owns its own mutation, mirroring {@link SentenceForm}'s plain-input style. */
-export function VocabForm({
-  onSuccess,
-}: { onSuccess?: () => void }) {
+export function VocabForm({ onSuccess }: { onSuccess?: () => void }) {
   const createVocab = useCreateVocab();
   const [term, setTerm] = useState("");
   const [reading, setReading] = useState("");
@@ -45,11 +43,8 @@ export function VocabForm({
 
   return (
     <form
-      className="
-        grid gap-4
-        sm:grid-cols-2
-      "
-      onSubmit={(event) => {
+      className="grid gap-4 sm:grid-cols-2"
+      onSubmit={event => {
         void submit(event);
       }}
     >
@@ -105,12 +100,7 @@ export function VocabForm({
           onChange={e => setTags(e.target.value)}
         />
       </label>
-      <label
-        className="
-          block text-sm font-medium text-slate-700
-          sm:col-span-2
-        "
-      >
+      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
         Notes
         <textarea
           className={fieldClass}
@@ -123,17 +113,13 @@ export function VocabForm({
         <button
           type="submit"
           disabled={createVocab.isPending || !term.trim() || !language.trim()}
-          className="
-            rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white
-            hover:bg-blue-700
-            disabled:opacity-50
-          "
+          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {createVocab.isPending ? "Saving…" : "Add vocab"}
         </button>
-        {createVocab.isError
-          ? <p className="mt-2 text-sm text-red-600">{createVocab.error?.message}</p>
-          : null}
+        {createVocab.isError ? (
+          <p className="mt-2 text-sm text-red-600">{createVocab.error?.message}</p>
+        ) : null}
       </div>
     </form>
   );

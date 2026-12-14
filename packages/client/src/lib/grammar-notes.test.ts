@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 
 import { notesByTagId, otherUsages, resolvedRelations, usageLabel } from "./grammar-notes";
 
-function note(overrides: Partial<GrammarNote> & Pick<GrammarNote, "id" | "tagId" | "title">): GrammarNote {
+function note(
+  overrides: Partial<GrammarNote> & Pick<GrammarNote, "id" | "tagId" | "title">,
+): GrammarNote {
   return {
     tagName: overrides.title,
     nuance: null,
@@ -32,17 +34,21 @@ function relation(tagId: string, over: Partial<GrammarRelation> = {}): GrammarRe
 
 describe("usageLabel", () => {
   it("appends the nuance after an em dash when present", () => {
-    expect(usageLabel({
-      title: "は",
-      nuance: "topic marker",
-    })).toBe("は — topic marker");
+    expect(
+      usageLabel({
+        title: "は",
+        nuance: "topic marker",
+      }),
+    ).toBe("は — topic marker");
   });
 
   it("falls back to the bare title when there is no nuance", () => {
-    expect(usageLabel({
-      title: "は",
-      nuance: null,
-    })).toBe("は");
+    expect(
+      usageLabel({
+        title: "は",
+        nuance: null,
+      }),
+    ).toBe("は");
   });
 });
 
@@ -120,9 +126,11 @@ describe("resolvedRelations", () => {
       id: "1",
       tagId: "t1",
       title: "は",
-      relations: [relation("t2", {
-        kind: "antonym",
-      })],
+      relations: [
+        relation("t2", {
+          kind: "antonym",
+        }),
+      ],
     });
     const target = note({
       id: "2",
@@ -164,17 +172,21 @@ describe("resolvedRelations", () => {
       id: "1",
       tagId: "t1",
       title: "は",
-      relations: [relation("t2", {
-        note: "outbound",
-      })],
+      relations: [
+        relation("t2", {
+          note: "outbound",
+        }),
+      ],
     });
     const other = note({
       id: "2",
       tagId: "t2",
       title: "が",
-      relations: [relation("t1", {
-        note: "inbound",
-      })],
+      relations: [
+        relation("t1", {
+          note: "inbound",
+        }),
+      ],
     });
     const resolved = resolvedRelations([self, other], self);
     expect(resolved).toHaveLength(1);
@@ -190,9 +202,12 @@ describe("resolvedRelations", () => {
       id: "1",
       tagId: "t1",
       title: "は",
-      relations: [relation("t2"), relation("t2", {
-        note: "dup",
-      })],
+      relations: [
+        relation("t2"),
+        relation("t2", {
+          note: "dup",
+        }),
+      ],
     });
     expect(resolvedRelations([self], self)).toHaveLength(1);
   });

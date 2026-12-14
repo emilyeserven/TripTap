@@ -47,11 +47,7 @@ export function ParseTemplateEditor({
             key={tag}
             type="button"
             onClick={() => insertTag(tag)}
-            className="
-              rounded-sm border border-slate-300 px-1.5 py-0.5 font-mono text-xs
-              text-slate-600
-              hover:border-blue-400
-            "
+            className="rounded-sm border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-600 hover:border-blue-400"
           >
             {`{{${tag}}}`}
           </button>
@@ -59,10 +55,7 @@ export function ParseTemplateEditor({
       </div>
       <textarea
         ref={textareaRef}
-        className={`
-          ${FIELD_CLASS}
-          mt-0 font-mono
-        `}
+        className={` ${FIELD_CLASS} mt-0 font-mono`}
         rows={2}
         value={value}
         onChange={e => onChange(e.target.value)}

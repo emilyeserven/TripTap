@@ -33,76 +33,51 @@ export function DrillMistakeCard({
   return (
     <Card className={isRecurring ? "border-amber-500/60" : undefined}>
       <CardContent className="space-y-2 p-4">
-        {mistake.question
-          ? <p className="font-medium">{mistake.question}</p>
-          : null}
-        {mistake.cue
-          ? (
-            <p className="text-sm text-muted-foreground">
-              Cue:
-              {" "}
-              <span className="text-foreground">{mistake.cue}</span>
-            </p>
-          )
-          : null}
-        {isRecurring && recurrence
-          ? (
-            <p
-              className="
-                flex items-start gap-1.5 text-sm font-medium text-amber-600
-                dark:text-amber-500
-              "
-            >
-              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              <span>
-                You&apos;ve missed this in {recurrence.sessionCount} drills this week — try using it in
-                a sentence or looking up its collocations below.
-              </span>
-            </p>
-          )
-          : null}
-        {answer
-          ? (
-            <p
-              className={mistake.question
-                ? "text-sm text-muted-foreground"
-                : "font-medium"}
-            >
-              {mistake.question ? "You put: " : null}
-              <span className={mistake.question ? "text-foreground" : undefined}>{answer}</span>
-            </p>
-          )
-          : (
-            <p className="text-sm text-muted-foreground italic">
-              {mistake.question ? "You skipped this one." : "Skipped — no answer given."}
-            </p>
-          )}
-        {mistake.correctAnswer
-          ? (
-            <p className="text-sm text-muted-foreground">
-              Correct:
-              {" "}
-              <span className="text-foreground">{mistake.correctAnswer}</span>
-            </p>
-          )
-          : null}
-        {mistake.reasons.length > 0
-          ? (
-            <div className="flex flex-wrap gap-1.5">
-              {mistake.reasons.map((ref, i) => (
-                <Badge
-                  key={ref.reasonId ?? `${ref.categoryId}-${i}`}
-                  variant="outline"
-                >
-                  {resolveReasonRef(categories, ref).label}
-                </Badge>
-              ))}
-            </div>
-          )
-          : null}
-        {mistake.reflection
-          ? <p className="text-sm whitespace-pre-wrap italic">{mistake.reflection}</p>
-          : null}
+        {mistake.question ? <p className="font-medium">{mistake.question}</p> : null}
+        {mistake.cue ? (
+          <p className="text-sm text-muted-foreground">
+            Cue: <span className="text-foreground">{mistake.cue}</span>
+          </p>
+        ) : null}
+        {isRecurring && recurrence ? (
+          <p className="flex items-start gap-1.5 text-sm font-medium text-amber-600 dark:text-amber-500">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+            <span>
+              You&apos;ve missed this in {recurrence.sessionCount} drills this week — try using it
+              in a sentence or looking up its collocations below.
+            </span>
+          </p>
+        ) : null}
+        {answer ? (
+          <p className={mistake.question ? "text-sm text-muted-foreground" : "font-medium"}>
+            {mistake.question ? "You put: " : null}
+            <span className={mistake.question ? "text-foreground" : undefined}>{answer}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground italic">
+            {mistake.question ? "You skipped this one." : "Skipped — no answer given."}
+          </p>
+        )}
+        {mistake.correctAnswer ? (
+          <p className="text-sm text-muted-foreground">
+            Correct: <span className="text-foreground">{mistake.correctAnswer}</span>
+          </p>
+        ) : null}
+        {mistake.reasons.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {mistake.reasons.map((ref, i) => (
+              <Badge
+                key={ref.reasonId ?? `${ref.categoryId}-${i}`}
+                variant="outline"
+              >
+                {resolveReasonRef(categories, ref).label}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
+        {mistake.reflection ? (
+          <p className="text-sm whitespace-pre-wrap italic">{mistake.reflection}</p>
+        ) : null}
         <ExampleLookupTabs defaultQuery={exampleQuery} />
         <div className="pt-1">
           <AddSentenceFromMistakeDialog mistake={mistake} />

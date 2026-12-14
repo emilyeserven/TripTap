@@ -25,9 +25,7 @@ function isMiddlewarePath(url) {
  * @param {string} [options.baseUrl]      The `BASE_URL` sub-path (e.g. `/triptap`); unset or `/` = root.
  * @param {boolean} [options.logger]
  */
-export async function buildGateway({
-  middlewareUrl, clientDist, baseUrl, logger = false,
-}) {
+export async function buildGateway({ middlewareUrl, clientDist, baseUrl, logger = false }) {
   const basePath = normalizeBasePath(baseUrl);
 
   const app = Fastify({
@@ -72,7 +70,12 @@ export async function buildGateway({
     // A root-relative redirect from the middleware (e.g. Swagger's `/docs/`) must keep the prefix.
     rewriteHeaders: (headers, req) => {
       const location = headers.location;
-      if (underBase(req) && typeof location === "string" && location.startsWith("/") && !location.startsWith("//")) {
+      if (
+        underBase(req) &&
+        typeof location === "string" &&
+        location.startsWith("/") &&
+        !location.startsWith("//")
+      ) {
         return {
           ...headers,
           location: `${basePath}${location}`,
@@ -118,8 +121,7 @@ export async function buildGateway({
         message: "Not found",
       });
     });
-  }
-  else {
+  } else {
     console.warn(`[gateway] client build not found at ${clientDist} — serving API only.`);
   }
 

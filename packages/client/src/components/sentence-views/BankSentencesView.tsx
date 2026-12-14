@@ -26,11 +26,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAiLessonContent } from "@/hooks/useAiLessons";
 import { useBackfillFurigana, useSentences } from "@/hooks/useSentences";
 import { useSources } from "@/hooks/useSources";
@@ -55,23 +51,19 @@ export function BankSentencesView({
   sourceParam?: string;
 }) {
   const {
-    data: sentences, isLoading, error,
+    data: sentences,
+    isLoading,
+    error,
   } = useSentences({
     kind: "bank",
   });
   const backfillFurigana = useBackfillFurigana();
-  const {
-    data: sources,
-  } = useSources();
-  const {
-    data: themes,
-  } = useThemes();
+  const { data: sources } = useSources();
+  const { data: themes } = useThemes();
   const sourceName = (id: string | null) =>
-    (id ? sources?.find(s => s.id === id)?.name ?? null : null);
+    id ? (sources?.find(s => s.id === id)?.name ?? null) : null;
 
-  const {
-    data: content,
-  } = useAiLessonContent();
+  const { data: content } = useAiLessonContent();
   const aiLessonSentences = useMemo(() => content?.sentences ?? [], [content]);
   const aiLessons = useMemo(() => uniqueAiLessons(aiLessonSentences), [aiLessonSentences]);
 
@@ -109,10 +101,12 @@ export function BankSentencesView({
   }, [manual, aiLessonSentences]);
 
   const aiLessonOptions = useMemo(() => {
-    const opts = [{
-      value: "all",
-      label: "All AI Lessons",
-    }];
+    const opts = [
+      {
+        value: "all",
+        label: "All AI Lessons",
+      },
+    ];
     if (manual.length > 0) {
       opts.push({
         value: "mine",
@@ -129,16 +123,19 @@ export function BankSentencesView({
   }, [manual.length, aiLessons]);
 
   const sourceOptions = useMemo(() => sourceFilterOptions(sources), [sources]);
-  const themeOptions = useMemo(() => [
-    {
-      value: "all",
-      label: "All themes",
-    },
-    ...(themes ?? []).map(t => ({
-      value: t.id,
-      label: t.name,
-    })),
-  ], [themes]);
+  const themeOptions = useMemo(
+    () => [
+      {
+        value: "all",
+        label: "All themes",
+      },
+      ...(themes ?? []).map(t => ({
+        value: t.id,
+        label: t.name,
+      })),
+    ],
+    [themes],
+  );
 
   // Migaku deck options: every `deck:*` tag in use across the manual (bank) sentences.
   const deckOptions = useMemo(() => {
@@ -163,24 +160,34 @@ export function BankSentencesView({
   const byDeck = (tags: string | null) => deckFilter === "all" || hasDeckTag(tags, deckFilter);
   const byGrammarTag = (terms: { id: string }[]) =>
     grammarTag === "all" || terms.some(t => t.id === grammarTag);
-  const manualShown = filter === "all" || filter === "mine"
-    ? manual.filter(s =>
-      bySource(s.sourceId)
-      && byDeck(s.tags)
-      && (themeFilter === "all" || (s.themeIds ?? []).includes(themeFilter))
-      && byGrammarTag(grammarTermsOf(s))
-      && matchesShadowableFilter(s, shadowableFilter)
-      && matchesTrustFilters(s, trustFilters, sources)
-      && matches(search, s.text, s.translation, s.source, s.tags, s.notes))
-    : [];
+  const manualShown =
+    filter === "all" || filter === "mine"
+      ? manual.filter(
+          s =>
+            bySource(s.sourceId) &&
+            byDeck(s.tags) &&
+            (themeFilter === "all" || (s.themeIds ?? []).includes(themeFilter)) &&
+            byGrammarTag(grammarTermsOf(s)) &&
+            matchesShadowableFilter(s, shadowableFilter) &&
+            matchesTrustFilters(s, trustFilters, sources) &&
+            matches(search, s.text, s.translation, s.source, s.tags, s.notes),
+        )
+      : [];
   // AI-Lesson-mined sentences carry no source/deck/theme tag, shadowable flag or trust facts, so those
   // filters hide them.
-  const aiLessonShown = (themeFilter !== "all" || shadowableFilter !== "all" || sourceFilter !== "all" || deckFilter !== "all" || hasTrustFilter(trustFilters)
-    ? []
-    : filter === "mine"
+  const aiLessonShown = (
+    themeFilter !== "all" ||
+    shadowableFilter !== "all" ||
+    sourceFilter !== "all" ||
+    deckFilter !== "all" ||
+    hasTrustFilter(trustFilters)
       ? []
-      : filter === "all" ? aiLessonSentences : aiLessonSentences.filter(s => s.aiLessonSlug === filter))
-    .filter(s => byGrammarTag(s.grammarTerms ?? []) && matches(search, s.jp, s.en, s.where));
+      : filter === "mine"
+        ? []
+        : filter === "all"
+          ? aiLessonSentences
+          : aiLessonSentences.filter(s => s.aiLessonSlug === filter)
+  ).filter(s => byGrammarTag(s.grammarTerms ?? []) && matches(search, s.jp, s.en, s.where));
 
   const nothing = !isLoading && manualShown.length === 0 && aiLessonShown.length === 0;
 
@@ -188,7 +195,10 @@ export function BankSentencesView({
     <section className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">Reference sentences from every source, plus those mined from AI Lessons. Filter by who wrote them and whether you have sorted them.</p>
+          <p className="text-sm text-muted-foreground">
+            Reference sentences from every source, plus those mined from AI Lessons. Filter by who
+            wrote them and whether you have sorted them.
+          </p>
         </div>
         <div className="flex items-center gap-4">
           <FuriganaToggle />
@@ -215,12 +225,7 @@ export function BankSentencesView({
                   New sentence
                 </Button>
               </DialogTrigger>
-              <DialogContent
-                className="
-                  max-h-[85vh] overflow-y-auto
-                  sm:max-w-2xl
-                "
-              >
+              <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>New sentence</DialogTitle>
                 </DialogHeader>
@@ -244,11 +249,7 @@ export function BankSentencesView({
                 <button
                   type="button"
                   onClick={() => setTatoebaOpen(true)}
-                  className="
-                    flex w-full items-center gap-2 rounded-sm px-2 py-1.5
-                    text-sm
-                    hover:bg-muted
-                  "
+                  className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-muted"
                 >
                   <Download className="size-4" />
                   Import from Tatoeba
@@ -256,11 +257,7 @@ export function BankSentencesView({
                 <button
                   type="button"
                   onClick={() => setRenshuuOpen(true)}
-                  className="
-                    flex w-full items-center gap-2 rounded-sm px-2 py-1.5
-                    text-sm
-                    hover:bg-muted
-                  "
+                  className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-muted"
                 >
                   <Download className="size-4" />
                   Import from Renshuu
@@ -283,27 +280,20 @@ export function BankSentencesView({
 
       <Dialog
         open={editing !== null}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setEditing(null);
         }}
       >
-        <DialogContent
-          className="
-            max-h-[85vh] overflow-y-auto
-            sm:max-w-2xl
-          "
-        >
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit sentence</DialogTitle>
           </DialogHeader>
-          {editing
-            ? (
-              <SentenceForm
-                sentence={editing}
-                onSuccess={() => setEditing(null)}
-              />
-            )
-            : null}
+          {editing ? (
+            <SentenceForm
+              sentence={editing}
+              onSuccess={() => setEditing(null)}
+            />
+          ) : null}
         </DialogContent>
       </Dialog>
 
@@ -355,30 +345,33 @@ export function BankSentencesView({
             key: "sorted",
             label: "Sorted",
             value: trustFilters.sortState,
-            onChange: v => setTrustFilters(f => ({
-              ...f,
-              sortState: v as TrustFilters["sortState"],
-            })),
+            onChange: v =>
+              setTrustFilters(f => ({
+                ...f,
+                sortState: v as TrustFilters["sortState"],
+              })),
             options: SORT_STATE_FILTER_OPTIONS,
           },
           {
             key: "writtenBy",
             label: "Written by",
             value: trustFilters.authorship,
-            onChange: v => setTrustFilters(f => ({
-              ...f,
-              authorship: v as TrustFilters["authorship"],
-            })),
+            onChange: v =>
+              setTrustFilters(f => ({
+                ...f,
+                authorship: v as TrustFilters["authorship"],
+              })),
             options: AUTHORSHIP_FILTER_OPTIONS,
           },
           {
             key: "textLevel",
             label: "Text level",
             value: trustFilters.textLevel,
-            onChange: v => setTrustFilters(f => ({
-              ...f,
-              textLevel: v as TrustFilters["textLevel"],
-            })),
+            onChange: v =>
+              setTrustFilters(f => ({
+                ...f,
+                textLevel: v as TrustFilters["textLevel"],
+              })),
             options: TEXT_LEVEL_FILTER_OPTIONS,
           },
           {

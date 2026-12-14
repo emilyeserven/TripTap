@@ -1,7 +1,8 @@
 import type { DictionaryEntry, DictionaryProvider } from "@sentence-bank/types";
-import { getDictionarySettings } from "@/services/settings";
+
 import { DictionaryNotConfiguredError } from "@/services/dictionary/errors";
 import { fetchDictionaryJson } from "@/services/dictionary/util";
+import { getDictionarySettings } from "@/services/settings";
 
 /** Fallback base URL when neither the DB settings nor the environment configures one. */
 const DEFAULT_DICTIONARY_URL = "https://jisho.org";
@@ -29,8 +30,7 @@ async function resolveDictionaryConfig(): Promise<DictionaryConfig> {
     const settings = await getDictionarySettings();
     dbEndpoint = settings.endpointUrl;
     dbProvider = settings.provider;
-  }
-  catch {
+  } catch {
     // Database unavailable — fall back to environment/default.
   }
   const baseUrl = dbEndpoint || process.env.DICTIONARY_API_URL || DEFAULT_DICTIONARY_URL;
@@ -49,7 +49,9 @@ function apiUrl(baseUrl: string, path: string): string {
 
 /** Keep only the non-empty strings from an unknown array. */
 function stringList(raw: unknown): string[] {
-  return Array.isArray(raw) ? raw.filter((s): s is string => typeof s === "string" && s !== "") : [];
+  return Array.isArray(raw)
+    ? raw.filter((s): s is string => typeof s === "string" && s !== "")
+    : [];
 }
 
 /**
@@ -82,7 +84,10 @@ export function parseJisho(raw: unknown): DictionaryEntry[] {
     const o = item as Record<string, unknown>;
 
     const japanese = Array.isArray(o.japanese) ? o.japanese : [];
-    const primary = (japanese[0] && typeof japanese[0] === "object" ? japanese[0] : {}) as Record<string, unknown>;
+    const primary = (japanese[0] && typeof japanese[0] === "object" ? japanese[0] : {}) as Record<
+      string,
+      unknown
+    >;
     const reading = typeof primary.reading === "string" ? primary.reading : "";
     const word = typeof primary.word === "string" ? primary.word : reading;
     if (!word && !reading) continue;
@@ -136,7 +141,10 @@ export function parseJotoba(raw: unknown): DictionaryEntry[] {
     if (!item || typeof item !== "object") continue;
     const o = item as Record<string, unknown>;
 
-    const readingObj = (o.reading && typeof o.reading === "object" ? o.reading : {}) as Record<string, unknown>;
+    const readingObj = (o.reading && typeof o.reading === "object" ? o.reading : {}) as Record<
+      string,
+      unknown
+    >;
     const kana = typeof readingObj.kana === "string" ? readingObj.kana : "";
     const kanji = typeof readingObj.kanji === "string" ? readingObj.kanji : "";
     const word = kanji || kana;
@@ -172,9 +180,7 @@ export function parseJotoba(raw: unknown): DictionaryEntry[] {
  * endpoint is configured and {@link DictionaryUnavailableError} when the host is unreachable or errors.
  */
 export async function searchDictionary(keyword: string): Promise<DictionaryEntry[]> {
-  const {
-    baseUrl, provider,
-  } = await resolveDictionaryConfig();
+  const { baseUrl, provider } = await resolveDictionaryConfig();
 
   if (provider === "jotoba") {
     const raw = await fetchDictionaryJson<unknown>(apiUrl(baseUrl, "/search/words"), {

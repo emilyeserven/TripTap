@@ -28,9 +28,7 @@ export function sourceFilterOptions(sources: Source[] | undefined): ComboboxOpti
       value: ALL_SOURCES,
       label: "All origins",
     },
-    ...flattenSourceTree(all).map(({
-      source,
-    }) => ({
+    ...flattenSourceTree(all).map(({ source }) => ({
       value: source.id,
       label: sourcePathLabel(all, source.id),
     })),

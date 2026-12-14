@@ -21,11 +21,7 @@ export function normalizeNewlines(text: string): string {
  * {@link OcrUnavailableError}: a thrown request (DNS/connection/timeout) and a non-2xx response.
  * `label` names the backend in the error message (e.g. "OCR.space").
  */
-export async function fetchOcr(
-  label: string,
-  input: string,
-  init: RequestInit,
-): Promise<Response> {
+export async function fetchOcr(label: string, input: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -35,12 +31,10 @@ export async function fetchOcr(
       ...init,
       signal: controller.signal,
     });
-  }
-  catch (err) {
+  } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     throw new OcrUnavailableError(`${label} unreachable: ${reason}`);
-  }
-  finally {
+  } finally {
     clearTimeout(timeout);
   }
 

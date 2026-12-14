@@ -15,11 +15,13 @@ export interface QuestionSheetImportPart {
   parts?: QuestionSheetImportPart[];
 }
 
-const importPartSchema: z.ZodType<QuestionSheetImportPart> = z.lazy(() => z.object({
-  label: z.string(),
-  text: z.string().optional(),
-  parts: z.array(importPartSchema).optional(),
-}));
+const importPartSchema: z.ZodType<QuestionSheetImportPart> = z.lazy(() =>
+  z.object({
+    label: z.string(),
+    text: z.string().optional(),
+    parts: z.array(importPartSchema).optional(),
+  }),
+);
 
 const importQuestionSchema = z.object({
   prompt: z.string().optional(),
@@ -35,10 +37,12 @@ export const questionSheetImportSchema = z.object({
   firstQuestionNumber: z.number().int().min(1).optional(),
   layout: z.enum(["list", "grid"]).optional(),
   questions: z.array(importQuestionSchema).optional(),
-  grid: z.object({
-    columns: z.array(z.string()),
-    rows: z.array(z.string()),
-  }).optional(),
+  grid: z
+    .object({
+      columns: z.array(z.string()),
+      rows: z.array(z.string()),
+    })
+    .optional(),
 });
 
 export type QuestionSheetImport = z.infer<typeof questionSheetImportSchema>;

@@ -32,25 +32,32 @@ const listSheet: QuestionSheet = {
   grammarTerms: [],
   dailyQuestionEnabled: false,
   layout: "list",
-  questions: [{
-    id: "q1",
-    prompt: "Fill in the blank.",
-    parts: [{
-      id: "p1",
-      label: "(a)",
-      text: "東京＿＿行きます。",
-    }, {
-      id: "p2",
-      label: "(b)",
-      text: "私＿＿学生です。",
-    }],
-  }, {
-    id: "q2",
-    prompt: "週末に何をしましたか。",
-  }, {
-    id: "q3",
-    prompt: "C",
-  }],
+  questions: [
+    {
+      id: "q1",
+      prompt: "Fill in the blank.",
+      parts: [
+        {
+          id: "p1",
+          label: "(a)",
+          text: "東京＿＿行きます。",
+        },
+        {
+          id: "p2",
+          label: "(b)",
+          text: "私＿＿学生です。",
+        },
+      ],
+    },
+    {
+      id: "q2",
+      prompt: "週末に何をしましたか。",
+    },
+    {
+      id: "q3",
+      prompt: "C",
+    },
+  ],
   grid: null,
   createdAt: "2026-11-01T00:00:00.000Z",
   updatedAt: "2026-11-01T00:00:00.000Z",
@@ -69,50 +76,62 @@ const answers: AnswerSheet = {
 
 describe("formatAnswerSheetForTeacher", () => {
   it("lists answered questions with their text and numbering", () => {
-    expect(formatAnswerSheetForTeacher(listSheet, answers, {
-      includeQuestions: true,
-      includeUnanswered: false,
-    })).toBe([
-      "Genki I — L3 (p. 12)",
-      "",
-      "3. Fill in the blank.",
-      "   (a) 東京＿＿行きます。",
-      "       → に",
-      "",
-      "4. 週末に何をしましたか。",
-      "   → 映画を見ました。",
-    ].join("\n"));
+    expect(
+      formatAnswerSheetForTeacher(listSheet, answers, {
+        includeQuestions: true,
+        includeUnanswered: false,
+      }),
+    ).toBe(
+      [
+        "Genki I — L3 (p. 12)",
+        "",
+        "3. Fill in the blank.",
+        "   (a) 東京＿＿行きます。",
+        "       → に",
+        "",
+        "4. 週末に何をしましたか。",
+        "   → 映画を見ました。",
+      ].join("\n"),
+    );
   });
 
   it("can show gaps and drop the question text", () => {
-    expect(formatAnswerSheetForTeacher(listSheet, answers, {
-      includeQuestions: false,
-      includeUnanswered: true,
-    })).toBe([
-      "Genki I — L3 (p. 12)",
-      "",
-      "3.",
-      "   (a)",
-      "       → に",
-      "   (b)",
-      "       → —",
-      "",
-      "4.",
-      "   → 映画を見ました。",
-      "",
-      "C.",
-      "   → —",
-    ].join("\n"));
+    expect(
+      formatAnswerSheetForTeacher(listSheet, answers, {
+        includeQuestions: false,
+        includeUnanswered: true,
+      }),
+    ).toBe(
+      [
+        "Genki I — L3 (p. 12)",
+        "",
+        "3.",
+        "   (a)",
+        "       → に",
+        "   (b)",
+        "       → —",
+        "",
+        "4.",
+        "   → 映画を見ました。",
+        "",
+        "C.",
+        "   → —",
+      ].join("\n"),
+    );
   });
 
   it("skips hidden parts", () => {
-    const text = formatAnswerSheetForTeacher(listSheet, {
-      ...answers,
-      hiddenPartIds: ["q1"],
-    }, {
-      includeQuestions: true,
-      includeUnanswered: true,
-    });
+    const text = formatAnswerSheetForTeacher(
+      listSheet,
+      {
+        ...answers,
+        hiddenPartIds: ["q1"],
+      },
+      {
+        includeQuestions: true,
+        includeUnanswered: true,
+      },
+    );
     expect(text).not.toContain("東京");
     expect(text).toContain("週末");
   });
@@ -125,18 +144,26 @@ describe("formatAnswerSheetForTeacher", () => {
       questions: [],
       grid: {
         columns: ["te-form", "past"],
-        rows: [{
-          id: "r1",
-          label: "食べる",
-        }],
+        rows: [
+          {
+            id: "r1",
+            label: "食べる",
+          },
+        ],
       },
     };
-    expect(formatAnswerSheetForTeacher(grid, {
-      ...answers,
-      entries: [entry("r1:0", "食べて")],
-    }, {
-      includeQuestions: true,
-      includeUnanswered: false,
-    })).toBe("Genki I — L3\n\n食べる\n   te-form: 食べて");
+    expect(
+      formatAnswerSheetForTeacher(
+        grid,
+        {
+          ...answers,
+          entries: [entry("r1:0", "食べて")],
+        },
+        {
+          includeQuestions: true,
+          includeUnanswered: false,
+        },
+      ),
+    ).toBe("Genki I — L3\n\n食べる\n   te-form: 食べて");
   });
 });

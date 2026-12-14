@@ -1,4 +1,8 @@
-import type { AiLessonImportInput, SentenceTermRef, VocabRenshuuUpdate } from "@sentence-bank/types";
+import type {
+  AiLessonImportInput,
+  SentenceTermRef,
+  VocabRenshuuUpdate,
+} from "@sentence-bank/types";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -31,7 +35,7 @@ export function useImportAiLesson() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: AiLessonImportInput) => aiLessonsApi.import(input),
-    onSuccess: (saved) => {
+    onSuccess: saved => {
       queryClient.setQueryData([...AI_LESSONS_KEY, saved.slug], saved);
       queryClient.invalidateQueries({
         queryKey: AI_LESSONS_KEY,
@@ -44,19 +48,17 @@ export function useDeleteAiLesson() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => aiLessonsApi.remove(id),
-    onSuccess: () => queryClient.invalidateQueries({
-      queryKey: AI_LESSONS_KEY,
-    }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: AI_LESSONS_KEY,
+      }),
   });
 }
 
 export function useUpdateVocabRenshuu() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, patch,
-    }: { id: string;
-      patch: VocabRenshuuUpdate; }) =>
+    mutationFn: ({ id, patch }: { id: string; patch: VocabRenshuuUpdate }) =>
       aiLessonsApi.updateVocab(id, patch),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -72,10 +74,7 @@ export function useUpdateVocabRenshuu() {
 export function useUpdateAiLessonGrammarTerms() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, grammarTerms,
-    }: { id: string;
-      grammarTerms: SentenceTermRef[] | null; }) =>
+    mutationFn: ({ id, grammarTerms }: { id: string; grammarTerms: SentenceTermRef[] | null }) =>
       aiLessonsApi.updateGrammarTerms(id, grammarTerms),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -91,10 +90,7 @@ export function useUpdateAiLessonGrammarTerms() {
 export function useUpdateAiLessonCultureTopics() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, topicIds,
-    }: { id: string;
-      topicIds: string[] | null; }) =>
+    mutationFn: ({ id, topicIds }: { id: string; topicIds: string[] | null }) =>
       aiLessonsApi.updateCultureTopics(id, topicIds),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -110,10 +106,7 @@ export function useUpdateAiLessonCultureTopics() {
 export function useUpdateSourceSentenceTerms() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, grammarTerms,
-    }: { id: string;
-      grammarTerms: SentenceTermRef[] | null; }) =>
+    mutationFn: ({ id, grammarTerms }: { id: string; grammarTerms: SentenceTermRef[] | null }) =>
       aiLessonsApi.updateSourceSentenceTerms(id, grammarTerms),
     onSuccess: () => {
       queryClient.invalidateQueries({

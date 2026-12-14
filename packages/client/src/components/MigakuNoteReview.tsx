@@ -5,8 +5,8 @@ import type {
   MigakuImportDetail,
   MigakuNoteGroup,
 } from "@sentence-bank/types";
-import type { ReactNode } from "react";
 
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 import { useNavigate } from "@tanstack/react-router";
@@ -58,11 +58,7 @@ function initItem(c: MigakuCandidate): ItemState {
 }
 
 /** A small audio player for a candidate's word/sentence audio. */
-function AudioPlayer({
-  importId,
-  candidateId,
-}: { importId: string;
-  candidateId: string; }) {
+function AudioPlayer({ importId, candidateId }: { importId: string; candidateId: string }) {
   return (
     <audio
       controls
@@ -79,8 +75,10 @@ function AudioPlayer({
 function DedupPicker({
   value,
   onChange,
-}: { value: MigakuDedupAction;
-  onChange: (v: MigakuDedupAction) => void; }) {
+}: {
+  value: MigakuDedupAction;
+  onChange: (v: MigakuDedupAction) => void;
+}) {
   return (
     <Select
       value={value}
@@ -122,33 +120,31 @@ function ItemReviewHeader({
       <div className="flex flex-wrap items-center gap-2">
         <Checkbox
           checked={state.include}
-          onCheckedChange={v => onChange({
-            include: v === true,
-          })}
+          onCheckedChange={v =>
+            onChange({
+              include: v === true,
+            })
+          }
           aria-label={includeLabel}
         />
         {badge}
-        {candidate.alreadyExists
-          ? <Badge variant="secondary">Already in bank</Badge>
-          : null}
-        {candidate.hasAudio
-          ? (
-            <AudioPlayer
-              importId={importId}
-              candidateId={candidate.id}
-            />
-          )
-          : null}
-        {candidate.alreadyExists
-          ? (
-            <DedupPicker
-              value={state.dedupAction}
-              onChange={v => onChange({
+        {candidate.alreadyExists ? <Badge variant="secondary">Already in bank</Badge> : null}
+        {candidate.hasAudio ? (
+          <AudioPlayer
+            importId={importId}
+            candidateId={candidate.id}
+          />
+        ) : null}
+        {candidate.alreadyExists ? (
+          <DedupPicker
+            value={state.dedupAction}
+            onChange={v =>
+              onChange({
                 dedupAction: v,
-              })}
-            />
-          )
-          : null}
+              })
+            }
+          />
+        ) : null}
       </div>
 
       <MigakuReadingPreview
@@ -182,24 +178,22 @@ function VocabBlock({
         badge={<Badge>Word</Badge>}
       />
 
-      <div
-        className="
-          grid gap-3
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label
             htmlFor={`term-${candidate.id}`}
             className="text-xs text-muted-foreground"
-          >Term
+          >
+            Term
           </Label>
           <Input
             id={`term-${candidate.id}`}
             value={state.text}
-            onChange={e => onChange({
-              text: e.target.value,
-            })}
+            onChange={e =>
+              onChange({
+                text: e.target.value,
+              })
+            }
             lang="ja"
           />
         </div>
@@ -207,14 +201,17 @@ function VocabBlock({
           <Label
             htmlFor={`meaning-${candidate.id}`}
             className="text-xs text-muted-foreground"
-          >Meaning
+          >
+            Meaning
           </Label>
           <Textarea
             id={`meaning-${candidate.id}`}
             value={state.meaning}
-            onChange={e => onChange({
-              meaning: e.target.value,
-            })}
+            onChange={e =>
+              onChange({
+                meaning: e.target.value,
+              })
+            }
             rows={2}
           />
         </div>
@@ -224,14 +221,17 @@ function VocabBlock({
         <Label
           htmlFor={`notes-${candidate.id}`}
           className="text-xs text-muted-foreground"
-        >Explanation (notes)
+        >
+          Explanation (notes)
         </Label>
         <Textarea
           id={`notes-${candidate.id}`}
           value={state.notes}
-          onChange={e => onChange({
-            notes: e.target.value,
-          })}
+          onChange={e =>
+            onChange({
+              notes: e.target.value,
+            })
+          }
           rows={3}
         />
       </div>
@@ -262,24 +262,22 @@ function SentenceBlock({
         badge={<Badge variant="outline">Sentence</Badge>}
       />
 
-      <div
-        className="
-          grid gap-3
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label
             htmlFor={`text-${candidate.id}`}
             className="text-xs text-muted-foreground"
-          >Sentence
+          >
+            Sentence
           </Label>
           <Input
             id={`text-${candidate.id}`}
             value={state.text}
-            onChange={e => onChange({
-              text: e.target.value,
-            })}
+            onChange={e =>
+              onChange({
+                text: e.target.value,
+              })
+            }
             lang="ja"
           />
         </div>
@@ -287,14 +285,17 @@ function SentenceBlock({
           <Label
             htmlFor={`translation-${candidate.id}`}
             className="text-xs text-muted-foreground"
-          >Translation
+          >
+            Translation
           </Label>
           <Input
             id={`translation-${candidate.id}`}
             value={state.meaning}
-            onChange={e => onChange({
-              meaning: e.target.value,
-            })}
+            onChange={e =>
+              onChange({
+                meaning: e.target.value,
+              })
+            }
           />
         </div>
       </div>
@@ -303,27 +304,29 @@ function SentenceBlock({
 }
 
 /** The review-and-commit workbench for a Migaku-model import — grouped word + sentence(s) per note. */
-export function MigakuNoteReview({
-  detail,
-}: { detail: MigakuImportDetail }) {
+export function MigakuNoteReview({ detail }: { detail: MigakuImportDetail }) {
   const navigate = useNavigate();
   const commit = useCommitMigakuImport();
   const discard = useDeleteMigakuImport();
   const [language, setLanguage] = useState("Japanese");
   const [deckName, setDeckName] = useState(detail.deckName);
 
-  const byId = useMemo(
-    () => new Map(detail.candidates.map(c => [c.id, c])),
-    [detail.candidates],
-  );
+  const byId = useMemo(() => new Map(detail.candidates.map(c => [c.id, c])), [detail.candidates]);
 
   const [items, setItems] = useState<Record<string, ItemState>>(() =>
-    Object.fromEntries(detail.candidates.map(c => [c.id, initItem(c)])));
+    Object.fromEntries(detail.candidates.map(c => [c.id, initItem(c)])),
+  );
   const [groupStates, setGroupStates] = useState<Record<string, GroupState>>(() =>
-    Object.fromEntries(detail.noteGroups.map(g => [g.id, {
-      link: true,
-      imageTarget: g.hasImage ? "sentence" : "none",
-    }])));
+    Object.fromEntries(
+      detail.noteGroups.map(g => [
+        g.id,
+        {
+          link: true,
+          imageTarget: g.hasImage ? "sentence" : "none",
+        },
+      ]),
+    ),
+  );
 
   const updateItem = (id: string, patch: Partial<ItemState>) =>
     setItems(prev => ({
@@ -342,48 +345,48 @@ export function MigakuNoteReview({
       },
     }));
 
-  const selectedCount = useMemo(
-    () => Object.values(items).filter(r => r.include).length,
-    [items],
-  );
+  const selectedCount = useMemo(() => Object.values(items).filter(r => r.include).length, [items]);
 
   function handleCommit() {
-    commit.mutate({
-      id: detail.id,
-      input: {
-        language: language.trim() || "Japanese",
-        deckName: deckName.trim() || detail.deckName,
-        items: detail.candidates.map((c) => {
-          const r = items[c.id];
-          return {
-            id: c.id,
-            include: r.include,
-            kind: c.kind,
-            text: r.text,
-            meaning: r.meaning.trim() ? r.meaning : null,
-            notes: c.kind === "vocab" && r.notes.trim() ? r.notes : null,
-            tags: c.tags,
-            dedupAction: r.dedupAction,
-          };
-        }),
-        groups: detail.noteGroups.map(g => ({
-          id: g.id,
-          link: groupStates[g.id].link,
-          imageTarget: groupStates[g.id].imageTarget,
-        })),
+    commit.mutate(
+      {
+        id: detail.id,
+        input: {
+          language: language.trim() || "Japanese",
+          deckName: deckName.trim() || detail.deckName,
+          items: detail.candidates.map(c => {
+            const r = items[c.id];
+            return {
+              id: c.id,
+              include: r.include,
+              kind: c.kind,
+              text: r.text,
+              meaning: r.meaning.trim() ? r.meaning : null,
+              notes: c.kind === "vocab" && r.notes.trim() ? r.notes : null,
+              tags: c.tags,
+              dedupAction: r.dedupAction,
+            };
+          }),
+          groups: detail.noteGroups.map(g => ({
+            id: g.id,
+            link: groupStates[g.id].link,
+            imageTarget: groupStates[g.id].imageTarget,
+          })),
+        },
       },
-    }, {
-      onSuccess: (result) => {
-        const skipped = result.skipped ? ` · skipped ${result.skipped}` : "";
-        toast.success(
-          `Imported ${result.sentencesCreated} sentence(s), ${result.vocabCreated} word(s), `
-          + `${result.linksCreated} link(s)${skipped}`,
-        );
-        navigate({
-          to: "/migaku-import",
-        });
+      {
+        onSuccess: result => {
+          const skipped = result.skipped ? ` · skipped ${result.skipped}` : "";
+          toast.success(
+            `Imported ${result.sentencesCreated} sentence(s), ${result.vocabCreated} word(s), ` +
+              `${result.linksCreated} link(s)${skipped}`,
+          );
+          navigate({
+            to: "/migaku-import",
+          });
+        },
       },
-    });
+    );
   }
 
   return (
@@ -412,7 +415,9 @@ export function MigakuNoteReview({
       <div className="space-y-4">
         {detail.noteGroups.map((group: MigakuNoteGroup) => {
           const vocab = group.vocabId ? byId.get(group.vocabId) : undefined;
-          const sentences = group.sentenceIds.map(id => byId.get(id)).filter(Boolean) as MigakuCandidate[];
+          const sentences = group.sentenceIds
+            .map(id => byId.get(id))
+            .filter(Boolean) as MigakuCandidate[];
           const imageCandidate = sentences.find(s => s.hasImage);
           const gState = groupStates[group.id];
           return (
@@ -420,16 +425,14 @@ export function MigakuNoteReview({
               key={group.id}
               className="space-y-3 p-4"
             >
-              {vocab
-                ? (
-                  <VocabBlock
-                    importId={detail.id}
-                    candidate={vocab}
-                    state={items[vocab.id]}
-                    onChange={patch => updateItem(vocab.id, patch)}
-                  />
-                )
-                : null}
+              {vocab ? (
+                <VocabBlock
+                  importId={detail.id}
+                  candidate={vocab}
+                  state={items[vocab.id]}
+                  onChange={patch => updateItem(vocab.id, patch)}
+                />
+              ) : null}
 
               {sentences.map(s => (
                 <SentenceBlock
@@ -442,68 +445,62 @@ export function MigakuNoteReview({
               ))}
 
               <div className="flex flex-wrap items-center gap-4">
-                {vocab && sentences.length > 0
-                  ? (
-                    <label className="flex items-center gap-2 text-sm">
-                      <Switch
-                        checked={gState.link}
-                        onCheckedChange={v => updateGroup(group.id, {
+                {vocab && sentences.length > 0 ? (
+                  <label className="flex items-center gap-2 text-sm">
+                    <Switch
+                      checked={gState.link}
+                      onCheckedChange={v =>
+                        updateGroup(group.id, {
                           link: v,
-                        })}
-                      />
-                      Link word ↔ sentence(s)
-                    </label>
-                  )
-                  : null}
+                        })
+                      }
+                    />
+                    Link word ↔ sentence(s)
+                  </label>
+                ) : null}
 
-                {group.hasImage
-                  ? (
-                    <div className="flex items-center gap-2">
-                      {imageCandidate
-                        ? (
-                          <img
-                            src={migakuImportsApi.mediaUrl(detail.id, imageCandidate.id, "image")}
-                            alt=""
-                            className="max-h-16 rounded-sm border"
-                          />
-                        )
-                        : null}
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Image</Label>
-                        <Select
-                          value={gState.imageTarget}
-                          onValueChange={v => updateGroup(group.id, {
+                {group.hasImage ? (
+                  <div className="flex items-center gap-2">
+                    {imageCandidate ? (
+                      <img
+                        src={migakuImportsApi.mediaUrl(detail.id, imageCandidate.id, "image")}
+                        alt=""
+                        className="max-h-16 rounded-sm border"
+                      />
+                    ) : null}
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">Image</Label>
+                      <Select
+                        value={gState.imageTarget}
+                        onValueChange={v =>
+                          updateGroup(group.id, {
                             imageTarget: v as MigakuImageTarget,
-                          })}
-                        >
-                          <SelectTrigger className="h-8 w-36">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="sentence">On sentence</SelectItem>
-                            <SelectItem value="vocab">On word</SelectItem>
-                            <SelectItem value="both">On both</SelectItem>
-                            <SelectItem value="none">Skip image</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                          })
+                        }
+                      >
+                        <SelectTrigger className="h-8 w-36">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="sentence">On sentence</SelectItem>
+                          <SelectItem value="vocab">On word</SelectItem>
+                          <SelectItem value="both">On both</SelectItem>
+                          <SelectItem value="none">Skip image</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
-                  )
-                  : null}
+                  </div>
+                ) : null}
               </div>
             </Card>
           );
         })}
       </div>
 
-      <div
-        className="
-          sticky bottom-0 flex flex-wrap items-center justify-between gap-3
-          border-t bg-background/95 py-3 backdrop-blur-sm
-        "
-      >
+      <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 py-3 backdrop-blur-sm">
         <p className="text-sm text-muted-foreground">
-          {selectedCount} of {detail.candidates.length} selected · {detail.noteGroups.length} note(s)
+          {selectedCount} of {detail.candidates.length} selected · {detail.noteGroups.length}{" "}
+          note(s)
         </p>
         <div className="flex items-center gap-2">
           <Button
@@ -512,10 +509,12 @@ export function MigakuNoteReview({
             disabled={discard.isPending}
             onClick={() =>
               discard.mutate(detail.id, {
-                onSuccess: () => navigate({
-                  to: "/migaku-import",
-                }),
-              })}
+                onSuccess: () =>
+                  navigate({
+                    to: "/migaku-import",
+                  }),
+              })
+            }
           >
             Discard import
           </Button>

@@ -4,13 +4,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 /** Which kind of item lives in the basket; also picks which row renderer to use. */
-export type BasketKind
-  = | "sentence"
-    | "vocab"
-    | "lesson-vocab"
-    | "grammar"
-    | "grammar-note"
-    | "resource";
+export type BasketKind =
+  | "sentence"
+  | "vocab"
+  | "lesson-vocab"
+  | "grammar"
+  | "grammar-note"
+  | "resource";
 
 /**
  * The kinds whose membership is *server* truth rather than this store's.
@@ -87,8 +87,7 @@ export interface BasketGrammar {
   /** Paragraph-length explanation, or null. */
   note: string | null;
   /** Example sentences demonstrating the construction. */
-  examples: { jp: string;
-    en: string; }[];
+  examples: { jp: string; en: string }[];
 }
 
 /** A grammar *note* kept in the basket — the learner's own cross-lesson write-up, not an AI-lesson row. */
@@ -110,12 +109,12 @@ export interface BasketResource {
 }
 
 /** A single basket entry; discriminated by {@link BasketKind}. */
-export type BasketItem
-  = | BasketSentence
-    | BasketVocab
-    | BasketGrammar
-    | BasketGrammarNote
-    | BasketResource;
+export type BasketItem =
+  | BasketSentence
+  | BasketVocab
+  | BasketGrammar
+  | BasketGrammarNote
+  | BasketResource;
 
 /**
  * Stable membership key for a basket item. Standalone and AI-lesson ids come from different tables, so
@@ -154,7 +153,7 @@ export const useBasketStore = create<BasketState>()(
     (set, get) => ({
       items: [],
       expanded: false,
-      add: (item) => {
+      add: item => {
         const key = basketKey(item.kind, item.id);
         if (get().items.some(i => basketKey(i.kind, i.id) === key)) {
           return;
@@ -169,12 +168,14 @@ export const useBasketStore = create<BasketState>()(
         set(state => ({
           items: state.items.filter(i => basketKey(i.kind, i.id) !== key),
         })),
-      clear: () => set({
-        items: [],
-      }),
-      setExpanded: on => set({
-        expanded: on,
-      }),
+      clear: () =>
+        set({
+          items: [],
+        }),
+      setExpanded: on =>
+        set({
+          expanded: on,
+        }),
     }),
     {
       name: "triptap-basket",

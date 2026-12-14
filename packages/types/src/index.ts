@@ -445,8 +445,7 @@ export interface BookmarksSource {
  * name). Lets a resource bookmark carrying that tag be filtered on the Collections page by its area.
  * Only areas the user has mapped appear; the rest are absent.
  */
-export type LearningAreaTagMap = Partial<Record<LearningArea, { id: string;
-  name: string; }>>;
+export type LearningAreaTagMap = Partial<Record<LearningArea, { id: string; name: string }>>;
 
 /**
  * The material types a resource can be tagged as. A **graded** resource is written for learners at a
@@ -468,8 +467,7 @@ export type MaterialType = (typeof MATERIAL_TYPES)[number];
  * name). Lets a resource bookmark carrying that tag be badged and filtered by its material type. Only
  * types the user has mapped appear; the rest are absent.
  */
-export type MaterialTypeTagMap = Partial<Record<MaterialType, { id: string;
-  name: string; }>>;
+export type MaterialTypeTagMap = Partial<Record<MaterialType, { id: string; name: string }>>;
 
 /**
  * Resource classifications that behave as drill material. A single-key axis (like {@link MaterialType}
@@ -484,8 +482,7 @@ export type DrillTag = (typeof DRILL_TAGS)[number];
  * A drill tag ({@link DrillTag}) mapped to one tag from the Resources source (id + denormalized name).
  * Lets a resource bookmark carrying that tag be badged and filtered as drill material.
  */
-export type DrillTagMap = Partial<Record<DrillTag, { id: string;
-  name: string; }>>;
+export type DrillTagMap = Partial<Record<DrillTag, { id: string; name: string }>>;
 
 /**
  * Resource classifications that behave as theory material. A single-key axis (like {@link DrillTag})
@@ -500,8 +497,7 @@ export type TheoryTag = (typeof THEORY_TAGS)[number];
  * A theory tag ({@link TheoryTag}) mapped to one tag from the Resources source (id + denormalized
  * name). Lets a resource bookmark carrying that tag be badged and filtered as theory material.
  */
-export type TheoryTagMap = Partial<Record<TheoryTag, { id: string;
-  name: string; }>>;
+export type TheoryTagMap = Partial<Record<TheoryTag, { id: string; name: string }>>;
 
 /**
  * Bookmarks integration settings as returned by `GET /api/settings/bookmarks`. Unlike
@@ -763,8 +759,7 @@ export interface BookmarkResource {
   /** The bookmark's primary link; null when it has none. */
   url: string | null;
   /** The website the bookmark belongs to (for the website filter); null when unknown. */
-  website: { domain: string;
-    siteName: string; } | null;
+  website: { domain: string; siteName: string } | null;
   /** Runtime in seconds (from the upstream "Runtime" duration property); null when not set. */
   runtimeSeconds: number | null;
   /** The upstream media type name (e.g. "Video", "Book", "Article"); null when unknown. */
