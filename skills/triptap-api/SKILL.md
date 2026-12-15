@@ -167,7 +167,9 @@ Translate their words ("too easy", "just right", "lost me"). Tell them what move
 `PUT /api/study/goals` replaces the whole ordered list (max 3; the first is the main goal). Keep an existing
 goal by sending it back with its `id`; the `goals.actions.setGoals` action in daily-options is pre-filled with
 the current list. `grammarPointIds` come from `GET /api/grammar-points?status=settled&q=` (unknown ids → 400);
-`resources[].sectionIds` from `GET /api/bookmarks/{id}/reading`. When `goalStatus.streakReached` is true,
+`resources[].sectionIds` from `GET /api/bookmarks/{id}/reading`. Progress on a goal is any logged work on its resources
+(within its sections) or tagged with its grammar points; a goal with only learning areas counts XP in those
+areas. When `goalStatus.streakReached` is true,
 **ask** whether the main goal is done; only on a yes call `POST /api/study/goals/advance`.
 
 ## Workflow 7: vocabulary (the Renshuu queue)

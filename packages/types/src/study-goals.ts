@@ -28,10 +28,20 @@ export interface GoalActivity {
   kind: string;
   /** The bookmark it was done on, when any. */
   bookmarkId?: string | null;
+  /**
+   * The bookmark section it focused on, when it named one. A goal resource narrowed to some sections
+   * only counts work on those sections; work on the whole bookmark (no section) still counts.
+   */
+  sectionId?: string | null;
   /** Grammar-channel tag ids it is tagged with (an exercise's grammar terms). */
   grammarTagIds?: string[];
   /** The grammar point it edited (a grammar note's id is its point's id). */
   grammarPointId?: string | null;
+  /**
+   * Learning areas XP was earned in that day. Only matches a goal with no grammar points and no
+   * resources (an area-only goal), which would otherwise never show progress.
+   */
+  learningAreas?: LearningArea[];
 }
 
 /** The fields of a grammar point the goal rules read. */
@@ -45,12 +55,11 @@ export interface GoalGrammarPointRef {
 
 /** True when the activity moved this goal forward. */
 export function activityAdvancesGoal(
-  goal: Pick<LearnerGoal, "grammarPointIds" | "resources">,
+  goal: Pick<LearnerGoal, "grammarPointIds" | "resources" | "learningAreas">,
   pointsById: Map<string, GoalGrammarPointRef>,
   activity: GoalActivity,
 ): boolean {
-  if (activity.bookmarkId && goal.resources.some(r => r.resourceId === activity.bookmarkId))
-    return true;
+  if (activity.bookmarkId && goal.resources.some(r => resourceCovers(r, activity))) return true;
   if (activity.grammarPointId && goal.grammarPointIds.includes(activity.grammarPointId))
     return true;
   if (activity.grammarTagIds?.length) {
@@ -61,12 +70,33 @@ export function activityAdvancesGoal(
     );
     if (activity.grammarTagIds.some(tag => goalTags.has(tag))) return true;
   }
+  if (activity.learningAreas?.length && isAreaOnlyGoal(goal)) {
+    return activity.learningAreas.some(area => goal.learningAreas.includes(area));
+  }
   return false;
+}
+
+/** Whether work on a bookmark (and maybe one of its sections) falls inside this goal resource. */
+function resourceCovers(resource: GoalResource, activity: GoalActivity): boolean {
+  if (resource.resourceId !== activity.bookmarkId) return false;
+  if (resource.sectionIds.length === 0 || !activity.sectionId) return true;
+  return resource.sectionIds.includes(activity.sectionId);
+}
+
+/** A goal that names learning areas but no grammar points or resources: XP in those areas is its progress. */
+export function isAreaOnlyGoal(
+  goal: Pick<LearnerGoal, "grammarPointIds" | "resources" | "learningAreas">,
+): boolean {
+  return (
+    goal.grammarPointIds.length === 0 &&
+    goal.resources.length === 0 &&
+    goal.learningAreas.length > 0
+  );
 }
 
 /** Every learning day with progress on the goal. */
 export function goalProgressDays(
-  goal: Pick<LearnerGoal, "grammarPointIds" | "resources">,
+  goal: Pick<LearnerGoal, "grammarPointIds" | "resources" | "learningAreas">,
   points: GoalGrammarPointRef[],
   activity: GoalActivity[],
 ): Set<string> {

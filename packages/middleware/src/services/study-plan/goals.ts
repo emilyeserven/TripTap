@@ -2,7 +2,9 @@ import type {
   GoalActivity,
   GoalGrammarPointRef,
   LearnerGoal,
+  SentenceTermRef,
   SetStudyGoalsInput,
+  XpDayAreas,
 } from "@sentence-bank/types";
 
 import { randomUUID } from "node:crypto";
@@ -12,13 +14,16 @@ import { advanceGoals, normalizeGoalInput, unknownGrammarPointIds } from "@sente
 import { db } from "@/db";
 import { grammarPoints } from "@/db/schema";
 import { listAnswerSheets } from "@/services/answer-sheets";
+import { listDialogues } from "@/services/dialogues";
 import { listDrillSessions } from "@/services/drill-sessions";
 import { listGrammarNotes } from "@/services/grammar-notes";
 import { listListeningSessions } from "@/services/listening-sessions";
 import { listQuestionSheets } from "@/services/question-sheets";
 import { listReadingSessions } from "@/services/reading-sessions";
+import { listSentences } from "@/services/sentences";
 import { getLearnerProfile, setCompletedGoals, updateLearnerProfile } from "@/services/settings";
 import { listShadowingSessions } from "@/services/shadowing-sessions";
+import { listWritings } from "@/services/writings";
 import { localDateString } from "@/services/xp";
 
 /**
@@ -48,26 +53,54 @@ export async function listGoalGrammarPoints(): Promise<GoalGrammarPointRef[]> {
     .from(grammarPoints);
 }
 
+/** Ids of the terms a row is tagged with; goals match them against their grammar points' tags. */
+function termIds(...lists: (SentenceTermRef[] | null | undefined)[]): string[] {
+  return lists.flatMap(list => (list ?? []).map(term => term.id));
+}
+
 /**
- * Everything logged that can move a goal forward, as {@link GoalActivity}: sessions on a bookmark
- * (reading, listening, shadowing, drills; their learner-entered `date`), answered exercises (the
- * attempt's last edit, tagged with the exercise's grammar tags and bookmark), and grammar-note edits.
+ * Everything logged that can move a goal forward, as {@link GoalActivity}:
+ * - sessions and dialogues on a bookmark (reading, listening, shadowing, drills, dialogues; their
+ *   learner-entered `date` and section), plus reading sessions whose lines are grammar-tagged;
+ * - answered exercises (tagged with the exercise's grammar tags and bookmark) on the attempt's own
+ *   day (its `date`, else when it was started) and on the day it was last edited;
+ * - grammar-note edits;
+ * - mine and practice sentences and writings tagged with a grammar term (the day written, plus each
+ *   practice pass's day);
+ * - XP per learning area per day (`dailyAreas`), which only area-only goals read.
  * Timestamps fall on the learning day of `tzOffsetMinutes` + `dayStartHour`.
  */
 export async function loadGoalActivity(
   tzOffsetMinutes: number,
   dayStartHour: number,
+  dailyAreas: XpDayAreas[] = [],
 ): Promise<GoalActivity[]> {
   const dayOffset = tzOffsetMinutes + dayStartHour * 60;
   const dayOf = (iso: string) => localDateString(new Date(iso), dayOffset);
-  const [reading, listening, shadowing, drills, sheets, attempts, notes] = await Promise.all([
+  const [
+    reading,
+    listening,
+    shadowing,
+    drills,
+    dialogues,
+    sheets,
+    attempts,
+    notes,
+    sentences,
+    writings,
+  ] = await Promise.all([
     listReadingSessions(),
     listListeningSessions(),
     listShadowingSessions(),
     listDrillSessions(),
+    listDialogues(),
     listQuestionSheets(),
     listAnswerSheets(),
     listGrammarNotes(),
+    listSentences({
+      kinds: ["mine", "practice"],
+    }),
+    listWritings(),
   ]);
   const sessions: GoalActivity[] = [
     ...reading.map(s => ({
@@ -86,31 +119,72 @@ export async function loadGoalActivity(
       kind: "drill-session",
       ...s,
     })),
+    ...dialogues.map(s => ({
+      kind: "dialogue",
+      ...s,
+    })),
   ]
     .filter(s => s.bookmarkId)
     .map(s => ({
       day: s.date,
       kind: s.kind,
       bookmarkId: s.bookmarkId,
+      sectionId: s.section?.id ?? null,
     }));
+  const readingGrammar: GoalActivity[] = reading
+    .map(s => ({
+      day: s.date,
+      kind: "reading-session",
+      grammarTagIds: termIds(...(s.lines ?? []).map(line => line.grammarTerms)),
+    }))
+    .filter(a => a.grammarTagIds.length > 0);
   const sheetsById = new Map(sheets.map(sheet => [sheet.id, sheet]));
   const answered: GoalActivity[] = attempts
     .filter(attempt => attempt.entries.some(entry => entry.value.trim() !== ""))
-    .map(attempt => {
+    .flatMap(attempt => {
       const sheet = sheetsById.get(attempt.questionSheetId);
-      return {
-        day: dayOf(attempt.updatedAt),
+      const startedOn = attempt.date ? attempt.date.slice(0, 10) : dayOf(attempt.createdAt);
+      return [...new Set([startedOn, dayOf(attempt.updatedAt)])].map(day => ({
+        day,
         kind: "answer-sheet",
         bookmarkId: sheet?.bookmarkId ?? null,
-        grammarTagIds: (sheet?.grammarTerms ?? []).map(term => term.id),
-      };
+        grammarTagIds: termIds(sheet?.grammarTerms),
+      }));
     });
   const edited: GoalActivity[] = notes.map(note => ({
     day: dayOf(note.updatedAt),
     kind: "grammar-note",
     grammarPointId: note.id,
   }));
-  return [...sessions, ...answered, ...edited];
+  const written: GoalActivity[] = [
+    ...sentences.flatMap(sentence => {
+      const grammarTagIds = termIds(sentence.terms);
+      if (grammarTagIds.length === 0) return [];
+      const passDays = Object.values(sentence.passes ?? {})
+        .filter((done): done is string => typeof done === "string")
+        .map(dayOf);
+      return [...new Set([dayOf(sentence.createdAt), ...passDays])].map(day => ({
+        day,
+        kind: `${sentence.kind}-sentence`,
+        grammarTagIds,
+      }));
+    }),
+    ...writings
+      .map(writing => ({
+        day: writing.date,
+        kind: "writing",
+        grammarTagIds: termIds(writing.terms),
+      }))
+      .filter(a => a.grammarTagIds.length > 0),
+  ];
+  const xp: GoalActivity[] = dailyAreas
+    .map(day => ({
+      day: day.date,
+      kind: "xp",
+      learningAreas: day.areas.filter(a => a.xp > 0).map(a => a.area),
+    }))
+    .filter(a => a.learningAreas.length > 0);
+  return [...sessions, ...readingGrammar, ...answered, ...edited, ...written, ...xp];
 }
 
 /**
