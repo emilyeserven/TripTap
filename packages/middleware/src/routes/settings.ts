@@ -4,6 +4,7 @@ import type {
   UpdateDictionarySettingsInput,
   UpdateLearnerProfileInput,
   UpdateOcrSettingsInput,
+  UpdateHermesSettingsInput,
   UpdateRenshuuSettingsInput,
   UpdateStartSettingsInput,
   UpdateXpSettingsInput,
@@ -21,6 +22,7 @@ import {
   getDictionarySettings,
   getLearnerProfile,
   getOcrSettings,
+  getHermesSettings,
   getRenshuuSettings,
   getStartSettings,
   getXpSettings,
@@ -29,6 +31,7 @@ import {
   updateDictionarySettings,
   updateLearnerProfile,
   updateOcrSettings,
+  updateHermesSettings,
   updateRenshuuSettings,
   updateStartSettings,
   updateXpSettings,
@@ -145,6 +148,31 @@ const updateBookmarksSettingsBody = {
     materialTypeTags: materialTypeTagsSchema,
     drillTags: drillTagsSchema,
     theoryTags: theoryTagsSchema,
+  },
+} as const;
+
+const updateHermesSettingsBody = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    url: {
+      type: ["string", "null"],
+      maxLength: 2000,
+      description:
+        'The Hermes API server\'s base URL, e.g. `http://host:8642` or `http://host:8642/p/<profile>`. "" or null clears it.',
+    },
+    model: {
+      type: ["string", "null"],
+      maxLength: 200,
+      description:
+        'The `model` sent with each request (default `hermes-agent`). "" or null clears it.',
+    },
+    apiKey: {
+      type: ["string", "null"],
+      maxLength: 500,
+      description:
+        'The API server\'s `API_SERVER_KEY`. Overrides `HERMES_API_KEY`. "" or null clears it.',
+    },
   },
 } as const;
 
@@ -755,6 +783,35 @@ export async function settingsRoutes(app: FastifyInstance): Promise<void> {
     },
     async req => {
       return updateRenshuuSettings(req.body as UpdateRenshuuSettingsInput);
+    },
+  );
+
+  app.get(
+    "/api/settings/hermes",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Read the Hermes gateway settings",
+        description: "The key is masked. `configured` is true when a URL and a key are both set.",
+      },
+      config: docs.hermes.get,
+    },
+    async () => getHermesSettings(),
+  );
+
+  app.patch(
+    "/api/settings/hermes",
+    {
+      schema: {
+        tags: ["settings"],
+        summary: "Update the Hermes gateway settings",
+        description: `Send a value to set it, null or "" to clear it. ${SETTINGS_PATCH}`,
+        body: updateHermesSettingsBody,
+      },
+      config: docs.hermes.update,
+    },
+    async req => {
+      return updateHermesSettings(req.body as UpdateHermesSettingsInput);
     },
   );
 

@@ -203,6 +203,12 @@ Service health
 
 - `GET /healthz` — Health check
 
+## hermes
+
+Run prompts through the learner's optional Hermes Agent gateway
+
+- `POST /api/hermes/complete` — Run a prompt through the Hermes gateway
+
 ## kanji
 
 Per-character view of the learner's corpus, derived on read
@@ -220,6 +226,7 @@ Tutoring lessons — date, tutor, listening/word notes, answer sheets
 - `GET /api/lessons/{id}` — One tutor lesson
 - `PATCH /api/lessons/{id}` — Update a tutor lesson (partial)
 - `DELETE /api/lessons/{id}` — Delete a tutor lesson
+- `POST /api/lessons/{id}/import` — Import structured data from a lesson's notes
 
 ## listening-sessions
 
@@ -346,6 +353,8 @@ Server-side settings (e.g. cloud OCR credentials)
 - `PATCH /api/settings/bookmarks` — Update the bookmarks-app settings
 - `GET /api/settings/renshuu` — Read the Renshuu settings
 - `PATCH /api/settings/renshuu` — Update the Renshuu settings
+- `GET /api/settings/hermes` — Read the Hermes gateway settings
+- `PATCH /api/settings/hermes` — Update the Hermes gateway settings
 - `GET /api/settings/profile` — Read the learner profile settings
 - `PATCH /api/settings/profile` — Update the learner profile settings
 - `GET /api/settings/start` — Read the Today page settings

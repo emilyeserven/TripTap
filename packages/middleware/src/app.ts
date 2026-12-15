@@ -27,6 +27,7 @@ import { grammarNoteRoutes } from "@/routes/grammar-notes";
 import { grammarPointRoutes } from "@/routes/grammar-points";
 import { handwritingRoutes } from "@/routes/handwriting";
 import { healthRoutes } from "@/routes/health";
+import { hermesRoutes } from "@/routes/hermes";
 import { kanjiRoutes } from "@/routes/kanji";
 import { lessonRoutes } from "@/routes/lessons";
 import { listeningSessionsRoutes } from "@/routes/listening-sessions";
@@ -301,6 +302,10 @@ export async function buildApp(): Promise<FastifyInstance> {
           description: "Renshuu example-sentence lookup proxy",
         },
         {
+          name: "hermes",
+          description: "Run prompts through the learner's optional Hermes Agent gateway",
+        },
+        {
           name: "xp",
           description: "Experience points derived from learner activity, per learning area",
         },
@@ -348,6 +353,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(handwritingRoutes);
   await app.register(tatoebaRoutes);
   await app.register(renshuuRoutes);
+  await app.register(hermesRoutes);
   await app.register(sentenceRoutes);
   await app.register(writingRoutes);
   await app.register(questionSheetRoutes);

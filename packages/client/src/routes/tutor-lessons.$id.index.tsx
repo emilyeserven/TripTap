@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Pencil } from "lucide-react";
 
+import { LessonNotesImport } from "@/components/LessonNotesImport";
 import { LessonView } from "@/components/LessonView";
 import { LessonViewOptions } from "@/components/LessonViewOptions";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,8 @@ function ViewLessonPage() {
       </div>
 
       <LessonView lesson={data} />
+
+      <LessonNotesImport lesson={data} />
     </section>
   );
 }

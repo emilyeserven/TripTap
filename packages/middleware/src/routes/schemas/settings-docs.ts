@@ -132,6 +132,14 @@ export const settingsDocs = {
       }),
     }),
   ),
+  hermes: group(
+    obj("The optional Hermes gateway (key masked).", {
+      url: nullableStr("The Hermes API server's base URL, or null."),
+      model: nullableStr("The `model` sent with each request, or null for `hermes-agent`."),
+      apiKey: secret("Hermes API server key"),
+      configured: bool("True when a URL and a key are both set."),
+    }),
+  ),
   profile: group(
     obj("The learner profile.", {
       goals: arr(

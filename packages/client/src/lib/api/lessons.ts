@@ -14,6 +14,8 @@ import type {
   CreateTutorInput,
   UpdateTutorInput,
   Lesson,
+  LessonImportInput,
+  LessonImportResult,
   CreateLessonInput,
   UpdateLessonInput,
 } from "@sentence-bank/types";
@@ -26,6 +28,12 @@ export const lessonsApi = {
   /** Optionally scoped to one tutor. */
   list: (tutorId?: string) =>
     request<Lesson[]>(tutorId ? `/lessons?tutorId=${tutorId}` : "/lessons"),
+  /** Write the items kept in the notes-import review (see `types/src/lesson-import.ts`). */
+  importNotes: (id: string, input: LessonImportInput) =>
+    request<LessonImportResult>(`/lessons/${id}/import`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 };
 
 export const tutorsApi = crudApi<Tutor, CreateTutorInput, UpdateTutorInput>("/tutors");
