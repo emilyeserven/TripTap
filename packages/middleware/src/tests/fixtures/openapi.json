@@ -45278,7 +45278,7 @@
         "tags": [
           "lessons"
         ],
-        "description": "Writes what an LLM extracted from the lesson's raw notes (the prompt is built on the lesson page) after the learner reviewed it: flagged words, queued vocab, My Sentences and `new` grammar points. Items that already exist are skipped and listed in the response. Not one transaction: a retry skips what was written.",
+        "description": "Writes what an LLM extracted from the lesson's raw notes (the prompt is built on the lesson page) after the learner reviewed it: flagged words, queued vocab, homework, My Sentences and `new` grammar points. Items that already exist are skipped and listed in the response. Not one transaction: a retry skips what was written.",
         "requestBody": {
           "required": true,
           "content": {
@@ -45354,6 +45354,33 @@
                       "additionalProperties": false
                     },
                     "description": "Flagged words to add: `{ word, reading?, meaning?, notes?, status?: shaky|unknown (default unknown), queue? }`. `queue: true` also offers the word to the Renshuu vocab queue (blocklist and duplicates skipped)."
+                  },
+                  "homework": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "notes": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Homework items to add to the lesson: `{ title, notes? }`, not done and with no resources (assign those on the edit page). Items whose title the lesson already has are skipped."
                   },
                   "sentences": {
                     "type": "array",
@@ -45507,6 +45534,17 @@
                     "wordNotesSkipped": {
                       "type": "array",
                       "description": "Words the lesson already flags.",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "homeworkAdded": {
+                      "type": "integer",
+                      "description": "Homework items added."
+                    },
+                    "homeworkSkipped": {
+                      "type": "array",
+                      "description": "Homework titles the lesson already has.",
                       "items": {
                         "type": "string"
                       }

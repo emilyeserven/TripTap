@@ -10,6 +10,8 @@
  *  - `title` → the lesson's title (only offered when the lesson has none).
  *  - `words` → the lesson's Flagged words (`wordNotes`); a word with `queue: true` is also offered to the
  *    Renshuu vocab queue (`offerWords`, which skips blocked and already-queued words).
+ *  - `homework` → the lesson's Homework items (title + notes, not done). The LLM can't know Library
+ *    resource ids, so the learner assigns resources and sections afterwards on the edit page.
  *  - `sentences` → My Sentences linked to the lesson (`kind: "mine"`, `lessonId`), with the tutor's
  *    correction when the notes record one.
  *  - `grammar` → grammar points (origin `created`, status `new`), so they go through the condensing
@@ -57,6 +59,14 @@ export const lessonImportSentenceSchema = z.strictObject({
   actualMeaning: z.string().nullable().optional(),
 });
 
+/** One piece of homework the tutor set. */
+export const lessonImportHomeworkSchema = z.strictObject({
+  /** What to do, e.g. "Exercises 3–5 on p. 42". */
+  title: z.string().min(1),
+  /** Details: instructions, due date, anything the tutor said about it. */
+  notes: z.string().nullable().optional(),
+});
+
 /** One grammar point covered in the lesson. */
 export const lessonImportGrammarSchema = z.strictObject({
   /** The pattern, e.g. "〜ておく". */
@@ -81,6 +91,7 @@ export const lessonImportSchema = z.strictObject({
   /** A short title for the lesson. Applied only when the lesson has none. */
   title: z.string().min(1).nullable().optional(),
   words: z.array(lessonImportWordSchema).optional(),
+  homework: z.array(lessonImportHomeworkSchema).optional(),
   sentences: z.array(lessonImportSentenceSchema).optional(),
   grammar: z.array(lessonImportGrammarSchema).optional(),
 });
@@ -91,6 +102,7 @@ export const lessonImportJsonSchema = z.toJSONSchema(lessonImportSchema, {
 });
 
 export type LessonImportWord = z.infer<typeof lessonImportWordSchema>;
+export type LessonImportHomework = z.infer<typeof lessonImportHomeworkSchema>;
 export type LessonImportSentence = z.infer<typeof lessonImportSentenceSchema>;
 export type LessonImportGrammar = z.infer<typeof lessonImportGrammarSchema>;
 export type LessonImportInput = z.infer<typeof lessonImportSchema>;
@@ -107,6 +119,10 @@ export interface LessonImportResult {
   vocabQueued: number;
   /** Words offered to the vocab queue that were skipped (blocked, or already queued/known). */
   vocabSkipped: string[];
+  /** Homework items added to the lesson. */
+  homeworkAdded: number;
+  /** Homework skipped because the lesson already has an item with the same title. */
+  homeworkSkipped: string[];
   /** Ids of the My Sentences created. */
   sentenceIds: string[];
   /** Sentences skipped because the lesson already has one with the same text. */
@@ -128,6 +144,8 @@ export interface LessonImportContext {
   title: string | null;
   /** The lesson's current flagged words. */
   wordNotes: readonly Pick<LessonWordNote, "word" | "reading">[];
+  /** The titles of the lesson's current homework items. */
+  homeworkTitles: readonly string[];
   /** The texts of the My Sentences already linked to the lesson. */
   sentenceTexts: readonly string[];
   /** Grammar points, to spot one that already exists. */
@@ -139,6 +157,7 @@ export interface LessonImportPlan {
   /** The proposed title, or null when there is none or the lesson already has one. */
   title: string | null;
   words: { item: LessonImportWord; duplicate: LessonImportDuplicate }[];
+  homework: { item: LessonImportHomework; duplicate: LessonImportDuplicate }[];
   sentences: { item: LessonImportSentence; duplicate: LessonImportDuplicate }[];
   grammar: { item: LessonImportGrammar; duplicate: LessonImportDuplicate }[];
 }
@@ -168,6 +187,17 @@ export function planLessonImport(
       ? "Already flagged on this lesson"
       : null;
     seenWords.push(ref);
+    return {
+      item,
+      duplicate,
+    };
+  });
+
+  const seenHomework = new Set(context.homeworkTitles.map(t => normText(t).toLowerCase()));
+  const homework = (input.homework ?? []).map(item => {
+    const key = normText(item.title).toLowerCase();
+    const duplicate = seenHomework.has(key) ? "Already in this lesson's homework" : null;
+    seenHomework.add(key);
     return {
       item,
       duplicate,
@@ -206,6 +236,7 @@ export function planLessonImport(
   return {
     title,
     words,
+    homework,
     sentences,
     grammar,
   };
@@ -249,7 +280,11 @@ export function parseLessonImport(text: string): ParsedLessonImport {
   }
   const data = result.data;
   const empty =
-    !data.title && !data.words?.length && !data.sentences?.length && !data.grammar?.length;
+    !data.title &&
+    !data.words?.length &&
+    !data.homework?.length &&
+    !data.sentences?.length &&
+    !data.grammar?.length;
   if (empty) {
     return {
       ok: false,

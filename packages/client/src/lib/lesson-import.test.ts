@@ -42,6 +42,15 @@ const lesson: Lesson = {
     },
   ],
   answerSheetIds: null,
+  homework: [
+    {
+      id: "h1",
+      title: "Read chapter 2",
+      notes: null,
+      resources: [],
+      done: false,
+    },
+  ],
   durationMinutes: 0,
   learningArea: null,
   countsTowardXp: true,
@@ -63,6 +72,7 @@ describe("buildLessonImportPrompt", () => {
       },
     ]);
     expect(json.alreadyFlagged).toEqual(["席"]);
+    expect(json.existingHomework).toEqual(["Read chapter 2"]);
   });
 });
 
@@ -97,6 +107,10 @@ describe("selection", () => {
           queue: true,
         },
       ],
+      homework: [
+        { title: "Read chapter 2" },
+        { title: "Exercises 3-5 on p. 42", notes: "Due Friday" },
+      ],
       sentences: [
         {
           text: "明日のレストランを予定しました。",
@@ -107,6 +121,7 @@ describe("selection", () => {
     {
       title: null,
       wordNotes: lesson.wordNotes ?? [],
+      homeworkTitles: (lesson.homework ?? []).map(h => h.title),
       sentenceTexts: [],
       grammarPoints: [],
     },
@@ -116,7 +131,8 @@ describe("selection", () => {
     const selection = initialSelection(plan);
     expect([...selection.words]).toEqual([1]);
     expect([...selection.queue]).toEqual([1]);
-    expect(selectionCount(selection)).toBe(3);
+    expect([...selection.homework]).toEqual([1]);
+    expect(selectionCount(selection)).toBe(4);
   });
 
   it("sends only kept items, with queue set from the toggle", () => {
@@ -132,6 +148,7 @@ describe("selection", () => {
         queue: false,
       },
     ]);
+    expect(input.homework).toEqual([{ title: "Exercises 3-5 on p. 42", notes: "Due Friday" }]);
     expect(input.sentences).toHaveLength(1);
     expect(input.grammar).toEqual([]);
   });

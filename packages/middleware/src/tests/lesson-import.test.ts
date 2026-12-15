@@ -8,6 +8,7 @@ import { buildApp } from "@/app";
 const emptyContext = {
   title: null,
   wordNotes: [],
+  homeworkTitles: [],
   sentenceTexts: [],
   grammarPoints: [],
 };
@@ -34,6 +35,11 @@ describe("parseLessonImport", () => {
     );
     assert.equal(parsed.ok, false);
     if (!parsed.ok) assert.match(parsed.errors[0] ?? "", /words\.0/);
+  });
+
+  it("accepts an answer holding only homework", () => {
+    const parsed = parseLessonImport(JSON.stringify({ homework: [{ title: "Read ch. 3" }] }));
+    assert.equal(parsed.ok, true);
   });
 
   it("rejects an answer with no object or nothing in it", () => {
@@ -129,6 +135,25 @@ describe("planLessonImport", () => {
     );
     assert.deepEqual(
       plan.grammar.map(g => g.duplicate !== null),
+      [true, false],
+    );
+  });
+
+  it("flags homework the lesson already has, ignoring case and spacing", () => {
+    const plan = planLessonImport(
+      {
+        homework: [
+          { title: "Exercises 3-5 on p. 42" },
+          { title: "Write five sentences with 〜ながら" },
+        ],
+      },
+      {
+        ...emptyContext,
+        homeworkTitles: ["exercises 3-5 on p.42"],
+      },
+    );
+    assert.deepEqual(
+      plan.homework.map(h => h.duplicate !== null),
       [true, false],
     );
   });

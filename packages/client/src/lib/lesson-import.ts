@@ -37,6 +37,7 @@ export function buildLessonImportPrompt(lesson: Lesson, tutorName: string | null
     alreadyFlagged: (lesson.wordNotes ?? [])
       .map(w => w.word?.trim() || w.reading?.trim() || "")
       .filter(Boolean),
+    existingHomework: (lesson.homework ?? []).map(h => h.title),
   };
   return `${prompt}\n\n${JSON.stringify(data, null, 2)}\n`;
 }
@@ -47,6 +48,7 @@ export interface LessonImportSelection {
   words: Set<number>;
   /** Words to also offer to the vocab queue (a subset of `words` is applied). */
   queue: Set<number>;
+  homework: Set<number>;
   sentences: Set<number>;
   grammar: Set<number>;
 }
@@ -59,6 +61,7 @@ export function initialSelection(plan: LessonImportPlan): LessonImportSelection 
     title: plan.title !== null,
     words: fresh(plan.words),
     queue: new Set(plan.words.flatMap((row, i) => (row.item.queue ? [i] : []))),
+    homework: fresh(plan.homework),
     sentences: fresh(plan.sentences),
     grammar: fresh(plan.grammar),
   };
@@ -87,6 +90,7 @@ export function selectionToInput(
           ]
         : [],
     ),
+    homework: kept(plan.homework, selection.homework),
     sentences: kept(plan.sentences, selection.sentences),
     grammar: kept(plan.grammar, selection.grammar),
   };
@@ -97,6 +101,7 @@ export function selectionCount(selection: LessonImportSelection): number {
   return (
     (selection.title ? 1 : 0) +
     selection.words.size +
+    selection.homework.size +
     selection.sentences.size +
     selection.grammar.size
   );

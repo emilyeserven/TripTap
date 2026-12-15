@@ -13,7 +13,8 @@ and may mark corrections in any style (arrows, strike-throughs, "→", "should b
 
 At the end of this message is JSON describing the lesson: its `title`, `date`, `tutor`, the general
 `notes` (Markdown), the `listeningNotes` (each a `text`, sometimes with English `context`), and
-`alreadyFlagged`, words the learner has already saved from this lesson.
+`alreadyFlagged`, words the learner has already saved from this lesson, and `existingHomework`, the
+homework already recorded for it.
 
 Read all of it and return **one JSON object and nothing else** (no prose, no code fence) with these
 optional keys. Leave a key out, or use an empty list, when the notes give you nothing for it.
@@ -29,6 +30,12 @@ optional keys. Leave a key out, or use an empty list, when the notes give you no
       "notes": "予約を取る / 予約する. Tutor: more natural than 予定 here.",
       "status": "unknown",
       "queue": true
+    }
+  ],
+  "homework": [
+    {
+      "title": "Exercises 3–5 on p. 42",
+      "notes": "Use 〜ておく in each answer. Due next lesson."
     }
   ],
   "sentences": [
@@ -69,6 +76,15 @@ of. One entry per word, in dictionary form, written the way it is normally writt
 - `queue`: `true` for words worth adding to the learner's long-term flashcards (Renshuu); `false` for
   proper nouns, one-off words, or words too niche to study.
 - Skip anything in `alreadyFlagged`, and particles, numbers and names on their own.
+
+**`homework`**: anything the tutor set for the learner to do before a later lesson (exercises,
+pages to read, sentences to write, something to practise). One entry per task.
+
+- `title` says what to do, short and concrete, in English (keep Japanese words and page or exercise
+  numbers as the notes give them).
+- `notes`: instructions, due date, or anything else the notes say about it. Leave it out when there is
+  nothing.
+- Skip tasks already in `existingHomework`. Don't turn general advice ("practise more") into homework.
 
 **`sentences`**: Japanese sentences the learner said or wrote in the lesson, and example sentences the
 tutor gave. Copy the Japanese exactly as the notes have it.

@@ -9,7 +9,12 @@
  * parts written, and a retry skips them as duplicates.
  */
 
-import type { LessonImportInput, LessonImportResult, LessonWordNote } from "@sentence-bank/types";
+import type {
+  LessonHomeworkItem,
+  LessonImportInput,
+  LessonImportResult,
+  LessonWordNote,
+} from "@sentence-bank/types";
 
 import { planLessonImport } from "@sentence-bank/types";
 
@@ -42,6 +47,7 @@ export async function applyLessonImport(
   const plan = planLessonImport(input, {
     title: lesson.title,
     wordNotes: lesson.wordNotes ?? [],
+    homeworkTitles: (lesson.homework ?? []).map(h => h.title),
     sentenceTexts: lessonSentences.map(s => s.text),
     grammarPoints,
   });
@@ -52,13 +58,16 @@ export async function applyLessonImport(
     wordNotesSkipped: [],
     vocabQueued: 0,
     vocabSkipped: [],
+    homeworkAdded: 0,
+    homeworkSkipped: [],
     sentenceIds: [],
     sentencesSkipped: [],
     grammarPointIds: [],
     grammarSkipped: [],
   };
 
-  // Lesson fields: the title (only when it has none) and the new flagged words, in one update.
+  // Lesson fields: the title (only when it has none), the new flagged words and the new homework, in
+  // one update.
   const newNotes: LessonWordNote[] = [];
   for (const { item, duplicate } of plan.words) {
     if (duplicate) {
@@ -76,7 +85,22 @@ export async function applyLessonImport(
       flashcardMadeAt: null,
     });
   }
-  if (plan.title || newNotes.length > 0) {
+  const newHomework: LessonHomeworkItem[] = [];
+  for (const { item, duplicate } of plan.homework) {
+    if (duplicate) {
+      result.homeworkSkipped.push(item.title);
+      continue;
+    }
+    // No resources: the LLM can't know Library ids, so the learner assigns them on the edit page.
+    newHomework.push({
+      id: newId(),
+      title: item.title.trim(),
+      notes: nonEmpty(item.notes),
+      resources: [],
+      done: false,
+    });
+  }
+  if (plan.title || newNotes.length > 0 || newHomework.length > 0) {
     await updateLesson(lessonId, {
       ...(plan.title
         ? {
@@ -88,9 +112,15 @@ export async function applyLessonImport(
             wordNotes: [...(lesson.wordNotes ?? []), ...newNotes],
           }
         : {}),
+      ...(newHomework.length > 0
+        ? {
+            homework: [...(lesson.homework ?? []), ...newHomework],
+          }
+        : {}),
     });
     result.titleSet = Boolean(plan.title);
     result.wordNotesAdded = newNotes.length;
+    result.homeworkAdded = newHomework.length;
   }
 
   // Vocab queue: every word marked `queue`, even one already flagged on the lesson — the queue has its

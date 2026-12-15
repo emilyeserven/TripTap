@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { initialSelection, selectionCount, selectionToInput } from "@/lib/lesson-import";
 
-type ListKey = "words" | "queue" | "sentences" | "grammar";
+type ListKey = "words" | "queue" | "homework" | "sentences" | "grammar";
 
 /** One reviewable row: a checkbox, the item, and why it's unchecked when it's a duplicate. */
 function Row({
@@ -108,8 +108,9 @@ export function LessonImportReviewDialog({
           <DialogTitle>Review what to add</DialogTitle>
           <DialogDescription>
             Untick anything you don&apos;t want. Words go to this lesson&apos;s flagged words,
-            sentences to its My Sentences, and grammar points to the grammar list as new points for
-            the next condensing review.
+            homework to its Homework (assign books and sections on the edit page), sentences to its
+            My Sentences, and grammar points to the grammar list as new points for the next
+            condensing review.
           </DialogDescription>
         </DialogHeader>
 
@@ -166,6 +167,25 @@ export function LessonImportReviewDialog({
                   />
                   Also queue for Renshuu
                 </label>
+              </Row>
+            ))}
+          </Group>
+
+          <Group
+            title="Homework"
+            count={plan.homework.length}
+          >
+            {plan.homework.map(({ item, duplicate }, i) => (
+              <Row
+                key={`h-${i}`}
+                checked={selection.homework.has(i)}
+                onToggle={() => toggle("homework", i)}
+                duplicate={duplicate}
+              >
+                <p className="font-medium">{item.title}</p>
+                {item.notes ? (
+                  <p className="whitespace-pre-wrap text-muted-foreground">{item.notes}</p>
+                ) : null}
               </Row>
             ))}
           </Group>

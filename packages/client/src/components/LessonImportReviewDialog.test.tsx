@@ -17,6 +17,7 @@ const plan = planLessonImport(
         queue: true,
       },
     ],
+    homework: [{ title: "Exercises 3-5 on p. 42", notes: "Use 〜ておく." }],
     sentences: [
       {
         text: "明日のレストランを予定しました。",
@@ -38,6 +39,7 @@ const plan = planLessonImport(
         reading: null,
       },
     ],
+    homeworkTitles: [],
     sentenceTexts: [],
     grammarPoints: [],
   },
@@ -60,10 +62,11 @@ describe("LessonImportReviewDialog", () => {
     expect(screen.getByText("明日のレストランを予約しました。")).toBeTruthy();
     expect(screen.queryByText("明日のレストランを予定しました。")).toBeNull();
     expect(screen.getByText(/Already flagged on this lesson/)).toBeTruthy();
+    expect(screen.getByText("Exercises 3-5 on p. 42")).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Add 3 items",
+        name: "Add 4 items",
       }),
     );
     expect(onApply).toHaveBeenCalledWith({
@@ -75,6 +78,7 @@ describe("LessonImportReviewDialog", () => {
           queue: true,
         },
       ],
+      homework: [plan.homework[0]?.item],
       sentences: [plan.sentences[0]?.item],
       grammar: [plan.grammar[0]?.item],
     });

@@ -74,6 +74,7 @@ export function LessonNotesImport({ lesson }: { lesson: Lesson }) {
       planLessonImport(parsed.data, {
         title: lesson.title,
         wordNotes: lesson.wordNotes ?? [],
+        homeworkTitles: (lesson.homework ?? []).map(h => h.title),
         sentenceTexts: (sentences.data ?? []).map(s => s.text),
         grammarPoints: grammarPoints.data ?? [],
       }),
@@ -100,11 +101,13 @@ export function LessonNotesImport({ lesson }: { lesson: Lesson }) {
       });
       const added = summarize([
         [result.wordNotesAdded, "word"],
+        [result.homeworkAdded, "homework item"],
         [result.sentenceIds.length, "sentence"],
         [result.grammarPointIds.length, "grammar point"],
       ]);
       const skipped =
         result.wordNotesSkipped.length +
+        result.homeworkSkipped.length +
         result.sentencesSkipped.length +
         result.grammarSkipped.length;
       toast.success(added ? `Added ${added}` : "Nothing new to add", {
@@ -133,7 +136,7 @@ export function LessonNotesImport({ lesson }: { lesson: Lesson }) {
         </CardTitle>
         <CardDescription>
           Copy the prompt into an LLM, paste its answer below, and review what it found (words,
-          sentences, grammar) before anything is added.
+          homework, sentences, grammar) before anything is added.
           {hermesReady ? " Or run it straight through your Hermes gateway." : null}
         </CardDescription>
       </CardHeader>

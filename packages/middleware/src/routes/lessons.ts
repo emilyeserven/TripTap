@@ -74,6 +74,9 @@ const importBody = describeProps(
     words:
       "Flagged words to add: `{ word, reading?, meaning?, notes?, status?: shaky|unknown (default unknown), " +
       "queue? }`. `queue: true` also offers the word to the Renshuu vocab queue (blocklist and duplicates skipped).",
+    homework:
+      "Homework items to add to the lesson: `{ title, notes? }`, not done and with no resources (assign those " +
+      "on the edit page). Items whose title the lesson already has are skipped.",
     sentences:
       "My Sentences to create, linked to the lesson: `{ text, translation?, correction?, explanation?, " +
       "actualMeaning? }`. Without a correction the sentence is flagged as needing one.",
@@ -94,6 +97,8 @@ const importDocs = {
       titleSet: bool("Whether the lesson's title was set."),
       wordNotesAdded: int("Flagged words added."),
       wordNotesSkipped: strings("Words the lesson already flags."),
+      homeworkAdded: int("Homework items added."),
+      homeworkSkipped: strings("Homework titles the lesson already has."),
       vocabQueued: int("Words queued for Renshuu."),
       vocabSkipped: strings("Words the queue skipped (blocked, or already queued/known)."),
       sentenceIds: strings("Ids of the My Sentences created."),
@@ -186,7 +191,7 @@ export async function lessonRoutes(app: FastifyInstance): Promise<void> {
         summary: "Import structured data from a lesson's notes",
         description:
           "Writes what an LLM extracted from the lesson's raw notes (the prompt is built on the lesson page) " +
-          "after the learner reviewed it: flagged words, queued vocab, My Sentences and `new` grammar points. Items that " +
+          "after the learner reviewed it: flagged words, queued vocab, homework, My Sentences and `new` grammar points. Items that " +
           "already exist are skipped and listed in the response. Not one transaction: a retry skips what was written.",
         params: idParams,
         body: importBody,
