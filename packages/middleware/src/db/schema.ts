@@ -22,6 +22,7 @@ import type {
   GrammarResourceRef,
   KanjiStatus,
   LessonListeningNote,
+  LessonHomeworkItem,
   LessonWordNote,
   LearningArea,
   ListeningEntry,
@@ -884,6 +885,8 @@ export const lessons = pgTable("lessons", {
   listeningNotes: jsonb("listening_notes").$type<LessonListeningNote[]>(),
   wordNotes: jsonb("word_notes").$type<LessonWordNote[]>(),
   answerSheetIds: jsonb("answer_sheet_ids").$type<string[]>(),
+  // Homework set in the lesson, each item optionally assigned to Library resources + sections.
+  homework: jsonb("homework").$type<LessonHomeworkItem[]>(),
   // Tutoring-session length in minutes; earns per-minute XP across Speaking/Listening/Grammar.
   durationMinutes: integer("duration_minutes").notNull().default(0),
   // Learner-chosen area this session's XP feeds; null falls back to the feature's default area.

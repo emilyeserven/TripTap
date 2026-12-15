@@ -4,6 +4,7 @@ import type { Lesson } from "@sentence-bank/types";
 import { Link } from "@tanstack/react-router";
 
 import { Furi } from "@/components/ai-lesson/Furi";
+import { LessonHomeworkList } from "@/components/LessonHomework";
 import { LessonMySentences } from "@/components/LessonMySentences";
 import { LessonSections } from "@/components/LessonSections";
 import { NotesEditor } from "@/components/NotesEditor";
@@ -16,7 +17,7 @@ import { WORD_COLUMN_CLASS } from "@/lib/lessonLayout";
 import { useDisplayStore } from "@/stores/displayStore";
 
 /**
- * Read-only view of a lesson: notes, tutor, word notes, linked answer sheets, and My Sentences. The
+ * Read-only view of a lesson: notes, tutor, homework, word notes, linked answer sheets, and My Sentences. The
  * sections render as bordered collapsible cards or as a tabbed switcher, and the word notes wrap into
  * 1–3 columns — both driven by the lesson's local View options (display store, shared with the editor).
  */
@@ -66,6 +67,39 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
       },
     });
   };
+
+  const homework = lesson.homework ?? [];
+  if (homework.length > 0) {
+    sections.push({
+      id: "homework",
+      title: "Homework",
+      action: (
+        <span className="text-xs text-muted-foreground">
+          {homework.filter(h => h.done).length} of {homework.length} done
+        </span>
+      ),
+      node: (
+        <LessonHomeworkList
+          items={homework}
+          onToggleDone={(id, done) =>
+            updateLesson.mutate({
+              id: lesson.id,
+              input: {
+                homework: homework.map(h =>
+                  h.id === id
+                    ? {
+                        ...h,
+                        done,
+                      }
+                    : h,
+                ),
+              },
+            })
+          }
+        />
+      ),
+    });
+  }
 
   sections.push({
     id: "words",

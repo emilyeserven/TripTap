@@ -43602,6 +43602,61 @@
                         },
                         "description": "Ids of attempts (answer sheets) worked through in the lesson."
                       },
+                      "homework": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "notes": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "resources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "resourceId": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "sectionIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "resourceId",
+                                  "sectionIds"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "done": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole resource). Items with a blank title are dropped. Sending `homework` replaces the whole list."
+                      },
                       "durationMinutes": {
                         "type": "integer",
                         "minimum": 0,
@@ -43784,6 +43839,61 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                     },
                     "description": "Ids of attempts (answer sheets) worked through in the lesson."
+                  },
+                  "homework": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "resources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "resourceId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sectionIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "resourceId",
+                              "sectionIds"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "done": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole resource). Items with a blank title are dropped. Sending `homework` replaces the whole list."
                   },
                   "durationMinutes": {
                     "type": "integer",
@@ -43977,6 +44087,61 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                       },
                       "description": "Ids of attempts (answer sheets) worked through in the lesson."
+                    },
+                    "homework": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "resources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "resourceId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "sectionIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "resourceId",
+                                "sectionIds"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "done": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole resource). Items with a blank title are dropped. Sending `homework` replaces the whole list."
                     },
                     "durationMinutes": {
                       "type": "integer",
@@ -44215,6 +44380,61 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                       },
                       "description": "Ids of attempts (answer sheets) worked through in the lesson."
+                    },
+                    "homework": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "resources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "resourceId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "sectionIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "resourceId",
+                                "sectionIds"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "done": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole resource). Items with a blank title are dropped. Sending `homework` replaces the whole list."
                     },
                     "durationMinutes": {
                       "type": "integer",
@@ -44458,6 +44678,61 @@
                     },
                     "description": "Ids of attempts (answer sheets) worked through in the lesson."
                   },
+                  "homework": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "resources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "resourceId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sectionIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "resourceId",
+                              "sectionIds"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "done": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole resource). Items with a blank title are dropped. Sending `homework` replaces the whole list."
+                  },
                   "durationMinutes": {
                     "type": "integer",
                     "minimum": 0,
@@ -44657,6 +44932,61 @@
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
                       },
                       "description": "Ids of attempts (answer sheets) worked through in the lesson."
+                    },
+                    "homework": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "resources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "resourceId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "sectionIds": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "resourceId",
+                                "sectionIds"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "done": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole resource). Items with a blank title are dropped. Sending `homework` replaces the whole list."
                     },
                     "durationMinutes": {
                       "type": "integer",
