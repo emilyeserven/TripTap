@@ -7,6 +7,7 @@
  * Consumed by both the Fastify API and the React client.
  */
 
+import type { GoalResource } from "./learner-profile.js";
 import type { WordNoteStatus } from "./reading-session.js";
 import type { SessionXp, SessionXpInput } from "./session.js";
 
@@ -55,6 +56,24 @@ export interface LessonWordNote {
   flashcardMadeAt: string | null;
 }
 
+/**
+ * One homework item set in a lesson ("Do the exercises on p. 42", "Write five sentences with ～ながら").
+ * An item can be assigned to one or more Library resources, each optionally narrowed to some of its
+ * sections (chapters, pages, exercises), using the same `{ resourceId, sectionIds }` shape study goals use.
+ */
+export interface LessonHomeworkItem {
+  /** Stable client-generated id (via `newId()`). */
+  id: string;
+  /** What to do. */
+  title: string;
+  /** Optional details (instructions, due date, anything the tutor said); null if none. */
+  notes: string | null;
+  /** The resources (and sections within them) this item covers; empty when it isn't tied to one. */
+  resources: GoalResource[];
+  /** Whether the learner has finished it. */
+  done: boolean;
+}
+
 /** A tutoring lesson. */
 export interface Lesson extends SessionXp {
   id: string;
@@ -74,6 +93,8 @@ export interface Lesson extends SessionXp {
   wordNotes: LessonWordNote[] | null;
   /** Ids of answer sheets worked through in this lesson; null if none. */
   answerSheetIds: string[] | null;
+  /** Homework set in this lesson, in order; null if none. */
+  homework: LessonHomeworkItem[] | null;
   /** How long the tutoring session ran, in minutes; earns per-minute XP across several areas. 0 when unset. */
   durationMinutes: number;
   /** ISO-8601 timestamp of when the lesson was created. */
@@ -99,6 +120,21 @@ const wordNoteSchema = z.object({
   flashcardMadeAt: z.string().nullable().optional(),
 });
 
+const homeworkItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  notes: z.string().nullable().optional(),
+  resources: z
+    .array(
+      z.object({
+        resourceId: z.string().min(1),
+        sectionIds: z.array(z.string()),
+      }),
+    )
+    .optional(),
+  done: z.boolean().optional(),
+});
+
 /** Payload for creating a lesson. Only `date` is required. */
 export const createLessonSchema = z.object({
   /** The date the lesson took place, as "YYYY-MM-DD". */
@@ -110,6 +146,7 @@ export const createLessonSchema = z.object({
   listeningNotes: z.array(listeningNoteSchema).nullable().optional(),
   wordNotes: z.array(wordNoteSchema).nullable().optional(),
   answerSheetIds: z.array(z.guid()).nullable().optional(),
+  homework: z.array(homeworkItemSchema).nullable().optional(),
   durationMinutes: nonNegativeInt().optional(),
   learningArea: z.enum(LEARNING_AREAS).nullable().optional(),
   countsTowardXp: z.boolean().optional(),
@@ -129,12 +166,45 @@ export const createLessonJsonSchema = objectJsonSchema(createLessonSchema);
  */
 export type CreateLessonInput = Omit<
   z.infer<typeof createLessonSchema>,
-  "listeningNotes" | "wordNotes" | "learningArea" | "countsTowardXp"
+  "listeningNotes" | "wordNotes" | "homework" | "learningArea" | "countsTowardXp"
 > &
   SessionXpInput & {
     listeningNotes?: LessonListeningNote[] | null;
     wordNotes?: LessonWordNote[] | null;
+    homework?: LessonHomeworkItem[] | null;
   };
+
+/**
+ * Normalize homework items as they're stored: trim text, drop items with no title, default the
+ * optional fields, drop resource rows with no resource picked, and dedupe section ids. Shared by the
+ * API (on write) and the editor (before autosave) so both agree on what gets kept.
+ */
+export function normalizeHomework(
+  items: readonly CreateHomeworkItem[] | null | undefined,
+): LessonHomeworkItem[] | null {
+  const kept = (items ?? []).flatMap(item => {
+    const title = item.title.trim();
+    if (!title) return [];
+    return [
+      {
+        id: item.id,
+        title,
+        notes: item.notes?.trim() || null,
+        resources: (item.resources ?? [])
+          .filter(r => r.resourceId.trim() !== "")
+          .map(r => ({
+            resourceId: r.resourceId,
+            sectionIds: [...new Set(r.sectionIds)],
+          })),
+        done: item.done ?? false,
+      },
+    ];
+  });
+  return kept.length > 0 ? kept : null;
+}
+
+/** A homework item as a write accepts it: only `id` and `title` are required. */
+export type CreateHomeworkItem = z.infer<typeof homeworkItemSchema>;
 
 /** Payload for partially updating a lesson. */
 export type UpdateLessonInput = Partial<CreateLessonInput>;
