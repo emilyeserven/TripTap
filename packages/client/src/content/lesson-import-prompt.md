@@ -105,6 +105,25 @@ name them). Not every pattern that happens to appear in a sentence.
   (e.g. `preparation` vs `leaving as is` for 〜ておく); otherwise leave it out.
 - `examples` come from the notes. Leave the list empty rather than invent examples.
 
+**Reading these notes.** Learners take notes in their own shorthand. Common patterns:
+
+- A word, its reading and its meaning on separate consecutive lines (`遊園地` / `ゆうえんち` /
+  `Amusement park`) are **one** word entry, in whatever order they come. A kana line next to a kanji
+  word is that word's reading, not a separate word.
+- Two near-identical Japanese sentences in a row, with no other marker, are usually the learner's
+  version followed by the tutor's correction. Treat them that way when the second one fixes something
+  in the first (a particle, a conjugation, word order).
+- Pitch-accent notes (`low high low`, `LHL`, `高低`) belong in the word's `notes`.
+- A short phrase with an English gloss beside it (`あのバー the bar that we know`) is an explanation,
+  not a sentence to save. Use it in a grammar point's `summary` or a word's `notes`.
+- "X vs Y" contrasts the tutor explained (`あの` vs `その`, `をしました` vs `がありました`,
+  `Noun + から` vs `Noun + だから`) are grammar points; title them `X vs Y` and put the contrast in
+  `summary`.
+- Page references to the learner's book (`main book: pg 32 (expression notes)`) are homework to review,
+  one item per page or section, unless the notes say they were already covered in the lesson.
+- A learner sentence with no correction in the notes stays uncorrected, even when you can see a
+  mistake. Never write a correction yourself; the app flags it for correction later.
+
 **`title`**: a short English title for what the lesson was about (e.g. "Booking a restaurant"). Only
 needed when the lesson has none.
 
