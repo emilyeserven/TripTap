@@ -113,14 +113,28 @@ name them). Not every pattern that happens to appear in a sentence.
 - Two near-identical Japanese sentences in a row, with no other marker, are usually the learner's
   version followed by the tutor's correction. Treat them that way when the second one fixes something
   in the first (a particle, a conjugation, word order).
+- `word = gloss`, `word - gloss` or `word gloss` on one line is also one word entry.
+- A word the learner wrote only in kana or romaji (`しつ a room`, `igai`, `ぎゃっく opposite`) is still a
+  word: give its usual written form in `word` and the correct kana in `reading` (`室` / `しつ`, `逆` /
+  `ぎゃく`) when the gloss or context makes it clear which word it is. When it could be several words
+  (`igai`: 以外 or 意外), give the kana in `word` and say so in `notes`.
 - Pitch-accent notes (`low high low`, `LHL`, `高低`) belong in the word's `notes`.
 - A short phrase with an English gloss beside it (`あのバー the bar that we know`) is an explanation,
   not a sentence to save. Use it in a grammar point's `summary` or a word's `notes`.
 - "X vs Y" contrasts the tutor explained (`あの` vs `その`, `をしました` vs `がありました`,
   `Noun + から` vs `Noun + だから`) are grammar points; title them `X vs Y` and put the contrast in
   `summary`.
-- Page references to the learner's book (`main book: pg 32 (expression notes)`) are homework to review,
-  one item per page or section, unless the notes say they were already covered in the lesson.
+- Page references to the learner's books (`main book: pg 32 (expression notes)`, `wkbk l13 pt 7`) are
+  homework, one item per page or section, unless the notes say they were already covered in the
+  lesson. Spell abbreviations out in the title ("Workbook lesson 13, part 7"). An item marked `opt:` or
+  `optional` gets "Optional." in its `notes`.
+- A run of parallel sentences (`1日に三回歯を磨きます。` / `1日に7時間寝ます` / …) shows one pattern: save
+  each as a sentence, and use them as that grammar point's `examples` when the pattern is worth a point.
+- A Japanese sentence that explains a word (`学ぶは勉強するを含むもっと広い意味で使います。`) is the
+  tutor's explanation: put it in that word's `notes` rather than in `sentences`.
+- When a learner sentence has a word in kana that is usually written in kanji (`とうみん`, `せっし`), it
+  was often a word they didn't know: add it to `words` with its written form (`冬眠`, `摂氏`), and keep
+  the sentence exactly as written.
 - A learner sentence with no correction in the notes stays uncorrected, even when you can see a
   mistake. Never write a correction yourself; the app flags it for correction later.
 
