@@ -3,19 +3,12 @@ import type { BookmarkSectionNode, BookmarkSectionRef } from "@sentence-bank/typ
 import { useMemo } from "react";
 
 import { Combobox } from "@/components/ui/combobox";
+import { buildSectionRef, sectionNodeLabel } from "@/lib/sections";
 
 /** One rendered level of the chain: the parent whose children it offers, and the current pick. */
 interface Level {
   parentId: string | null;
   selected: string;
-}
-
-/** Display label for a section node: its name, else a type-appropriate fallback from its position. */
-function sectionNodeLabel(n: BookmarkSectionNode): string {
-  if (n.name) return n.name;
-  if (n.type === "timestamp" && n.startValue) return n.startValue;
-  if (n.type === "page" && n.startValue) return `p. ${n.startValue}`;
-  return n.type;
 }
 
 /**
@@ -71,25 +64,7 @@ export function BookmarkSectionSelect({
   }, [value, byId]);
 
   /** Build a full reference for a picked section: its position plus a "Parent › Child" breadcrumb. */
-  const buildRef = (id: string): BookmarkSectionRef | null => {
-    const node = byId.get(id);
-    if (!node) return null;
-    const parts: string[] = [];
-    const seen = new Set<string>();
-    let cur: BookmarkSectionNode | undefined = node;
-    while (cur && !seen.has(cur.id)) {
-      seen.add(cur.id);
-      parts.unshift(sectionNodeLabel(cur));
-      cur = cur.parentId ? byId.get(cur.parentId) : undefined;
-    }
-    return {
-      id: node.id,
-      label: parts.join(" › "),
-      type: node.type,
-      startValue: node.startValue,
-      endValue: node.endValue,
-    };
-  };
+  const buildRef = (id: string): BookmarkSectionRef | null => buildSectionRef(byId, id);
 
   // Build the levels to render: children of root, then children of each selected node, while non-empty.
   const levels: Level[] = [];

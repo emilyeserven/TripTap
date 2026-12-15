@@ -45,6 +45,11 @@ const createLessonBody = describeProps(createLessonJsonSchema, {
     "Words noted during the lesson: `{ id, word, reading, meaning, notes, status: shaky|unknown, flashcard, " +
     "flashcardMadeAt? }`. Every text field may be null.",
   answerSheetIds: "Ids of attempts (answer sheets) worked through in the lesson.",
+  homework:
+    "Homework set in the lesson, in order: `{ id, title, notes?, resources?: [{ resourceId, sectionIds[] }], " +
+    "done? }`. `id` is client-generated; `resources` assigns the item to Library resources (bookmark ids, " +
+    "Textbooks & Worksheets channel), each narrowed to some of its sections (empty `sectionIds` = the whole " +
+    "resource). Items with a blank title are dropped. Sending `homework` replaces the whole list.",
   durationMinutes: "How long the session ran, in minutes; earns per-minute XP. 0 when unset.",
   ...sessionXpDescriptions,
 });

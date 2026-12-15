@@ -169,6 +169,7 @@ function lesson(over: Partial<Lesson>): Lesson {
     listeningNotes: null,
     wordNotes: null,
     answerSheetIds: null,
+    homework: null,
     durationMinutes: 0,
     learningArea: null,
     countsTowardXp: true,

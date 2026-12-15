@@ -3,15 +3,12 @@ import type { BookmarkSectionNode, BookmarkSectionRef } from "@sentence-bank/typ
 import { useMemo } from "react";
 
 import { MultiSelect } from "@/components/ui/multi-select";
-import { flattenSectionTree, orderSectionsByTree } from "@/lib/sections";
-
-/** Display label for a section node: its name, else a type-appropriate fallback from its position. */
-function sectionNodeLabel(n: BookmarkSectionNode): string {
-  if (n.name) return n.name;
-  if (n.type === "timestamp" && n.startValue) return n.startValue;
-  if (n.type === "page" && n.startValue) return `p. ${n.startValue}`;
-  return n.type;
-}
+import {
+  buildSectionRef,
+  flattenSectionTree,
+  orderSectionsByTree,
+  sectionNodeLabel,
+} from "@/lib/sections";
 
 /**
  * A searchable multi-value section picker: the bookmark's whole Sections tree flattened into one list
@@ -41,25 +38,7 @@ export function BookmarkSectionMultiSelect({
   const ordered = useMemo(() => flattenSectionTree(nodes), [nodes]);
 
   /** Build a full reference for a section: its position plus a "Parent › Child" breadcrumb. */
-  const buildRef = (id: string): BookmarkSectionRef | null => {
-    const node = byId.get(id);
-    if (!node) return null;
-    const parts: string[] = [];
-    const seen = new Set<string>();
-    let cur: BookmarkSectionNode | undefined = node;
-    while (cur && !seen.has(cur.id)) {
-      seen.add(cur.id);
-      parts.unshift(sectionNodeLabel(cur));
-      cur = cur.parentId ? byId.get(cur.parentId) : undefined;
-    }
-    return {
-      id: node.id,
-      label: parts.join(" › "),
-      type: node.type,
-      startValue: node.startValue,
-      endValue: node.endValue,
-    };
-  };
+  const buildRef = (id: string): BookmarkSectionRef | null => buildSectionRef(byId, id);
 
   const options = ordered.map(n => ({
     value: n.id,

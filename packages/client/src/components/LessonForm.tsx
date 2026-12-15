@@ -1,8 +1,11 @@
 import type { LessonSection } from "@/components/LessonSections";
-import type { Lesson, LessonWordNote } from "@sentence-bank/types";
+import type { Lesson, LessonHomeworkItem, LessonWordNote } from "@sentence-bank/types";
 
 import { useMemo, useState } from "react";
 
+import { normalizeHomework } from "@sentence-bank/types";
+
+import { LessonHomeworkEditor } from "@/components/LessonHomework";
 import { LessonMySentences } from "@/components/LessonMySentences";
 import { LessonSections } from "@/components/LessonSections";
 import { LessonWordNotes } from "@/components/LessonWordNotes";
@@ -48,6 +51,7 @@ export function LessonForm({ lesson }: { lesson: Lesson }) {
   const [notes, setNotes] = useState(lesson.notes ?? "");
   const [wordNotes, setWordNotes] = useState<LessonWordNote[]>(lesson.wordNotes ?? []);
   const [answerSheetIds, setAnswerSheetIds] = useState<string[]>(lesson.answerSheetIds ?? []);
+  const [homework, setHomework] = useState<LessonHomeworkItem[]>(lesson.homework ?? []);
   const [durationMinutes, setDurationMinutes] = useState(String(lesson.durationMinutes ?? 0));
 
   const input = useMemo(() => {
@@ -66,9 +70,10 @@ export function LessonForm({ lesson }: { lesson: Lesson }) {
       notes: notes.trim() || null,
       wordNotes: cleanWords.length > 0 ? cleanWords : null,
       answerSheetIds: answerSheetIds.length > 0 ? answerSheetIds : null,
+      homework: normalizeHomework(homework),
       durationMinutes: Math.max(0, Math.trunc(Number(durationMinutes) || 0)),
     };
-  }, [title, date, language, tutorId, notes, wordNotes, answerSheetIds, durationMinutes]);
+  }, [title, date, language, tutorId, notes, wordNotes, answerSheetIds, homework, durationMinutes]);
 
   const { status, flush } = useAutosave(input, i =>
     update.mutateAsync({
@@ -89,6 +94,18 @@ export function LessonForm({ lesson }: { lesson: Lesson }) {
           editable
           onChange={setNotes}
           lesson={lesson}
+        />
+      ),
+    },
+    {
+      id: "homework",
+      title: "Homework",
+      description:
+        "What the tutor set. Assign each item to Library resources and narrow it to their sections.",
+      node: (
+        <LessonHomeworkEditor
+          items={homework}
+          onChange={setHomework}
         />
       ),
     },
