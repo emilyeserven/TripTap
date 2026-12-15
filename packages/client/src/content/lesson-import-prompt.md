@@ -112,7 +112,15 @@ name them). Not every pattern that happens to appear in a sentence.
   word is that word's reading, not a separate word.
 - Two near-identical Japanese sentences in a row, with no other marker, are usually the learner's
   version followed by the tutor's correction. Treat them that way when the second one fixes something
-  in the first (a particle, a conjugation, word order).
+  in the first (a particle, a conjugation, word order). When neither is marked wrong and both look
+  acceptable (`サイト作ることは…` / `サイト作るのは…`), save them as two separate sentences instead.
+- `O:` / `X:` (or ○ / ×, ✓ / ✗) mark right and wrong versions in either order: the `X` one is `text` and
+  the `O` one is its `correction`.
+- "X is more natural" with no wrong version beside it is a model sentence: save X with no correction.
+- A romaji line right after the same word or sentence in Japanese (`知りません` / `shirimasen`) is only a
+  transliteration: ignore it.
+- A romaji word with no Japanese beside it (`shukujitsu`, `gentei`, `houken kokka`) is a word: give its
+  written form (`祝日`, `限定`, `封建国家`) when the gloss or context makes it clear.
 - `word = gloss`, `word - gloss` or `word gloss` on one line is also one word entry.
 - A word the learner wrote only in kana or romaji (`しつ a room`, `igai`, `ぎゃっく opposite`) is still a
   word: give its usual written form in `word` and the correct kana in `reading` (`室` / `しつ`, `逆` /
@@ -124,12 +132,27 @@ name them). Not every pattern that happens to appear in a sentence.
 - "X vs Y" contrasts the tutor explained (`あの` vs `その`, `をしました` vs `がありました`,
   `Noun + から` vs `Noun + だから`) are grammar points; title them `X vs Y` and put the contrast in
   `summary`.
+- A line reading `homework` (or `HW:`) starts a list: the lines after it are homework items.
+- A page reference with feedback on an exercise (`pg 40, B1: は also more natural`) is a correction on
+  work already done, not homework. Fold the point it makes into the matching grammar point or
+  sentence.
 - Page references to the learner's books (`main book: pg 32 (expression notes)`, `wkbk l13 pt 7`) are
   homework, one item per page or section, unless the notes say they were already covered in the
-  lesson. Spell abbreviations out in the title ("Workbook lesson 13, part 7"). An item marked `opt:` or
+  lesson. Japanese-style references (`P32`, `ワークブック　13課　5`, `（P45 … 覚える）`) work the same
+  way; `覚える` means "memorize". Spell abbreviations out in the title ("Workbook lesson 13, part 7"). An item marked `opt:` or
   `optional` gets "Optional." in its `notes`.
 - A run of parallel sentences (`1日に三回歯を磨きます。` / `1日に7時間寝ます` / …) shows one pattern: save
   each as a sentence, and use them as that grammar point's `examples` when the pattern is worth a point.
+- One topic explained over many lines (`知る is a special word` … `彼はまだ知っていません = …`) is **one**
+  grammar point: gather every line about it into a single `summary`, and its Japanese examples into
+  `examples`. Don't split it into several points or turn each line into a sentence.
+- Notes can contain pasted reference material: a dictionary entry (`かく‐ご【覚悟】［名］(スル)…`), a
+  long explanation from a website or an AI, with numbered senses and bulleted example sentences. Its
+  example sentences are **not** the learner's: never put them in `sentences`. Use the material for
+  the word's `meaning` and `notes` (or a grammar point's `summary`), and take at most three of its
+  examples into a grammar point's `examples`. Drop links and markdown (`[心構え](https://…)` → `心構え`).
+- A comparison of near-synonyms (`準備` / `用意` / `支度`) is one grammar point titled with all of
+  them (`準備 vs 用意 vs 支度`), plus a word entry for each word the learner is learning.
 - A Japanese sentence that explains a word (`学ぶは勉強するを含むもっと広い意味で使います。`) is the
   tutor's explanation: put it in that word's `notes` rather than in `sentences`.
 - When a learner sentence has a word in kana that is usually written in kanji (`とうみん`, `せっし`), it
