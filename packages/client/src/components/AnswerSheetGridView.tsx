@@ -41,25 +41,24 @@ export function AnswerSheetGridView({
                 return (
                   <td
                     key={colIndex}
-                    className={!corrected && entry.correct === false
-                      ? "border p-1 text-destructive"
-                      : "border p-1"}
+                    className={
+                      !corrected && entry.correct === false
+                        ? "border p-1 text-destructive"
+                        : "border p-1"
+                    }
                   >
-                    <div
-                      className="
-                        group flex min-h-7 items-center justify-between gap-2
-                        px-1
-                      "
-                    >
+                    <div className="group flex min-h-7 items-center justify-between gap-2 px-1">
                       <span
-                        title={corrected && entry.value.trim()
-                          ? `Your original: ${entry.value}`
-                          : undefined}
+                        title={
+                          corrected && entry.value.trim()
+                            ? `Your original: ${entry.value}`
+                            : undefined
+                        }
                       >
                         {corrected ?? entry.value ?? ""}
-                        {!corrected && !entry.value.trim()
-                          ? <span className="text-muted-foreground">—</span>
-                          : null}
+                        {!corrected && !entry.value.trim() ? (
+                          <span className="text-muted-foreground">—</span>
+                        ) : null}
                       </span>
                       <AnswerHoverActions
                         slotId={slotId}

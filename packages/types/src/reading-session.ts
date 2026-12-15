@@ -184,11 +184,12 @@ export const createReadingSessionJsonSchema = objectJsonSchema(createReadingSess
  * identifying and boolean fields on an entry, while {@link ReadingLine} / {@link WordNote} declare
  * the rest present-but-nullable. See {@link bookmarkRefWriteFields} on the bookmark `Omit`.
  */
-export type CreateReadingSessionInput
-  = Omit<
-    z.infer<typeof createReadingSessionSchema>,
-    keyof BookmarkRef | keyof SessionXpInput | "lines" | "wordNotes"
-  > & Partial<BookmarkRef> & SessionXpInput & {
+export type CreateReadingSessionInput = Omit<
+  z.infer<typeof createReadingSessionSchema>,
+  keyof BookmarkRef | keyof SessionXpInput | "lines" | "wordNotes"
+> &
+  Partial<BookmarkRef> &
+  SessionXpInput & {
     lines?: ReadingLine[] | null;
     wordNotes?: WordNote[] | null;
   };

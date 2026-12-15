@@ -74,7 +74,7 @@ export function WordLookup({
       >
         <form
           className="flex gap-2"
-          onSubmit={(e) => {
+          onSubmit={e => {
             e.preventDefault();
             runSearch(query);
           }}
@@ -101,61 +101,54 @@ export function WordLookup({
             size="sm"
             disabled={!query.trim() || search.isPending}
           >
-            {search.isPending
-              ? <Loader2 className="size-4 animate-spin" />
-              : <Search className="size-4" />}
+            {search.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Search className="size-4" />
+            )}
           </Button>
         </form>
 
-        {drawing
-          ? <HandwritingPad onPick={char => setQuery(q => q + char)} />
-          : null}
+        {drawing ? <HandwritingPad onPick={char => setQuery(q => q + char)} /> : null}
 
-        {search.isError
-          ? (
-            <p className="text-sm text-destructive">
-              {search.error instanceof Error ? search.error.message : "Lookup failed."}
-            </p>
-          )
-          : null}
+        {search.isError ? (
+          <p className="text-sm text-destructive">
+            {search.error instanceof Error ? search.error.message : "Lookup failed."}
+          </p>
+        ) : null}
 
-        {search.isSuccess && results.length === 0
-          ? <p className="text-sm text-muted-foreground">No matches.</p>
-          : null}
+        {search.isSuccess && results.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No matches.</p>
+        ) : null}
 
-        {results.length > 0
-          ? (
-            <ul className="max-h-72 space-y-1 overflow-y-auto">
-              {results.map((entry, i) => (
-                <li key={`${entry.word}-${entry.reading}-${i}`}>
-                  <button
-                    type="button"
-                    className="
-                      w-full space-y-1 rounded-md border p-2 text-left
-                      hover:bg-accent
-                    "
-                    onClick={() => {
-                      onPick(entry);
-                      setOpen(false);
-                    }}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-medium">{entry.word}</span>
-                      {entry.reading && entry.reading !== entry.word
-                        ? <span className="text-sm text-muted-foreground">{entry.reading}</span>
-                        : null}
-                      {entry.jlpt ? <LevelBadge lvl={entry.jlpt} /> : null}
-                      {entry.common ? <Badge variant="secondary">common</Badge> : null}
-                    </div>
-                    {entry.meanings.length > 0
-                      ? <p className="text-sm">{entry.meanings.slice(0, 3).join("; ")}</p>
-                      : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
-          : null}
+        {results.length > 0 ? (
+          <ul className="max-h-72 space-y-1 overflow-y-auto">
+            {results.map((entry, i) => (
+              <li key={`${entry.word}-${entry.reading}-${i}`}>
+                <button
+                  type="button"
+                  className="w-full space-y-1 rounded-md border p-2 text-left hover:bg-accent"
+                  onClick={() => {
+                    onPick(entry);
+                    setOpen(false);
+                  }}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-base font-medium">{entry.word}</span>
+                    {entry.reading && entry.reading !== entry.word ? (
+                      <span className="text-sm text-muted-foreground">{entry.reading}</span>
+                    ) : null}
+                    {entry.jlpt ? <LevelBadge lvl={entry.jlpt} /> : null}
+                    {entry.common ? <Badge variant="secondary">common</Badge> : null}
+                  </div>
+                  {entry.meanings.length > 0 ? (
+                    <p className="text-sm">{entry.meanings.slice(0, 3).join("; ")}</p>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

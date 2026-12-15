@@ -8,7 +8,11 @@ import { KanjiGrid } from "./KanjiGrid";
 // The grid only needs Link as a styled anchor; a real router isn't under test here.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
-    to: _to, params: _params, search: _search, children, ...rest
+    to: _to,
+    params: _params,
+    search: _search,
+    children,
+    ...rest
   }: Record<string, unknown> & { children?: React.ReactNode }) => (
     <a
       href="#"
@@ -48,9 +52,12 @@ describe("KanjiGrid", () => {
   it("renders one card per character, with its occurrence count", () => {
     render(
       <KanjiGrid
-        kanji={[kanji("日"), kanji("本", {
-          occurrences: 7,
-        })]}
+        kanji={[
+          kanji("日"),
+          kanji("本", {
+            occurrences: 7,
+          }),
+        ]}
       />,
     );
 
@@ -63,10 +70,12 @@ describe("KanjiGrid", () => {
   it("announces the status in the link label, which the colour ring alone can't convey", () => {
     render(
       <KanjiGrid
-        kanji={[kanji("学", {
-          status: "known",
-          occurrences: 4,
-        })]}
+        kanji={[
+          kanji("学", {
+            status: "known",
+            occurrences: 4,
+          }),
+        ]}
       />,
     );
 
@@ -76,9 +85,11 @@ describe("KanjiGrid", () => {
   it("says “occurrence” in the singular", () => {
     render(
       <KanjiGrid
-        kanji={[kanji("聞", {
-          occurrences: 1,
-        })]}
+        kanji={[
+          kanji("聞", {
+            occurrences: 1,
+          }),
+        ]}
       />,
     );
 

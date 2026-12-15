@@ -1,14 +1,22 @@
+import type { CreateLessonInput, LessonImportInput, UpdateLessonInput } from "@sentence-bank/types";
 import type { FastifyInstance } from "fastify";
-import { idOf, notFound } from "@/routes/handlers";
-import { crudDocs, describeProps, entitySchema, rowFields, sessionXpDescriptions } from "@/routes/schemas/docs";
-import { idParams, updateBodyOf } from "@/routes/schemas/params";
-import type {
-  CreateLessonInput,
-  UpdateLessonInput,
-} from "@sentence-bank/types";
-import type { LessonImportInput } from "@sentence-bank/types";
+
 import { createLessonJsonSchema, lessonImportJsonSchema } from "@sentence-bank/types";
-import { arr, bool, errorResponse, int, obj } from "@/routes/schemas/docs";
+
+import { idOf, notFound } from "@/routes/handlers";
+import {
+  arr,
+  bool,
+  crudDocs,
+  describeProps,
+  entitySchema,
+  errorResponse,
+  int,
+  obj,
+  rowFields,
+  sessionXpDescriptions,
+} from "@/routes/schemas/docs";
+import { idParams, updateBodyOf } from "@/routes/schemas/params";
 import { applyLessonImport } from "@/services/lesson-import";
 import {
   createLesson,
@@ -36,10 +44,12 @@ const createLessonBody = describeProps(createLessonJsonSchema, {
   title: "Optional title; the app falls back to a date-based label.",
   tutorId: "The tutor who ran it (GET /api/tutors), or null.",
   notes: "General free-text notes (Markdown), or null.",
-  listeningNotes: "Notes logged while listening: `{ id, text, context? }` each. `id` is client-generated; `context` is "
-    + "untranslated English kept out of kana conversion.",
-  wordNotes: "Words noted during the lesson: `{ id, word, reading, meaning, notes, status: shaky|unknown, flashcard, "
-    + "flashcardMadeAt? }`. Every text field may be null.",
+  listeningNotes:
+    "Notes logged while listening: `{ id, text, context? }` each. `id` is client-generated; `context` is " +
+    "untranslated English kept out of kana conversion.",
+  wordNotes:
+    "Words noted during the lesson: `{ id, word, reading, meaning, notes, status: shaky|unknown, flashcard, " +
+    "flashcardMadeAt? }`. Every text field may be null.",
   answerSheetIds: "Ids of attempts (answer sheets) worked through in the lesson.",
   durationMinutes: "How long the session ran, in minutes; earns per-minute XP. 0 when unset.",
   ...sessionXpDescriptions,
@@ -47,21 +57,31 @@ const createLessonBody = describeProps(createLessonJsonSchema, {
 
 const updateLessonBody = updateBodyOf(createLessonBody);
 
-const docs = crudDocs("Lesson", entitySchema("A tutoring lesson record.", rowFields("Lesson"), createLessonBody));
+const docs = crudDocs(
+  "Lesson",
+  entitySchema("A tutoring lesson record.", rowFields("Lesson"), createLessonBody),
+);
 
-const importBody = describeProps(lessonImportJsonSchema as { properties: Record<string, unknown> }, {
-  title: "A title for the lesson; applied only when the lesson has none.",
-  words: "Flagged words to add: `{ word, reading?, meaning?, notes?, status?: shaky|unknown (default unknown), "
-    + "queue? }`. `queue: true` also offers the word to the Renshuu vocab queue (blocklist and duplicates skipped).",
-  sentences: "My Sentences to create, linked to the lesson: `{ text, translation?, correction?, explanation?, "
-    + "actualMeaning? }`. Without a correction the sentence is flagged as needing one.",
-  grammar: "Grammar points to create with status `new` (they go through the condensing review): "
-    + "`{ title, nuance?, summary?, examples?: [{ jp, en }] }`.",
-});
+const importBody = describeProps(
+  lessonImportJsonSchema as { properties: Record<string, unknown> },
+  {
+    title: "A title for the lesson; applied only when the lesson has none.",
+    words:
+      "Flagged words to add: `{ word, reading?, meaning?, notes?, status?: shaky|unknown (default unknown), " +
+      "queue? }`. `queue: true` also offers the word to the Renshuu vocab queue (blocklist and duplicates skipped).",
+    sentences:
+      "My Sentences to create, linked to the lesson: `{ text, translation?, correction?, explanation?, " +
+      "actualMeaning? }`. Without a correction the sentence is flagged as needing one.",
+    grammar:
+      "Grammar points to create with status `new` (they go through the condensing review): " +
+      "`{ title, nuance?, summary?, examples?: [{ jp, en }] }`.",
+  },
+);
 
-const strings = (description: string) => arr(description, {
-  type: "string",
-});
+const strings = (description: string) =>
+  arr(description, {
+    type: "string",
+  });
 
 const importDocs = {
   docResponses: {
@@ -83,89 +103,112 @@ const importDocs = {
 
 /** CRUD routes for lessons (tutoring sessions), mounted under `/api/lessons`. */
 export async function lessonRoutes(app: FastifyInstance): Promise<void> {
-  app.get("/api/lessons", {
-    schema: {
-      tags: ["lessons"],
-      summary: "List tutor lessons",
-      description: "Newest first. Filter with `?tutorId=`.",
-      querystring: listQuery,
+  app.get(
+    "/api/lessons",
+    {
+      schema: {
+        tags: ["lessons"],
+        summary: "List tutor lessons",
+        description: "Newest first. Filter with `?tutorId=`.",
+        querystring: listQuery,
+      },
+      config: docs.list,
     },
-    config: docs.list,
-  }, async (req) => {
-    const {
-      tutorId,
-    } = req.query as { tutorId?: string };
-    return listLessons(tutorId);
-  });
+    async req => {
+      const { tutorId } = req.query as { tutorId?: string };
+      return listLessons(tutorId);
+    },
+  );
 
-  app.get("/api/lessons/:id", {
-    schema: {
-      tags: ["lessons"],
-      summary: "One tutor lesson",
-      params: idParams,
+  app.get(
+    "/api/lessons/:id",
+    {
+      schema: {
+        tags: ["lessons"],
+        summary: "One tutor lesson",
+        params: idParams,
+      },
+      config: docs.get,
     },
-    config: docs.get,
-  }, async (req, reply) => {
-    const lesson = await getLesson(idOf(req));
-    if (!lesson) return notFound(reply, "Lesson");
-    return lesson;
-  });
+    async (req, reply) => {
+      const lesson = await getLesson(idOf(req));
+      if (!lesson) return notFound(reply, "Lesson");
+      return lesson;
+    },
+  );
 
-  app.post("/api/lessons", {
-    schema: {
-      tags: ["lessons"],
-      summary: "Record a tutor lesson",
-      body: createLessonBody,
+  app.post(
+    "/api/lessons",
+    {
+      schema: {
+        tags: ["lessons"],
+        summary: "Record a tutor lesson",
+        body: createLessonBody,
+      },
+      config: docs.create,
     },
-    config: docs.create,
-  }, async (req, reply) => {
-    const input = req.body as CreateLessonInput;
-    const created = await createLesson(input);
-    return reply.code(201).send(created);
-  });
+    async (req, reply) => {
+      const input = req.body as CreateLessonInput;
+      const created = await createLesson(input);
+      return reply.code(201).send(created);
+    },
+  );
 
-  app.patch("/api/lessons/:id", {
-    schema: {
-      tags: ["lessons"],
-      summary: "Update a tutor lesson (partial)",
-      description: "Arrays (`listeningNotes`, `wordNotes`, `answerSheetIds`) are replaced whole.",
-      params: idParams,
-      body: updateLessonBody,
+  app.patch(
+    "/api/lessons/:id",
+    {
+      schema: {
+        tags: ["lessons"],
+        summary: "Update a tutor lesson (partial)",
+        description: "Arrays (`listeningNotes`, `wordNotes`, `answerSheetIds`) are replaced whole.",
+        params: idParams,
+        body: updateLessonBody,
+      },
+      config: docs.update,
     },
-    config: docs.update,
-  }, async (req, reply) => {
-    const updated = await updateLesson(idOf(req), req.body as UpdateLessonInput);
-    if (!updated) return notFound(reply, "Lesson");
-    return updated;
-  });
+    async (req, reply) => {
+      const updated = await updateLesson(idOf(req), req.body as UpdateLessonInput);
+      if (!updated) return notFound(reply, "Lesson");
+      return updated;
+    },
+  );
 
-  app.post("/api/lessons/:id/import", {
-    schema: {
-      tags: ["lessons"],
-      summary: "Import structured data from a lesson's notes",
-      description: "Writes what an LLM extracted from the lesson's raw notes (the prompt is built on the lesson page) "
-        + "after the learner reviewed it: flagged words, queued vocab, My Sentences and `new` grammar points. Items that "
-        + "already exist are skipped and listed in the response. Not one transaction: a retry skips what was written.",
-      params: idParams,
-      body: importBody,
+  app.post(
+    "/api/lessons/:id/import",
+    {
+      schema: {
+        tags: ["lessons"],
+        summary: "Import structured data from a lesson's notes",
+        description:
+          "Writes what an LLM extracted from the lesson's raw notes (the prompt is built on the lesson page) " +
+          "after the learner reviewed it: flagged words, queued vocab, My Sentences and `new` grammar points. Items that " +
+          "already exist are skipped and listed in the response. Not one transaction: a retry skips what was written.",
+        params: idParams,
+        body: importBody,
+      },
+      config: importDocs,
     },
-    config: importDocs,
-  }, async (req, reply) => {
-    const result = await applyLessonImport(idOf(req), req.body as LessonImportInput);
-    if (!result) return notFound(reply, "Lesson");
-    return result;
-  });
+    async (req, reply) => {
+      const result = await applyLessonImport(idOf(req), req.body as LessonImportInput);
+      if (!result) return notFound(reply, "Lesson");
+      return result;
+    },
+  );
 
-  app.delete("/api/lessons/:id", {
-    schema: {
-      tags: ["lessons"],
-      summary: "Delete a tutor lesson",
-      params: idParams,
+  app.delete(
+    "/api/lessons/:id",
+    {
+      schema: {
+        tags: ["lessons"],
+        summary: "Delete a tutor lesson",
+        params: idParams,
+      },
+      config: docs.remove,
     },
-    config: docs.remove,
-  }, async (req, reply) => {
-    const deleted = await deleteLesson(idOf(req));
-    if (!deleted) return notFound(reply, "Lesson");
-    return reply.code(204).send();
-  });
+    async (req, reply) => {
+      const deleted = await deleteLesson(idOf(req));
+      if (!deleted) return notFound(reply, "Lesson");
+      return reply.code(204).send();
+    },
+  );
 }

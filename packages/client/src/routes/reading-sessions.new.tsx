@@ -13,10 +13,10 @@ function parseSectionParam(raw: unknown): BookmarkSectionRef | undefined {
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     if (
-      parsed
-      && typeof parsed.id === "string"
-      && typeof parsed.label === "string"
-      && typeof parsed.type === "string"
+      parsed &&
+      typeof parsed.id === "string" &&
+      typeof parsed.label === "string" &&
+      typeof parsed.type === "string"
     ) {
       return {
         id: parsed.id,
@@ -26,15 +26,16 @@ function parseSectionParam(raw: unknown): BookmarkSectionRef | undefined {
         endValue: typeof parsed.endValue === "string" ? parsed.endValue : null,
       };
     }
-  }
-  catch {
+  } catch {
     // Malformed section param — ignore and start without a preselected section.
   }
   return undefined;
 }
 
 export const Route = createFileRoute("/reading-sessions/new")({
-  validateSearch: (search: Record<string, unknown>): {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     title?: string;
     bookmarkId?: string;
     bookmarkTitle?: string;
@@ -53,15 +54,13 @@ export const Route = createFileRoute("/reading-sessions/new")({
 function NewReadingSessionPage() {
   usePageTitle("New reading session");
   const navigate = useNavigate();
-  const {
-    title, bookmarkId, bookmarkTitle, bookmarkUrl, section,
-  } = Route.useSearch();
+  const { title, bookmarkId, bookmarkTitle, bookmarkUrl, section } = Route.useSearch();
   const initialBookmark = bookmarkId
     ? {
-      id: bookmarkId,
-      title: bookmarkTitle ?? "",
-      url: bookmarkUrl ?? null,
-    }
+        id: bookmarkId,
+        title: bookmarkTitle ?? "",
+        url: bookmarkUrl ?? null,
+      }
     : undefined;
 
   return (
@@ -92,7 +91,8 @@ function NewReadingSessionPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

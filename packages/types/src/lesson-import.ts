@@ -66,10 +66,14 @@ export const lessonImportGrammarSchema = z.strictObject({
   /** One or two sentences on what it does. */
   summary: z.string().nullable().optional(),
   /** Example sentences from the lesson. */
-  examples: z.array(z.strictObject({
-    jp: z.string().min(1),
-    en: z.string().min(1),
-  })).optional(),
+  examples: z
+    .array(
+      z.strictObject({
+        jp: z.string().min(1),
+        en: z.string().min(1),
+      }),
+    )
+    .optional(),
 });
 
 /** The LLM's whole answer (and, filtered to what the learner kept, the import route's body). */
@@ -134,12 +138,9 @@ export interface LessonImportContext {
 export interface LessonImportPlan {
   /** The proposed title, or null when there is none or the lesson already has one. */
   title: string | null;
-  words: { item: LessonImportWord;
-    duplicate: LessonImportDuplicate; }[];
-  sentences: { item: LessonImportSentence;
-    duplicate: LessonImportDuplicate; }[];
-  grammar: { item: LessonImportGrammar;
-    duplicate: LessonImportDuplicate; }[];
+  words: { item: LessonImportWord; duplicate: LessonImportDuplicate }[];
+  sentences: { item: LessonImportSentence; duplicate: LessonImportDuplicate }[];
+  grammar: { item: LessonImportGrammar; duplicate: LessonImportDuplicate }[];
 }
 
 const normText = (text: string) => text.replace(/\s+/g, "").trim();
@@ -148,14 +149,17 @@ const normText = (text: string) => text.replace(/\s+/g, "").trim();
  * Mark which proposed items already exist. Duplicates inside the answer itself count too (the second
  * copy is the duplicate), so applying the whole plan never writes the same thing twice.
  */
-export function planLessonImport(input: LessonImportInput, context: LessonImportContext): LessonImportPlan {
+export function planLessonImport(
+  input: LessonImportInput,
+  context: LessonImportContext,
+): LessonImportPlan {
   const seenWords = context.wordNotes
     .filter(w => (w.word ?? "").trim() !== "")
     .map(w => ({
       term: w.word ?? "",
       reading: w.reading,
     }));
-  const words = (input.words ?? []).map((item) => {
+  const words = (input.words ?? []).map(item => {
     const ref = {
       term: item.word,
       reading: item.reading ?? null,
@@ -171,7 +175,7 @@ export function planLessonImport(input: LessonImportInput, context: LessonImport
   });
 
   const seenSentences = new Set(context.sentenceTexts.map(normText));
-  const sentences = (input.sentences ?? []).map((item) => {
+  const sentences = (input.sentences ?? []).map(item => {
     const key = normText(item.text);
     const duplicate = seenSentences.has(key) ? "Already in this lesson's My Sentences" : null;
     seenSentences.add(key);
@@ -181,8 +185,10 @@ export function planLessonImport(input: LessonImportInput, context: LessonImport
     };
   });
 
-  const seenGrammar: Pick<GrammarPoint, "title" | "nuance" | "status">[] = [...context.grammarPoints];
-  const grammar = (input.grammar ?? []).map((item) => {
+  const seenGrammar: Pick<GrammarPoint, "title" | "nuance" | "status">[] = [
+    ...context.grammarPoints,
+  ];
+  const grammar = (input.grammar ?? []).map(item => {
     const existing = findDuplicateGrammarPoint(seenGrammar, item);
     seenGrammar.push({
       title: item.title,
@@ -206,11 +212,9 @@ export function planLessonImport(input: LessonImportInput, context: LessonImport
 }
 
 /** The parsed LLM answer, or the reasons it couldn't be read. */
-export type ParsedLessonImport
-  = | { ok: true;
-    data: LessonImportInput; }
-    | { ok: false;
-      errors: string[]; };
+export type ParsedLessonImport =
+  | { ok: true; data: LessonImportInput }
+  | { ok: false; errors: string[] };
 
 /**
  * Read an LLM's answer. Tolerates a code fence and a sentence before or after the JSON by parsing from
@@ -228,8 +232,7 @@ export function parseLessonImport(text: string): ParsedLessonImport {
   let raw: unknown;
   try {
     raw = JSON.parse(text.slice(start, end + 1));
-  }
-  catch (err) {
+  } catch (err) {
     return {
       ok: false,
       errors: [`Invalid JSON: ${(err as Error).message}`],
@@ -245,7 +248,8 @@ export function parseLessonImport(text: string): ParsedLessonImport {
     };
   }
   const data = result.data;
-  const empty = !data.title && !data.words?.length && !data.sentences?.length && !data.grammar?.length;
+  const empty =
+    !data.title && !data.words?.length && !data.sentences?.length && !data.grammar?.length;
   if (empty) {
     return {
       ok: false,

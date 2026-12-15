@@ -9,12 +9,7 @@ import { CleanedBlocksWorkspace } from "@/components/CleanedBlocksWorkspace";
 import { SourceTrail } from "@/components/SourceTrail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCapture, useDeleteCapture } from "@/hooks/useCaptures";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
@@ -23,16 +18,12 @@ export const Route = createFileRoute("/captures/$id")({
 });
 
 function CaptureDetailPage() {
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
-  const {
-    data: capture, isLoading, error,
-  } = useCapture(id);
+  const { data: capture, isLoading, error } = useCapture(id);
   const deleteCapture = useDeleteCapture();
 
-  usePageTitle(capture ? (capture.title || "Untitled capture") : "");
+  usePageTitle(capture ? capture.title || "Untitled capture" : "");
 
   function remove() {
     if (!globalThis.confirm("Delete this capture? Sentences and vocab created from it are kept.")) {
@@ -44,7 +35,7 @@ function CaptureDetailPage() {
           to: "/captures",
         });
       },
-      onError: (err) => {
+      onError: err => {
         globalThis.alert(err instanceof Error ? err.message : "Could not delete capture");
       },
     });
@@ -55,10 +46,7 @@ function CaptureDetailPage() {
       <div>
         <Link
           to="/captures"
-          className="
-            mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground
-            hover:underline
-          "
+          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Captures
@@ -72,12 +60,7 @@ function CaptureDetailPage() {
         <>
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <div
-                className="
-                  flex flex-wrap items-center gap-2 text-sm
-                  text-muted-foreground
-                "
-              >
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <Badge variant={capture.status === "parsed" ? "secondary" : "outline"}>
                   {capture.status}
                 </Badge>
@@ -126,12 +109,7 @@ function CaptureDetailPage() {
 
             {/* 3. Text Mode — cleaned text + create-from-text + preview */}
             <TabsContent value="text">
-              <div
-                className="
-                  grid items-start gap-6
-                  lg:grid-cols-2
-                "
-              >
+              <div className="grid items-start gap-6 lg:grid-cols-2">
                 <CaptureTextCard capture={capture} />
 
                 <CaptureParseWorkspace capture={capture} />

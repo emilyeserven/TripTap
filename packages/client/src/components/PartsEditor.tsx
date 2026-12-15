@@ -6,11 +6,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 import { PartQuickAdd } from "@/components/PartQuickAdd";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { newSheetItemId } from "@/lib/question-sheet-parts";
 
@@ -32,22 +28,29 @@ export function PartsEditor({
   depth?: number;
 }) {
   function addPart() {
-    onChange([...parts, {
-      id: newSheetItemId("p"),
-      label: "",
-    }]);
+    onChange([
+      ...parts,
+      {
+        id: newSheetItemId("p"),
+        label: "",
+      },
+    ]);
   }
   function addParts(newParts: QuestionSheetPart[]) {
     if (newParts.length === 0) return;
     onChange([...parts, ...newParts]);
   }
   function updatePart(id: string, patch: Partial<QuestionSheetPart>) {
-    onChange(parts.map(p => (p.id === id
-      ? {
-        ...p,
-        ...patch,
-      }
-      : p)));
+    onChange(
+      parts.map(p =>
+        p.id === id
+          ? {
+              ...p,
+              ...patch,
+            }
+          : p,
+      ),
+    );
   }
   function removePart(id: string) {
     onChange(parts.filter(p => p.id !== id));
@@ -65,9 +68,11 @@ export function PartsEditor({
           <div className="flex items-center gap-2">
             <Input
               value={part.label}
-              onChange={e => updatePart(part.id, {
-                label: e.target.value,
-              })}
+              onChange={e =>
+                updatePart(part.id, {
+                  label: e.target.value,
+                })
+              }
               placeholder={`${depth === 0 ? "Part" : "Sub-part"} label, e.g. (a)`}
               aria-label={depth === 0 ? "Part label" : "Sub-part label"}
               className="w-28 shrink-0"
@@ -75,12 +80,16 @@ export function PartsEditor({
             {/* The question itself, as printed — lets the daily question show it without the book. */}
             <Input
               value={part.text ?? ""}
-              onChange={e => updatePart(part.id, {
-                text: e.target.value || undefined,
-              })}
-              placeholder={(part.parts?.length ?? 0) > 0
-                ? "Instructions for these sub-parts (optional)"
-                : "The question as written, e.g. 東京＿＿行きます。"}
+              onChange={e =>
+                updatePart(part.id, {
+                  text: e.target.value || undefined,
+                })
+              }
+              placeholder={
+                (part.parts?.length ?? 0) > 0
+                  ? "Instructions for these sub-parts (optional)"
+                  : "The question as written, e.g. 東京＿＿行きます。"
+              }
               aria-label={depth === 0 ? "Part question" : "Sub-part question"}
               className="flex-1"
             />
@@ -97,9 +106,11 @@ export function PartsEditor({
           </div>
           <PartsEditor
             parts={part.parts ?? []}
-            onChange={next => updatePart(part.id, {
-              parts: next,
-            })}
+            onChange={next =>
+              updatePart(part.id, {
+                parts: next,
+              })
+            }
             depth={depth + 1}
           />
         </div>
@@ -171,10 +182,7 @@ function PartAdder({
           size="sm"
         >
           <Plus className="size-4" />
-          {open ? "Hide" : "Add"}
-          {" "}
-          {noun}
-          s
+          {open ? "Hide" : "Add"} {noun}s
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>

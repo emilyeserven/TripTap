@@ -16,15 +16,11 @@ export const Route = createFileRoute("/sentences/$id/edit")({
 /** Edit surface for one sentence, branched on its kind (each kind keeps its own editor). */
 function EditSentencePage() {
   usePageTitle("Edit sentence");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteSentence();
   const query = useSentence(id);
-  const {
-    data, isLoading, error,
-  } = query;
+  const { data, isLoading, error } = query;
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
@@ -40,14 +36,17 @@ function EditSentencePage() {
             size="sm"
             className="text-destructive"
             disabled={remove.isPending}
-            onClick={() => remove.mutate(id, {
-              onSuccess: () => void navigate({
-                to: "/sentences",
-                search: {
-                  view: "practice",
-                },
-              }),
-            })}
+            onClick={() =>
+              remove.mutate(id, {
+                onSuccess: () =>
+                  void navigate({
+                    to: "/sentences",
+                    search: {
+                      view: "practice",
+                    },
+                  }),
+              })
+            }
           >
             Delete
           </Button>
@@ -63,7 +62,7 @@ function EditSentencePage() {
       <EntityEditPage
         query={query}
         noun="Sentence"
-        backLink={(
+        backLink={
           <Link
             to="/sentences/$id"
             params={{
@@ -73,17 +72,19 @@ function EditSentencePage() {
             <BackIcon className="size-4" />
             Back to sentence
           </Link>
-        )}
+        }
         deletePending={remove.isPending}
         onDelete={() =>
           remove.mutate(id, {
-            onSuccess: () => void navigate({
-              to: "/sentences",
-              search: {
-                view: "mine",
-              },
-            }),
-          })}
+            onSuccess: () =>
+              void navigate({
+                to: "/sentences",
+                search: {
+                  view: "mine",
+                },
+              }),
+          })
+        }
       >
         {entity => (
           <MySentenceForm
@@ -94,7 +95,8 @@ function EditSentencePage() {
                 params: {
                   id,
                 },
-              })}
+              })
+            }
           />
         )}
       </EntityEditPage>
@@ -127,7 +129,8 @@ function EditSentencePage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

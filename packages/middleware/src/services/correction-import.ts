@@ -5,9 +5,11 @@ import type {
   CorrectionImportRef,
   SentenceTermRef,
 } from "@sentence-bank/types";
+
 import { grammarTermsOf, splitSentences } from "@sentence-bank/types";
-import { db } from "@/db";
 import { eq } from "drizzle-orm";
+
+import { db } from "@/db";
 import {
   answerSheets,
   corrections,
@@ -72,8 +74,7 @@ async function importedIds(kind: CorrectionImportKind): Promise<Set<string>> {
  * correction enter the triage inbox twice and double-count toward rule-tag recurrence. (Mirrors the
  * identical filter in writingXp.)
  */
-export function offerMySentence(row: { text: string | null;
-  writingId: string | null; }): boolean {
+export function offerMySentence(row: { text: string | null; writingId: string | null }): boolean {
   if (!row.text?.trim()) return false;
   return row.writingId == null;
 }
@@ -151,10 +152,12 @@ async function writingCandidates(): Promise<CorrectionImportCandidate[]> {
 async function answerSheetCandidates(): Promise<CorrectionImportCandidate[]> {
   const [rows, sheets] = await Promise.all([
     db.select().from(answerSheets),
-    db.select({
-      id: questionSheets.id,
-      grammarTerms: questionSheets.grammarTerms,
-    }).from(questionSheets),
+    db
+      .select({
+        id: questionSheets.id,
+        grammarTerms: questionSheets.grammarTerms,
+      })
+      .from(questionSheets),
   ]);
   // An answer sheet's grammar tags live on its parent question sheet.
   const grammarByQuestionSheet = new Map(sheets.map(s => [s.id, grammarTermsIn(s.grammarTerms)]));

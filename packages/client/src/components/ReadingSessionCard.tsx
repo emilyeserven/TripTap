@@ -7,16 +7,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useSources } from "@/hooks/useSources";
 
 /** Compact list-item for one reading session: title link, origin, mode, and word-note count. */
-export function ReadingSessionCard({
-  session,
-}: {
-  session: ReadingSession;
-}) {
-  const {
-    data: sources,
-  } = useSources();
+export function ReadingSessionCard({ session }: { session: ReadingSession }) {
+  const { data: sources } = useSources();
   const sourceName = session.sourceId
-    ? (sources ?? []).find(s => s.id === session.sourceId)?.name ?? null
+    ? ((sources ?? []).find(s => s.id === session.sourceId)?.name ?? null)
     : null;
   const wordCount = session.wordNotes?.length ?? 0;
 
@@ -29,32 +23,23 @@ export function ReadingSessionCard({
             params={{
               id: session.id,
             }}
-            className="
-              text-lg font-semibold
-              hover:underline
-            "
+            className="text-lg font-semibold hover:underline"
           >
             {session.title}
           </Link>
         </div>
-        <div
-          className="
-            flex flex-wrap items-center gap-2 text-xs text-muted-foreground
-          "
-        >
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{session.language}</span>
           <Badge variant="secondary">
             {session.mode === "line-by-line" ? "Line by line" : "Freeform"}
           </Badge>
           {sourceName ? <span>From: {sourceName}</span> : null}
           {session.page ? <span>· {session.page}</span> : null}
-          {wordCount > 0
-            ? (
-              <Badge variant="outline">
-                {wordCount} {wordCount === 1 ? "word" : "words"}
-              </Badge>
-            )
-            : null}
+          {wordCount > 0 ? (
+            <Badge variant="outline">
+              {wordCount} {wordCount === 1 ? "word" : "words"}
+            </Badge>
+          ) : null}
         </div>
       </CardContent>
     </Card>

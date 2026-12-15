@@ -50,35 +50,43 @@ interface UiState {
 
 export const useUiStore = create<UiState>(set => ({
   showTranslations: true,
-  toggleShowTranslations: () => set(state => ({
-    showTranslations: !state.showTranslations,
-  })),
+  toggleShowTranslations: () =>
+    set(state => ({
+      showTranslations: !state.showTranslations,
+    })),
   furigana: true,
-  toggleFurigana: () => set(state => ({
-    furigana: !state.furigana,
-  })),
+  toggleFurigana: () =>
+    set(state => ({
+      furigana: !state.furigana,
+    })),
   readingLevel: "easy",
-  toggleReadingLevel: () => set(state => ({
-    readingLevel: state.readingLevel === "easy" ? "full" : "easy",
-  })),
+  toggleReadingLevel: () =>
+    set(state => ({
+      readingLevel: state.readingLevel === "easy" ? "full" : "easy",
+    })),
   studyLevel: "intermediate",
-  setStudyLevel: level => set({
-    studyLevel: level,
-  }),
+  setStudyLevel: level =>
+    set({
+      studyLevel: level,
+    }),
   timestampMode: "submit",
-  setTimestampMode: mode => set({
-    timestampMode: mode,
-  }),
+  setTimestampMode: mode =>
+    set({
+      timestampMode: mode,
+    }),
   kanaEntry: false,
-  setKanaEntry: on => set({
-    kanaEntry: on,
-  }),
+  setKanaEntry: on =>
+    set({
+      kanaEntry: on,
+    }),
   kanaScript: "hiragana",
-  setKanaScript: script => set({
-    kanaScript: script,
-  }),
+  setKanaScript: script =>
+    set({
+      kanaScript: script,
+    }),
   enterToAddNote: true,
-  setEnterToAddNote: on => set({
-    enterToAddNote: on,
-  }),
+  setEnterToAddNote: on =>
+    set({
+      enterToAddNote: on,
+    }),
 }));

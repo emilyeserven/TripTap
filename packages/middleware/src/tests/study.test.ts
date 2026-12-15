@@ -1,6 +1,3 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
-
 import type {
   AnswerSheet,
   AnswerSheetEntry,
@@ -11,6 +8,9 @@ import type {
   StudyOptionsInput,
   XpSummary,
 } from "@sentence-bank/types";
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
 
 import {
   buildDailyStudyOptions,
@@ -139,12 +139,22 @@ test("buildDailyStudyOptions turns a section pick into an option with reasons, a
   assert.ok(option, "the chapter is offered");
   assert.equal(option.area, "Reading");
   assert.equal(option.sessionType, "reading");
-  assert.deepEqual(option.reasons.map(r => r.code), ["lowest-area", "basket", "started", "content-status"]);
+  assert.deepEqual(
+    option.reasons.map(r => r.code),
+    ["lowest-area", "basket", "started", "content-status"],
+  );
   assert.equal(option.resource?.contentStatus, "reading");
   assert.equal(option.section?.label, "Chapter 15");
   assert.ok(option.url.startsWith("https://triptap.example/reading-sessions/new?"));
   const names = option.actions.map(a => a.name);
-  assert.deepEqual(names, ["addToPlan", "logSession", "readingState", "markSectionDone", "markSectionsDoneUpTo", "setContentStatus"]);
+  assert.deepEqual(names, [
+    "addToPlan",
+    "logSession",
+    "readingState",
+    "markSectionDone",
+    "markSectionsDoneUpTo",
+    "setContentStatus",
+  ]);
   const markDone = option.actions.find(a => a.name === "markSectionDone");
   assert.equal(markDone?.path, "/api/bookmarks/bk1/sections/ch15");
   assert.equal(day.status.lowestArea, "Reading");
@@ -168,27 +178,36 @@ test("buildDailyStudyOptions uses today's stored lineup and ignores a stale one"
       learningAreas: [],
     },
   };
-  const stale = buildDailyStudyOptions(input({
-    startSettings: {
-      ...emptySettings,
-      lineup,
-    },
-  }), NOW);
+  const stale = buildDailyStudyOptions(
+    input({
+      startSettings: {
+        ...emptySettings,
+        lineup,
+      },
+    }),
+    NOW,
+  );
   assert.equal(stale.lineup.date, "2026-12-03");
-  const excluded = buildDailyStudyOptions(input({
-    startSettings: {
-      ...emptySettings,
-      lineup: {
-        ...lineup,
-        date: "2026-12-03",
-        exclusions: {
-          ...lineup.exclusions,
-          mediaTypes: ["Book"],
+  const excluded = buildDailyStudyOptions(
+    input({
+      startSettings: {
+        ...emptySettings,
+        lineup: {
+          ...lineup,
+          date: "2026-12-03",
+          exclusions: {
+            ...lineup.exclusions,
+            mediaTypes: ["Book"],
+          },
         },
       },
-    },
-  }), NOW);
-  assert.equal(excluded.options.some(o => o.id === "section-ch15"), false);
+    }),
+    NOW,
+  );
+  assert.equal(
+    excluded.options.some(o => o.id === "section-ch15"),
+    false,
+  );
 });
 
 function dueSheet(id: string, title: string): QuestionSheet {
@@ -226,71 +245,113 @@ test("buildDailyStudyOptions leaves a due sheet out of the due list once it has 
     createdAt: "2026-12-01T00:00:00Z",
     updatedAt: "2026-12-01T00:00:00Z",
   };
-  const day = buildDailyStudyOptions(input({
-    questionSheets: [dueSheet("qs-started", "Started sheet"), dueSheet("qs-new", "Untouched sheet")],
-    answerSheets: [attempt],
-  }), NOW);
-  assert.deepEqual(day.fixed.dueSheets.map(o => o.id), ["due-qs-new"]);
+  const day = buildDailyStudyOptions(
+    input({
+      questionSheets: [
+        dueSheet("qs-started", "Started sheet"),
+        dueSheet("qs-new", "Untouched sheet"),
+      ],
+      answerSheets: [attempt],
+    }),
+    NOW,
+  );
+  assert.deepEqual(
+    day.fixed.dueSheets.map(o => o.id),
+    ["due-qs-new"],
+  );
 });
 
 test("directUrl links each item in its own app, most specific first, or null when it lives in TripTap", () => {
   const lesson = "https://app.renshuu.org/lesson/c/abc";
-  const day = buildDailyStudyOptions(input({
-    questionSheets: [{
-      ...dueSheet("qs-bunpro", "Bunpro worksheet"),
-      bookmarkUrl: "https://bunpro.jp/decks/n4",
-    }, dueSheet("qs-plain", "Plain sheet")],
-    startSettings: {
-      ...emptySettings,
-      dailyTasks: [{
-        id: "task-1",
-        resourceId: "bk1",
-        resourceTitle: "Genki II",
-        label: null,
-        area: "Reading",
-      }],
-      scheduledTasks: [{
-        id: "sched-1",
-        date: "2026-12-03",
-        label: null,
-        target: {
-          kind: "question-sheet",
-          questionSheetId: "qs-plain",
-          title: "Plain sheet",
-          partId: null,
+  const day = buildDailyStudyOptions(
+    input({
+      questionSheets: [
+        {
+          ...dueSheet("qs-bunpro", "Bunpro worksheet"),
+          bookmarkUrl: "https://bunpro.jp/decks/n4",
         },
-        done: false,
-      }],
-    },
-  }), NOW);
+        dueSheet("qs-plain", "Plain sheet"),
+      ],
+      startSettings: {
+        ...emptySettings,
+        dailyTasks: [
+          {
+            id: "task-1",
+            resourceId: "bk1",
+            resourceTitle: "Genki II",
+            label: null,
+            area: "Reading",
+          },
+        ],
+        scheduledTasks: [
+          {
+            id: "sched-1",
+            date: "2026-12-03",
+            label: null,
+            target: {
+              kind: "question-sheet",
+              questionSheetId: "qs-plain",
+              title: "Plain sheet",
+              partId: null,
+            },
+            done: false,
+          },
+        ],
+      },
+    }),
+    NOW,
+  );
   // A section with no link of its own falls back to the bookmark's.
-  assert.equal(day.options.find(o => o.id === "section-ch15")?.directUrl, "https://example.com/genki");
+  assert.equal(
+    day.options.find(o => o.id === "section-ch15")?.directUrl,
+    "https://example.com/genki",
+  );
   assert.equal(day.fixed.dailyTasks[0].directUrl, "https://example.com/genki");
-  assert.equal(day.fixed.dueSheets.find(o => o.id === "due-qs-bunpro")?.directUrl, "https://bunpro.jp/decks/n4");
+  assert.equal(
+    day.fixed.dueSheets.find(o => o.id === "due-qs-bunpro")?.directUrl,
+    "https://bunpro.jp/decks/n4",
+  );
   assert.equal(day.fixed.dueSheets.find(o => o.id === "due-qs-plain")?.directUrl, null);
-  assert.equal(day.fixed.scheduledToday[0].directUrl, null, "an exercise with no textbook bookmark");
+  assert.equal(
+    day.fixed.scheduledToday[0].directUrl,
+    null,
+    "an exercise with no textbook bookmark",
+  );
 
   // A section's own link wins over the bookmark's.
-  const withLesson = buildDailyStudyOptions(input({
-    sections: [{
-      ...chapter,
-      section: {
-        ...chapter.section,
-        url: lesson,
-      },
-    }],
-  }), NOW);
+  const withLesson = buildDailyStudyOptions(
+    input({
+      sections: [
+        {
+          ...chapter,
+          section: {
+            ...chapter.section,
+            url: lesson,
+          },
+        },
+      ],
+    }),
+    NOW,
+  );
   const option = withLesson.options.find(o => o.id === "section-ch15");
   assert.equal(option?.directUrl, lesson);
-  assert.equal(studyItemFollowUp(input({
-    sections: [{
-      ...chapter,
-      section: {
-        ...chapter.section,
-        url: lesson,
-      },
-    }],
-  }), "section-ch15")?.directUrl, lesson);
+  assert.equal(
+    studyItemFollowUp(
+      input({
+        sections: [
+          {
+            ...chapter,
+            section: {
+              ...chapter.section,
+              url: lesson,
+            },
+          },
+        ],
+      }),
+      "section-ch15",
+    )?.directUrl,
+    lesson,
+  );
 
   // The compact shape shortens `url` but never `directUrl`.
   const go = (id: string) => `https://triptap.example/api/study/go/${id}`;
@@ -307,10 +368,12 @@ test("buildDailyStudyOptions resolves goals with grammar points, resource sectio
     notes: null,
     learningAreas: ["Grammar" as const],
     grammarPointIds: ["p-temo", "p-gone"],
-    resources: [{
-      resourceId: "bk1",
-      sectionIds: [],
-    }],
+    resources: [
+      {
+        resourceId: "bk1",
+        sectionIds: [],
+      },
+    ],
   };
   const sub = {
     ...main,
@@ -320,35 +383,55 @@ test("buildDailyStudyOptions resolves goals with grammar points, resource sectio
     resources: [],
   };
   const days = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"];
-  const day = buildDailyStudyOptions(input({
-    profile: {
-      goals: [main, sub],
-      completedGoals: [],
-      dailyXpGoal: 50,
-      dayStartHour: 0,
-    },
-    grammarPoints: [{
-      id: "p-temo",
-      title: "〜ても",
-      status: "settled",
-      tagId: "tag-temo",
-    }],
-    goalActivity: days.map(d => ({
-      day: d,
-      kind: "reading-session",
-      bookmarkId: "bk1",
-    })),
-  }), NOW);
+  const day = buildDailyStudyOptions(
+    input({
+      profile: {
+        goals: [main, sub],
+        completedGoals: [],
+        dailyXpGoal: 50,
+        dayStartHour: 0,
+      },
+      grammarPoints: [
+        {
+          id: "p-temo",
+          title: "〜ても",
+          status: "settled",
+          tagId: "tag-temo",
+        },
+      ],
+      goalActivity: days.map(d => ({
+        day: d,
+        kind: "reading-session",
+        bookmarkId: "bk1",
+      })),
+    }),
+    NOW,
+  );
 
   assert.equal(day.goals.main?.role, "main");
-  assert.deepEqual(day.goals.main?.grammarPoints.map(p => [p.id, p.title]), [["p-temo", "〜ても"], ["p-gone", null]]);
+  assert.deepEqual(
+    day.goals.main?.grammarPoints.map(p => [p.id, p.title]),
+    [
+      ["p-temo", "〜ても"],
+      ["p-gone", null],
+    ],
+  );
   const resource = day.goals.main?.resources[0];
   assert.equal(resource?.title, "Genki II");
-  assert.deepEqual(resource?.sections.map(s => s.id), ["ch15"]);
+  assert.deepEqual(
+    resource?.sections.map(s => s.id),
+    ["ch15"],
+  );
   assert.equal(resource?.nextSectionId, "ch15");
   assert.ok(resource?.actions.some(a => a.name === "markSectionDone"));
-  assert.deepEqual(day.goals.subs.map(g => g.role), ["sub"]);
-  assert.deepEqual(day.goals.actions.map(a => a.name), ["setGoals", "advanceGoal", "searchGrammarPoints"]);
+  assert.deepEqual(
+    day.goals.subs.map(g => g.role),
+    ["sub"],
+  );
+  assert.deepEqual(
+    day.goals.actions.map(a => a.name),
+    ["setGoals", "advanceGoal", "searchGrammarPoints"],
+  );
 
   assert.deepEqual(day.goalStatus, {
     noGoal: false,
@@ -365,28 +448,33 @@ test("buildDailyStudyOptions resolves goals with grammar points, resource sectio
 });
 
 test("buildDailyStudyOptions gives options addToPlan and plan items markDone/notToday with links", () => {
-  const day = buildDailyStudyOptions(input({
-    startSettings: {
-      ...emptySettings,
-      lineup: {
-        date: "2026-12-03",
-        items: [{
-          id: "custom-1",
-          kind: "custom",
-          area: null,
-          title: "Write a diary entry",
-          description: null,
-          to: "/my-writing",
-          done: false,
-        }],
-        exclusions: {
-          mediaTypes: [],
-          sessionTypes: [],
-          learningAreas: [],
+  const day = buildDailyStudyOptions(
+    input({
+      startSettings: {
+        ...emptySettings,
+        lineup: {
+          date: "2026-12-03",
+          items: [
+            {
+              id: "custom-1",
+              kind: "custom",
+              area: null,
+              title: "Write a diary entry",
+              description: null,
+              to: "/my-writing",
+              done: false,
+            },
+          ],
+          exclusions: {
+            mediaTypes: [],
+            sessionTypes: [],
+            learningAreas: [],
+          },
         },
       },
-    },
-  }), NOW);
+    }),
+    NOW,
+  );
   const add = day.options[0].actions.find(a => a.name === "addToPlan");
   assert.deepEqual(add?.body, {
     optionIds: [day.options[0].id],
@@ -404,22 +492,24 @@ const plannedWriting: StartSettings = {
   ...emptySettings,
   lineup: {
     date: "2026-12-03",
-    items: [{
-      id: "planned-read",
-      kind: "area",
-      area: "Reading",
-      title: "Read Chapter 15",
-      description: null,
-      to: "/reading-sessions/new",
-      search: {
-        bookmarkId: "bk1",
-        bookmarkTitle: "Genki II",
-        bookmarkUrl: `https://example.com/genki?ref=${"x".repeat(120)}`,
+    items: [
+      {
+        id: "planned-read",
+        kind: "area",
+        area: "Reading",
+        title: "Read Chapter 15",
+        description: null,
+        to: "/reading-sessions/new",
+        search: {
+          bookmarkId: "bk1",
+          bookmarkTitle: "Genki II",
+          bookmarkUrl: `https://example.com/genki?ref=${"x".repeat(120)}`,
+        },
+        resourceId: "bk1",
+        sectionId: "ch15",
+        done: false,
       },
-      resourceId: "bk1",
-      sectionId: "ch15",
-      done: false,
-    }],
+    ],
     exclusions: {
       mediaTypes: [],
       sessionTypes: [],
@@ -429,17 +519,29 @@ const plannedWriting: StartSettings = {
 };
 
 test("compactDailyStudyOptions lists calls once, drops per-item actions and shortens long links", () => {
-  const full = buildDailyStudyOptions(input({
-    startSettings: plannedWriting,
-  }), NOW);
+  const full = buildDailyStudyOptions(
+    input({
+      startSettings: plannedWriting,
+    }),
+    NOW,
+  );
   const go = (id: string) => `https://triptap.example/api/study/go/${id}?tzOffsetMinutes=300`;
   const day = compactDailyStudyOptions(full, go);
   assert.equal(full.detail, "full");
   assert.equal(day.detail, "compact");
   assert.equal(day.options.length, full.options.length, "every option is kept");
-  assert.deepEqual(day.actions.map(a => a.name), [
-    "addToPlan", "markDone", "notToday", "followUp", "setGoals", "advanceGoal", "searchGrammarPoints",
-  ]);
+  assert.deepEqual(
+    day.actions.map(a => a.name),
+    [
+      "addToPlan",
+      "markDone",
+      "notToday",
+      "followUp",
+      "setGoals",
+      "advanceGoal",
+      "searchGrammarPoints",
+    ],
+  );
   for (const o of day.options) {
     assert.ok(!("actions" in o));
     assert.ok(o.url.length <= COMPACT_LINK_MAX || o.url === go(o.id));
@@ -451,41 +553,60 @@ test("compactDailyStudyOptions lists calls once, drops per-item actions and shor
 });
 
 test("studyItemFollowUp resolves plan items, options and goal resources with their pre-filled calls", () => {
-  const planned = studyItemFollowUp(input({
-    startSettings: plannedWriting,
-  }), "planned-read");
+  const planned = studyItemFollowUp(
+    input({
+      startSettings: plannedWriting,
+    }),
+    "planned-read",
+  );
   assert.equal(planned?.source, "lineup");
   assert.equal(planned?.done, false);
   assert.equal(planned?.section?.startValue, "100");
   assert.equal(planned?.resource?.contentStatus, "reading");
   assert.ok(planned?.url?.startsWith("https://triptap.example/reading-sessions/new?"));
-  assert.deepEqual(planned?.actions.map(a => a.name), [
-    "markDone", "notToday", "logSession", "readingState", "markSectionDone", "markSectionsDoneUpTo", "setContentStatus",
-  ]);
+  assert.deepEqual(
+    planned?.actions.map(a => a.name),
+    [
+      "markDone",
+      "notToday",
+      "logSession",
+      "readingState",
+      "markSectionDone",
+      "markSectionsDoneUpTo",
+      "setContentStatus",
+    ],
+  );
 
   const option = studyItemFollowUp(input(), "section-ch15");
   assert.equal(option?.source, "option");
   assert.equal(option?.done, null);
   assert.equal(option?.actions[0].name, "addToPlan");
 
-  const goalResource = studyItemFollowUp(input({
-    profile: {
-      goals: [{
-        id: "g1",
-        title: "Finish chapter 15",
-        notes: null,
-        learningAreas: ["Reading"],
-        grammarPointIds: [],
-        resources: [{
-          resourceId: "bk1",
-          sectionIds: ["ch15"],
-        }],
-      }],
-      completedGoals: [],
-      dailyXpGoal: 50,
-      dayStartHour: 0,
-    },
-  }), "goal-resource-bk1");
+  const goalResource = studyItemFollowUp(
+    input({
+      profile: {
+        goals: [
+          {
+            id: "g1",
+            title: "Finish chapter 15",
+            notes: null,
+            learningAreas: ["Reading"],
+            grammarPointIds: [],
+            resources: [
+              {
+                resourceId: "bk1",
+                sectionIds: ["ch15"],
+              },
+            ],
+          },
+        ],
+        completedGoals: [],
+        dailyXpGoal: 50,
+        dayStartHour: 0,
+      },
+    }),
+    "goal-resource-bk1",
+  );
   assert.equal(goalResource?.source, "goal-resource");
   assert.equal(goalResource?.url, "https://example.com/genki");
   assert.ok(goalResource?.actions.some(a => a.name === "markSectionDone"));
@@ -501,15 +622,20 @@ test("buildDailyStudyOptions builds paths from the ranked options", () => {
 });
 
 test("studyUrl fills params and JSON-quotes search values that parse as JSON", () => {
-  assert.equal(studyUrl("https://x", "/exercises/$id", {
-    id: "a b",
-  }), "https://x/exercises/a%20b");
-  const url = new URL(studyUrl("https://x", "/reading-sessions/new", undefined, {
-    title: "Genki",
-    section: "{\"id\":\"ch15\"}",
-  }));
+  assert.equal(
+    studyUrl("https://x", "/exercises/$id", {
+      id: "a b",
+    }),
+    "https://x/exercises/a%20b",
+  );
+  const url = new URL(
+    studyUrl("https://x", "/reading-sessions/new", undefined, {
+      title: "Genki",
+      section: '{"id":"ch15"}',
+    }),
+  );
   assert.equal(url.searchParams.get("title"), "Genki");
-  assert.equal(url.searchParams.get("section"), JSON.stringify("{\"id\":\"ch15\"}"));
+  assert.equal(url.searchParams.get("section"), JSON.stringify('{"id":"ch15"}'));
 });
 
 test("calendarDateAt and normalizeBaseUrl", () => {
@@ -531,23 +657,25 @@ test("isLoggedStudyPath logs study and bookmark write-back calls, not the log it
   assert.equal(isLoggedStudyPath("/api/study/log"), false);
   assert.equal(isLoggedStudyPath("/api/bookmarks/sections"), false);
   assert.equal(isLoggedStudyPath("/api/sentences"), false);
-  assert.deepEqual(parsePayload("{\"a\":1}"), {
+  assert.deepEqual(parsePayload('{"a":1}'), {
     a: 1,
   });
   assert.equal(parsePayload("plain"), "plain");
 });
 
 test("withFeedback stores feedback as the answered entry's correction", () => {
-  const entries: AnswerSheetEntry[] = [{
-    slotId: "s1",
-    value: "たべます",
-    correct: null,
-    correction: null,
-    reasoning: null,
-    intendedMeaning: null,
-    actualMeaning: null,
-    marks: null,
-  }];
+  const entries: AnswerSheetEntry[] = [
+    {
+      slotId: "s1",
+      value: "たべます",
+      correct: null,
+      correction: null,
+      reasoning: null,
+      intendedMeaning: null,
+      actualMeaning: null,
+      marks: null,
+    },
+  ];
   const [entry] = withFeedback(entries, "s1", {
     correct: false,
     correction: "食べました",
@@ -559,15 +687,19 @@ test("withFeedback stores feedback as the answered entry's correction", () => {
   assert.equal(withFeedback(entries, "s1", undefined), entries);
 });
 
-async function statusOf(method: "GET" | "POST" | "PATCH" | "PUT", url: string, payload?: Record<string, unknown>) {
+async function statusOf(
+  method: "GET" | "POST" | "PATCH" | "PUT",
+  url: string,
+  payload?: Record<string, unknown>,
+) {
   const app = await buildApp();
   const res = await app.inject({
     method,
     url,
     ...(payload
       ? {
-        payload,
-      }
+          payload,
+        }
       : {}),
   });
   await app.close();
@@ -581,60 +713,99 @@ test("study and bookmark write-back routes validate their input", async () => {
   assert.equal(await statusOf("GET", "/api/study/daily-options?preview=maybe"), 400);
   assert.equal(await statusOf("GET", "/api/study/items/x?date=tomorrow"), 400);
   assert.equal(await statusOf("GET", "/api/study/go/x?tzOffsetMinutes=nope"), 400);
-  assert.equal(await statusOf("POST", "/api/study/daily-question/answer", {
-    questionSheetId: "not-a-uuid",
-    slotId: "s1",
-    value: "x",
-  }), 400);
-  assert.equal(await statusOf("POST", "/api/study/daily-question/answer", {
-    questionSheetId: "11111111-1111-4111-8111-111111111111",
-    slotId: "s1",
-    value: "x",
-    feedback: {},
-  }), 400);
+  assert.equal(
+    await statusOf("POST", "/api/study/daily-question/answer", {
+      questionSheetId: "not-a-uuid",
+      slotId: "s1",
+      value: "x",
+    }),
+    400,
+  );
+  assert.equal(
+    await statusOf("POST", "/api/study/daily-question/answer", {
+      questionSheetId: "11111111-1111-4111-8111-111111111111",
+      slotId: "s1",
+      value: "x",
+      feedback: {},
+    }),
+    400,
+  );
   assert.equal(await statusOf("PATCH", "/api/bookmarks/bk1/sections/ch15", {}), 400);
-  assert.equal(await statusOf("PATCH", "/api/bookmarks/bk1/sections", {
-    ids: [],
-  }), 400);
-  assert.equal(await statusOf("PUT", "/api/bookmarks/bk1/progress/progress", {
-    total: 3,
-  }), 400);
+  assert.equal(
+    await statusOf("PATCH", "/api/bookmarks/bk1/sections", {
+      ids: [],
+    }),
+    400,
+  );
+  assert.equal(
+    await statusOf("PUT", "/api/bookmarks/bk1/progress/progress", {
+      total: 3,
+    }),
+    400,
+  );
   assert.equal(await statusOf("PUT", "/api/bookmarks/bk1/choices/content-status", {}), 400);
-  assert.equal(await statusOf("PATCH", "/api/settings/study", {
-    publicBaseUrl: ["x", "y"],
-  }), 400);
+  assert.equal(
+    await statusOf("PATCH", "/api/settings/study", {
+      publicBaseUrl: ["x", "y"],
+    }),
+    400,
+  );
   const goal = (title: string) => ({
     title,
   });
-  assert.equal(await statusOf("PUT", "/api/study/goals", {
-    goals: [goal("a"), goal("b"), goal("c"), goal("d")],
-  }), 400);
-  assert.equal(await statusOf("PUT", "/api/study/goals", {
-    goals: [{
-      grammarPointIds: [],
-    }],
-  }), 400);
-  assert.equal(await statusOf("PUT", "/api/study/goals", {
-    goals: [{
-      title: "x",
-      resources: [{
-        sectionIds: ["s1"],
-      }],
-    }],
-  }), 400);
+  assert.equal(
+    await statusOf("PUT", "/api/study/goals", {
+      goals: [goal("a"), goal("b"), goal("c"), goal("d")],
+    }),
+    400,
+  );
+  assert.equal(
+    await statusOf("PUT", "/api/study/goals", {
+      goals: [
+        {
+          grammarPointIds: [],
+        },
+      ],
+    }),
+    400,
+  );
+  assert.equal(
+    await statusOf("PUT", "/api/study/goals", {
+      goals: [
+        {
+          title: "x",
+          resources: [
+            {
+              sectionIds: ["s1"],
+            },
+          ],
+        },
+      ],
+    }),
+    400,
+  );
   assert.equal(await statusOf("GET", "/api/grammar-points?q=" + "x".repeat(201)), 400);
-  assert.equal(await statusOf("POST", "/api/study/plan", {
-    optionIds: [],
-  }), 400);
+  assert.equal(
+    await statusOf("POST", "/api/study/plan", {
+      optionIds: [],
+    }),
+    400,
+  );
   assert.equal(await statusOf("POST", "/api/study/plan", {}), 400);
   assert.equal(await statusOf("PATCH", "/api/study/plan/items/p1", {}), 400);
-  assert.equal(await statusOf("PATCH", "/api/study/plan/items/p1", {
-    deferTo: "tomorrow",
-  }), 400);
+  assert.equal(
+    await statusOf("PATCH", "/api/study/plan/items/p1", {
+      deferTo: "tomorrow",
+    }),
+    400,
+  );
   assert.equal(await statusOf("GET", "/api/study/sheets/not-a-uuid/slots"), 400);
-  assert.equal(await statusOf("POST", "/api/study/answer", {
-    questionSheetId: "not-a-uuid",
-    slotId: "s1",
-    value: "x",
-  }), 400);
+  assert.equal(
+    await statusOf("POST", "/api/study/answer", {
+      questionSheetId: "not-a-uuid",
+      slotId: "s1",
+      value: "x",
+    }),
+    400,
+  );
 });

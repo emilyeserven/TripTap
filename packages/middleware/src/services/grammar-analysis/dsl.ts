@@ -40,8 +40,7 @@ export interface RuleHit {
   /** Inclusive start, exclusive end. */
   start: number;
   end: number;
-  evidence: { feature: string;
-    tokens: number[]; }[];
+  evidence: { feature: string; tokens: number[] }[];
 }
 
 function matchesValue(value: string | null, test: string | RegExp | undefined): boolean {
@@ -56,11 +55,13 @@ function matchesOneOf<T>(value: T, test: T | T[] | undefined): boolean {
 }
 
 export function tokenPasses(token: AnalyzedToken, test: TokenTest): boolean {
-  return matchesValue(token.surface, test.surface)
-    && matchesValue(token.lemma, test.lemma)
-    && matchesOneOf(token.pos, test.pos)
-    && matchesValue(token.posDetail, test.posDetail)
-    && matchesOneOf(token.conjForm, test.form);
+  return (
+    matchesValue(token.surface, test.surface) &&
+    matchesValue(token.lemma, test.lemma) &&
+    matchesOneOf(token.pos, test.pos) &&
+    matchesValue(token.posDetail, test.posDetail) &&
+    matchesOneOf(token.conjForm, test.form)
+  );
 }
 
 /**
@@ -105,22 +106,27 @@ export function findHits(tokens: AnalyzedToken[], rules: GrammarRule[]): RuleHit
         const evidence = pattern.flatMap((test, i) => {
           const idx = positions?.at(i) ?? -1;
           return test.feature && idx >= 0
-            ? [{
-              feature: test.feature,
-              tokens: [idx],
-            }]
+            ? [
+                {
+                  feature: test.feature,
+                  tokens: [idx],
+                },
+              ]
             : [];
         });
         hits.push({
           rule,
           start,
           end,
-          evidence: evidence.length > 0
-            ? evidence
-            : [{
-              feature: `${rule.slug}-pattern`,
-              tokens: used,
-            }],
+          evidence:
+            evidence.length > 0
+              ? evidence
+              : [
+                  {
+                    feature: `${rule.slug}-pattern`,
+                    tokens: used,
+                  },
+                ],
         });
         break; // first (longest-listed) alternative wins at this position
       }

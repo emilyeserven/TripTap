@@ -11,9 +11,7 @@ export const Route = createFileRoute("/theory-sessions/$id/edit")({
 
 function EditTheorySessionPage() {
   usePageTitle("Edit theory session");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const remove = useDeleteTheorySession();
 
@@ -21,7 +19,7 @@ function EditTheorySessionPage() {
     <EntityEditPage
       query={useTheorySession(id)}
       noun="Theory session"
-      backLink={(
+      backLink={
         <Link
           to="/theory-sessions/$id"
           params={{
@@ -31,14 +29,16 @@ function EditTheorySessionPage() {
           <BackIcon className="size-4" />
           Back to session
         </Link>
-      )}
+      }
       deletePending={remove.isPending}
       onDelete={() =>
         remove.mutate(id, {
-          onSuccess: () => navigate({
-            to: "/theory-sessions",
-          }),
-        })}
+          onSuccess: () =>
+            navigate({
+              to: "/theory-sessions",
+            }),
+        })
+      }
     >
       {entity => (
         <TheorySessionForm
@@ -49,7 +49,8 @@ function EditTheorySessionPage() {
               params: {
                 id,
               },
-            })}
+            })
+          }
         />
       )}
     </EntityEditPage>

@@ -6,7 +6,9 @@
  */
 
 import type { HermesCompleteResult } from "@sentence-bank/types";
+
 import { HERMES_DEFAULT_MODEL, hermesChatCompletionsUrl } from "@sentence-bank/types";
+
 import { fetchJsonWithTimeout } from "@/services/http";
 import { getHermesConfig } from "@/services/settings";
 import { UpstreamNotConfiguredError, UpstreamUnavailableError } from "@/services/upstream-errors";
@@ -40,7 +42,9 @@ interface ChatCompletionResponse {
 }
 
 /** The assistant's text from a chat-completions answer, or null when there is none. */
-export function readChatCompletion(body: ChatCompletionResponse | null | undefined): HermesCompleteResult | null {
+export function readChatCompletion(
+  body: ChatCompletionResponse | null | undefined,
+): HermesCompleteResult | null {
   const content = body?.choices?.[0]?.message?.content;
   if (typeof content !== "string" || content.trim() === "") return null;
   return {
@@ -59,10 +63,12 @@ export async function completeWithHermes(prompt: string): Promise<HermesComplete
     {
       body: {
         model: config.model || HERMES_DEFAULT_MODEL,
-        messages: [{
-          role: "user",
-          content: prompt,
-        }],
+        messages: [
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
         stream: false,
       },
       headers: {

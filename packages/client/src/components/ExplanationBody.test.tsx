@@ -7,9 +7,7 @@ const SENTENCE = "昨日は友達と映画を見ました。";
 
 describe("ExplanationBody", () => {
   it("renders nothing when there is no explanation", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplanationBody
         explanation={null}
         target={SENTENCE}
@@ -53,9 +51,7 @@ describe("ExplanationBody", () => {
   });
 
   it("keeps references and prose in the order they were written", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplanationBody
         explanation={"Overall good.\n映画: the film\nWatch the tense."}
         target={SENTENCE}

@@ -3,12 +3,11 @@ import type { ExportItem } from "./ExportPanel";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { ExportPanel } from "./ExportPanel";
-
 import { useBasketStore } from "@/stores/basketStore";
 
-function item(over: Partial<ExportItem> & { id: string;
-  label: string; }): ExportItem {
+import { ExportPanel } from "./ExportPanel";
+
+function item(over: Partial<ExportItem> & { id: string; label: string }): ExportItem {
   return {
     sublabel: "",
     secondary: "translation",
@@ -62,9 +61,11 @@ describe("ExportPanel — basket bridge", () => {
 
   it("offers no basket button when the mode has no basket kind", () => {
     renderPanel();
-    expect(screen.queryByRole("button", {
-      name: /Add basket/,
-    })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: /Add basket/,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it("counts only basket items of the right kind that this panel can export", () => {
@@ -105,9 +106,11 @@ describe("ExportPanel — basket bridge", () => {
     });
 
     renderPanel("sentence");
-    expect(screen.getByRole("button", {
-      name: /Add basket \(1\)/,
-    })).toBeEnabled();
+    expect(
+      screen.getByRole("button", {
+        name: /Add basket \(1\)/,
+      }),
+    ).toBeEnabled();
   });
 
   it("adds the basket's exportable items to the export list", () => {
@@ -124,14 +127,18 @@ describe("ExportPanel — basket bridge", () => {
     });
 
     renderPanel("sentence");
-    fireEvent.click(screen.getByRole("button", {
-      name: /Add basket \(1\)/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Add basket \(1\)/,
+      }),
+    );
 
     expect(screen.getByLabelText("Export text")).toHaveValue("猫も好きです。");
     // Consumed — it's in the list now, so there's nothing left to add.
-    expect(screen.getByRole("button", {
-      name: /Add basket \(0\)/,
-    })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: /Add basket \(0\)/,
+      }),
+    ).toBeDisabled();
   });
 });

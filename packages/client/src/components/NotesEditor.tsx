@@ -56,8 +56,7 @@ export function NotesEditor({
   const [menu, setMenu] = useState<HighlightMenuState | null>(null);
 
   // The details dialog opened from a highlight action, pre-filled with the captured selection.
-  const [pending, setPending] = useState<{ action: HighlightAction;
-    text: string; } | null>(null);
+  const [pending, setPending] = useState<{ action: HighlightAction; text: string } | null>(null);
 
   const updateLesson = useUpdateLesson();
   const createWritingPrompt = useCreateWritingPrompt();
@@ -72,9 +71,7 @@ export function NotesEditor({
         class: "outline-none",
       },
     },
-    onUpdate: ({
-      editor,
-    }) => onChange?.(htmlToMarkdown(editor.getHTML())),
+    onUpdate: ({ editor }) => onChange?.(htmlToMarkdown(editor.getHTML())),
   });
 
   // Read the DOM selection on mouseup — works in both read-only and editable editors (ProseMirror's own
@@ -136,8 +133,7 @@ export function NotesEditor({
           onSuccess: () => done("Added a word card"),
         },
       );
-    }
-    else if (pending.action === "prompt") {
+    } else if (pending.action === "prompt") {
       createWritingPrompt.mutate(
         {
           text,
@@ -147,8 +143,7 @@ export function NotesEditor({
           onSuccess: () => done("Added a writing prompt"),
         },
       );
-    }
-    else if (lesson) {
+    } else if (lesson) {
       createMySentence.mutate(
         {
           kind: "mine",
@@ -164,7 +159,8 @@ export function NotesEditor({
     }
   }
 
-  const busy = updateLesson.isPending || createWritingPrompt.isPending || createMySentence.isPending;
+  const busy =
+    updateLesson.isPending || createWritingPrompt.isPending || createMySentence.isPending;
 
   return (
     <div
@@ -174,43 +170,37 @@ export function NotesEditor({
     >
       <EditorContent
         editor={editor}
-        className={editable
-          ? `
-            ${NOTES_PROSE}
-            rounded-md border bg-background px-3 py-2
-            focus-within:ring-2 focus-within:ring-ring
-          `
-          : NOTES_PROSE}
+        className={
+          editable
+            ? ` ${NOTES_PROSE} rounded-md border bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring`
+            : NOTES_PROSE
+        }
       />
 
-      {menu
-        ? (
-          <NotesHighlightMenu
-            menu={menu}
-            onAction={(action, text) => {
-              setPending({
-                action,
-                text,
-              });
-              setMenu(null);
-            }}
-            onClose={() => setMenu(null)}
-          />
-        )
-        : null}
+      {menu ? (
+        <NotesHighlightMenu
+          menu={menu}
+          onAction={(action, text) => {
+            setPending({
+              action,
+              text,
+            });
+            setMenu(null);
+          }}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
 
-      {pending
-        ? (
-          <NotesActionDialog
-            key={`${pending.action}:${pending.text}`}
-            action={pending.action}
-            initialText={pending.text}
-            busy={busy}
-            onSubmit={submit}
-            onClose={() => setPending(null)}
-          />
-        )
-        : null}
+      {pending ? (
+        <NotesActionDialog
+          key={`${pending.action}:${pending.text}`}
+          action={pending.action}
+          initialText={pending.text}
+          busy={busy}
+          onSubmit={submit}
+          onClose={() => setPending(null)}
+        />
+      ) : null}
     </div>
   );
 }

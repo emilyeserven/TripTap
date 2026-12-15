@@ -37,23 +37,30 @@ export function ReadingWordNotesEditor({
     });
 
   const addWordNote = () =>
-    onChange([...wordNotes, {
-      id: newId(),
-      word: "",
-      reading: null,
-      meaning: null,
-      status: "shaky",
-      flashcard: false,
-      flashcardMadeAt: null,
-      mySentenceId: null,
-    }]);
+    onChange([
+      ...wordNotes,
+      {
+        id: newId(),
+        word: "",
+        reading: null,
+        meaning: null,
+        status: "shaky",
+        flashcard: false,
+        flashcardMadeAt: null,
+        mySentenceId: null,
+      },
+    ]);
   const patchWord = (id: string, patch: Partial<WordNote>) =>
-    onChange(wordNotes.map(w => (w.id === id
-      ? {
-        ...w,
-        ...patch,
-      }
-      : w)));
+    onChange(
+      wordNotes.map(w =>
+        w.id === id
+          ? {
+              ...w,
+              ...patch,
+            }
+          : w,
+      ),
+    );
   const removeWord = (id: string) => onChange(wordNotes.filter(w => w.id !== id));
 
   return (
@@ -75,102 +82,111 @@ export function ReadingWordNotesEditor({
         </Button>
       </div>
 
-      {wordNotes.length === 0
-        ? <p className="text-sm text-muted-foreground">No words noted yet.</p>
-        : (
-          <ul className="space-y-3">
-            {wordNotes.map(w => (
-              <li
-                key={w.id}
-                className="space-y-2 rounded-md border p-3"
-              >
-                <div
-                  className="
-                    grid gap-2
-                    sm:grid-cols-3
-                  "
-                >
-                  <div className="flex gap-2">
-                    <Input
-                      value={w.word}
-                      onChange={e => patchWord(w.id, {
+      {wordNotes.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No words noted yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {wordNotes.map(w => (
+            <li
+              key={w.id}
+              className="space-y-2 rounded-md border p-3"
+            >
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div className="flex gap-2">
+                  <Input
+                    value={w.word}
+                    onChange={e =>
+                      patchWord(w.id, {
                         word: e.target.value,
-                      })}
-                      onKeyDown={blockEnterSubmit}
-                      placeholder="Word"
-                      aria-label="Word"
-                    />
-                    <WordLookup
-                      word={w.word}
-                      onPick={entry => patchWord(w.id, {
+                      })
+                    }
+                    onKeyDown={blockEnterSubmit}
+                    placeholder="Word"
+                    aria-label="Word"
+                  />
+                  <WordLookup
+                    word={w.word}
+                    onPick={entry =>
+                      patchWord(w.id, {
                         word: entry.word,
                         // Route the reading through the kana-only transform to keep that invariant here.
                         reading: toKanaInput(entry.reading),
                         meaning: entry.meanings.slice(0, 3).join("; "),
-                      })}
-                    />
-                    <WordExampleLookup word={w.word} />
-                  </div>
-                  <Input
-                    value={w.reading ?? ""}
-                    onChange={e => patchWord(w.id, {
-                      reading: toKanaInput(e.target.value),
-                    })}
-                    onKeyDown={blockEnterSubmit}
-                    placeholder="Reading — kana (optional)"
-                    aria-label="Reading"
+                      })
+                    }
                   />
-                  <Input
-                    value={w.meaning ?? ""}
-                    onChange={e => patchWord(w.id, {
-                      meaning: e.target.value,
-                    })}
-                    onKeyDown={blockEnterSubmit}
-                    placeholder="Meaning (optional)"
-                    aria-label="Meaning"
-                  />
+                  <WordExampleLookup word={w.word} />
                 </div>
-                <WordNoteControls
-                  status={w.status}
-                  flashcard={w.flashcard}
-                  flashcardMadeAt={w.flashcardMadeAt}
-                  onStatusChange={status => patchWord(w.id, {
+                <Input
+                  value={w.reading ?? ""}
+                  onChange={e =>
+                    patchWord(w.id, {
+                      reading: toKanaInput(e.target.value),
+                    })
+                  }
+                  onKeyDown={blockEnterSubmit}
+                  placeholder="Reading — kana (optional)"
+                  aria-label="Reading"
+                />
+                <Input
+                  value={w.meaning ?? ""}
+                  onChange={e =>
+                    patchWord(w.id, {
+                      meaning: e.target.value,
+                    })
+                  }
+                  onKeyDown={blockEnterSubmit}
+                  placeholder="Meaning (optional)"
+                  aria-label="Meaning"
+                />
+              </div>
+              <WordNoteControls
+                status={w.status}
+                flashcard={w.flashcard}
+                flashcardMadeAt={w.flashcardMadeAt}
+                onStatusChange={status =>
+                  patchWord(w.id, {
                     status,
-                  })}
-                  onFlashcardChange={flashcard => patchWord(w.id, {
+                  })
+                }
+                onFlashcardChange={flashcard =>
+                  patchWord(w.id, {
                     flashcard,
-                  })}
-                  onFlashcardMadeChange={made => patchWord(w.id, {
+                  })
+                }
+                onFlashcardMadeChange={made =>
+                  patchWord(w.id, {
                     flashcardMadeAt: made ? new Date().toISOString() : null,
-                  })}
-                  onDelete={() => removeWord(w.id)}
-                />
-                <AddSentenceFromWordNoteDialog
-                  note={w}
-                  language={language}
-                  onLinked={mySentenceId => patchWord(w.id, {
+                  })
+                }
+                onDelete={() => removeWord(w.id)}
+              />
+              <AddSentenceFromWordNoteDialog
+                note={w}
+                language={language}
+                onLinked={mySentenceId =>
+                  patchWord(w.id, {
                     mySentenceId,
-                  })}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+                  })
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* A second add button at the bottom, so you can note another word without scrolling back up. */}
-      {wordNotes.length > 0
-        ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={addWordNote}
-          >
-            <Plus className="size-4" />
-            New word
-          </Button>
-        )
-        : null}
+      {wordNotes.length > 0 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addWordNote}
+        >
+          <Plus className="size-4" />
+          New word
+        </Button>
+      ) : null}
     </div>
   );
 }

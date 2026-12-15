@@ -17,10 +17,7 @@ function CapturePage() {
       <div>
         <Link
           to="/captures"
-          className="
-            mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground
-            hover:underline
-          "
+          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Captures
@@ -31,12 +28,14 @@ function CapturePage() {
       </div>
 
       <CaptureOcrWorkbench
-        onSaved={id => void navigate({
-          to: "/captures/$id",
-          params: {
-            id,
-          },
-        })}
+        onSaved={id =>
+          void navigate({
+            to: "/captures/$id",
+            params: {
+              id,
+            },
+          })
+        }
       />
     </section>
   );

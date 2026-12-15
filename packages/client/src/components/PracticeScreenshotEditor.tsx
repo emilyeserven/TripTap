@@ -6,18 +6,11 @@ import { ImagePlus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  useRemoveSentenceImage,
-  useUploadSentenceImage,
-} from "@/hooks/useSentences";
+import { useRemoveSentenceImage, useUploadSentenceImage } from "@/hooks/useSentences";
 import { sentencesApi } from "@/lib/api";
 
 /** Attach / replace / remove a practice sentence's context screenshot on its edit page. */
-export function PracticeScreenshotEditor({
-  practiceSentence: ps,
-}: {
-  practiceSentence: Sentence;
-}) {
+export function PracticeScreenshotEditor({ practiceSentence: ps }: { practiceSentence: Sentence }) {
   const upload = useUploadSentenceImage();
   const remove = useRemoveSentenceImage();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -42,55 +35,53 @@ export function PracticeScreenshotEditor({
         type="file"
         accept="image/*"
         className="hidden"
-        onChange={(e) => {
+        onChange={e => {
           void pick(e.target.files?.[0]);
           e.target.value = "";
         }}
       />
-      {ps.hasImage
-        ? (
-          <div className="flex items-start gap-3">
-            <img
-              src={`${sentencesApi.imageUrl(ps.id)}?v=${version}`}
-              alt="Context screenshot"
-              className="max-h-40 rounded-md border"
-            />
-            <div className="flex flex-col gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => inputRef.current?.click()}
-              >
-                <ImagePlus className="size-4" />
-                Replace
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-destructive"
-                disabled={busy}
-                onClick={() => remove.mutate(ps.id)}
-              >
-                <Trash2 className="size-4" />
-                Remove
-              </Button>
-            </div>
+      {ps.hasImage ? (
+        <div className="flex items-start gap-3">
+          <img
+            src={`${sentencesApi.imageUrl(ps.id)}?v=${version}`}
+            alt="Context screenshot"
+            className="max-h-40 rounded-md border"
+          />
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+            >
+              <ImagePlus className="size-4" />
+              Replace
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+              disabled={busy}
+              onClick={() => remove.mutate(ps.id)}
+            >
+              <Trash2 className="size-4" />
+              Remove
+            </Button>
           </div>
-        )
-        : (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => inputRef.current?.click()}
-          >
-            <ImagePlus className="size-4" />
-            Attach a screenshot
-          </Button>
-        )}
+        </div>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+        >
+          <ImagePlus className="size-4" />
+          Attach a screenshot
+        </Button>
+      )}
     </div>
   );
 }

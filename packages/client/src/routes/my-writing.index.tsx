@@ -24,9 +24,7 @@ export const Route = createFileRoute("/my-writing/")({
 
 function MyWritingPage() {
   usePageTitle("My Writing");
-  const {
-    data: writings, isLoading, error,
-  } = useWritings();
+  const { data: writings, isLoading, error } = useWritings();
   const createWriting = useCreateWriting();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -35,20 +33,21 @@ function MyWritingPage() {
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (writings ?? []).filter((w) => {
+    return (writings ?? []).filter(w => {
       if (onlyReady && !w.readyToReview) return false;
       if (!q) return true;
-      return w.text.toLowerCase().includes(q)
-        || (w.title ?? "").toLowerCase().includes(q)
-        || (w.meaning ?? "").toLowerCase().includes(q)
-        || (w.comments ?? "").toLowerCase().includes(q);
+      return (
+        w.text.toLowerCase().includes(q) ||
+        (w.title ?? "").toLowerCase().includes(q) ||
+        (w.meaning ?? "").toLowerCase().includes(q) ||
+        (w.comments ?? "").toLowerCase().includes(q)
+      );
     });
   }, [writings, search, onlyReady]);
 
   const nothing = !isLoading && shown.length === 0;
 
-  const startWriting = (seed?: { promptTitle: string;
-    promptText: string; }) => {
+  const startWriting = (seed?: { promptTitle: string; promptText: string }) => {
     createWriting.mutate(
       {
         text: "",
@@ -78,9 +77,9 @@ function MyWritingPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">
-            Write freely in Japanese. Note what you meant, add comments, tag what you were targeting,
-            and flag it ready to review. Open an entry to edit it or turn on correction mode to fix a
-            sentence and send it to My Sentences.
+            Write freely in Japanese. Note what you meant, add comments, tag what you were
+            targeting, and flag it ready to review. Open an entry to edit it or turn on correction
+            mode to fix a sentence and send it to My Sentences.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -88,9 +87,7 @@ function MyWritingPage() {
             asChild
             variant="ghost"
           >
-            <Link to="/writing-prompts">
-              Manage prompts
-            </Link>
+            <Link to="/writing-prompts">Manage prompts</Link>
           </Button>
           <Button
             asChild
@@ -159,13 +156,9 @@ function MyWritingPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            Nothing yet. Click “New writing” to start.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">Nothing yet. Click “New writing” to start.</p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(writing => (
@@ -180,14 +173,8 @@ function MyWritingPage() {
 }
 
 /** Lets the learner pick one saved writing prompt to start a new entry from. */
-function PromptPicker({
-  onPick,
-}: {
-  onPick: (title: string, text: string) => void;
-}) {
-  const {
-    data: prompts, isLoading, error,
-  } = useWritingPrompts();
+function PromptPicker({ onPick }: { onPick: (title: string, text: string) => void }) {
+  const { data: prompts, isLoading, error } = useWritingPrompts();
 
   if (isLoading) return <p className="text-muted-foreground">Loading prompts…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
@@ -200,28 +187,25 @@ function PromptPicker({
   }
 
   return (
-    <div
-      className="max-h-[60vh] space-y-2 overflow-y-auto"
-    >
+    <div className="max-h-[60vh] space-y-2 overflow-y-auto">
       {prompts.map(prompt => (
         <button
           key={prompt.id}
           type="button"
-          onClick={() => onPick(
-            prompt.title ?? prompt.text,
-            prompt.title ? prompt.text : (prompt.textEn ?? prompt.text),
-          )}
-          className="
-            w-full rounded-md border p-3 text-left
-            hover:bg-accent
-          "
+          onClick={() =>
+            onPick(
+              prompt.title ?? prompt.text,
+              prompt.title ? prompt.text : (prompt.textEn ?? prompt.text),
+            )
+          }
+          className="w-full rounded-md border p-3 text-left hover:bg-accent"
         >
           <p className="font-semibold">{prompt.title || prompt.text}</p>
-          {prompt.title
-            ? <p className="line-clamp-2 text-sm text-muted-foreground">{prompt.text}</p>
-            : prompt.textEn
-              ? <p className="line-clamp-2 text-sm text-muted-foreground">{prompt.textEn}</p>
-              : null}
+          {prompt.title ? (
+            <p className="line-clamp-2 text-sm text-muted-foreground">{prompt.text}</p>
+          ) : prompt.textEn ? (
+            <p className="line-clamp-2 text-sm text-muted-foreground">{prompt.textEn}</p>
+          ) : null}
         </button>
       ))}
     </div>

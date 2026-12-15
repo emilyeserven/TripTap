@@ -2,12 +2,7 @@ import type { ReactNode } from "react";
 
 import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDisplayStore } from "@/stores/displayStore";
 
 export interface LessonSection {
@@ -28,11 +23,7 @@ export interface LessonSection {
  * child of the caller's `space-y-6` container (and, on the edit `<form>`, its own slide-mode panel);
  * slide mode therefore forces cards so tabs (which unmount inactive panels) don't collapse to one slide.
  */
-export function LessonSections({
-  sections,
-}: {
-  sections: LessonSection[];
-}) {
+export function LessonSections({ sections }: { sections: LessonSection[] }) {
   const layout = useDisplayStore(s => s.lessonSectionLayout);
   const slideMode = useDisplayStore(s => s.slideMode);
 
@@ -55,16 +46,16 @@ export function LessonSections({
             value={s.id}
             className="space-y-3"
           >
-            {s.action || s.description
-              ? (
-                <div className="flex items-start justify-between gap-2">
-                  {s.description
-                    ? <p className="text-xs text-muted-foreground">{s.description}</p>
-                    : <span />}
-                  {s.action ? <div className="shrink-0">{s.action}</div> : null}
-                </div>
-              )
-              : null}
+            {s.action || s.description ? (
+              <div className="flex items-start justify-between gap-2">
+                {s.description ? (
+                  <p className="text-xs text-muted-foreground">{s.description}</p>
+                ) : (
+                  <span />
+                )}
+                {s.action ? <div className="shrink-0">{s.action}</div> : null}
+              </div>
+            ) : null}
             {s.node}
           </TabsContent>
         ))}

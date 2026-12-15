@@ -13,9 +13,7 @@ export const Route = createFileRoute("/grammar/condense")({
 /** The LLM condensing pass for new (AI-lesson) grammar points: copy, paste, review, apply. */
 function GrammarCondensePage() {
   usePageTitle("Condense grammar");
-  const {
-    data, isLoading, error,
-  } = useCondenseExport();
+  const { data, isLoading, error } = useCondenseExport();
 
   return (
     <section className="space-y-6">
@@ -31,8 +29,8 @@ function GrammarCondensePage() {
           </Link>
         </Button>
         <p className="text-sm text-muted-foreground">
-          Grammar that arrived with AI lessons waits here as new. An LLM proposes which points repeat
-          ones you already have, and you decide what happens to each.
+          Grammar that arrived with AI lessons waits here as new. An LLM proposes which points
+          repeat ones you already have, and you decide what happens to each.
         </p>
       </div>
       {error ? <p className="text-destructive">{error.message}</p> : null}

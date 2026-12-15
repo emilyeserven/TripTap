@@ -68,31 +68,21 @@ export function GoalAchievementStrip({
             search={{
               tab: "goals",
             }}
-            className="
-              text-xs text-muted-foreground
-              hover:underline
-            "
+            className="text-xs text-muted-foreground hover:underline"
           >
             Set a daily goal
           </Link>
         )}
       </div>
-      <div
-        className="flex items-start overflow-x-auto pb-1 [scrollbar-width:thin]"
-      >
+      <div className="flex items-start overflow-x-auto pb-1 [scrollbar-width:thin]">
         {days.map((day, i) => {
           const selected = selectedDate === day.dateKey;
           const dot = (
             <span
               className={cn(
-                `
-                  flex size-7 items-center justify-center rounded-full border
-                  text-[0.6rem] tabular-nums
-                `,
+                `flex size-7 items-center justify-center rounded-full border text-[0.6rem] tabular-nums`,
                 CIRCLE_BY_STATUS[day.status],
-                selected && `
-                  ring-2 ring-primary ring-offset-1 ring-offset-background
-                `,
+                selected && `ring-2 ring-primary ring-offset-1 ring-offset-background`,
                 !selected && day.isToday && "ring-1 ring-primary/40",
               )}
             >
@@ -112,35 +102,28 @@ export function GoalAchievementStrip({
                 />
               )}
               <div className="flex shrink-0 flex-col items-center gap-1">
-                {onSelectDay
-                  ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelectDay(day.dateKey)}
-                      aria-pressed={selected}
-                      aria-label={`Show ${day.dateKey} on the chart — ${day.totalXp} XP`}
-                      className="rounded-full"
-                    >
-                      {dot}
-                    </button>
-                  )
-                  : dot}
+                {onSelectDay ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelectDay(day.dateKey)}
+                    aria-pressed={selected}
+                    aria-label={`Show ${day.dateKey} on the chart — ${day.totalXp} XP`}
+                    className="rounded-full"
+                  >
+                    {dot}
+                  </button>
+                ) : (
+                  dot
+                )}
                 <span
                   className={cn(
                     "text-[0.6rem] leading-none",
-                    day.isToday
-                      ? "font-semibold text-foreground"
-                      : "text-muted-foreground",
+                    day.isToday ? "font-semibold text-foreground" : "text-muted-foreground",
                   )}
                 >
                   {day.dow}
                 </span>
-                <span
-                  className="
-                    text-[0.55rem] leading-none text-muted-foreground
-                    tabular-nums
-                  "
-                >
+                <span className="text-[0.55rem] leading-none text-muted-foreground tabular-nums">
                   {monthDay(day.dateKey)}
                 </span>
               </div>

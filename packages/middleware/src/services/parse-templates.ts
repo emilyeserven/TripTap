@@ -1,11 +1,14 @@
-import { desc } from "drizzle-orm";
+import type { ParseTemplateRow } from "@/db/schema";
 import type {
   CreateParseTemplateInput,
   ParseBoundary,
   ParseTarget,
   ParseTemplate,
 } from "@sentence-bank/types";
-import { parseTemplates, type ParseTemplateRow } from "@/db/schema";
+
+import { desc } from "drizzle-orm";
+
+import { parseTemplates } from "@/db/schema";
 import { crudService } from "@/services/crud";
 import { toIso } from "@/services/rows";
 

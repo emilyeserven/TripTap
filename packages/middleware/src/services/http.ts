@@ -39,23 +39,21 @@ export async function fetchJsonWithTimeout<T>(
         Accept: "application/json",
         ...(hasBody
           ? {
-            "Content-Type": "application/json",
-          }
+              "Content-Type": "application/json",
+            }
           : {}),
         ...opts.headers,
       },
       ...(hasBody
         ? {
-          body: JSON.stringify(opts.body),
-        }
+            body: JSON.stringify(opts.body),
+          }
         : {}),
     });
-  }
-  catch (err) {
+  } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     throw makeError(`${hostLabel} unreachable: ${reason}`);
-  }
-  finally {
+  } finally {
     clearTimeout(timeout);
   }
 
@@ -65,8 +63,7 @@ export async function fetchJsonWithTimeout<T>(
 
   try {
     return (await res.json()) as T;
-  }
-  catch (err) {
+  } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     throw makeError(`${hostLabel} returned invalid JSON: ${reason}`);
   }

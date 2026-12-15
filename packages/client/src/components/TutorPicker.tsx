@@ -1,7 +1,5 @@
 import { useState } from "react";
 
-import { useCreateTutor, useTutors } from "../hooks/useTutors";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+
+import { useCreateTutor, useTutors } from "../hooks/useTutors";
 
 // Radix Select forbids empty-string item values, so map "no tutor" to a sentinel.
 const NONE = "__none";
@@ -30,9 +30,7 @@ export function TutorPicker({
   value: string | null;
   onChange: (tutorId: string | null) => void;
 }) {
-  const {
-    data: tutors,
-  } = useTutors();
+  const { data: tutors } = useTutors();
   const createTutor = useCreateTutor();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
@@ -85,9 +83,9 @@ export function TutorPicker({
             Cancel
           </Button>
         </div>
-        {createTutor.isError
-          ? <p className="text-xs text-destructive">{createTutor.error?.message}</p>
-          : null}
+        {createTutor.isError ? (
+          <p className="text-xs text-destructive">{createTutor.error?.message}</p>
+        ) : null}
       </div>
     );
   }
@@ -97,7 +95,7 @@ export function TutorPicker({
       <Label htmlFor="tutor-picker">Tutor</Label>
       <Select
         value={value ?? NONE}
-        onValueChange={(next) => {
+        onValueChange={next => {
           if (next === NEW) {
             setCreating(true);
             return;

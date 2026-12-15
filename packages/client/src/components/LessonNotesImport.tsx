@@ -9,13 +9,7 @@ import { toast } from "sonner";
 
 import { LessonImportReviewDialog } from "@/components/LessonImportReviewDialog";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useGrammarPoints } from "@/hooks/useGrammarPoints";
 import { useHermesComplete, useImportLessonNotes } from "@/hooks/useLessons";
@@ -38,11 +32,7 @@ function summarize(parts: [number, string][]): string {
  * is parsed against the shared contract and every proposed item is shown in a confirm dialog before
  * anything is written.
  */
-export function LessonNotesImport({
-  lesson,
-}: {
-  lesson: Lesson;
-}) {
+export function LessonNotesImport({ lesson }: { lesson: Lesson }) {
   const tutors = useTutors();
   const sentences = useSentencesForLesson(lesson.id);
   const grammarPoints = useGrammarPoints();
@@ -66,8 +56,7 @@ export function LessonNotesImport({
       await navigator.clipboard.writeText(prompt());
       setCopied(true);
       globalThis.setTimeout(() => setCopied(false), 1500);
-    }
-    catch {
+    } catch {
       toast.error("Couldn't copy the prompt");
     }
   }
@@ -81,12 +70,14 @@ export function LessonNotesImport({
       return;
     }
     setApplyError(null);
-    setPlan(planLessonImport(parsed.data, {
-      title: lesson.title,
-      wordNotes: lesson.wordNotes ?? [],
-      sentenceTexts: (sentences.data ?? []).map(s => s.text),
-      grammarPoints: grammarPoints.data ?? [],
-    }));
+    setPlan(
+      planLessonImport(parsed.data, {
+        title: lesson.title,
+        wordNotes: lesson.wordNotes ?? [],
+        sentenceTexts: (sentences.data ?? []).map(s => s.text),
+        grammarPoints: grammarPoints.data ?? [],
+      }),
+    );
   }
 
   async function runWithHermes() {
@@ -95,8 +86,7 @@ export function LessonNotesImport({
       const result = await runHermes.mutateAsync(prompt());
       setAnswer(result.content);
       review(result.content);
-    }
-    catch (err) {
+    } catch (err) {
       setErrors([(err as Error).message]);
     }
   }
@@ -113,18 +103,23 @@ export function LessonNotesImport({
         [result.sentenceIds.length, "sentence"],
         [result.grammarPointIds.length, "grammar point"],
       ]);
-      const skipped = result.wordNotesSkipped.length + result.sentencesSkipped.length + result.grammarSkipped.length;
+      const skipped =
+        result.wordNotesSkipped.length +
+        result.sentencesSkipped.length +
+        result.grammarSkipped.length;
       toast.success(added ? `Added ${added}` : "Nothing new to add", {
-        description: [
-          result.titleSet ? "Title set." : "",
-          result.vocabQueued > 0 ? `${result.vocabQueued} queued for Renshuu.` : "",
-          skipped > 0 ? `${skipped} already existed and were skipped.` : "",
-        ].filter(Boolean).join(" ") || undefined,
+        description:
+          [
+            result.titleSet ? "Title set." : "",
+            result.vocabQueued > 0 ? `${result.vocabQueued} queued for Renshuu.` : "",
+            skipped > 0 ? `${skipped} already existed and were skipped.` : "",
+          ]
+            .filter(Boolean)
+            .join(" ") || undefined,
       });
       setPlan(null);
       setAnswer("");
-    }
-    catch (err) {
+    } catch (err) {
       setApplyError((err as Error).message);
     }
   }
@@ -137,104 +132,93 @@ export function LessonNotesImport({
           Convert notes to study items
         </CardTitle>
         <CardDescription>
-          Copy the prompt into an LLM, paste its answer below, and review what it found (words, sentences,
-          grammar) before anything is added.
+          Copy the prompt into an LLM, paste its answer below, and review what it found (words,
+          sentences, grammar) before anything is added.
           {hermesReady ? " Or run it straight through your Hermes gateway." : null}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {!hasNotes
-          ? (
-            <p className="text-sm text-muted-foreground">
-              This lesson has no notes or listening notes yet. Add some on the edit page first.
-            </p>
-          )
-          : (
-            <>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void copyPrompt()}
-                >
-                  {copied
-                    ? <Check className="size-4" />
-                    : (
-                      <Copy
-                        className="size-4"
-                      />
-                    )}
-                  {copied ? "Copied" : "Copy prompt"}
-                </Button>
-                {hermesReady
-                  ? (
-                    <Button
-                      type="button"
-                      onClick={() => void runWithHermes()}
-                      disabled={runHermes.isPending}
-                    >
-                      {runHermes.isPending
-                        ? <Loader2 className="size-4 animate-spin" />
-                        : <Sparkles className="size-4" />}
-                      {runHermes.isPending ? "Hermes is reading…" : "Run with Hermes"}
-                    </Button>
-                  )
-                  : null}
-              </div>
-              {!hermesReady && !hermes.isLoading
-                ? (
-                  <p className="text-xs text-muted-foreground">
-                    Want one click instead of copy and paste? Add your Hermes gateway in
-                    {" "}
-                    <Link
-                      to="/settings"
-                      className="underline underline-offset-2"
-                    >
-                      Settings
-                    </Link>
-                    .
-                  </p>
-                )
-                : null}
-              <Textarea
-                value={answer}
-                onChange={event => setAnswer(event.target.value)}
-                placeholder={"Paste the LLM's answer here: { \"words\": [ … ], \"sentences\": [ … ], \"grammar\": [ … ] }"}
-                rows={6}
-                className="font-mono text-xs"
-                aria-label="LLM answer"
-              />
-              {errors.length > 0
-                ? (
-                  <ul className="space-y-1 text-sm text-destructive">
-                    {errors.map(error => <li key={error}>{error}</li>)}
-                  </ul>
-                )
-                : null}
+        {!hasNotes ? (
+          <p className="text-sm text-muted-foreground">
+            This lesson has no notes or listening notes yet. Add some on the edit page first.
+          </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
-                onClick={() => review(answer)}
-                disabled={!answer.trim()}
+                variant="outline"
+                onClick={() => void copyPrompt()}
               >
-                Review
+                {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+                {copied ? "Copied" : "Copy prompt"}
               </Button>
-            </>
-          )}
+              {hermesReady ? (
+                <Button
+                  type="button"
+                  onClick={() => void runWithHermes()}
+                  disabled={runHermes.isPending}
+                >
+                  {runHermes.isPending ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="size-4" />
+                  )}
+                  {runHermes.isPending ? "Hermes is reading…" : "Run with Hermes"}
+                </Button>
+              ) : null}
+            </div>
+            {!hermesReady && !hermes.isLoading ? (
+              <p className="text-xs text-muted-foreground">
+                Want one click instead of copy and paste? Add your Hermes gateway in{" "}
+                <Link
+                  to="/settings"
+                  className="underline underline-offset-2"
+                >
+                  Settings
+                </Link>
+                .
+              </p>
+            ) : null}
+            <Textarea
+              value={answer}
+              onChange={event => setAnswer(event.target.value)}
+              placeholder={
+                'Paste the LLM\'s answer here: { "words": [ … ], "sentences": [ … ], "grammar": [ … ] }'
+              }
+              rows={6}
+              className="font-mono text-xs"
+              aria-label="LLM answer"
+            />
+            {errors.length > 0 ? (
+              <ul className="space-y-1 text-sm text-destructive">
+                {errors.map(error => (
+                  <li key={error}>{error}</li>
+                ))}
+              </ul>
+            ) : null}
+            <Button
+              type="button"
+              onClick={() => review(answer)}
+              disabled={!answer.trim()}
+            >
+              Review
+            </Button>
+          </>
+        )}
       </CardContent>
-      {plan
-        ? (
-          <LessonImportReviewDialog
-            plan={plan}
-            open
-            onOpenChange={(open) => {
-              if (!open) setPlan(null);
-            }}
-            onApply={apply}
-            applying={importNotes.isPending}
-            error={applyError}
-          />
-        )
-        : null}
+      {plan ? (
+        <LessonImportReviewDialog
+          plan={plan}
+          open
+          onOpenChange={open => {
+            if (!open) setPlan(null);
+          }}
+          onApply={apply}
+          applying={importNotes.isPending}
+          error={applyError}
+        />
+      ) : null}
     </Card>
   );
 }

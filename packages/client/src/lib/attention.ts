@@ -252,14 +252,15 @@ export function ruleGroupsReady(
 
 /** Corrected writings at least {@link REWRITE_READY_DAYS} old — shared with the rewrite-blind page. */
 export function rewriteReadyWritings(writings: Writing[], now: Date): Writing[] {
-  return writings.filter(w =>
-    (w.corrections?.length ?? 0) > 0 && daysSince(w.createdAt, now) >= REWRITE_READY_DAYS);
+  return writings.filter(
+    w => (w.corrections?.length ?? 0) > 0 && daysSince(w.createdAt, now) >= REWRITE_READY_DAYS,
+  );
 }
 
 /** Writings ready to rewrite blind, oldest first (stable — the group caps at 5). */
 export function rewriteReady(writings: Writing[], now: Date): AttentionItem[] {
   return rewriteReadyWritings(writings, now)
-    .map((w) => {
+    .map(w => {
       const corrections = w.corrections?.length ?? 0;
       return {
         kind: "rewrite-ready" as const,
@@ -283,24 +284,32 @@ export function dueSheets(
   answerSheets: AnswerSheet[],
   now: Date,
 ): AttentionItem[] {
-  return questionSheets
-    .filter(hasDueDate)
-    .filter(s => isDueSoon(s.dueDate, now, DUE_SOON_DAYS))
-    // Drop sheets already met by a completed, in-window answer sheet — they no longer need attention.
-    .filter(s => !dueDateMet(s, answerSheets.filter(as => as.questionSheetId === s.id)))
-    .map(s => ({
-      kind: "sheet-due" as const,
-      id: s.id,
-      title: questionSheetDisplayTitle(s),
-      detail: `Due ${formatDueDate(s.dueDate)}`,
-      destructive: isOverdue(s.dueDate, now),
-      to: "/exercises/$id",
-      params: {
+  return (
+    questionSheets
+      .filter(hasDueDate)
+      .filter(s => isDueSoon(s.dueDate, now, DUE_SOON_DAYS))
+      // Drop sheets already met by a completed, in-window answer sheet — they no longer need attention.
+      .filter(
+        s =>
+          !dueDateMet(
+            s,
+            answerSheets.filter(as => as.questionSheetId === s.id),
+          ),
+      )
+      .map(s => ({
+        kind: "sheet-due" as const,
         id: s.id,
-      },
-      urgency: -new Date(s.dueDate).getTime(),
-    }))
-    .sort((a, b) => b.urgency - a.urgency);
+        title: questionSheetDisplayTitle(s),
+        detail: `Due ${formatDueDate(s.dueDate)}`,
+        destructive: isOverdue(s.dueDate, now),
+        to: "/exercises/$id",
+        params: {
+          id: s.id,
+        },
+        urgency: -new Date(s.dueDate).getTime(),
+      }))
+      .sort((a, b) => b.urgency - a.urgency)
+  );
 }
 
 /**
@@ -382,7 +391,10 @@ export function buildAttention(inputs: AttentionInputs): AttentionGroup[] {
     toGroup("word-note-sentence", visible(wordNotesToBank(inputs.readingSessions)), {
       to: "/reading-sessions",
     }),
-    toGroup("flashcard-pending", visible(flashcardsPending(inputs.readingSessions, inputs.lessons))),
+    toGroup(
+      "flashcard-pending",
+      visible(flashcardsPending(inputs.readingSessions, inputs.lessons)),
+    ),
     toGroup("recurring-drill", visible(recurringDrills(inputs.drillSessions, inputs.now)), {
       to: "/drill-log/stats",
     }),

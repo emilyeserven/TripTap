@@ -12,8 +12,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 /** The page's view: one kind's dedicated surface, or the cross-kind "all" list. */
 type SentencesView = "bank" | "mine" | "practice" | "all";
 
-const VIEWS: { value: SentencesView;
-  label: string; }[] = [
+const VIEWS: { value: SentencesView; label: string }[] = [
   {
     value: "bank",
     label: "Bank",
@@ -47,7 +46,9 @@ function parseView(value: unknown): SentencesView | undefined {
 
 export const Route = createFileRoute("/sentences/")({
   component: SentencesPage,
-  validateSearch: (search: Record<string, unknown>): {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     view?: SentencesView;
     /** Deep link from the attention inbox: open the mine view pre-filtered to needs-correction. */
     needsCorrection?: boolean;
@@ -57,13 +58,13 @@ export const Route = createFileRoute("/sentences/")({
     view: parseView(search.view),
     ...(search.needsCorrection === true || search.needsCorrection === "true"
       ? {
-        needsCorrection: true,
-      }
+          needsCorrection: true,
+        }
       : {}),
     ...(typeof search.source === "string"
       ? {
-        source: search.source,
-      }
+          source: search.source,
+        }
       : {}),
   }),
 });
@@ -74,9 +75,7 @@ export const Route = createFileRoute("/sentences/")({
  * search param so each is deep-linkable (the old routes redirect here).
  */
 function SentencesPage() {
-  const {
-    view: viewParam, needsCorrection, source,
-  } = Route.useSearch();
+  const { view: viewParam, needsCorrection, source } = Route.useSearch();
   const navigate = Route.useNavigate();
   const view = viewParam ?? "bank";
   usePageTitle(PAGE_TITLES[view]);
@@ -86,11 +85,13 @@ function SentencesPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs
           value={view}
-          onValueChange={v => void navigate({
-            search: {
-              view: v as SentencesView,
-            },
-          })}
+          onValueChange={v =>
+            void navigate({
+              search: {
+                view: v as SentencesView,
+              },
+            })
+          }
         >
           <TabsList>
             {VIEWS.map(v => (
@@ -128,15 +129,13 @@ function SentencesPage() {
       </div>
 
       {view === "bank" ? <BankSentencesView sourceParam={source} /> : null}
-      {view === "mine"
-        ? (
-          <MineSentencesView
-            // Remount when the deep link changes so the pre-filter re-seeds.
-            key={needsCorrection ? "nc" : "all"}
-            needsCorrectionParam={needsCorrection}
-          />
-        )
-        : null}
+      {view === "mine" ? (
+        <MineSentencesView
+          // Remount when the deep link changes so the pre-filter re-seeds.
+          key={needsCorrection ? "nc" : "all"}
+          needsCorrectionParam={needsCorrection}
+        />
+      ) : null}
       {view === "practice" ? <PracticeSentencesView /> : null}
       {view === "all" ? <AllSentencesView /> : null}
     </div>

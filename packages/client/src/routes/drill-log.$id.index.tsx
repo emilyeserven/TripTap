@@ -10,12 +10,8 @@ export const Route = createFileRoute("/drill-log/$id/")({
 });
 
 function ViewDrillSessionPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useDrillSession(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useDrillSession(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

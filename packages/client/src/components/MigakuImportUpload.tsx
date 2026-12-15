@@ -32,21 +32,18 @@ export function MigakuImportUpload() {
 
   return (
     <div
-      onDrop={(e) => {
+      onDrop={e => {
         e.preventDefault();
         setDragging(false);
         handleFile(e.dataTransfer.files[0]);
       }}
-      onDragOver={(e) => {
+      onDragOver={e => {
         e.preventDefault();
         setDragging(true);
       }}
       onDragLeave={() => setDragging(false)}
       className={cn(
-        `
-          flex flex-col items-center justify-center gap-3 rounded-lg border-2
-          border-dashed p-10 text-center transition-colors
-        `,
+        `flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-10 text-center transition-colors`,
         dragging ? "border-primary bg-primary/5" : "border-muted-foreground/25",
       )}
     >
@@ -54,9 +51,7 @@ export function MigakuImportUpload() {
       <div>
         <p className="font-medium">
           Drop a Migaku
-          <code>.apkg</code>
-          {" "}
-          here
+          <code>.apkg</code> here
         </p>
         <p className="text-sm text-muted-foreground">
           Export your deck with the Migaku/Anki exporter, then drop the file to review its cards.

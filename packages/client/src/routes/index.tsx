@@ -1,8 +1,8 @@
 import type { XpBreakdownView } from "@/components/XpBreakdown";
 import type { StartSuggestion } from "@/lib/start-recommendations";
 import type { BookmarkSectionMatch, DailyTask, ScheduledTask } from "@sentence-bank/types";
-import type * as React from "react";
 
+import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -38,11 +38,7 @@ import { StreakBadge } from "@/components/StreakBadge";
 import { TodayGoalsCard } from "@/components/TodayGoalsCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { XpBreakdown } from "@/components/XpBreakdown";
 import { XpRadarChart } from "@/components/XpRadarChart";
 import { useActivity } from "@/hooks/useActivity";
@@ -143,11 +139,7 @@ function SuggestionRow({
     <div className="flex items-center gap-2">
       <Link
         {...suggestionLinkProps(suggestion)}
-        className="
-          flex flex-1 items-center justify-between gap-2 rounded-md border p-3
-          text-sm transition-colors
-          hover:bg-accent
-        "
+        className="flex flex-1 items-center justify-between gap-2 rounded-md border p-3 text-sm transition-colors hover:bg-accent"
       >
         <span className="space-y-0.5">
           <span className="block font-medium">{suggestion.title}</span>
@@ -161,9 +153,11 @@ function SuggestionRow({
         type="button"
         size="sm"
         variant="ghost"
-        aria-label={inLineup
-          ? `"${suggestion.title}" is already in today's plan`
-          : `Add "${suggestion.title}" to today's plan`}
+        aria-label={
+          inLineup
+            ? `"${suggestion.title}" is already in today's plan`
+            : `Add "${suggestion.title}" to today's plan`
+        }
         title="Add to today's plan"
         disabled={inLineup}
         onClick={() => onAddToLineup(suggestion)}
@@ -204,11 +198,12 @@ function StartPage() {
   const dailyAreas = summary.data?.dailyAreas ?? [];
   const activeDayAreas = dailyAreas.find(d => d.date === activeDay)?.areas ?? [];
   const radarDayMax = radarScaleMax(dailyAreas);
-  const activeDayLabel = activeDay === todayKey
-    ? "Today"
-    : activeDay === yesterdayKey
-      ? "Yesterday"
-      : `${Number(activeDay.split("-")[1])}/${Number(activeDay.split("-")[2])}`;
+  const activeDayLabel =
+    activeDay === todayKey
+      ? "Today"
+      : activeDay === yesterdayKey
+        ? "Yesterday"
+        : `${Number(activeDay.split("-")[1])}/${Number(activeDay.split("-")[2])}`;
   const favoriteResourceIds = startSettings.data?.favoriteResourceIds ?? [];
   const persistLineup = (next: typeof lineup) => {
     updateStartSettings.mutate({
@@ -241,14 +236,14 @@ function StartPage() {
       lineup: emptyLineup(today),
       ...(harvested.length > 0
         ? {
-          deferred: [...existing, ...harvested],
-        }
+            deferred: [...existing, ...harvested],
+          }
         : {}),
     });
   }, [startSettings.data, today, updateStartSettings]);
 
   /** Move an item off today's lineup and onto tomorrow's carried-over list. */
-  const deferToTomorrow = (item: typeof lineup.items[number]) => {
+  const deferToTomorrow = (item: (typeof lineup.items)[number]) => {
     updateStartSettings.mutate({
       lineup: {
         ...lineup,
@@ -260,7 +255,7 @@ function StartPage() {
   };
 
   /** Add a carried-over item back into today's lineup and clear it from the deferred store. */
-  const addDeferred = (item: typeof deferred[number]) => {
+  const addDeferred = (item: (typeof deferred)[number]) => {
     const items = lineup.items.some(i => i.id === item.id)
       ? lineup.items
       : [...lineup.items, fromDeferred(item)];
@@ -325,12 +320,14 @@ function StartPage() {
   };
   const toggleScheduledTask = (id: string) => {
     updateStartSettings.mutate({
-      scheduledTasks: scheduledTasks.map(t => (t.id === id
-        ? {
-          ...t,
-          done: !t.done,
-        }
-        : t)),
+      scheduledTasks: scheduledTasks.map(t =>
+        t.id === id
+          ? {
+              ...t,
+              done: !t.done,
+            }
+          : t,
+      ),
     });
   };
 
@@ -410,11 +407,15 @@ function StartPage() {
   const [breakdownView, setBreakdownView] = useState<XpBreakdownView>("all-time");
   const UP_NEXT_COUNT = 3;
   const start = available.length > 0 ? rerollOffset % available.length : 0;
-  const upNext = available.length <= UP_NEXT_COUNT
-    ? available
-    : Array.from({
-      length: UP_NEXT_COUNT,
-    }, (_, i) => available[(start + i) % available.length]);
+  const upNext =
+    available.length <= UP_NEXT_COUNT
+      ? available
+      : Array.from(
+          {
+            length: UP_NEXT_COUNT,
+          },
+          (_, i) => available[(start + i) % available.length],
+        );
   const goals = profile.data?.goals ?? [];
 
   return (
@@ -479,9 +480,7 @@ function StartPage() {
             {carriedOver.map(item => (
               <div
                 key={item.id}
-                className="
-                  flex items-center gap-2 rounded-md border p-2 text-sm
-                "
+                className="flex items-center gap-2 rounded-md border p-2 text-sm"
               >
                 <span className="flex-1 font-medium">{item.title}</span>
                 {item.area && <LearningAreaBadges areas={[item.area]} />}
@@ -511,9 +510,7 @@ function StartPage() {
 
       <Collapsible asChild>
         <Card className="border-primary/50">
-          <CardHeader
-            className="flex flex-row items-center justify-between gap-2"
-          >
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
               <SparklesIcon className="size-4" />
               Up next
@@ -548,14 +545,16 @@ function StartPage() {
                 exclusions={lineup.exclusions}
                 mediaTypeOptions={mediaTypeOptions}
                 complexityScale={allResources.data?.complexityScale ?? null}
-                onChange={exclusions => persistLineup({
-                  ...lineup,
-                  exclusions,
-                })}
+                onChange={exclusions =>
+                  persistLineup({
+                    ...lineup,
+                    exclusions,
+                  })
+                }
               />
             </CollapsibleContent>
-            {upNext.length > 0
-              ? upNext.map(s => (
+            {upNext.length > 0 ? (
+              upNext.map(s => (
                 <SuggestionRow
                   key={s.id}
                   suggestion={s}
@@ -563,13 +562,13 @@ function StartPage() {
                   onAddToLineup={addToLineup}
                 />
               ))
-              : (
-                <p className="text-sm text-muted-foreground">
-                  {summary.isLoading
-                    ? "Working out what to suggest…"
-                    : "Nothing to suggest right now — everything's in your plan, or filtered out."}
-                </p>
-              )}
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {summary.isLoading
+                  ? "Working out what to suggest…"
+                  : "Nothing to suggest right now — everything's in your plan, or filtered out."}
+              </p>
+            )}
           </CardContent>
         </Card>
       </Collapsible>
@@ -600,36 +599,31 @@ function StartPage() {
         ))}
       </div>
 
-      <div
-        className="
-          grid gap-6
-          lg:grid-cols-2
-        "
-      >
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">XP by learning area</CardTitle>
           </CardHeader>
           <CardContent>
-            {summary.data
-              ? (
-                <div className="space-y-4">
-                  <XpRadarChart
-                    areas={summary.data.areas}
-                    dayAreas={activeDayAreas}
-                    dayMax={radarDayMax}
-                    dayLabel={activeDayLabel}
-                  />
-                  <GoalAchievementStrip
-                    activity={activity.data ?? []}
-                    dailyXpGoal={profile.data?.dailyXpGoal ?? null}
-                    dayStartHour={dayStartHour}
-                    selectedDate={activeDay}
-                    onSelectDay={setSelectedDay}
-                  />
-                </div>
-              )
-              : <p className="text-sm text-muted-foreground">Loading XP…</p>}
+            {summary.data ? (
+              <div className="space-y-4">
+                <XpRadarChart
+                  areas={summary.data.areas}
+                  dayAreas={activeDayAreas}
+                  dayMax={radarDayMax}
+                  dayLabel={activeDayLabel}
+                />
+                <GoalAchievementStrip
+                  activity={activity.data ?? []}
+                  dailyXpGoal={profile.data?.dailyXpGoal ?? null}
+                  dayStartHour={dayStartHour}
+                  selectedDate={activeDay}
+                  onSelectDay={setSelectedDay}
+                />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Loading XP…</p>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -637,15 +631,15 @@ function StartPage() {
             <CardTitle className="text-base">Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
-            {summary.data
-              ? (
-                <XpBreakdown
-                  summary={summary.data}
-                  view={breakdownView}
-                  onViewChange={setBreakdownView}
-                />
-              )
-              : <p className="text-sm text-muted-foreground">Loading XP…</p>}
+            {summary.data ? (
+              <XpBreakdown
+                summary={summary.data}
+                view={breakdownView}
+                onViewChange={setBreakdownView}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">Loading XP…</p>
+            )}
           </CardContent>
         </Card>
       </div>

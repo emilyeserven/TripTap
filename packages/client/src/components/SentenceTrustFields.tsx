@@ -40,7 +40,7 @@ export function TextLevelSelect({
       id={id}
       className={selectClass}
       value={value ?? ""}
-      onChange={e => onChange(e.target.value === "" ? null : e.target.value as TextLevel)}
+      onChange={e => onChange(e.target.value === "" ? null : (e.target.value as TextLevel))}
     >
       <option value="">{inheritLabel}</option>
       {TEXT_LEVELS.map(level => (
@@ -68,22 +68,19 @@ export function SentenceTrustFields({
 }) {
   const id = useId();
   return (
-    <div
-      className="
-        grid gap-4
-        sm:col-span-2 sm:grid-cols-3
-      "
-    >
+    <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-author`}>Written by</Label>
         <select
           id={`${id}-author`}
           className={selectClass}
           value={value.authorship ?? ""}
-          onChange={e => onChange({
-            ...value,
-            authorship: e.target.value === "" ? null : e.target.value as SentenceAuthorship,
-          })}
+          onChange={e =>
+            onChange({
+              ...value,
+              authorship: e.target.value === "" ? null : (e.target.value as SentenceAuthorship),
+            })
+          }
         >
           <option value="">Not recorded</option>
           {SENTENCE_AUTHORSHIPS.map(a => (
@@ -101,10 +98,12 @@ export function SentenceTrustFields({
         <TextLevelSelect
           id={`${id}-level`}
           value={value.textLevel}
-          onChange={textLevel => onChange({
-            ...value,
-            textLevel,
-          })}
+          onChange={textLevel =>
+            onChange({
+              ...value,
+              textLevel,
+            })
+          }
           inheritLabel="Same as its Origin"
         />
       </div>
@@ -114,10 +113,12 @@ export function SentenceTrustFields({
           id={`${id}-sorted`}
           className={selectClass}
           value={value.sortState}
-          onChange={e => onChange({
-            ...value,
-            sortState: e.target.value as SentenceSortState,
-          })}
+          onChange={e =>
+            onChange({
+              ...value,
+              sortState: e.target.value as SentenceSortState,
+            })
+          }
         >
           {SENTENCE_SORT_STATES.map(s => (
             <option

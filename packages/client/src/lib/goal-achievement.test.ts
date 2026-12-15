@@ -17,10 +17,13 @@ function keyDaysAgo(daysAgo: number): string {
 }
 
 function activity(entries: Record<string, number>): ActivityDay[] {
-  return Object.entries(entries).map(([date, totalXp]) => ({
-    date,
-    totalXp,
-  } as ActivityDay));
+  return Object.entries(entries).map(
+    ([date, totalXp]) =>
+      ({
+        date,
+        totalXp,
+      }) as ActivityDay,
+  );
 }
 
 describe("learningDayKey", () => {
@@ -59,24 +62,42 @@ describe("buildStrip", () => {
   });
 
   it("counts a day that exactly meets the goal as met", () => {
-    const strip = buildStrip(activity({
-      [keyDaysAgo(0)]: 50,
-    }), 50, 0, 1, NOW);
+    const strip = buildStrip(
+      activity({
+        [keyDaysAgo(0)]: 50,
+      }),
+      50,
+      0,
+      1,
+      NOW,
+    );
     expect(strip[0].status).toBe("met");
   });
 
   it("uses active/none when there is no goal set", () => {
-    const withNull = buildStrip(activity({
-      [keyDaysAgo(1)]: 5,
-      [keyDaysAgo(0)]: 0,
-    }), null, 0, 2, NOW);
+    const withNull = buildStrip(
+      activity({
+        [keyDaysAgo(1)]: 5,
+        [keyDaysAgo(0)]: 0,
+      }),
+      null,
+      0,
+      2,
+      NOW,
+    );
     expect(withNull.map(d => d.status)).toEqual(["active", "none"]);
   });
 
   it("treats a zero goal the same as no goal", () => {
-    const strip = buildStrip(activity({
-      [keyDaysAgo(0)]: 5,
-    }), 0, 0, 1, NOW);
+    const strip = buildStrip(
+      activity({
+        [keyDaysAgo(0)]: 5,
+      }),
+      0,
+      0,
+      1,
+      NOW,
+    );
     expect(strip[0].status).toBe("active");
   });
 });

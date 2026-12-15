@@ -1,7 +1,9 @@
+import type { XpGrant } from "@/services/xp";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { groupActivityByDay } from "@/services/activity";
-import type { XpGrant } from "@/services/xp";
 
 test("groupActivityByDay buckets grants by their learner date, newest first", () => {
   const grants: XpGrant[] = [

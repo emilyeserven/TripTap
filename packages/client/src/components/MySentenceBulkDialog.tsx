@@ -2,11 +2,11 @@ import type { CreateSentenceInput } from "@sentence-bank/types";
 
 import { useState } from "react";
 
-import { useCreateSentencesMany } from "../hooks/useSentences";
-
 import { BulkPasteDialog } from "@/components/BulkPasteDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+import { useCreateSentencesMany } from "../hooks/useSentences";
 
 /** Default per-sentence field order: one field per line, blocks separated by a blank line. */
 const DEFAULT_TEMPLATE = [
@@ -47,7 +47,7 @@ export function MySentenceBulkDialog() {
       nounSingular="sentence"
       nounPlural="sentences"
       isPending={importMany.isPending}
-      extraControls={(
+      extraControls={
         <div className="space-y-1.5 pt-1">
           <Label htmlFor="bulk-language">Language</Label>
           <Input
@@ -56,26 +56,26 @@ export function MySentenceBulkDialog() {
             onChange={e => setLanguage(e.target.value)}
           />
         </div>
-      )}
+      }
       renderPreview={item => (
         <>
           <p className="font-medium">{item.fields.text || <em>(no sentence — skipped)</em>}</p>
-          {item.fields.correction
-            ? <p className="text-muted-foreground">→ {item.fields.correction}</p>
-            : null}
-          {item.fields.translation
-            ? <p className="text-xs text-muted-foreground">Meant: {item.fields.translation}</p>
-            : null}
-          {item.fields.actualMeaning
-            ? <p className="text-xs text-muted-foreground">Says: {item.fields.actualMeaning}</p>
-            : null}
-          {item.fields.explanation
-            ? <p className="text-xs text-muted-foreground">{item.fields.explanation}</p>
-            : null}
+          {item.fields.correction ? (
+            <p className="text-muted-foreground">→ {item.fields.correction}</p>
+          ) : null}
+          {item.fields.translation ? (
+            <p className="text-xs text-muted-foreground">Meant: {item.fields.translation}</p>
+          ) : null}
+          {item.fields.actualMeaning ? (
+            <p className="text-xs text-muted-foreground">Says: {item.fields.actualMeaning}</p>
+          ) : null}
+          {item.fields.explanation ? (
+            <p className="text-xs text-muted-foreground">{item.fields.explanation}</p>
+          ) : null}
         </>
       )}
-      onSubmit={async (validItems) => {
-        const inputs: CreateSentenceInput[] = validItems.map((item) => {
+      onSubmit={async validItems => {
+        const inputs: CreateSentenceInput[] = validItems.map(item => {
           const f = item.fields;
           const correction = (f.correction ?? "").trim();
           return {

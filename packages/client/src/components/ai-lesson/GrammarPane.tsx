@@ -1,12 +1,10 @@
 import type { GrammarItem } from "@sentence-bank/types";
 
-import { GrammarItemRow } from "./GrammarItemRow";
-
 import { Accordion } from "@/components/ui/accordion";
 
-export function GrammarPane({
-  grammar,
-}: { grammar: GrammarItem[] }) {
+import { GrammarItemRow } from "./GrammarItemRow";
+
+export function GrammarPane({ grammar }: { grammar: GrammarItem[] }) {
   return (
     <Accordion
       type="single"

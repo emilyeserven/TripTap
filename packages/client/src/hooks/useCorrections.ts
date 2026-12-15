@@ -10,8 +10,8 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { useEntityCacheSync } from "./useEntityCacheSync";
 import { correctionsApi, ruleTagsApi } from "../lib/api";
+import { useEntityCacheSync } from "./useEntityCacheSync";
 
 const CORRECTIONS_KEY = ["corrections"] as const;
 const CORRECTION_LOG_KEY = ["corrections", "log"] as const;
@@ -61,78 +61,69 @@ export function useImportCandidates(kind: CorrectionImportKind) {
 }
 
 export function useImportCorrections() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CORRECTIONS_KEY);
+  const { invalidate } = useEntityCacheSync(CORRECTIONS_KEY);
   return useMutation({
     mutationFn: (input: ImportCorrectionsInput) => correctionsApi.import(input),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't import corrections", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't import corrections", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useCreateCorrection() {
-  const {
-    seed,
-  } = useEntityCacheSync(CORRECTIONS_KEY);
+  const { seed } = useEntityCacheSync(CORRECTIONS_KEY);
   return useMutation({
     mutationFn: (input: CreateCorrectionInput) => correctionsApi.create(input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't save the correction", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't save the correction", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useUpdateCorrection() {
-  const {
-    seed,
-  } = useEntityCacheSync(CORRECTIONS_KEY);
+  const { seed } = useEntityCacheSync(CORRECTIONS_KEY);
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateCorrectionInput; }) => correctionsApi.update(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateCorrectionInput }) =>
+      correctionsApi.update(id, input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't save the correction", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't save the correction", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useTriageCorrection() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CORRECTIONS_KEY);
+  const { invalidate } = useEntityCacheSync(CORRECTIONS_KEY);
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: TriageCorrectionInput; }) => correctionsApi.triage(id, input),
+    mutationFn: ({ id, input }: { id: string; input: TriageCorrectionInput }) =>
+      correctionsApi.triage(id, input),
     onSuccess: () => {
       invalidate();
       queryClient.invalidateQueries({
         queryKey: CORRECTION_LOG_KEY,
       });
     },
-    onError: err => toast.error("Couldn't triage the correction", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't triage the correction", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useDeleteCorrection() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(CORRECTIONS_KEY);
+  const { invalidate } = useEntityCacheSync(CORRECTIONS_KEY);
   return useMutation({
     mutationFn: (id: string) => correctionsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the correction", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't delete the correction", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

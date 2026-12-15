@@ -10,7 +10,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 export const Route = createFileRoute("/grammar/new")({
   component: NewGrammarNotePage,
-  validateSearch: (search: Record<string, unknown>): {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     tag?: string;
     name?: string;
   } => ({
@@ -22,12 +24,8 @@ export const Route = createFileRoute("/grammar/new")({
 function NewGrammarNotePage() {
   usePageTitle("New grammar note");
   const navigate = useNavigate();
-  const {
-    tag, name,
-  } = Route.useSearch();
-  const {
-    data: notes,
-  } = useGrammarNotes();
+  const { tag, name } = Route.useSearch();
+  const { data: notes } = useGrammarNotes();
 
   // If the preset tag already has a note, send the user to it instead of creating a duplicate.
   const existing = tag ? notes?.find(n => n.tagId === tag) : undefined;
@@ -64,7 +62,8 @@ function NewGrammarNotePage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

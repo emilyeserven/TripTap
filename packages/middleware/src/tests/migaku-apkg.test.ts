@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { before, describe, it } from "node:test";
+
 import { zipSync } from "fflate";
 import initSqlJs from "sql.js";
+
 import { extractApkgMedia, parseApkg } from "@/services/migaku/apkg";
 
 const require = createRequire(import.meta.url);
@@ -54,11 +56,7 @@ async function buildApkg(): Promise<Buffer> {
     "日本[にほん]が 好[す]きです。\x1fI like Japan.\x1f[sound:like.mp3]",
     "n5",
   ]);
-  db.run("INSERT INTO notes (mid, flds, tags) VALUES (?, ?, ?);", [
-    1,
-    "猫[ねこ]\x1fcat\x1f",
-    "",
-  ]);
+  db.run("INSERT INTO notes (mid, flds, tags) VALUES (?, ?, ?);", [1, "猫[ねこ]\x1fcat\x1f", ""]);
   // Both cards live in the non-Default deck, so that's the dominant deck name.
   db.run("CREATE TABLE cards (did integer);");
   db.run("INSERT INTO cards (did) VALUES (1678886400000);");
@@ -66,13 +64,17 @@ async function buildApkg(): Promise<Buffer> {
   const collection = db.export();
   db.close();
 
-  return Buffer.from(zipSync({
-    "collection.anki2": collection,
-    "media": new TextEncoder().encode(JSON.stringify({
-      0: "like.mp3",
-    })),
-    "0": new TextEncoder().encode("FAKE-MP3-BYTES"),
-  }));
+  return Buffer.from(
+    zipSync({
+      "collection.anki2": collection,
+      "media": new TextEncoder().encode(
+        JSON.stringify({
+          0: "like.mp3",
+        }),
+      ),
+      "0": new TextEncoder().encode("FAKE-MP3-BYTES"),
+    }),
+  );
 }
 
 describe("parseApkg", () => {
@@ -82,16 +84,12 @@ describe("parseApkg", () => {
   });
 
   it("extracts the dominant non-Default deck name", async () => {
-    const {
-      deckName,
-    } = await parseApkg(apkg);
+    const { deckName } = await parseApkg(apkg);
     assert.equal(deckName, "Japanese N5");
   });
 
   it("extracts candidates with parsed furigana and detected kinds", async () => {
-    const {
-      candidates,
-    } = await parseApkg(apkg);
+    const { candidates } = await parseApkg(apkg);
     assert.equal(candidates.length, 2);
 
     const sentence = candidates.find(c => c.text.includes("好き"));

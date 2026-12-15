@@ -44,8 +44,7 @@ export function recurringQuestions(
 ): Map<string, RecurringQuestion> {
   const cutoff = todayDateString(new Date(now.getTime() - (days - 1) * 24 * 60 * 60 * 1000));
   const sessionIds = new Map<string, Set<string>>();
-  const samples = new Map<string, { date: string;
-    mistake: DrillMistake; }>();
+  const samples = new Map<string, { date: string; mistake: DrillMistake }>();
 
   for (const session of sessions) {
     if (session.date < cutoff) continue;

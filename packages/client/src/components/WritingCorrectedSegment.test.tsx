@@ -8,9 +8,7 @@ import { WritingCorrectedSegment } from "./WritingCorrectedSegment";
 // The corrected segment links to My Sentences and embeds a query-backed meaning editor; neither is
 // what these tests are about, so both are stubbed out.
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-  }: { children: React.ReactNode }) => <a href="#stub">{children}</a>,
+  Link: ({ children }: { children: React.ReactNode }) => <a href="#stub">{children}</a>,
 }));
 vi.mock("@/components/WritingCorrectionMeaning", () => ({
   WritingCorrectionMeaning: () => null,
@@ -46,10 +44,14 @@ describe("WritingCorrectedSegment", () => {
     expect(screen.getByText("猫がいます。")).toBeInTheDocument();
     expect(screen.queryByLabelText("Diff of your sentence against the correction")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", {
-      name: /show your original/i,
-    }));
-    expect(screen.getByLabelText("Diff of your sentence against the correction")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /show your original/i,
+      }),
+    );
+    expect(
+      screen.getByLabelText("Diff of your sentence against the correction"),
+    ).toBeInTheDocument();
   });
 
   it("marks a no-change entry as such and offers no diff", () => {
@@ -58,30 +60,28 @@ describe("WritingCorrectedSegment", () => {
     });
     expect(screen.getByText("No changes needed")).toBeInTheDocument();
     expect(screen.getByText("猫がいる。")).toBeInTheDocument();
-    expect(screen.queryByRole("button", {
-      name: /show your original/i,
-    })).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: /show your original/i,
+      }),
+    ).toBeNull();
   });
 
   it("underlines a phrase the note refers to", () => {
-    const {
-      container,
-    } = renderSegment({
+    const { container } = renderSegment({
       note: "います: polite form",
     });
-    const triggers = container.querySelectorAll("[data-slot=\"hover-card-trigger\"]");
+    const triggers = container.querySelectorAll('[data-slot="hover-card-trigger"]');
     expect(triggers).toHaveLength(1);
     expect(triggers[0].textContent).toBe("います");
   });
 
   it("resolves a note's phrases against the original when nothing changed", () => {
-    const {
-      container,
-    } = renderSegment({
+    const { container } = renderSegment({
       corrected: "",
       note: "いる: plain form is fine here",
     });
-    const triggers = container.querySelectorAll("[data-slot=\"hover-card-trigger\"]");
+    const triggers = container.querySelectorAll('[data-slot="hover-card-trigger"]');
     expect(triggers).toHaveLength(1);
     expect(triggers[0].textContent).toBe("いる");
   });

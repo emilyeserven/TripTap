@@ -3,15 +3,15 @@ import type { BasketGrammar, BasketSentence } from "@/stores/basketStore";
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Basket } from "./Basket";
-
 import { useBasketStore } from "@/stores/basketStore";
 import { useDisplayStore } from "@/stores/displayStore";
 import { renderWithQuery } from "@/test-utils/renderWithQuery";
 
+import { Basket } from "./Basket";
+
 // The send-to actions reach the API through these hooks; the basket behavior under test is store-local.
-const createPracticeMutate = vi.fn(
-  (_inputs: unknown, options?: { onSuccess?: () => void }) => options?.onSuccess?.(),
+const createPracticeMutate = vi.fn((_inputs: unknown, options?: { onSuccess?: () => void }) =>
+  options?.onSuccess?.(),
 );
 
 vi.mock("@/hooks/useSentences", () => ({
@@ -21,17 +21,19 @@ vi.mock("@/hooks/useSentences", () => ({
   }),
 }));
 
-const updateListMutate = vi.fn(
-  (_input: unknown, options?: { onSuccess?: () => void }) => options?.onSuccess?.(),
+const updateListMutate = vi.fn((_input: unknown, options?: { onSuccess?: () => void }) =>
+  options?.onSuccess?.(),
 );
 
 vi.mock("@/hooks/useSentenceLists", () => ({
   useSentenceLists: () => ({
-    data: [{
-      id: "l1",
-      name: "Morning drill",
-      sentenceIds: [],
-    }],
+    data: [
+      {
+        id: "l1",
+        name: "Morning drill",
+        sentenceIds: [],
+      },
+    ],
   }),
   useUpdateSentenceList: () => ({
     mutate: updateListMutate,
@@ -41,11 +43,15 @@ vi.mock("@/hooks/useSentenceLists", () => ({
 
 // The server-backed half of the basket. Each case sets what these return; by default nothing is stored,
 // so only the local items show and the basket behaves exactly as it did before write-through.
-const starredVocab = vi.fn<() => { id: string;
-  term: string;
-  reading: string | null;
-  meaning: string | null;
-  starred: boolean; }[]>(() => []);
+const starredVocab = vi.fn<
+  () => {
+    id: string;
+    term: string;
+    reading: string | null;
+    meaning: string | null;
+    starred: boolean;
+  }[]
+>(() => []);
 const updateVocabMutate = vi.fn();
 const updateStartMutate = vi.fn();
 
@@ -110,10 +116,12 @@ const grammar: BasketGrammar = {
   pattern: "〜たいんですが",
   gloss: "softened request",
   note: "explanation",
-  examples: [{
-    jp: "行きたいんですが",
-    en: "I'd like to go, but…",
-  }],
+  examples: [
+    {
+      jp: "行きたいんですが",
+      en: "I'd like to go, but…",
+    },
+  ],
 };
 
 describe("Basket", () => {
@@ -136,9 +144,7 @@ describe("Basket", () => {
   });
 
   it("renders nothing when empty", () => {
-    const {
-      container,
-    } = renderWithQuery(<Basket />);
+    const { container } = renderWithQuery(<Basket />);
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -148,9 +154,11 @@ describe("Basket", () => {
       expanded: false,
     });
     renderWithQuery(<Basket />);
-    expect(screen.getByRole("button", {
-      name: "Open basket (1)",
-    })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Open basket (1)",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("shows grouped sections and the grammar construction cue when expanded", () => {
@@ -173,9 +181,7 @@ describe("Basket", () => {
     useDisplayStore.setState({
       slideMode: true,
     });
-    const {
-      container,
-    } = renderWithQuery(<Basket />);
+    const { container } = renderWithQuery(<Basket />);
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -187,21 +193,25 @@ describe("Basket", () => {
       expanded: true,
     });
     renderWithQuery(<Basket />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Clear",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Clear",
+      }),
+    );
     expect(confirm).not.toHaveBeenCalled();
     expect(useBasketStore.getState().items).toHaveLength(0);
   });
 
   it("lists server-backed vocab alongside the local items", () => {
-    starredVocab.mockReturnValue([{
-      id: "v1",
-      term: "毎朝",
-      reading: "まいあさ",
-      meaning: "every morning",
-      starred: true,
-    }]);
+    starredVocab.mockReturnValue([
+      {
+        id: "v1",
+        term: "毎朝",
+        reading: "まいあさ",
+        meaning: "every morning",
+        starred: true,
+      },
+    ]);
     useBasketStore.setState({
       items: [sentence],
       expanded: true,
@@ -214,21 +224,25 @@ describe("Basket", () => {
   it("confirms before clearing when the basket holds server-backed items, and un-stars them", () => {
     const confirm = vi.fn((_message?: string) => true);
     vi.stubGlobal("confirm", confirm);
-    starredVocab.mockReturnValue([{
-      id: "v1",
-      term: "毎朝",
-      reading: null,
-      meaning: null,
-      starred: true,
-    }]);
+    starredVocab.mockReturnValue([
+      {
+        id: "v1",
+        term: "毎朝",
+        reading: null,
+        meaning: null,
+        starred: true,
+      },
+    ]);
     useBasketStore.setState({
       items: [sentence],
       expanded: true,
     });
     renderWithQuery(<Basket />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Clear",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Clear",
+      }),
+    );
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(confirm.mock.calls[0]?.[0]).toContain("1 item is");
     expect(updateVocabMutate).toHaveBeenCalledWith({
@@ -240,22 +254,29 @@ describe("Basket", () => {
   });
 
   it("keeps everything when the clear confirmation is declined", () => {
-    vi.stubGlobal("confirm", vi.fn(() => false));
-    starredVocab.mockReturnValue([{
-      id: "v1",
-      term: "毎朝",
-      reading: null,
-      meaning: null,
-      starred: true,
-    }]);
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => false),
+    );
+    starredVocab.mockReturnValue([
+      {
+        id: "v1",
+        term: "毎朝",
+        reading: null,
+        meaning: null,
+        starred: true,
+      },
+    ]);
     useBasketStore.setState({
       items: [sentence],
       expanded: true,
     });
     renderWithQuery(<Basket />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Clear",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Clear",
+      }),
+    );
     expect(updateVocabMutate).not.toHaveBeenCalled();
     expect(useBasketStore.getState().items).toHaveLength(1);
   });
@@ -267,16 +288,20 @@ describe("Basket", () => {
       expanded: true,
     });
     renderWithQuery(<Basket />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "To practice",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "To practice",
+      }),
+    );
     expect(createPracticeMutate).toHaveBeenCalledTimes(1);
-    expect(createPracticeMutate.mock.calls[0]?.[0]).toEqual([{
-      kind: "practice",
-      text: sentence.text,
-      translation: sentence.translation,
-      language: "Japanese",
-    }]);
+    expect(createPracticeMutate.mock.calls[0]?.[0]).toEqual([
+      {
+        kind: "practice",
+        text: sentence.text,
+        translation: sentence.translation,
+        language: "Japanese",
+      },
+    ]);
     // Sent sentences leave the basket; unrelated kinds stay.
     expect(useBasketStore.getState().items).toEqual([grammar]);
   });
@@ -304,12 +329,16 @@ describe("Basket", () => {
       expanded: true,
     });
     renderWithQuery(<Basket />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "To list",
-    }));
-    fireEvent.click(screen.getByRole("button", {
-      name: "Morning drill",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "To list",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Morning drill",
+      }),
+    );
     // A list holds Sentence ids of any kind, so bank and mine both qualify; the AI-lesson row and the
     // unknown-provenance row would never resolve.
     expect(updateListMutate.mock.calls[0]?.[0]).toEqual({

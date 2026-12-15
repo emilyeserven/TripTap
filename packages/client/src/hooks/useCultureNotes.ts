@@ -1,6 +1,6 @@
-import { createEntityHooks } from "./createEntityHooks";
-
 import { cultureNotesApi } from "@/lib/api";
+
+import { createEntityHooks } from "./createEntityHooks";
 
 const hooks = createEntityHooks({
   key: ["culture-notes"] as const,

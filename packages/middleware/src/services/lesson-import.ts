@@ -9,14 +9,16 @@
  * parts written, and a retry skips them as duplicates.
  */
 
-import type {
-  LessonImportInput,
-  LessonImportResult,
-  LessonWordNote,
-} from "@sentence-bank/types";
+import type { LessonImportInput, LessonImportResult, LessonWordNote } from "@sentence-bank/types";
+
 import { planLessonImport } from "@sentence-bank/types";
+
 import { newId } from "@/lib/id";
-import { createGrammarPoint, GrammarPointExistsError, listGrammarPoints } from "@/services/grammar-points";
+import {
+  createGrammarPoint,
+  GrammarPointExistsError,
+  listGrammarPoints,
+} from "@/services/grammar-points";
 import { getLesson, updateLesson } from "@/services/lessons";
 import { createSentence, listSentences } from "@/services/sentences";
 import { offerWords } from "@/services/vocab-queue";
@@ -58,9 +60,7 @@ export async function applyLessonImport(
 
   // Lesson fields: the title (only when it has none) and the new flagged words, in one update.
   const newNotes: LessonWordNote[] = [];
-  for (const {
-    item, duplicate,
-  } of plan.words) {
+  for (const { item, duplicate } of plan.words) {
     if (duplicate) {
       result.wordNotesSkipped.push(item.word);
       continue;
@@ -80,13 +80,13 @@ export async function applyLessonImport(
     await updateLesson(lessonId, {
       ...(plan.title
         ? {
-          title: plan.title,
-        }
+            title: plan.title,
+          }
         : {}),
       ...(newNotes.length > 0
         ? {
-          wordNotes: [...(lesson.wordNotes ?? []), ...newNotes],
-        }
+            wordNotes: [...(lesson.wordNotes ?? []), ...newNotes],
+          }
         : {}),
     });
     result.titleSet = Boolean(plan.title);
@@ -97,20 +97,20 @@ export async function applyLessonImport(
   // own duplicate and blocklist check.
   const toQueue = (input.words ?? []).filter(w => w.queue);
   if (toQueue.length > 0) {
-    const offered = await offerWords(toQueue.map(w => ({
-      term: w.word.trim(),
-      reading: nonEmpty(w.reading),
-      meaning: nonEmpty(w.meaning),
-      language: lesson.language,
-      notes: nonEmpty(w.notes),
-    })));
+    const offered = await offerWords(
+      toQueue.map(w => ({
+        term: w.word.trim(),
+        reading: nonEmpty(w.reading),
+        meaning: nonEmpty(w.meaning),
+        language: lesson.language,
+        notes: nonEmpty(w.notes),
+      })),
+    );
     result.vocabQueued = offered.created.length;
     result.vocabSkipped = offered.skipped.map(s => s.term);
   }
 
-  for (const {
-    item, duplicate,
-  } of plan.sentences) {
+  for (const { item, duplicate } of plan.sentences) {
     if (duplicate) {
       result.sentencesSkipped.push(item.text);
       continue;
@@ -130,9 +130,7 @@ export async function applyLessonImport(
     result.sentenceIds.push(created.id);
   }
 
-  for (const {
-    item, duplicate,
-  } of plan.grammar) {
+  for (const { item, duplicate } of plan.grammar) {
     if (duplicate) {
       result.grammarSkipped.push(item.title);
       continue;
@@ -146,8 +144,7 @@ export async function applyLessonImport(
         status: "new",
       });
       result.grammarPointIds.push(point.id);
-    }
-    catch (err) {
+    } catch (err) {
       if (!(err instanceof GrammarPointExistsError)) throw err;
       result.grammarSkipped.push(item.title);
     }

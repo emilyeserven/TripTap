@@ -12,7 +12,9 @@
  * the root; `"triptap"`, `"/triptap"` and `"/triptap/"` all become `"/triptap"`.
  */
 export function normalizeBasePath(raw) {
-  const trimmed = String(raw ?? "").trim().replace(/^\/+|\/+$/g, "");
+  const trimmed = String(raw ?? "")
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
   return trimmed ? `/${trimmed}` : "";
 }
 

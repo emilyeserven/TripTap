@@ -14,11 +14,13 @@ warmTokenizer();
 try {
   await maybeSeed();
   await maybeSeedAiLessons();
-}
-catch (err) {
-  app.log.warn({
-    err,
-  }, "Seed skipped (database not ready?)");
+} catch (err) {
+  app.log.warn(
+    {
+      err,
+    },
+    "Seed skipped (database not ready?)",
+  );
 }
 
 try {
@@ -27,8 +29,7 @@ try {
     host,
   });
   app.log.info(`sentence-bank API ready on http://${host}:${port} (docs at /docs)`);
-}
-catch (err) {
+} catch (err) {
   app.log.error(err);
   process.exit(1);
 }

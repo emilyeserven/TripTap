@@ -1,4 +1,8 @@
-import type { BookmarkSectionNode, BookmarkSectionRef, ShadowingSegment } from "@sentence-bank/types";
+import type {
+  BookmarkSectionNode,
+  BookmarkSectionRef,
+  ShadowingSegment,
+} from "@sentence-bank/types";
 
 import { newId } from "@/lib/id";
 import { parseSectionTime } from "@/lib/time";
@@ -52,7 +56,7 @@ function sectionOwnPage(s: BookmarkSectionRef): string | null {
  */
 function taggedSectionLabel(s: BookmarkSectionRef, breadcrumb: boolean): string {
   const page = sectionOwnPage(s);
-  const base = breadcrumb ? s.label : (s.name || (page ? `p. ${page}` : s.label));
+  const base = breadcrumb ? s.label : s.name || (page ? `p. ${page}` : s.label);
   return page && s.name ? `${base} (p. ${page})` : base;
 }
 
@@ -124,9 +128,7 @@ export function orderSectionsByTree(
       i,
     }))
     .sort((a, b) => rank(a.ref) - rank(b.ref) || a.i - b.i)
-    .map(({
-      ref,
-    }) => ref);
+    .map(({ ref }) => ref);
 }
 
 /** The separator {@link BookmarkSectionRef.label} breadcrumbs use between levels (e.g. "Part 1 › Unit 2"). */
@@ -176,7 +178,10 @@ export function summarizeSectionRange(
  * used (a sub-item under a paged unit inherits that unit's page). Null when neither it nor any ancestor
  * is a page section. `nodes` is the bookmark's full Sections tree (flat, `parentId`-linked).
  */
-export function resolveSectionPage(nodes: BookmarkSectionNode[], nodeId: string | null): string | null {
+export function resolveSectionPage(
+  nodes: BookmarkSectionNode[],
+  nodeId: string | null,
+): string | null {
   if (!nodeId) return null;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const seen = new Set<string>();

@@ -19,10 +19,14 @@ vi.mock("@/hooks/useAttention", () => ({
 // The card only renders <Link>s; a plain anchor stub keeps the test router-free.
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
-    to, children, className,
-  }: { to: string;
+    to,
+    children,
+    className,
+  }: {
+    to: string;
     children: React.ReactNode;
-    className?: string; }) => (
+    className?: string;
+  }) => (
     <a
       href={to}
       className={className}
@@ -35,9 +39,7 @@ vi.mock("@tanstack/react-router", () => ({
 describe("AttentionCard", () => {
   it("renders nothing while the inbox is empty", () => {
     mockGroups.value = [];
-    const {
-      container,
-    } = render(<AttentionCard />);
+    const { container } = render(<AttentionCard />);
     expect(container).toBeEmptyDOMElement();
   });
 

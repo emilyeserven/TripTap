@@ -31,13 +31,12 @@ export function useGrammarPoint(id: string) {
 export function useUpdateGrammarPoint() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateGrammarPointInput; }) => grammarPointsApi.update(id, input),
-    onSuccess: () => queryClient.invalidateQueries({
-      queryKey: GRAMMAR_POINTS_KEY,
-    }),
+    mutationFn: ({ id, input }: { id: string; input: UpdateGrammarPointInput }) =>
+      grammarPointsApi.update(id, input),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: GRAMMAR_POINTS_KEY,
+      }),
   });
 }
 
@@ -54,9 +53,10 @@ export function useApplyCondense() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (decisions: CondenseDecision[]) => grammarPointsApi.condenseApply(decisions),
-    onSuccess: () => queryClient.invalidateQueries({
-      queryKey: GRAMMAR_POINTS_KEY,
-    }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: GRAMMAR_POINTS_KEY,
+      }),
   });
 }
 
@@ -90,8 +90,9 @@ export function useApplyRuleLinks() {
       }
       return changes.length;
     },
-    onSettled: () => queryClient.invalidateQueries({
-      queryKey: GRAMMAR_POINTS_KEY,
-    }),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: GRAMMAR_POINTS_KEY,
+      }),
   });
 }

@@ -1,29 +1,34 @@
+import type { GrammarRule } from "@/services/grammar-analysis/dsl";
+import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
+import type { AnalyzedToken } from "@sentence-bank/types";
+
 import assert from "node:assert/strict";
 import { describe, it, test } from "node:test";
 
-import type { AnalyzedToken } from "@sentence-bank/types";
-
 import { buildApp } from "@/app";
 import { analyzeSentence, ruleSlugsIn, TokenizerUnavailable } from "@/services/grammar-analysis";
-import { findHits, resolveOverlaps, type GrammarRule } from "@/services/grammar-analysis/dsl";
-import type { VettedGrammarLookup } from "@/services/grammar-analysis/lookup";
+import { findHits, resolveOverlaps } from "@/services/grammar-analysis/dsl";
 import { normalizePattern, ruleCores, scoreRules } from "@/services/grammar-analysis/rule-links";
 import { RULES } from "@/services/grammar-analysis/rules";
 import { mapConjForm, normalizeText, tokenize } from "@/services/nlp/tokenize";
 
 /** Pretend every rule has a vetted point, with a predictable id. */
-const allVetted: VettedGrammarLookup = async () => RULES.map(r => ({
-  id: `gp-${r.slug}`,
-  slug: r.slug,
-  title: r.title,
-}));
+const allVetted: VettedGrammarLookup = async () =>
+  RULES.map(r => ({
+    id: `gp-${r.slug}`,
+    slug: r.slug,
+    title: r.title,
+  }));
 
 async function slugsIn(sentence: string): Promise<string[]> {
-  const result = await analyzeSentence({
-    sentence,
-  }, {
-    lookup: allVetted,
-  });
+  const result = await analyzeSentence(
+    {
+      sentence,
+    },
+    {
+      lookup: allVetted,
+    },
+  );
   return result.matches.map(m => m.readings[0].slug).sort();
 }
 
@@ -113,29 +118,40 @@ describe("gold sentences", () => {
 });
 
 test("the vetting gate: with no vetted points, nothing is returned as a grammar point", async () => {
-  const result = await analyzeSentence({
-    sentence: "ケーキを全部食べてしまった。",
-  }, {
-    lookup: async () => [],
-  });
+  const result = await analyzeSentence(
+    {
+      sentence: "ケーキを全部食べてしまった。",
+    },
+    {
+      lookup: async () => [],
+    },
+  );
   assert.deepEqual(result.matches, []);
   const unvetted = result.unrecognized.filter(u => u.reason === "point-not-vetted");
-  assert.deepEqual(unvetted.map(u => u.ruleSlug), ["te-shimau"]);
+  assert.deepEqual(
+    unvetted.map(u => u.ruleSlug),
+    ["te-shimau"],
+  );
   assert.equal(unvetted[0].span.text, "食べてしまっ");
 });
 
 test("only the vetted subset is linked; the rest stays unrecognized", async () => {
-  const result = await analyzeSentence({
-    sentence: "雨が降っているらしい",
-  }, {
-    lookup: async () => [{
-      id: "gp-1",
-      slug: "rashii",
-      title: "らしい (vetted title)",
-      jlpt: "N4",
-      renshuuGrammarId: "123",
-    }],
-  });
+  const result = await analyzeSentence(
+    {
+      sentence: "雨が降っているらしい",
+    },
+    {
+      lookup: async () => [
+        {
+          id: "gp-1",
+          slug: "rashii",
+          title: "らしい (vetted title)",
+          jlpt: "N4",
+          renshuuGrammarId: "123",
+        },
+      ],
+    },
+  );
   assert.equal(result.matches.length, 1);
   const [reading] = result.matches[0].readings;
   assert.equal(reading.grammarPointId, "gp-1");
@@ -150,11 +166,14 @@ test("only the vetted subset is linked; the rest stays unrecognized", async () =
 });
 
 test("nested points link to their parent match", async () => {
-  const result = await analyzeSentence({
-    sentence: "来年日本に行こうと思う",
-  }, {
-    lookup: allVetted,
-  });
+  const result = await analyzeSentence(
+    {
+      sentence: "来年日本に行こうと思う",
+    },
+    {
+      lookup: allVetted,
+    },
+  );
   const outer = result.matches.findIndex(m => m.readings[0].slug === "you-to-omou");
   const inner = result.matches.find(m => m.readings[0].slug === "volitional");
   assert.ok(outer >= 0 && inner);
@@ -162,11 +181,14 @@ test("nested points link to their parent match", async () => {
 });
 
 test("spans and offsets index into the normalized sentence", async () => {
-  const result = await analyzeSentence({
-    sentence: "  日本に行きたいです ",
-  }, {
-    lookup: allVetted,
-  });
+  const result = await analyzeSentence(
+    {
+      sentence: "  日本に行きたいです ",
+    },
+    {
+      lookup: allVetted,
+    },
+  );
   assert.equal(result.sentence, "日本に行きたいです");
   const [match] = result.matches;
   assert.equal(match.span.text, result.sentence.slice(match.span.start, match.span.end));
@@ -176,24 +198,30 @@ test("spans and offsets index into the normalized sentence", async () => {
 
 test("grammatical spans with no rule are reported as no-rule", async () => {
   // 〜られる (passive / potential / honorific) waits for the phase-2 sense scorer.
-  const result = await analyzeSentence({
-    sentence: "先生に褒められた",
-  }, {
-    lookup: allVetted,
-  });
+  const result = await analyzeSentence(
+    {
+      sentence: "先生に褒められた",
+    },
+    {
+      lookup: allVetted,
+    },
+  );
   assert.ok(result.unrecognized.some(u => u.reason === "no-rule" && u.ruleSlug === null));
 });
 
 test("a tokenizer failure surfaces as TokenizerUnavailable", async () => {
   await assert.rejects(
-    analyzeSentence({
-      sentence: "テスト",
-    }, {
-      lookup: async () => [],
-      tokenizeFn: async () => {
-        throw new Error("dictionary missing");
+    analyzeSentence(
+      {
+        sentence: "テスト",
       },
-    }),
+      {
+        lookup: async () => [],
+        tokenizeFn: async () => {
+          throw new Error("dictionary missing");
+        },
+      },
+    ),
     TokenizerUnavailable,
   );
 });
@@ -216,14 +244,20 @@ describe("dsl", () => {
     const rule: GrammarRule = {
       slug: "a-b-c",
       title: "",
-      patterns: [[{
-        surface: "a",
-      }, {
-        surface: "b",
-        optional: true,
-      }, {
-        surface: "c",
-      }]],
+      patterns: [
+        [
+          {
+            surface: "a",
+          },
+          {
+            surface: "b",
+            optional: true,
+          },
+          {
+            surface: "c",
+          },
+        ],
+      ],
     };
     const hits = findHits([tok("a"), tok("c")], [rule]);
     assert.equal(hits.length, 1);
@@ -234,32 +268,52 @@ describe("dsl", () => {
     const long: GrammarRule = {
       slug: "long",
       title: "",
-      patterns: [[{
-        surface: "a",
-      }, {
-        surface: "b",
-      }, {
-        surface: "c",
-      }]],
+      patterns: [
+        [
+          {
+            surface: "a",
+          },
+          {
+            surface: "b",
+          },
+          {
+            surface: "c",
+          },
+        ],
+      ],
     };
     const inner: GrammarRule = {
       slug: "inner",
       title: "",
-      patterns: [[{
-        surface: "b",
-      }]],
+      patterns: [
+        [
+          {
+            surface: "b",
+          },
+        ],
+      ],
     };
     const partial: GrammarRule = {
       slug: "partial",
       title: "",
-      patterns: [[{
-        surface: "c",
-      }, {
-        surface: "d",
-      }]],
+      patterns: [
+        [
+          {
+            surface: "c",
+          },
+          {
+            surface: "d",
+          },
+        ],
+      ],
     };
-    const kept = resolveOverlaps(findHits([tok("a"), tok("b"), tok("c"), tok("d")], [long, inner, partial]));
-    assert.deepEqual(kept.map(h => h.rule.slug), ["long", "inner", "partial"]);
+    const kept = resolveOverlaps(
+      findHits([tok("a"), tok("b"), tok("c"), tok("d")], [long, inner, partial]),
+    );
+    assert.deepEqual(
+      kept.map(h => h.rule.slug),
+      ["long", "inner", "partial"],
+    );
   });
 
   it("maps IPADIC conjugation forms", () => {
@@ -318,8 +372,10 @@ describe("routes", () => {
 });
 
 describe("rule-link suggestions", () => {
-  const point = (title: string, extra: Partial<{ tagName: string | null;
-    constructionPatterns: string[]; }> = {}) => ({
+  const point = (
+    title: string,
+    extra: Partial<{ tagName: string | null; constructionPatterns: string[] }> = {},
+  ) => ({
     title,
     tagName: null,
     constructionPatterns: [],
@@ -344,12 +400,24 @@ describe("rule-link suggestions", () => {
   });
 
   it("uses construction patterns and the tag name", () => {
-    assert.equal(scoreRules(point("Regret", {
-      constructionPatterns: ["V-て + しまう"],
-    }), []).at(0)?.slug, "te-shimau");
-    assert.equal(scoreRules(point("Probably", {
-      tagName: "〜だろう",
-    }), []).at(0)?.slug, "deshou");
+    assert.equal(
+      scoreRules(
+        point("Regret", {
+          constructionPatterns: ["V-て + しまう"],
+        }),
+        [],
+      ).at(0)?.slug,
+      "te-shimau",
+    );
+    assert.equal(
+      scoreRules(
+        point("Probably", {
+          tagName: "〜だろう",
+        }),
+        [],
+      ).at(0)?.slug,
+      "deshou",
+    );
   });
 
   it("short cores never match by containment", () => {
@@ -357,7 +425,11 @@ describe("rule-link suggestions", () => {
   });
 
   it("strong example evidence alone can propose a rule, but not a generic one", () => {
-    const hits = [new Set(["nagara", "masu"]), new Set(["nagara", "masu"]), new Set(["nagara", "masu"])];
+    const hits = [
+      new Set(["nagara", "masu"]),
+      new Set(["nagara", "masu"]),
+      new Set(["nagara", "masu"]),
+    ];
     const slugs = scoreRules(point("while"), hits).map(c => c.slug);
     assert.deepEqual(slugs, ["nagara"]);
   });

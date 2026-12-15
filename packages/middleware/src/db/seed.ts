@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+
 import { aiLessonImportSchema } from "@sentence-bank/types";
+
 import { db } from "@/db";
 import { aiLessons, sentences } from "@/db/schema";
 import { createAiLessonFromImport } from "@/services/ai-lessons";
@@ -11,9 +13,12 @@ import { createAiLessonFromImport } from "@/services/ai-lessons";
 export async function maybeSeed(): Promise<void> {
   if (process.env.NODE_ENV === "production") return;
 
-  const [existing] = await db.select({
-    id: sentences.id,
-  }).from(sentences).limit(1);
+  const [existing] = await db
+    .select({
+      id: sentences.id,
+    })
+    .from(sentences)
+    .limit(1);
   if (existing) return;
 
   await db.insert(sentences).values({
@@ -40,9 +45,11 @@ const AI_LESSON_FIXTURES = [
 export async function maybeSeedAiLessons(): Promise<void> {
   if (process.env.NODE_ENV === "production") return;
 
-  const existing = await db.select({
-    slug: aiLessons.slug,
-  }).from(aiLessons);
+  const existing = await db
+    .select({
+      slug: aiLessons.slug,
+    })
+    .from(aiLessons);
   const present = new Set(existing.map(r => r.slug));
 
   for (const file of AI_LESSON_FIXTURES) {

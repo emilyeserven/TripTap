@@ -85,9 +85,7 @@ describe("parseCondenseResult", () => {
 
 describe("buildReviewRows", () => {
   it("gives every new point a row, defaulting to the proposal when it is usable", () => {
-    const {
-      rows, strays,
-    } = buildReviewRows(data, [
+    const { rows, strays } = buildReviewRows(data, [
       {
         id: NEW_A,
         action: "merge",
@@ -108,9 +106,7 @@ describe("buildReviewRows", () => {
   });
 
   it("flags what the server would refuse and falls back to skip", () => {
-    const {
-      rows, strays,
-    } = buildReviewRows(data, [
+    const { rows, strays } = buildReviewRows(data, [
       // B is not kept in this batch, so it is not a valid merge target.
       {
         id: NEW_A,
@@ -136,9 +132,7 @@ describe("buildReviewRows", () => {
   });
 
   it("does not flag a point whose first decision is fine and second is a duplicate", () => {
-    const {
-      rows,
-    } = buildReviewRows(data, [
+    const { rows } = buildReviewRows(data, [
       {
         id: NEW_B,
         action: "keep",
@@ -154,9 +148,7 @@ describe("buildReviewRows", () => {
 });
 
 describe("decisionsToApply", () => {
-  const {
-    rows,
-  } = buildReviewRows(data, [
+  const { rows } = buildReviewRows(data, [
     {
       id: NEW_A,
       action: "merge",
@@ -185,20 +177,24 @@ describe("decisionsToApply", () => {
   });
 
   it("sends nothing for a skipped row and a bare decision for an overridden one", () => {
-    expect(decisionsToApply(rows, {
-      [NEW_A]: "skip",
-      [NEW_B]: "drop",
-    })).toEqual([
+    expect(
+      decisionsToApply(rows, {
+        [NEW_A]: "skip",
+        [NEW_B]: "drop",
+      }),
+    ).toEqual([
       {
         id: NEW_B,
         action: "drop",
       },
     ]);
     // Overriding a merge with keep must not carry the merge's intoId along.
-    expect(decisionsToApply(rows, {
-      [NEW_A]: "keep",
-      [NEW_B]: "skip",
-    })).toEqual([
+    expect(
+      decisionsToApply(rows, {
+        [NEW_A]: "keep",
+        [NEW_B]: "skip",
+      }),
+    ).toEqual([
       {
         id: NEW_A,
         action: "keep",

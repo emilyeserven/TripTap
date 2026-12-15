@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, isNotNull } from "drizzle-orm";
+import type { CorrectionRow } from "@/db/schema";
 import type {
   Correction,
   CorrectionLog,
@@ -9,12 +9,15 @@ import type {
   TriageCorrectionInput,
   UpdateCorrectionInput,
 } from "@sentence-bank/types";
+
 import { DEFAULT_RECURRENCE_GATE } from "@sentence-bank/types";
+import { and, desc, eq, isNull, isNotNull } from "drizzle-orm";
+
 import { db } from "@/db";
-import { corrections, type CorrectionRow, ruleTags } from "@/db/schema";
+import { corrections, ruleTags } from "@/db/schema";
 import { crudService } from "@/services/crud";
-import { upsertRuleTag } from "@/services/rule-tags";
 import { toIso } from "@/services/rows";
+import { upsertRuleTag } from "@/services/rule-tags";
 
 /**
  * Thrown when a triage verdict is missing a field its bucket requires (a rule tag for `rule_gap`, a
@@ -52,8 +55,8 @@ function toInsert(input: CreateCorrectionInput) {
     // A lone create still gets its own batch; the column defaults to a fresh uuid when omitted.
     ...(input.batchId
       ? {
-        batchId: input.batchId,
-      }
+          batchId: input.batchId,
+        }
       : {}),
     triage: input.triage ?? null,
   };
@@ -69,8 +72,7 @@ const crud = crudService(corrections, {
 
 /** List corrections, newest first. `untriaged` limits to the Inbox; `batchId` scopes to one batch. */
 export function listCorrections(
-  opts: { untriaged?: boolean;
-    batchId?: string; } = {},
+  opts: { untriaged?: boolean; batchId?: string } = {},
 ): Promise<Correction[]> {
   const filters = [];
   if (opts.untriaged) filters.push(isNull(corrections.triage));
@@ -88,20 +90,15 @@ export async function updateCorrection(
   input: UpdateCorrectionInput,
 ): Promise<Correction | null> {
   // `batchId` is not-null; drop a null/omitted value so a partial edit can't blank it out.
-  const {
-    batchId, ...rest
-  } = input;
-  const set = batchId != null
-    ? {
-      ...rest,
-      batchId,
-    }
-    : rest;
-  const [row] = await db
-    .update(corrections)
-    .set(set)
-    .where(eq(corrections.id, id))
-    .returning();
+  const { batchId, ...rest } = input;
+  const set =
+    batchId != null
+      ? {
+          ...rest,
+          batchId,
+        }
+      : rest;
+  const [row] = await db.update(corrections).set(set).where(eq(corrections.id, id)).returning();
   return row ? toCorrection(row) : null;
 }
 
@@ -125,10 +122,7 @@ export async function ruleTagOccurrenceCount(ruleTagKey: string): Promise<number
  * `triage.producedCardIds` (deduped). Best-effort — a correction that was deleted or never triaged is
  * skipped.
  */
-export async function linkProducedCards(
-  correctionIds: string[],
-  cardId: string,
-): Promise<void> {
+export async function linkProducedCards(correctionIds: string[], cardId: string): Promise<void> {
   for (const id of correctionIds) {
     const [row] = await db
       .select({
@@ -142,9 +136,12 @@ export async function linkProducedCards(
       ...row.triage,
       producedCardIds: [...row.triage.producedCardIds, cardId],
     };
-    await db.update(corrections).set({
-      triage,
-    }).where(eq(corrections.id, id));
+    await db
+      .update(corrections)
+      .set({
+        triage,
+      })
+      .where(eq(corrections.id, id));
   }
 }
 
@@ -168,8 +165,8 @@ export async function triageCorrection(
     const deleted = await deleteCorrection(id);
     return deleted
       ? {
-        deleted: true,
-      }
+          deleted: true,
+        }
       : null;
   }
 
@@ -274,8 +271,9 @@ export async function getCorrectionLog(gate = DEFAULT_RECURRENCE_GATE): Promise<
       ...g,
       meetsGate: g.occurrenceCount >= gate,
     }))
-    .sort((a, b) =>
-      b.occurrenceCount - a.occurrenceCount || b.lastSeenAt.localeCompare(a.lastSeenAt));
+    .sort(
+      (a, b) => b.occurrenceCount - a.occurrenceCount || b.lastSeenAt.localeCompare(a.lastSeenAt),
+    );
 
   return {
     gate,

@@ -25,7 +25,8 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/lib/api", () => ({
   migakuImportsApi: {
-    mediaUrl: (id: string, cid: string, which: string) => `/api/migaku-imports/${id}/candidates/${cid}/${which}`,
+    mediaUrl: (id: string, cid: string, which: string) =>
+      `/api/migaku-imports/${id}/candidates/${cid}/${which}`,
   },
 }));
 
@@ -45,10 +46,12 @@ const detail: MigakuImportDetail = {
       id: "v1",
       kind: "vocab",
       text: "ドジっ子",
-      reading: [{
-        t: "ドジっ子",
-        r: "どじっこ",
-      }],
+      reading: [
+        {
+          t: "ドジっ子",
+          r: "どじっこ",
+        },
+      ],
       meaning: "clumsy girl",
       notes: "An endearingly clumsy girl.",
       tags: "migaku",
@@ -97,9 +100,11 @@ describe("MigakuNoteReview", () => {
 
   it("commits with grouped link + image intent and per-item edits", () => {
     render(<MigakuNoteReview detail={detail} />);
-    fireEvent.click(screen.getByRole("button", {
-      name: /Import 2 item/,
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Import 2 item/,
+      }),
+    );
 
     expect(commitMutate).toHaveBeenCalledTimes(1);
     const [payload] = commitMutate.mock.calls[0];

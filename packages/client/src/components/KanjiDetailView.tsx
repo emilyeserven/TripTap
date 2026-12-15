@@ -1,17 +1,22 @@
-import type { KanjiDetail, KanjiOccurrence, KanjiSourceKind, KanjiStatus } from "@sentence-bank/types";
+import type {
+  KanjiDetail,
+  KanjiOccurrence,
+  KanjiSourceKind,
+  KanjiStatus,
+} from "@sentence-bank/types";
 
 import { useEffect, useState } from "react";
 
 import { KANJI_STATUSES } from "@sentence-bank/types";
 import { Link } from "@tanstack/react-router";
 
-import { FuriganaScope } from "./ai-lesson/FuriganaScope";
-import { SentenceText } from "./SentenceText";
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetKanjiStatus } from "@/hooks/useKanji";
+
+import { FuriganaScope } from "./ai-lesson/FuriganaScope";
+import { SentenceText } from "./SentenceText";
 
 /** Section heading per source kind, in the order the detail page lists them. */
 const KIND_LABEL: Record<KanjiSourceKind, string> = {
@@ -51,12 +56,7 @@ function shortDate(iso: string): string {
  * included — they gained a detail page). Vocab still lives on one filterable page rather than
  * per-row routes, so it renders as plain text.
  */
-function OccurrenceLink({
-  item, children,
-}: {
-  item: KanjiOccurrence;
-  children: React.ReactNode;
-}) {
+function OccurrenceLink({ item, children }: { item: KanjiOccurrence; children: React.ReactNode }) {
   const className = "hover:underline";
   if (item.kind === "sentence" || item.kind === "my-sentence" || item.kind === "practice") {
     return (
@@ -101,18 +101,9 @@ function OccurrenceLink({
 }
 
 /** One occurrence: the text (with ruby where the source stored a reading) plus its gloss. */
-function OccurrenceRow({
-  item,
-}: {
-  item: KanjiOccurrence;
-}) {
+function OccurrenceRow({ item }: { item: KanjiOccurrence }) {
   return (
-    <li
-      className="
-        border-b py-2
-        last:border-b-0
-      "
-    >
+    <li className="border-b py-2 last:border-b-0">
       <OccurrenceLink item={item}>
         <span className="whitespace-pre-wrap">
           <SentenceText
@@ -121,9 +112,7 @@ function OccurrenceRow({
           />
         </span>
       </OccurrenceLink>
-      {item.gloss
-        ? <p className="text-sm text-muted-foreground">{item.gloss}</p>
-        : null}
+      {item.gloss ? <p className="text-sm text-muted-foreground">{item.gloss}</p> : null}
     </li>
   );
 }
@@ -132,11 +121,7 @@ function OccurrenceRow({
  * A single character: how much of the corpus it appears in, the learner's status and note, and every
  * item containing it grouped by where it came from.
  */
-export function KanjiDetailView({
-  detail,
-}: {
-  detail: KanjiDetail;
-}) {
+export function KanjiDetailView({ detail }: { detail: KanjiDetail }) {
   const setStatus = useSetKanjiStatus();
   const [note, setNote] = useState(detail.note ?? "");
 
@@ -154,12 +139,10 @@ export function KanjiDetailView({
       },
     });
 
-  const byKind = KIND_ORDER
-    .map(kind => ({
-      kind,
-      items: detail.items.filter(i => i.kind === kind),
-    }))
-    .filter(g => g.items.length > 0);
+  const byKind = KIND_ORDER.map(kind => ({
+    kind,
+    items: detail.items.filter(i => i.kind === kind),
+  })).filter(g => g.items.length > 0);
 
   return (
     <FuriganaScope>
@@ -217,12 +200,9 @@ export function KanjiDetailView({
             className="space-y-1"
           >
             <h2 className="text-lg font-semibold">
-              {KIND_LABEL[group.kind]}
-              {" "}
+              {KIND_LABEL[group.kind]}{" "}
               <span className="text-sm font-normal text-muted-foreground">
-                (
-                {group.items.length}
-                )
+                ({group.items.length})
               </span>
             </h2>
             <ul>

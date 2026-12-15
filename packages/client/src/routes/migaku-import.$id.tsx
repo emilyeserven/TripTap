@@ -13,12 +13,8 @@ export const Route = createFileRoute("/migaku-import/$id")({
 });
 
 function MigakuImportReviewPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data: detail, isLoading, error,
-  } = useMigakuImport(id);
+  const { id } = Route.useParams();
+  const { data: detail, isLoading, error } = useMigakuImport(id);
   usePageTitle(detail ? `Review ${detail.filename}` : "Review import");
 
   return (
@@ -37,18 +33,18 @@ function MigakuImportReviewPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {detail && detail.status !== "parsed"
-        ? <p className="text-muted-foreground">This import has already been committed.</p>
-        : null}
-      {detail && detail.status === "parsed"
-        ? (
-          <FuriganaScope>
-            {detail.format === "migaku"
-              ? <MigakuNoteReview detail={detail} />
-              : <MigakuCandidateTable detail={detail} />}
-          </FuriganaScope>
-        )
-        : null}
+      {detail && detail.status !== "parsed" ? (
+        <p className="text-muted-foreground">This import has already been committed.</p>
+      ) : null}
+      {detail && detail.status === "parsed" ? (
+        <FuriganaScope>
+          {detail.format === "migaku" ? (
+            <MigakuNoteReview detail={detail} />
+          ) : (
+            <MigakuCandidateTable detail={detail} />
+          )}
+        </FuriganaScope>
+      ) : null}
     </section>
   );
 }

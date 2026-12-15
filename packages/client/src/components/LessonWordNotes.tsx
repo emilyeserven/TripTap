@@ -42,23 +42,30 @@ export function LessonWordNotes({
     });
 
   const addWordNote = () =>
-    onChange([...wordNotes, {
-      id: newId(),
-      word: null,
-      reading: null,
-      meaning: null,
-      notes: null,
-      status: "shaky",
-      flashcard: false,
-      flashcardMadeAt: null,
-    }]);
+    onChange([
+      ...wordNotes,
+      {
+        id: newId(),
+        word: null,
+        reading: null,
+        meaning: null,
+        notes: null,
+        status: "shaky",
+        flashcard: false,
+        flashcardMadeAt: null,
+      },
+    ]);
   const patchWord = (id: string, patch: Partial<LessonWordNote>) =>
-    onChange(wordNotes.map(w => (w.id === id
-      ? {
-        ...w,
-        ...patch,
-      }
-      : w)));
+    onChange(
+      wordNotes.map(w =>
+        w.id === id
+          ? {
+              ...w,
+              ...patch,
+            }
+          : w,
+      ),
+    );
   const removeWord = (id: string) => onChange(wordNotes.filter(w => w.id !== id));
 
   const addButton = (
@@ -74,100 +81,109 @@ export function LessonWordNotes({
 
   const body = (
     <>
-      {wordNotes.length === 0
-        ? <p className="text-sm text-muted-foreground">No words noted yet.</p>
-        : (
-          <ul className={cn(WORD_COLUMN_CLASS[wordColumns], "items-start")}>
-            {wordNotes.map(w => (
-              <li
-                key={w.id}
-                className="@container space-y-2 rounded-md border p-3"
-              >
-                <div
-                  className="
-                    grid gap-2
-                    @md:grid-cols-3
-                  "
-                >
-                  <div className="flex gap-2">
-                    <Input
-                      value={w.word ?? ""}
-                      onChange={e => patchWord(w.id, {
+      {wordNotes.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No words noted yet.</p>
+      ) : (
+        <ul className={cn(WORD_COLUMN_CLASS[wordColumns], "items-start")}>
+          {wordNotes.map(w => (
+            <li
+              key={w.id}
+              className="@container space-y-2 rounded-md border p-3"
+            >
+              <div className="grid gap-2 @md:grid-cols-3">
+                <div className="flex gap-2">
+                  <Input
+                    value={w.word ?? ""}
+                    onChange={e =>
+                      patchWord(w.id, {
                         word: e.target.value,
-                      })}
-                      placeholder="Word (optional)"
-                      aria-label="Word"
-                    />
-                    <WordLookup
-                      word={w.word ?? ""}
-                      onPick={entry => patchWord(w.id, {
+                      })
+                    }
+                    placeholder="Word (optional)"
+                    aria-label="Word"
+                  />
+                  <WordLookup
+                    word={w.word ?? ""}
+                    onPick={entry =>
+                      patchWord(w.id, {
                         word: entry.word,
                         // Route the reading through the kana-only transform to keep that invariant here.
                         reading: toKanaInput(entry.reading),
                         meaning: entry.meanings.slice(0, 3).join("; "),
-                      })}
-                    />
-                    <WordExampleLookup word={w.word ?? ""} />
-                  </div>
-                  <Input
-                    value={w.reading ?? ""}
-                    onChange={e => patchWord(w.id, {
-                      reading: toKanaInput(e.target.value),
-                    })}
-                    placeholder="Reading — kana (optional)"
-                    aria-label="Reading"
+                      })
+                    }
                   />
-                  <Input
-                    value={w.meaning ?? ""}
-                    onChange={e => patchWord(w.id, {
-                      meaning: e.target.value,
-                    })}
-                    placeholder="Meaning (optional)"
-                    aria-label="Meaning"
-                  />
+                  <WordExampleLookup word={w.word ?? ""} />
                 </div>
-                <Textarea
-                  value={w.notes ?? ""}
-                  onChange={e => patchWord(w.id, {
+                <Input
+                  value={w.reading ?? ""}
+                  onChange={e =>
+                    patchWord(w.id, {
+                      reading: toKanaInput(e.target.value),
+                    })
+                  }
+                  placeholder="Reading — kana (optional)"
+                  aria-label="Reading"
+                />
+                <Input
+                  value={w.meaning ?? ""}
+                  onChange={e =>
+                    patchWord(w.id, {
+                      meaning: e.target.value,
+                    })
+                  }
+                  placeholder="Meaning (optional)"
+                  aria-label="Meaning"
+                />
+              </div>
+              <Textarea
+                value={w.notes ?? ""}
+                onChange={e =>
+                  patchWord(w.id, {
                     notes: e.target.value,
-                  })}
-                  placeholder="Notes (optional)"
-                  aria-label="Flagged words"
-                  rows={2}
-                />
-                <WordNoteControls
-                  status={w.status}
-                  flashcard={w.flashcard}
-                  flashcardMadeAt={w.flashcardMadeAt}
-                  onStatusChange={status => patchWord(w.id, {
+                  })
+                }
+                placeholder="Notes (optional)"
+                aria-label="Flagged words"
+                rows={2}
+              />
+              <WordNoteControls
+                status={w.status}
+                flashcard={w.flashcard}
+                flashcardMadeAt={w.flashcardMadeAt}
+                onStatusChange={status =>
+                  patchWord(w.id, {
                     status,
-                  })}
-                  onFlashcardChange={flashcard => patchWord(w.id, {
+                  })
+                }
+                onFlashcardChange={flashcard =>
+                  patchWord(w.id, {
                     flashcard,
-                  })}
-                  onFlashcardMadeChange={made => patchWord(w.id, {
+                  })
+                }
+                onFlashcardMadeChange={made =>
+                  patchWord(w.id, {
                     flashcardMadeAt: made ? new Date().toISOString() : null,
-                  })}
-                  onDelete={() => removeWord(w.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+                  })
+                }
+                onDelete={() => removeWord(w.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {wordNotes.length > 0
-        ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={addWordNote}
-          >
-            <Plus className="size-4" />
-            Add word
-          </Button>
-        )
-        : null}
+      {wordNotes.length > 0 ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={addWordNote}
+        >
+          <Plus className="size-4" />
+          Add word
+        </Button>
+      ) : null}
     </>
   );
 

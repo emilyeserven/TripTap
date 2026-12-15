@@ -31,12 +31,8 @@ export function RuleTagPicker({
 }: {
   onChange: (selection: RuleTagSelection | null) => void;
 }) {
-  const {
-    data: ruleTags,
-  } = useRuleTags();
-  const {
-    data: grammarNotes,
-  } = useGrammarNotes();
+  const { data: ruleTags } = useRuleTags();
+  const { data: grammarNotes } = useGrammarNotes();
   const [mode, setMode] = useState<string>(NEW_TAG);
   const [newLabel, setNewLabel] = useState("");
   const [grammarTagId, setGrammarTagId] = useState<string>("");
@@ -46,10 +42,13 @@ export function RuleTagPicker({
       value: t.key,
       label: t.label,
     }));
-    return [{
-      value: NEW_TAG,
-      label: "＋ New mistake pattern…",
-    }, ...existing];
+    return [
+      {
+        value: NEW_TAG,
+        label: "＋ New mistake pattern…",
+      },
+      ...existing,
+    ];
   }, [ruleTags]);
 
   const grammarOptions: ComboboxOption[] = useMemo(() => {
@@ -57,10 +56,13 @@ export function RuleTagPicker({
       value: n.tagId,
       label: n.nuance ? `${n.title} — ${n.nuance}` : n.title,
     }));
-    return [{
-      value: "",
-      label: "No grammar link",
-    }, ...notes];
+    return [
+      {
+        value: "",
+        label: "No grammar link",
+      },
+      ...notes,
+    ];
   }, [grammarNotes]);
 
   function emit(nextMode: string, label: string, gTagId: string) {
@@ -69,11 +71,11 @@ export function RuleTagPicker({
       onChange(
         tag
           ? {
-            key: tag.key,
-            label: tag.label,
-            grammarTagId: tag.grammarTagId,
-            grammarTagName: tag.grammarTagName,
-          }
+              key: tag.key,
+              label: tag.label,
+              grammarTagId: tag.grammarTagId,
+              grammarTagName: tag.grammarTagName,
+            }
           : null,
       );
       return;
@@ -98,7 +100,7 @@ export function RuleTagPicker({
         <Label>Mistake pattern</Label>
         <Combobox
           value={mode}
-          onChange={(v) => {
+          onChange={v => {
             setMode(v);
             emit(v, newLabel, grammarTagId);
           }}
@@ -108,38 +110,36 @@ export function RuleTagPicker({
         />
       </div>
 
-      {mode === NEW_TAG
-        ? (
-          <>
-            <div className="space-y-1.5">
-              <Label htmlFor="rule-tag-label">New tag name</Label>
-              <Input
-                id="rule-tag-label"
-                autoFocus
-                value={newLabel}
-                onChange={(e) => {
-                  setNewLabel(e.target.value);
-                  emit(NEW_TAG, e.target.value, grammarTagId);
-                }}
-                placeholder="Transitive / intransitive pairs"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Link to a grammar note (optional)</Label>
-              <Combobox
-                value={grammarTagId}
-                onChange={(v) => {
-                  setGrammarTagId(v);
-                  emit(NEW_TAG, newLabel, v);
-                }}
-                options={grammarOptions}
-                placeholder="No grammar link"
-                ariaLabel="Grammar note link"
-              />
-            </div>
-          </>
-        )
-        : null}
+      {mode === NEW_TAG ? (
+        <>
+          <div className="space-y-1.5">
+            <Label htmlFor="rule-tag-label">New tag name</Label>
+            <Input
+              id="rule-tag-label"
+              autoFocus
+              value={newLabel}
+              onChange={e => {
+                setNewLabel(e.target.value);
+                emit(NEW_TAG, e.target.value, grammarTagId);
+              }}
+              placeholder="Transitive / intransitive pairs"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Link to a grammar note (optional)</Label>
+            <Combobox
+              value={grammarTagId}
+              onChange={v => {
+                setGrammarTagId(v);
+                emit(NEW_TAG, newLabel, v);
+              }}
+              options={grammarOptions}
+              placeholder="No grammar link"
+              ariaLabel="Grammar note link"
+            />
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

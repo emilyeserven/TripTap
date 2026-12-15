@@ -4,7 +4,9 @@ import promptMd from "@/content/lesson-import-prompt.md?raw";
 
 /** True when the lesson has anything for the prompt to read. */
 export function lessonHasNotes(lesson: Pick<Lesson, "notes" | "listeningNotes">): boolean {
-  return Boolean(lesson.notes?.trim()) || (lesson.listeningNotes ?? []).some(n => n.text.trim() !== "");
+  return (
+    Boolean(lesson.notes?.trim()) || (lesson.listeningNotes ?? []).some(n => n.text.trim() !== "")
+  );
 }
 
 /**
@@ -22,14 +24,16 @@ export function buildLessonImportPrompt(lesson: Lesson, tutorName: string | null
     notes: lesson.notes ?? "",
     listeningNotes: (lesson.listeningNotes ?? [])
       .filter(n => n.text.trim() !== "")
-      .map(n => (n.context?.trim()
-        ? {
-          text: n.text,
-          context: n.context,
-        }
-        : {
-          text: n.text,
-        })),
+      .map(n =>
+        n.context?.trim()
+          ? {
+              text: n.text,
+              context: n.context,
+            }
+          : {
+              text: n.text,
+            },
+      ),
     alreadyFlagged: (lesson.wordNotes ?? [])
       .map(w => w.word?.trim() || w.reading?.trim() || "")
       .filter(Boolean),
@@ -61,21 +65,28 @@ export function initialSelection(plan: LessonImportPlan): LessonImportSelection 
 }
 
 /** The import body for the kept items. `queue` is set only on kept words. */
-export function selectionToInput(plan: LessonImportPlan, selection: LessonImportSelection): LessonImportInput {
+export function selectionToInput(
+  plan: LessonImportPlan,
+  selection: LessonImportSelection,
+): LessonImportInput {
   const kept = <T>(rows: { item: T }[], picked: Set<number>) =>
     rows.flatMap((row, i) => (picked.has(i) ? [row.item] : []));
   return {
     ...(selection.title && plan.title
       ? {
-        title: plan.title,
-      }
+          title: plan.title,
+        }
       : {}),
-    words: plan.words.flatMap((row, i) => (selection.words.has(i)
-      ? [{
-        ...row.item,
-        queue: selection.queue.has(i),
-      }]
-      : [])),
+    words: plan.words.flatMap((row, i) =>
+      selection.words.has(i)
+        ? [
+            {
+              ...row.item,
+              queue: selection.queue.has(i),
+            },
+          ]
+        : [],
+    ),
     sentences: kept(plan.sentences, selection.sentences),
     grammar: kept(plan.grammar, selection.grammar),
   };
@@ -83,5 +94,10 @@ export function selectionToInput(plan: LessonImportPlan, selection: LessonImport
 
 /** How many items a selection would write. */
 export function selectionCount(selection: LessonImportSelection): number {
-  return (selection.title ? 1 : 0) + selection.words.size + selection.sentences.size + selection.grammar.size;
+  return (
+    (selection.title ? 1 : 0) +
+    selection.words.size +
+    selection.sentences.size +
+    selection.grammar.size
+  );
 }

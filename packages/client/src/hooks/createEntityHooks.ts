@@ -62,9 +62,7 @@ export function createEntityHooks<T extends { id: string }, CreateInput, UpdateI
   }
 
   function useCreate() {
-    const {
-      seed,
-    } = useEntityCacheSync(key, extraInvalidateKeys);
+    const { seed } = useEntityCacheSync(key, extraInvalidateKeys);
     return useMutation<T, Error, CreateInput>({
       mutationFn: (input: CreateInput) => api.create(input),
       onSuccess: seed,
@@ -73,23 +71,16 @@ export function createEntityHooks<T extends { id: string }, CreateInput, UpdateI
   }
 
   function useUpdate() {
-    const {
-      seed,
-    } = useEntityCacheSync(key, extraInvalidateKeys);
-    return useMutation<T, Error, { id: string;
-      input: UpdateInput; }>({
-      mutationFn: ({
-        id, input,
-      }) => api.update(id, input),
+    const { seed } = useEntityCacheSync(key, extraInvalidateKeys);
+    return useMutation<T, Error, { id: string; input: UpdateInput }>({
+      mutationFn: ({ id, input }) => api.update(id, input),
       onSuccess: seed,
       onError: onError("update"),
     });
   }
 
   function useRemove() {
-    const {
-      invalidate,
-    } = useEntityCacheSync(key, extraInvalidateKeys);
+    const { invalidate } = useEntityCacheSync(key, extraInvalidateKeys);
     return useMutation<undefined, Error, string>({
       mutationFn: (id: string) => api.remove(id),
       onSuccess: invalidate,

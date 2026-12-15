@@ -18,13 +18,7 @@ import { DRILL_TAGS, LEARNING_AREAS, MATERIAL_TYPES, THEORY_TAGS } from "@senten
 import { Check, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,9 +31,7 @@ import {
 import { useBookmarksSettings, useUpdateBookmarksSettings } from "@/hooks/useSettings";
 
 /** The tagging channels, each backed by its own configured source. */
-const CHANNELS: { category: SentenceTermCategory;
-  title: string;
-  hint: string; }[] = [
+const CHANNELS: { category: SentenceTermCategory; title: string; hint: string }[] = [
   {
     category: "vocabulary",
     title: "Vocabulary channel",
@@ -80,9 +72,10 @@ const EMPTY_DRAFT: ChannelDraft = {
 };
 
 function draftFromSource(source: BookmarksSource | null | undefined): ChannelDraft {
-  if (!source) return {
-    ...EMPTY_DRAFT,
-  };
+  if (!source)
+    return {
+      ...EMPTY_DRAFT,
+    };
   return {
     kind: source.kind,
     sourceId: source.id,
@@ -173,7 +166,7 @@ function SourceFields({
   }
 
   function setTerm(id: string) {
-    const label = id ? termOptions.find(o => o.value === id)?.label ?? "" : "";
+    const label = id ? (termOptions.find(o => o.value === id)?.label ?? "") : "";
     onChange({
       ...draft,
       termId: id,
@@ -208,27 +201,27 @@ function SourceFields({
           Parent tag
         </Button>
       </div>
-      {sourceQuery.isError
-        ? (
-          <p className="text-sm text-destructive">
-            Couldn’t reach the bookmarks host. Check the endpoint and that this server is on the
-            Tailnet.
-          </p>
-        )
-        : (
-          <Combobox
-            value={draft.sourceId}
-            onChange={setSource}
-            options={sourceOptions}
-            className="w-full"
-            ariaLabel={draft.kind === "tag" ? "Parent tag" : "Taxonomy"}
-            placeholder={sourceQuery.isLoading
+      {sourceQuery.isError ? (
+        <p className="text-sm text-destructive">
+          Couldn’t reach the bookmarks host. Check the endpoint and that this server is on the
+          Tailnet.
+        </p>
+      ) : (
+        <Combobox
+          value={draft.sourceId}
+          onChange={setSource}
+          options={sourceOptions}
+          className="w-full"
+          ariaLabel={draft.kind === "tag" ? "Parent tag" : "Taxonomy"}
+          placeholder={
+            sourceQuery.isLoading
               ? "Loading…"
               : draft.kind === "tag"
                 ? "Select a parent tag…"
-                : "Select a taxonomy…"}
-          />
-        )}
+                : "Select a taxonomy…"
+          }
+        />
+      )}
       {isTaxonomy && draft.sourceId && !sourceQuery.isError && (
         <div className="space-y-1 pt-1">
           <Label className="text-xs text-muted-foreground">Parent term (optional)</Label>
@@ -238,11 +231,13 @@ function SourceFields({
             options={termOptions}
             className="w-full"
             ariaLabel="Parent term"
-            placeholder={terms.isLoading
-              ? "Loading terms…"
-              : terms.isError
-                ? "Couldn’t load terms — whole taxonomy"
-                : "Whole taxonomy (optional)"}
+            placeholder={
+              terms.isLoading
+                ? "Loading terms…"
+                : terms.isError
+                  ? "Couldn’t load terms — whole taxonomy"
+                  : "Whole taxonomy (optional)"
+            }
           />
           <p className="text-xs text-muted-foreground">
             Narrow the choices to one term’s children. New terms are created under it.
@@ -254,8 +249,7 @@ function SourceFields({
 }
 
 /** A `{ key: { id, name } }` map keyed by a fixed set of strings (learning areas or material types). */
-type TagMap<K extends string> = Partial<Record<K, { id: string;
-  name: string; }>>;
+type TagMap<K extends string> = Partial<Record<K, { id: string; name: string }>>;
 
 /**
  * Maps each key in a fixed set (learning areas, or material types) to one Resources-source tag. A
@@ -308,13 +302,12 @@ function TagMapFields<K extends string>({
         <Label>{title}</Label>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
-      {resourceTags.isError
-        ? (
-          <p className="text-sm text-destructive">
-            Couldn’t load the Library channel’s tags. Configure the Library channel above first.
-          </p>
-        )
-        : keys.map(key => (
+      {resourceTags.isError ? (
+        <p className="text-sm text-destructive">
+          Couldn’t load the Library channel’s tags. Configure the Library channel above first.
+        </p>
+      ) : (
+        keys.map(key => (
           <div
             key={key}
             className="flex items-center gap-2"
@@ -329,7 +322,8 @@ function TagMapFields<K extends string>({
               className="w-full max-w-xs"
             />
           </div>
-        ))}
+        ))
+      )}
     </div>
   );
 }
@@ -494,9 +488,9 @@ export function BookmarksTagsCard() {
       <CardHeader>
         <CardTitle>Bookmarks tags</CardTitle>
         <CardDescription>
-          Borrow tag/taxonomy vocabularies from your bookmarks app to tag sentences. Configure a source
-          per channel — a parent tag (its children become the choices) or a taxonomy (its terms become
-          the choices) — and optionally drill into a parent term.
+          Borrow tag/taxonomy vocabularies from your bookmarks app to tag sentences. Configure a
+          source per channel — a parent tag (its children become the choices) or a taxonomy (its
+          terms become the choices) — and optionally drill into a parent term.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -522,10 +516,12 @@ export function BookmarksTagsCard() {
             hint={channel.hint}
             configured={configuredByCategory[channel.category]}
             draft={drafts[channel.category]}
-            onChange={next => setDrafts(prev => ({
-              ...prev,
-              [channel.category]: next,
-            }))}
+            onChange={next =>
+              setDrafts(prev => ({
+                ...prev,
+                [channel.category]: next,
+              }))
+            }
             tags={tags}
             taxonomies={taxonomies}
             disabled={update.isPending}
@@ -558,16 +554,16 @@ export function BookmarksTagsCard() {
             onClick={() => void save()}
             disabled={update.isPending}
           >
-            {update.isPending
-              ? <Loader2 className="size-4 animate-spin" />
-              : saved
-                ? <Check className="size-4" />
-                : null}
+            {update.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : saved ? (
+              <Check className="size-4" />
+            ) : null}
             {saved ? "Saved" : "Save"}
           </Button>
-          {update.isError
-            ? <p className="text-sm text-destructive">{update.error.message}</p>
-            : null}
+          {update.isError ? (
+            <p className="text-sm text-destructive">{update.error.message}</p>
+          ) : null}
         </div>
       </CardContent>
     </Card>

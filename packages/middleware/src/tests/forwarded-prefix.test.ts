@@ -1,16 +1,20 @@
+import type { FastifyRequest } from "fastify";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { FastifyRequest } from "fastify";
+
 import { buildApp } from "@/app";
 import { forwardedPrefix } from "@/routes/forwarded-prefix";
 
-const withPrefix = (value?: string) => ({
-  headers: value === undefined
-    ? {}
-    : {
-      "x-forwarded-prefix": value,
-    },
-}) as unknown as FastifyRequest;
+const withPrefix = (value?: string) =>
+  ({
+    headers:
+      value === undefined
+        ? {}
+        : {
+            "x-forwarded-prefix": value,
+          },
+  }) as unknown as FastifyRequest;
 
 test("forwardedPrefix reads the gateway's stripped sub-path", () => {
   assert.equal(forwardedPrefix(withPrefix()), "");
@@ -20,7 +24,15 @@ test("forwardedPrefix reads the gateway's stripped sub-path", () => {
 });
 
 test("forwardedPrefix ignores anything that isn't a plain path", () => {
-  for (const value of ["", "triptap", "https://evil.example", "//evil.example", "/a/../b", "/a b", "/a\"><script>"]) {
+  for (const value of [
+    "",
+    "triptap",
+    "https://evil.example",
+    "//evil.example",
+    "/a/../b",
+    "/a b",
+    '/a"><script>',
+  ]) {
     assert.equal(forwardedPrefix(withPrefix(value)), "", value);
   }
 });
@@ -43,17 +55,18 @@ test("the OpenAPI document points Try it out at the forwarded prefix", async () 
         "x-forwarded-prefix": "/triptap",
       },
     });
-    assert.deepEqual(prefixed.json().servers, [{
-      url: "/triptap",
-    }]);
+    assert.deepEqual(prefixed.json().servers, [
+      {
+        url: "/triptap",
+      },
+    ]);
     // The transform must not leak into later root requests.
     const again = await app.inject({
       method: "GET",
       url: "/docs/json",
     });
     assert.equal(again.json().servers, undefined);
-  }
-  finally {
+  } finally {
     await app.close();
   }
 });
@@ -69,8 +82,7 @@ test("the Swagger UI page uses relative asset URLs when requested with a trailin
     assert.equal(page.statusCode, 200);
     assert.match(page.body, /href="\.\/static\/swagger-ui\.css"/);
     assert.doesNotMatch(page.body, /(?:href|src)="\//);
-  }
-  finally {
+  } finally {
     await app.close();
   }
 });

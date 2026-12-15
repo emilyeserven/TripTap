@@ -25,15 +25,18 @@ export function DrillMistakes({
 }) {
   const [bulk, setBulk] = useState("");
   const addMistake = () =>
-    onChange([...mistakes, {
-      id: newId(),
-      question: null,
-      cue: null,
-      prompt: "",
-      correctAnswer: null,
-      reflection: null,
-      reasons: [],
-    }]);
+    onChange([
+      ...mistakes,
+      {
+        id: newId(),
+        question: null,
+        cue: null,
+        prompt: "",
+        correctAnswer: null,
+        reflection: null,
+        reasons: [],
+      },
+    ]);
   /** Turn each non-blank line of the quick-add box into a mistake row (the line becomes its question). */
   const addBulk = () => {
     const rows: DrillMistake[] = bulk
@@ -54,12 +57,16 @@ export function DrillMistakes({
     setBulk("");
   };
   const patch = (id: string, part: Partial<DrillMistake>) =>
-    onChange(mistakes.map(m => (m.id === id
-      ? {
-        ...m,
-        ...part,
-      }
-      : m)));
+    onChange(
+      mistakes.map(m =>
+        m.id === id
+          ? {
+              ...m,
+              ...part,
+            }
+          : m,
+      ),
+    );
   const remove = (id: string) => onChange(mistakes.filter(m => m.id !== id));
 
   return (
@@ -84,7 +91,8 @@ export function DrillMistakes({
       <div className="space-y-1.5 rounded-md border border-dashed p-3">
         <Label htmlFor="drill-quick-add">Quick add</Label>
         <p className="text-xs text-muted-foreground">
-          Paste the questions you got wrong, one per line — each becomes a mistake to flesh out below.
+          Paste the questions you got wrong, one per line — each becomes a mistake to flesh out
+          below.
         </p>
         <Textarea
           id="drill-quick-add"
@@ -105,117 +113,117 @@ export function DrillMistakes({
         </Button>
       </div>
 
-      {mistakes.length === 0
-        ? <p className="text-sm text-muted-foreground">No mistakes logged yet.</p>
-        : (
-          <ul className="space-y-3">
-            {mistakes.map((m, i) => (
-              <li
-                key={m.id}
-                className="space-y-3 rounded-md border p-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Mistake {i + 1}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
-                    onClick={() => remove(m.id)}
-                    aria-label="Delete mistake"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-
-                <div
-                  className="
-                    grid gap-2
-                    sm:grid-cols-2
-                  "
+      {mistakes.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No mistakes logged yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {mistakes.map((m, i) => (
+            <li
+              key={m.id}
+              className="space-y-3 rounded-md border p-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">Mistake {i + 1}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive"
+                  onClick={() => remove(m.id)}
+                  aria-label="Delete mistake"
                 >
-                  <div className="space-y-1.5">
-                    <Label>Question (optional)</Label>
-                    <Input
-                      value={m.question ?? ""}
-                      onChange={e => patch(m.id, {
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Question (optional)</Label>
+                  <Input
+                    value={m.question ?? ""}
+                    onChange={e =>
+                      patch(m.id, {
                         question: e.target.value,
-                      })}
-                      placeholder="The prompt you were answering, e.g. Conjugate 食べる (potential)"
-                      aria-label="Question"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Cue (optional)</Label>
-                    <Input
-                      value={m.cue ?? ""}
-                      onChange={e => patch(m.id, {
+                      })
+                    }
+                    placeholder="The prompt you were answering, e.g. Conjugate 食べる (potential)"
+                    aria-label="Question"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Cue (optional)</Label>
+                  <Input
+                    value={m.cue ?? ""}
+                    onChange={e =>
+                      patch(m.id, {
                         cue: e.target.value,
-                      })}
-                      placeholder="A hint/stimulus that came with it, e.g. the English word or a picture note"
-                      aria-label="Cue"
-                    />
-                  </div>
+                      })
+                    }
+                    placeholder="A hint/stimulus that came with it, e.g. the English word or a picture note"
+                    aria-label="Cue"
+                  />
                 </div>
+              </div>
 
-                <div
-                  className="
-                    grid gap-2
-                    sm:grid-cols-2
-                  "
-                >
-                  <div className="space-y-1.5">
-                    <Label>What you got wrong (optional)</Label>
-                    <Input
-                      value={m.prompt}
-                      onChange={e => patch(m.id, {
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>What you got wrong (optional)</Label>
+                  <Input
+                    value={m.prompt}
+                    onChange={e =>
+                      patch(m.id, {
                         prompt: e.target.value,
-                      })}
-                      placeholder="e.g. 食べれる — leave empty if you skipped it"
-                      aria-label="What you got wrong"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Correct answer (optional)</Label>
-                    <Input
-                      value={m.correctAnswer ?? ""}
-                      onChange={e => patch(m.id, {
+                      })
+                    }
+                    placeholder="e.g. 食べれる — leave empty if you skipped it"
+                    aria-label="What you got wrong"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Correct answer (optional)</Label>
+                  <Input
+                    value={m.correctAnswer ?? ""}
+                    onChange={e =>
+                      patch(m.id, {
                         correctAnswer: e.target.value,
-                      })}
-                      placeholder="e.g. 食べられる"
-                      aria-label="Correct answer"
-                    />
-                  </div>
+                      })
+                    }
+                    placeholder="e.g. 食べられる"
+                    aria-label="Correct answer"
+                  />
                 </div>
+              </div>
 
-                <div className="space-y-1.5">
-                  <Label>Reasons</Label>
-                  <DrillReasonPicker
-                    value={m.reasons}
-                    onChange={reasons => patch(m.id, {
+              <div className="space-y-1.5">
+                <Label>Reasons</Label>
+                <DrillReasonPicker
+                  value={m.reasons}
+                  onChange={reasons =>
+                    patch(m.id, {
                       reasons,
-                    })}
-                  />
-                </div>
+                    })
+                  }
+                />
+              </div>
 
-                <div className="space-y-1.5">
-                  <Label>Why did you get it wrong? (optional)</Label>
-                  <Textarea
-                    value={m.reflection ?? ""}
-                    onChange={e => patch(m.id, {
+              <div className="space-y-1.5">
+                <Label>Why did you get it wrong? (optional)</Label>
+                <Textarea
+                  value={m.reflection ?? ""}
+                  onChange={e =>
+                    patch(m.id, {
                       reflection: e.target.value,
-                    })}
-                    placeholder="Lazy? Rushed? A specific tense/conjugation slip? Note it here."
-                    aria-label="Reflection"
-                    rows={2}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                    })
+                  }
+                  placeholder="Lazy? Rushed? A specific tense/conjugation slip? Note it here."
+                  aria-label="Reflection"
+                  rows={2}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {mistakes.length > 0 && (
         <Button

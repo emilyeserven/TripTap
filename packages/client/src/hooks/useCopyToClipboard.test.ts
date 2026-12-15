@@ -17,9 +17,7 @@ describe("useCopyToClipboard", () => {
       },
     });
 
-    const {
-      result,
-    } = renderHook(() => useCopyToClipboard());
+    const { result } = renderHook(() => useCopyToClipboard());
     await act(async () => {
       await result.current.copy("hello");
     });
@@ -39,9 +37,7 @@ describe("useCopyToClipboard", () => {
       select: vi.fn(),
     } as unknown as HTMLTextAreaElement;
 
-    const {
-      result,
-    } = renderHook(() => useCopyToClipboard());
+    const { result } = renderHook(() => useCopyToClipboard());
     await act(async () => {
       await result.current.copy("hello", el);
     });
@@ -57,9 +53,7 @@ describe("useCopyToClipboard", () => {
   it("reports not-copied when neither path is available", async () => {
     vi.stubGlobal("navigator", {});
 
-    const {
-      result,
-    } = renderHook(() => useCopyToClipboard());
+    const { result } = renderHook(() => useCopyToClipboard());
     await act(async () => {
       await result.current.copy("hello");
     });
@@ -76,11 +70,11 @@ describe("useCopyToClipboard", () => {
       },
     });
 
-    const {
-      result,
-    } = renderHook(() => useCopyToClipboard({
-      resetAfterMs: 1500,
-    }));
+    const { result } = renderHook(() =>
+      useCopyToClipboard({
+        resetAfterMs: 1500,
+      }),
+    );
     await act(async () => {
       await result.current.copy("hello");
     });
@@ -102,9 +96,7 @@ describe("useCopyToClipboard", () => {
       },
     });
 
-    const {
-      result,
-    } = renderHook(() => useCopyToClipboard());
+    const { result } = renderHook(() => useCopyToClipboard());
     await act(async () => {
       await result.current.copy("hello");
     });

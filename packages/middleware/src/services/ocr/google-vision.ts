@@ -1,5 +1,6 @@
-import type { OcrBlock, OcrResult } from "@sentence-bank/types";
 import type { OcrProvider } from "@/services/ocr/types";
+import type { OcrBlock, OcrResult } from "@sentence-bank/types";
+
 import { OcrUnavailableError } from "@/services/ocr/errors";
 import { fitImageToBytes, GOOGLE_VISION_MAX_BYTES } from "@/services/ocr/image";
 import { detectLang, normalizeNewlines, REQUEST_TIMEOUT_MS } from "@/services/ocr/util";
@@ -29,8 +30,7 @@ interface Page {
 }
 interface AnnotateResponse {
   responses?: {
-    fullTextAnnotation?: { text?: string;
-      pages?: Page[]; };
+    fullTextAnnotation?: { text?: string; pages?: Page[] };
     error?: { message?: string };
   }[];
 }
@@ -88,17 +88,21 @@ export const googleVisionProvider: OcrProvider = {
     const image = await fitImageToBytes(buffer, mimetype, filename, GOOGLE_VISION_MAX_BYTES);
 
     const body = JSON.stringify({
-      requests: [{
-        image: {
-          content: image.buffer.toString("base64"),
+      requests: [
+        {
+          image: {
+            content: image.buffer.toString("base64"),
+          },
+          features: [
+            {
+              type: "DOCUMENT_TEXT_DETECTION",
+            },
+          ],
+          imageContext: {
+            languageHints: ["ja", "en"],
+          },
         },
-        features: [{
-          type: "DOCUMENT_TEXT_DETECTION",
-        }],
-        imageContext: {
-          languageHints: ["ja", "en"],
-        },
-      }],
+      ],
     });
 
     const controller = new AbortController();
@@ -114,19 +118,19 @@ export const googleVisionProvider: OcrProvider = {
         body,
         signal: controller.signal,
       });
-    }
-    catch (err) {
+    } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       throw new OcrUnavailableError(`Google Vision unreachable: ${reason}`);
-    }
-    finally {
+    } finally {
       clearTimeout(timeout);
     }
 
     if (!res.ok) {
       // Vision reports auth/quota errors in the JSON body even on non-2xx; include it if present.
       const detail = await res.text().catch(() => "");
-      throw new OcrUnavailableError(`Google Vision returned ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`);
+      throw new OcrUnavailableError(
+        `Google Vision returned ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
+      );
     }
 
     const data = (await res.json()) as AnnotateResponse;

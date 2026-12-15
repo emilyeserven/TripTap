@@ -4,9 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { SentenceCard } from "./SentenceCard";
-
 import { makeSentence } from "@/test-utils/sentence";
+
+import { SentenceCard } from "./SentenceCard";
 
 /** SentenceCard uses a react-query hook (linked-vocab breakdown), so it needs a QueryClient. */
 function renderCard(ui: ReactElement) {
@@ -101,9 +101,11 @@ describe("SentenceCard", () => {
         showTranslation={false}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: "Reveal translation",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Reveal translation",
+      }),
+    );
     expect(screen.getByText("I drink coffee every morning.")).toBeInTheDocument();
   });
 
@@ -119,9 +121,7 @@ describe("SentenceCard", () => {
       },
     ];
     // Linked vocab present → the reading is blurred behind the standard reveal control.
-    const {
-      unmount,
-    } = renderCard(
+    const { unmount } = renderCard(
       <SentenceCard
         sentence={{
           ...sentence,
@@ -147,9 +147,11 @@ describe("SentenceCard", () => {
         }}
       />,
     );
-    expect(screen.queryByRole("button", {
-      name: "Reveal reading",
-    })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: "Reveal reading",
+      }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("まいあさ")).toBeInTheDocument();
   });
 
@@ -161,9 +163,11 @@ describe("SentenceCard", () => {
         onEdit={onEdit}
       />,
     );
-    fireEvent.click(screen.getByRole("button", {
-      name: "Edit",
-    }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Edit",
+      }),
+    );
     expect(onEdit).toHaveBeenCalledWith(sentence);
   });
 

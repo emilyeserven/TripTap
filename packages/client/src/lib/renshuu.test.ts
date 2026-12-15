@@ -4,22 +4,30 @@ import { isRenshuuEligible, toRenshuuText, toRenshuuVocabText } from "./renshuu"
 
 describe("isRenshuuEligible", () => {
   it("requires both a Japanese line and a translation", () => {
-    expect(isRenshuuEligible({
-      text: "犬",
-      translation: "dog",
-    })).toBe(true);
-    expect(isRenshuuEligible({
-      text: "犬",
-      translation: null,
-    })).toBe(false);
-    expect(isRenshuuEligible({
-      text: "犬",
-      translation: "   ",
-    })).toBe(false);
-    expect(isRenshuuEligible({
-      text: "  ",
-      translation: "dog",
-    })).toBe(false);
+    expect(
+      isRenshuuEligible({
+        text: "犬",
+        translation: "dog",
+      }),
+    ).toBe(true);
+    expect(
+      isRenshuuEligible({
+        text: "犬",
+        translation: null,
+      }),
+    ).toBe(false);
+    expect(
+      isRenshuuEligible({
+        text: "犬",
+        translation: "   ",
+      }),
+    ).toBe(false);
+    expect(
+      isRenshuuEligible({
+        text: "  ",
+        translation: "dog",
+      }),
+    ).toBe(false);
   });
 });
 
@@ -43,10 +51,14 @@ describe("toRenshuuText", () => {
   });
 
   it("returns an empty string when nothing is eligible", () => {
-    expect(toRenshuuText([{
-      text: "犬",
-      translation: null,
-    }])).toBe("");
+    expect(
+      toRenshuuText([
+        {
+          text: "犬",
+          translation: null,
+        },
+      ]),
+    ).toBe("");
   });
 
   it("collapses embedded newlines and tabs so one row can't split into two", () => {

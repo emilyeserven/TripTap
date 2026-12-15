@@ -9,6 +9,7 @@
  */
 
 import type { ExampleSentence, FuriToken } from "@sentence-bank/types";
+
 import { fetchJsonWithTimeout } from "@/services/http";
 import { TatoebaUnavailableError } from "@/services/tatoeba/errors";
 
@@ -94,9 +95,13 @@ export function parseTranscription(text: string): FuriToken[] {
  * Furigana for a Japanese sentence from its transcriptions: prefer the "Hrkt" (kana) transcription,
  * else the first one that actually carries bracket markup. Null when Tatoeba has no usable furigana.
  */
-export function pickReading(transcriptions: TatoebaTranscription[] | undefined): FuriToken[] | null {
+export function pickReading(
+  transcriptions: TatoebaTranscription[] | undefined,
+): FuriToken[] | null {
   if (!transcriptions?.length) return null;
-  const withBrackets = transcriptions.filter(t => typeof t.text === "string" && t.text.includes("["));
+  const withBrackets = transcriptions.filter(
+    t => typeof t.text === "string" && t.text.includes("["),
+  );
   const chosen = withBrackets.find(t => t.script === "Hrkt") ?? withBrackets[0];
   if (!chosen?.text) return null;
   const reading = parseTranscription(chosen.text);

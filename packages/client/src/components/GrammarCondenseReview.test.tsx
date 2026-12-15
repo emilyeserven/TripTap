@@ -5,9 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GrammarCondenseReview } from "./GrammarCondenseReview";
 
-const {
-  mutateAsync,
-} = vi.hoisted(() => ({
+const { mutateAsync } = vi.hoisted(() => ({
   mutateAsync: vi.fn(),
 }));
 
@@ -55,9 +53,11 @@ function paste(value: string) {
       value,
     },
   });
-  fireEvent.click(screen.getByRole("button", {
-    name: "Review decisions",
-  }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "Review decisions",
+    }),
+  );
 }
 
 describe("GrammarCondenseReview", () => {
@@ -93,48 +93,58 @@ describe("GrammarCondenseReview", () => {
       skipped: [],
     });
     render(<GrammarCondenseReview data={data} />);
-    paste(JSON.stringify({
-      decisions: [
+    paste(
+      JSON.stringify({
+        decisions: [
+          {
+            id: NEW_A,
+            action: "merge",
+            intoId: SETTLED,
+            reason: "Same usage as the settled point.",
+          },
+        ],
+      }),
+    );
+
+    expect(screen.getByText("Merges into 〜たい")).toBeInTheDocument();
+    expect(screen.getByText("Same usage as the settled point.")).toBeInTheDocument();
+    expect(mutateAsync).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Apply 1 of 1",
+      }),
+    );
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith([
         {
           id: NEW_A,
           action: "merge",
           intoId: SETTLED,
           reason: "Same usage as the settled point.",
         },
-      ],
-    }));
-
-    expect(screen.getByText("Merges into 〜たい")).toBeInTheDocument();
-    expect(screen.getByText("Same usage as the settled point.")).toBeInTheDocument();
-    expect(mutateAsync).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", {
-      name: "Apply 1 of 1",
-    }));
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith([
-      {
-        id: NEW_A,
-        action: "merge",
-        intoId: SETTLED,
-        reason: "Same usage as the settled point.",
-      },
-    ]));
+      ]),
+    );
     expect(await screen.findByText("1 merged, 0 kept, 0 dropped.")).toBeInTheDocument();
   });
 
   it("flags a proposal the server would refuse and leaves it skipped", () => {
     render(<GrammarCondenseReview data={data} />);
-    paste(JSON.stringify({
-      decisions: [
-        {
-          id: NEW_A,
-          action: "merge",
-        },
-      ],
-    }));
+    paste(
+      JSON.stringify({
+        decisions: [
+          {
+            id: NEW_A,
+            action: "merge",
+          },
+        ],
+      }),
+    );
     expect(screen.getByText(/A merge needs an intoId/)).toBeInTheDocument();
-    expect(screen.getByRole("button", {
-      name: "Apply 0 of 1",
-    })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: "Apply 0 of 1",
+      }),
+    ).toBeDisabled();
   });
 });

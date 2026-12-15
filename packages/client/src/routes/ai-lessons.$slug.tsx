@@ -9,14 +9,10 @@ export const Route = createFileRoute("/ai-lessons/$slug")({
 });
 
 function AiLessonViewer() {
-  const {
-    slug,
-  } = Route.useParams();
+  const { slug } = Route.useParams();
   const navigate = useNavigate();
   const deleteAiLesson = useDeleteAiLesson();
-  const {
-    data: aiLesson, isLoading, error,
-  } = useAiLesson(slug);
+  const { data: aiLesson, isLoading, error } = useAiLesson(slug);
 
   if (isLoading) return <p className="text-muted-foreground">Loading AI Lesson…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
@@ -24,9 +20,10 @@ function AiLessonViewer() {
 
   const remove = () => {
     deleteAiLesson.mutate(aiLesson.id, {
-      onSuccess: () => navigate({
-        to: "/ai-lessons",
-      }),
+      onSuccess: () =>
+        navigate({
+          to: "/ai-lessons",
+        }),
     });
   };
 

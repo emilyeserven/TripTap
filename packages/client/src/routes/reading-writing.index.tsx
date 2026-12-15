@@ -25,8 +25,7 @@ const PREVIEW_LIMIT = 6;
 
 type AreaFilter = "all" | "Reading" | "Writing";
 
-const AREA_FILTERS: { value: AreaFilter;
-  label: string; }[] = [
+const AREA_FILTERS: { value: AreaFilter; label: string }[] = [
   {
     value: "all",
     label: "All",
@@ -56,16 +55,18 @@ function ReadingWritingPage() {
 
   const areaTags = useMemo(() => settings.data?.learningAreaTags ?? {}, [settings.data]);
   const areaResources = useMemo(
-    () => (resources.data?.resources ?? []).filter((r) => {
-      const areas = resourceLearningAreas(r.tagIds, areaTags);
-      return areas.includes("Reading") || areas.includes("Writing");
-    }),
+    () =>
+      (resources.data?.resources ?? []).filter(r => {
+        const areas = resourceLearningAreas(r.tagIds, areaTags);
+        return areas.includes("Reading") || areas.includes("Writing");
+      }),
     [resources.data, areaTags],
   );
   const rowResources = useMemo(
-    () => (areaFilter === "all"
-      ? areaResources
-      : areaResources.filter(r => resourceLearningAreas(r.tagIds, areaTags).includes(areaFilter))),
+    () =>
+      areaFilter === "all"
+        ? areaResources
+        : areaResources.filter(r => resourceLearningAreas(r.tagIds, areaTags).includes(areaFilter)),
     [areaResources, areaFilter, areaTags],
   );
 
@@ -75,9 +76,7 @@ function ReadingWritingPage() {
       role="group"
       aria-label="Filter resources by learning area"
     >
-      {AREA_FILTERS.map(({
-        value, label,
-      }) => (
+      {AREA_FILTERS.map(({ value, label }) => (
         <Button
           key={value}
           type="button"
@@ -93,7 +92,8 @@ function ReadingWritingPage() {
   );
 
   // "View more" jumps to the full Collections view, carrying the current strip filter.
-  const viewMoreAreas: LearningArea[] = areaFilter === "all" ? ["Reading", "Writing"] : [areaFilter];
+  const viewMoreAreas: LearningArea[] =
+    areaFilter === "all" ? ["Reading", "Writing"] : [areaFilter];
   const resourcesAction = (
     <div className="flex items-center gap-3">
       {areaResources.length > 0 ? areaFilterGroup : null}
@@ -176,112 +176,100 @@ function ReadingWritingPage() {
         title="My Writing"
         action={writingViewAll}
       >
-        {(writings.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No writing yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(writings.data ?? []).slice(0, PREVIEW_LIMIT).map(w => (
-                <li key={w.id}>
-                  <Link
-                    to="/my-writing/$id"
-                    params={{
-                      id: w.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {writingLabel(w)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(writings.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No writing yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(writings.data ?? []).slice(0, PREVIEW_LIMIT).map(w => (
+              <li key={w.id}>
+                <Link
+                  to="/my-writing/$id"
+                  params={{
+                    id: w.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {writingLabel(w)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
 
       <HubSection
         title="My Sentences"
         action={sentencesViewAll}
       >
-        {(sentences.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No sentences yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(sentences.data ?? []).slice(0, PREVIEW_LIMIT).map(s => (
-                <li key={s.id}>
-                  <Link
-                    to="/sentences/$id"
-                    params={{
-                      id: s.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {s.text}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(sentences.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No sentences yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(sentences.data ?? []).slice(0, PREVIEW_LIMIT).map(s => (
+              <li key={s.id}>
+                <Link
+                  to="/sentences/$id"
+                  params={{
+                    id: s.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {s.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
 
       <HubSection
         title="Reading Sessions"
         action={readingViewAll}
       >
-        {(readingSessions.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No reading sessions yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(readingSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(rs => (
-                <li key={rs.id}>
-                  <Link
-                    to="/reading-sessions/$id"
-                    params={{
-                      id: rs.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {rs.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(readingSessions.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No reading sessions yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(readingSessions.data ?? []).slice(0, PREVIEW_LIMIT).map(rs => (
+              <li key={rs.id}>
+                <Link
+                  to="/reading-sessions/$id"
+                  params={{
+                    id: rs.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {rs.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
 
       <HubSection
         title="Writing Prompts"
         action={promptsViewAll}
       >
-        {(writingPrompts.data ?? []).length === 0
-          ? <p className="text-sm text-muted-foreground">No writing prompts yet.</p>
-          : (
-            <ul className="space-y-1.5">
-              {(writingPrompts.data ?? []).slice(0, PREVIEW_LIMIT).map(p => (
-                <li key={p.id}>
-                  <Link
-                    to="/writing-prompts/$id"
-                    params={{
-                      id: p.id,
-                    }}
-                    className="
-                      block truncate text-sm
-                      hover:underline
-                    "
-                  >
-                    {p.title ?? p.text}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+        {(writingPrompts.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">No writing prompts yet.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {(writingPrompts.data ?? []).slice(0, PREVIEW_LIMIT).map(p => (
+              <li key={p.id}>
+                <Link
+                  to="/writing-prompts/$id"
+                  params={{
+                    id: p.id,
+                  }}
+                  className="block truncate text-sm hover:underline"
+                >
+                  {p.title ?? p.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </HubSection>
     </section>
   );

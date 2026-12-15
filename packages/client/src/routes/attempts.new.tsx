@@ -32,9 +32,7 @@ export const Route = createFileRoute("/attempts/new")({
 function NewAnswerSheetPage() {
   usePageTitle("New attempt");
   const navigate = useNavigate();
-  const {
-    questionSheetId: initial,
-  } = Route.useSearch();
+  const { questionSheetId: initial } = Route.useSearch();
   const sheets = useQuestionSheets();
   const create = useCreateAnswerSheet();
 
@@ -47,8 +45,8 @@ function NewAnswerSheetPage() {
     if (!questionSheetId || create.isPending) return;
     // A brand-new sheet includes every part, so this is just "<sheet> — <date>" (parts are named only
     // once some are hidden, on the edit page).
-    const derivedTitle = title.trim()
-      || (selected ? generateAnswerSheetTitle(selected) : "Attempt");
+    const derivedTitle =
+      title.trim() || (selected ? generateAnswerSheetTitle(selected) : "Attempt");
     const saved = await create.mutateAsync({
       questionSheetId,
       // The learner's local calendar day (as UTC midnight) — not `new Date().toISOString()`, whose UTC
@@ -90,7 +88,7 @@ function NewAnswerSheetPage() {
       </div>
       <form
         className="space-y-4"
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           void submit();
         }}
@@ -115,7 +113,9 @@ function NewAnswerSheetPage() {
             id="new-as-title"
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder={selected ? generateAnswerSheetTitle(selected) : "Defaults to the sheet name + date"}
+            placeholder={
+              selected ? generateAnswerSheetTitle(selected) : "Defaults to the sheet name + date"
+            }
             className="max-w-md"
           />
         </div>

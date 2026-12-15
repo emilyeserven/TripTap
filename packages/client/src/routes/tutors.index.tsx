@@ -15,14 +15,12 @@ export const Route = createFileRoute("/tutors/")({
 
 function TutorsPage() {
   usePageTitle("Tutors");
-  const {
-    data: tutors, isLoading, error,
-  } = useTutors();
+  const { data: tutors, isLoading, error } = useTutors();
   const [search, setSearch] = useState("");
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (tutors ?? []).filter((t) => {
+    return (tutors ?? []).filter(t => {
       if (!q) return true;
       return t.name.toLowerCase().includes(q);
     });
@@ -57,13 +55,9 @@ function TutorsPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {nothing
-        ? (
-          <p className="text-muted-foreground">
-            No tutors yet. Create one with “New tutor”.
-          </p>
-        )
-        : null}
+      {nothing ? (
+        <p className="text-muted-foreground">No tutors yet. Create one with “New tutor”.</p>
+      ) : null}
 
       <div className="space-y-4">
         {shown.map(tutor => (

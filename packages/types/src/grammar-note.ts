@@ -179,10 +179,13 @@ export const createGrammarNoteJsonSchema = objectJsonSchema(createGrammarNoteSch
  * and the hand-written PATCH body deliberately left it out so an update can't re-key a note. Derived
  * with the same omission so that stays true.
  */
-export const updateGrammarNoteJsonSchema
-  = objectJsonSchema(createGrammarNoteSchema.omit({
-    tagId: true,
-  }).partial());
+export const updateGrammarNoteJsonSchema = objectJsonSchema(
+  createGrammarNoteSchema
+    .omit({
+      tagId: true,
+    })
+    .partial(),
+);
 
 /**
  * The three list fields are overridden rather than inferred: the route requires only the identifying

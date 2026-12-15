@@ -1,8 +1,11 @@
-import type { BookmarkSectionRef, LearningArea, ListeningSession, SentenceTermRef } from "@sentence-bank/types";
+import type {
+  BookmarkSectionRef,
+  LearningArea,
+  ListeningSession,
+  SentenceTermRef,
+} from "@sentence-bank/types";
 
 import { useState } from "react";
-
-import { termCategory } from "../lib/terms";
 
 import { BookmarkPicker } from "@/components/BookmarkPicker";
 import { SessionXpFields } from "@/components/SessionXpFields";
@@ -11,11 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  useCreateListeningSession,
-  useUpdateListeningSession,
-} from "@/hooks/useListeningSessions";
+import { useCreateListeningSession, useUpdateListeningSession } from "@/hooks/useListeningSessions";
 import { todayDateString } from "@/lib/daily-lineup";
+
+import { termCategory } from "../lib/terms";
 
 /**
  * Create/edit form for a listen-and-shadow session. Passing `session` puts it in edit mode. Choosing a
@@ -30,9 +32,7 @@ export function ListeningSessionForm({
   session?: ListeningSession;
   onSuccess?: (id: string) => void;
   /** Seed a brand-new session from a bookmark (e.g. from the Resources page); ignored when editing. */
-  initialBookmark?: { id: string;
-    title: string;
-    url: string | null; };
+  initialBookmark?: { id: string; title: string; url: string | null };
 }) {
   const create = useCreateListeningSession();
   const update = useUpdateListeningSession();
@@ -43,8 +43,12 @@ export function ListeningSessionForm({
   const [language, setLanguage] = useState(session?.language ?? "Japanese");
   const [videoUrl, setVideoUrl] = useState(session?.videoUrl ?? initialBookmark?.url ?? "");
   const [bookmarkId, setBookmarkId] = useState(session?.bookmarkId ?? initialBookmark?.id ?? null);
-  const [bookmarkTitle, setBookmarkTitle] = useState(session?.bookmarkTitle ?? initialBookmark?.title ?? null);
-  const [bookmarkUrl, setBookmarkUrl] = useState(session?.bookmarkUrl ?? initialBookmark?.url ?? null);
+  const [bookmarkTitle, setBookmarkTitle] = useState(
+    session?.bookmarkTitle ?? initialBookmark?.title ?? null,
+  );
+  const [bookmarkUrl, setBookmarkUrl] = useState(
+    session?.bookmarkUrl ?? initialBookmark?.url ?? null,
+  );
   const [section, setSection] = useState<BookmarkSectionRef | null>(session?.section ?? null);
   const [passive, setPassive] = useState(session?.passive ?? false);
   const [durationMinutes, setDurationMinutes] = useState(String(session?.durationMinutes ?? 0));
@@ -87,9 +91,9 @@ export function ListeningSessionForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: session.id,
-        input,
-      })
+          id: session.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -97,17 +101,12 @@ export function ListeningSessionForm({
   return (
     <form
       className="space-y-4"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="ls-date">Date</Label>
         <Input
           id="ls-date"
@@ -130,7 +129,7 @@ export function ListeningSessionForm({
       <BookmarkPicker
         selectedBookmarkId={bookmarkId}
         selectedBookmarkTitle={bookmarkTitle}
-        onPick={(record) => {
+        onPick={record => {
           setBookmarkId(record?.id ?? null);
           setBookmarkTitle(record?.title ?? null);
           setBookmarkUrl(record?.url ?? null);
@@ -154,12 +153,7 @@ export function ListeningSessionForm({
         </p>
       </div>
 
-      <div
-        className="
-          space-y-1.5
-          sm:max-w-xs
-        "
-      >
+      <div className="space-y-1.5 sm:max-w-xs">
         <Label htmlFor="ls-language">Language</Label>
         <Input
           id="ls-language"
@@ -183,12 +177,7 @@ export function ListeningSessionForm({
           </span>
         </label>
         {passive && (
-          <div
-            className="
-              space-y-1.5 pl-6
-              sm:max-w-xs
-            "
-          >
+          <div className="space-y-1.5 pl-6 sm:max-w-xs">
             <Label htmlFor="ls-minutes">Minutes listened</Label>
             <Input
               id="ls-minutes"
@@ -203,12 +192,7 @@ export function ListeningSessionForm({
         )}
       </div>
 
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <TermPicker
           category="vocabulary"
           label="Vocabulary tags"
@@ -238,11 +222,7 @@ export function ListeningSessionForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create session"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create session"}
         </Button>
       </div>
     </form>

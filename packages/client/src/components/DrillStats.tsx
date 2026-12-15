@@ -10,8 +10,7 @@ import { flaggedRecurringQuestions } from "@/lib/drill-recurring";
 
 type Granularity = "category" | "subcategory" | "reason";
 
-const GRANULARITIES: { key: Granularity;
-  label: string; }[] = [
+const GRANULARITIES: { key: Granularity; label: string }[] = [
   {
     key: "category",
     label: "Category",
@@ -62,13 +61,12 @@ export function DrillStats() {
           let key: string;
           if (granularity === "category") {
             key = resolved.categoryName ?? "(deleted reason)";
-          }
-          else if (granularity === "subcategory") {
-            key = [resolved.categoryName, resolved.subcategoryName]
-              .filter((p): p is string => p !== null)
-              .join(REASON_PATH_SEP) || "(deleted reason)";
-          }
-          else {
+          } else if (granularity === "subcategory") {
+            key =
+              [resolved.categoryName, resolved.subcategoryName]
+                .filter((p): p is string => p !== null)
+                .join(REASON_PATH_SEP) || "(deleted reason)";
+          } else {
             key = resolved.label;
           }
           bump(key);
@@ -115,44 +113,35 @@ export function DrillStats() {
       </div>
 
       {loading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {!loading && rows.length === 0
-        ? <p className="text-muted-foreground">No mistakes logged yet.</p>
-        : null}
+      {!loading && rows.length === 0 ? (
+        <p className="text-muted-foreground">No mistakes logged yet.</p>
+      ) : null}
 
-      {rows.length > 0
-        ? (
-          <Card>
-            <CardContent className="space-y-3 p-4">
-              {rows.map(row => (
-                <div
-                  key={row.label}
-                  className="space-y-1"
-                >
-                  <div
-                    className="flex items-center justify-between gap-2 text-sm"
-                  >
-                    <span className="truncate">{row.label}</span>
-                    <span
-                      className="shrink-0 text-muted-foreground tabular-nums"
-                    >{row.count}
-                    </span>
-                  </div>
-                  <div
-                    className="h-2 w-full overflow-hidden rounded-full bg-muted"
-                  >
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{
-                        width: `${max > 0 ? (row.count / max) * 100 : 0}%`,
-                      }}
-                    />
-                  </div>
+      {rows.length > 0 ? (
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            {rows.map(row => (
+              <div
+                key={row.label}
+                className="space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="truncate">{row.label}</span>
+                  <span className="shrink-0 text-muted-foreground tabular-nums">{row.count}</span>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-        )
-        : null}
+                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{
+                      width: `${max > 0 ? (row.count / max) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
     </section>
   );
 }

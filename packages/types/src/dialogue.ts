@@ -142,11 +142,13 @@ export const createDialogueJsonSchema = objectJsonSchema(createDialogueSchema);
  * line, while {@link DialogueLine} declares the annotations present-but-nullable. See
  * {@link bookmarkRefWriteFields} on the bookmark `Omit`.
  */
-export type CreateDialogueInput
-  = Omit<z.infer<typeof createDialogueSchema>, keyof BookmarkRef | "lines">
-    & Partial<BookmarkRef> & {
-      lines?: DialogueLine[] | null;
-    };
+export type CreateDialogueInput = Omit<
+  z.infer<typeof createDialogueSchema>,
+  keyof BookmarkRef | "lines"
+> &
+  Partial<BookmarkRef> & {
+    lines?: DialogueLine[] | null;
+  };
 
 /** Payload for updating a dialogue; every field is optional. */
 export interface UpdateDialogueInput extends Partial<BookmarkRef> {

@@ -55,10 +55,13 @@ export const SENTENCE_KINDS: readonly SentenceKind[] = ["bank", "mine", "practic
 export const sentenceKindSchema = z.enum(["bank", "mine", "practice"]);
 
 /** Human copy for a kind — the picker's label and the one-line explanation under it. */
-export const SENTENCE_KIND_INFO: Record<SentenceKind, {
-  label: string;
-  description: string;
-}> = {
+export const SENTENCE_KIND_INFO: Record<
+  SentenceKind,
+  {
+    label: string;
+    description: string;
+  }
+> = {
   bank: {
     label: "Sentence bank",
     description: "Reference examples to study and export.",
@@ -129,13 +132,15 @@ export const practiceGrammarSchema = z.object({
 const passValueSchema = z.union([z.boolean(), z.string()]).optional();
 
 /** Zod schema for the study-pass checklist ({@link PracticePasses}). */
-export const practicePassesSchema = z.object({
-  read: passValueSchema,
-  guess: passValueSchema,
-  lookup: passValueSchema,
-  produce: passValueSchema,
-  card: passValueSchema,
-}).nullable();
+export const practicePassesSchema = z
+  .object({
+    read: passValueSchema,
+    guess: passValueSchema,
+    lookup: passValueSchema,
+    produce: passValueSchema,
+    card: passValueSchema,
+  })
+  .nullable();
 
 /** Zod schema for {@link PracticeTargetKind}. */
 export const practiceTargetKindSchema = z.enum([
@@ -387,16 +392,26 @@ export const sentenceImportSchema = z.strictObject({
   /** Who says this, to whom. */
   nuance: z.string().optional().nullable(),
   /** Unknown words: word / reading / meaning. */
-  words: z.array(z.strictObject({
-    w: z.string().min(1),
-    r: z.string(),
-    m: z.string(),
-  })).optional().nullable(),
+  words: z
+    .array(
+      z.strictObject({
+        w: z.string().min(1),
+        r: z.string(),
+        m: z.string(),
+      }),
+    )
+    .optional()
+    .nullable(),
   /** Grammar points: pattern / what it does. */
-  grammar: z.array(z.strictObject({
-    p: z.string().min(1),
-    n: z.string(),
-  })).optional().nullable(),
+  grammar: z
+    .array(
+      z.strictObject({
+        p: z.string().min(1),
+        n: z.string(),
+      }),
+    )
+    .optional()
+    .nullable(),
 });
 
 /** JSON Schema (draft-07) derived from the Zod contract, used verbatim as the import route's body. */

@@ -34,13 +34,7 @@ export function PracticeDoneCard({
         <div className="flex flex-wrap justify-center gap-2">
           {reviewCount > 0 && (
             <Button onClick={onReviewMissed}>
-              <RotateCcw className="size-4" />
-              {" "}
-              Review the
-              {" "}
-              {reviewCount}
-              {" "}
-              missed
+              <RotateCcw className="size-4" /> Review the {reviewCount} missed
             </Button>
           )}
           <Button
@@ -53,7 +47,8 @@ export function PracticeDoneCard({
           <Button
             variant="ghost"
             onClick={onChangeSettings}
-          >Change settings
+          >
+            Change settings
           </Button>
         </div>
       </CardContent>

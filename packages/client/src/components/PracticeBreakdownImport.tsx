@@ -5,18 +5,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  useImportSentence,
-  useUploadSentenceImage,
-} from "@/hooks/useSentences";
+import { useImportSentence, useUploadSentenceImage } from "@/hooks/useSentences";
 
 const PLACEHOLDER = `{
   "text": "電気を消してくれる？",
@@ -51,8 +42,7 @@ export function PracticeBreakdownImport() {
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
-    }
-    catch (err) {
+    } catch (err) {
       setErrors([`Invalid JSON: ${(err as Error).message}`]);
       return;
     }
@@ -60,9 +50,7 @@ export function PracticeBreakdownImport() {
     const result = sentenceImportSchema.safeParse(parsed);
     if (!result.success) {
       setErrors(
-        result.error.issues
-          .slice(0, 8)
-          .map(i => `${i.path.join(".") || "(root)"}: ${i.message}`),
+        result.error.issues.slice(0, 8).map(i => `${i.path.join(".") || "(root)"}: ${i.message}`),
       );
       return;
     }
@@ -84,8 +72,7 @@ export function PracticeBreakdownImport() {
           id: created.id,
         },
       });
-    }
-    catch (err) {
+    } catch (err) {
       setErrors([(err as Error).message]);
     }
   }
@@ -97,8 +84,8 @@ export function PracticeBreakdownImport() {
       <CardHeader>
         <CardTitle>Import a breakdown</CardTitle>
         <CardDescription>
-          Paste the JSON the breakdown skill produced, optionally attach the screenshot you used, then
-          import it as a practice card.
+          Paste the JSON the breakdown skill produced, optionally attach the screenshot you used,
+          then import it as a practice card.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -117,46 +104,46 @@ export function PracticeBreakdownImport() {
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={(e) => {
+            onChange={e => {
               const next = e.target.files?.[0] ?? null;
               selectFile(next);
               e.target.value = "";
             }}
           />
-          {previewUrl
-            ? (
-              <div className="flex items-start gap-3">
-                <img
-                  src={previewUrl}
-                  alt="Screenshot preview"
-                  className="max-h-40 rounded-md border"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => selectFile(null)}
-                >
-                  <X className="size-4" />
-                  Remove
-                </Button>
-              </div>
-            )
-            : (
+          {previewUrl ? (
+            <div className="flex items-start gap-3">
+              <img
+                src={previewUrl}
+                alt="Screenshot preview"
+                className="max-h-40 rounded-md border"
+              />
               <Button
                 type="button"
-                variant="outline"
-                onClick={() => inputRef.current?.click()}
+                variant="ghost"
+                size="sm"
+                onClick={() => selectFile(null)}
               >
-                <ImagePlus className="size-4" />
-                Attach a screenshot (optional)
+                <X className="size-4" />
+                Remove
               </Button>
-            )}
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => inputRef.current?.click()}
+            >
+              <ImagePlus className="size-4" />
+              Attach a screenshot (optional)
+            </Button>
+          )}
         </div>
 
         {errors.length > 0 && (
           <ul className="space-y-1 text-sm text-destructive">
-            {errors.map((e, i) => <li key={i}>{e}</li>)}
+            {errors.map((e, i) => (
+              <li key={i}>{e}</li>
+            ))}
           </ul>
         )}
         <Button

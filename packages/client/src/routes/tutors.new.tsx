@@ -32,7 +32,8 @@ function NewTutorPage() {
             params: {
               id,
             },
-          })}
+          })
+        }
       />
     </section>
   );

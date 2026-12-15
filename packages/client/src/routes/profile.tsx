@@ -17,24 +17,24 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   usePageTitle("Learner Profile");
   const navigate = useNavigate();
-  const {
-    tab,
-  } = Route.useSearch();
+  const { tab } = Route.useSearch();
   return (
     <section className="max-w-3xl space-y-6">
       <p className="text-sm text-muted-foreground">
         What you&apos;re working toward, and what you&apos;ve been doing. Your main goal and the sub
-        goals queued behind it show on Today and in the LLM study plan; the activity log shows the XP
-        you&apos;ve earned day by day.
+        goals queued behind it show on Today and in the LLM study plan; the activity log shows the
+        XP you&apos;ve earned day by day.
       </p>
       <Tabs
         value={tab}
-        onValueChange={next => void navigate({
-          to: "/profile",
-          search: {
-            tab: next,
-          },
-        })}
+        onValueChange={next =>
+          void navigate({
+            to: "/profile",
+            search: {
+              tab: next,
+            },
+          })
+        }
       >
         <TabsList>
           <TabsTrigger value="goals">Goals</TabsTrigger>

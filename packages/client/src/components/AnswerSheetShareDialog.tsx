@@ -33,9 +33,7 @@ export function AnswerSheetShareDialog({
   const [includeQuestions, setIncludeQuestions] = useState(true);
   const [includeUnanswered, setIncludeUnanswered] = useState(false);
   const previewRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard({
+  const { copied, copy } = useCopyToClipboard({
     resetAfterMs: 1500,
   });
 

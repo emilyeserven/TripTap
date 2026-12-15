@@ -7,11 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
  * seeded from a query word. Tatoeba is read-only reference; Renshuu rows can be imported into the
  * sentence bank. Used from a drill mistake and from a lesson word note.
  */
-export function ExampleLookupTabs({
-  defaultQuery,
-}: {
-  defaultQuery: string;
-}) {
+export function ExampleLookupTabs({ defaultQuery }: { defaultQuery: string }) {
   return (
     <Tabs defaultValue="tatoeba">
       <TabsList>

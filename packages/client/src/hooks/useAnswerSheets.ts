@@ -3,8 +3,8 @@ import type { CreateAnswerSheetInput, UpdateAnswerSheetInput } from "@sentence-b
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { useEntityCacheSync } from "./useEntityCacheSync";
 import { answerSheetsApi } from "../lib/api";
+import { useEntityCacheSync } from "./useEntityCacheSync";
 
 const ANSWER_SHEETS_KEY = ["answer-sheets"] as const;
 
@@ -27,51 +27,46 @@ export function useAnswerSheet(id: string) {
 export function useAnswerSheetsForQuestionSheet(questionSheetId: string) {
   return useQuery({
     queryKey: [...ANSWER_SHEETS_KEY, "for-question-sheet", questionSheetId],
-    queryFn: () => answerSheetsApi.list({
-      questionSheetId,
-    }),
+    queryFn: () =>
+      answerSheetsApi.list({
+        questionSheetId,
+      }),
   });
 }
 
 export function useCreateAnswerSheet() {
-  const {
-    seed,
-  } = useEntityCacheSync(ANSWER_SHEETS_KEY);
+  const { seed } = useEntityCacheSync(ANSWER_SHEETS_KEY);
   return useMutation({
     mutationFn: (input: CreateAnswerSheetInput) => answerSheetsApi.create(input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't save the attempt", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't save the attempt", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useUpdateAnswerSheet() {
-  const {
-    seed,
-  } = useEntityCacheSync(ANSWER_SHEETS_KEY);
+  const { seed } = useEntityCacheSync(ANSWER_SHEETS_KEY);
   return useMutation({
-    mutationFn: ({
-      id, input,
-    }: { id: string;
-      input: UpdateAnswerSheetInput; }) =>
+    mutationFn: ({ id, input }: { id: string; input: UpdateAnswerSheetInput }) =>
       answerSheetsApi.update(id, input),
     onSuccess: seed,
-    onError: err => toast.error("Couldn't update the attempt", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't update the attempt", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
 export function useDeleteAnswerSheet() {
-  const {
-    invalidate,
-  } = useEntityCacheSync(ANSWER_SHEETS_KEY);
+  const { invalidate } = useEntityCacheSync(ANSWER_SHEETS_KEY);
   return useMutation({
     mutationFn: (id: string) => answerSheetsApi.remove(id),
     onSuccess: invalidate,
-    onError: err => toast.error("Couldn't delete the attempt", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't delete the attempt", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

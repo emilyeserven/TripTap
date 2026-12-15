@@ -3,11 +3,21 @@
  * the persisted types in `types/src/ai-lesson.ts`. See `./docs.ts`.
  */
 
-import { arr, bool, errorResponse, int, nullableStr, obj, str, validationError } from "@/routes/schemas/docs";
+import {
+  arr,
+  bool,
+  errorResponse,
+  int,
+  nullableStr,
+  obj,
+  str,
+  validationError,
+} from "@/routes/schemas/docs";
 
-const strings = (description: string) => arr(description, {
-  type: "string",
-});
+const strings = (description: string) =>
+  arr(description, {
+    type: "string",
+  });
 
 const persisted = {
   id: str("Item id (UUID)."),
@@ -20,14 +30,17 @@ const lessonRef = {
 };
 
 const termRefs = (description: string) => ({
-  ...arr(description, obj("A bookmarks-app tag.", {
-    id: str("Term id."),
-    name: str("Term name."),
-    kind: str("`tag` or `taxonomy`."),
-    sourceId: str("The source tag/taxonomy."),
-    sourceLabel: str("That source's name."),
-    category: str("Tag channel: vocabulary, grammar, general or resource."),
-  })),
+  ...arr(
+    description,
+    obj("A bookmarks-app tag.", {
+      id: str("Term id."),
+      name: str("Term name."),
+      kind: str("`tag` or `taxonomy`."),
+      sourceId: str("The source tag/taxonomy."),
+      sourceLabel: str("That source's name."),
+      category: str("Tag channel: vocabulary, grammar, general or resource."),
+    }),
+  ),
   nullable: true,
 });
 
@@ -69,16 +82,22 @@ const sourceItem = {
   where: str("Where it came from."),
   url: nullableStr("Deep link to the source."),
   easyJp: nullableStr("Simplified restatement."),
-  grammar: arr("Grammar points in it.", obj("A point.", {
-    p: str("Pattern."),
-    d: str("Description."),
-  })),
-  vocab: arr("Vocabulary in it.", obj("A word.", {
-    w: str("Word."),
-    y: str("Reading."),
-    m: str("Meaning."),
-    lvl: str("Level tag."),
-  })),
+  grammar: arr(
+    "Grammar points in it.",
+    obj("A point.", {
+      p: str("Pattern."),
+      d: str("Description."),
+    }),
+  ),
+  vocab: arr(
+    "Vocabulary in it.",
+    obj("A word.", {
+      w: str("Word."),
+      y: str("Reading."),
+      m: str("Meaning."),
+      lvl: str("Level tag."),
+    }),
+  ),
   grammarTerms: termRefs("Grammar-channel tags set in the app, or null."),
 };
 
@@ -114,21 +133,27 @@ const meta = {
 
 const detail = obj("A full AI lesson with all its content.", {
   ...meta,
-  categories: arr("Vocab categories.", obj("A category.", {
-    ...persisted,
-    key: str("Key referenced by `vocab[].cat`."),
-    jp: str("Japanese label."),
-    en: str("English label."),
-    icon: str("Icon key."),
-  })),
+  categories: arr(
+    "Vocab categories.",
+    obj("A category.", {
+      ...persisted,
+      key: str("Key referenced by `vocab[].cat`."),
+      jp: str("Japanese label."),
+      en: str("English label."),
+      icon: str("Icon key."),
+    }),
+  ),
   vocab: arr("Vocabulary cards.", obj("A vocab item.", vocabItem)),
   grammar: arr("Grammar patterns.", obj("A grammar item.", grammarItem)),
   source: arr("Source sentences with breakdowns.", obj("A source sentence.", sourceItem)),
   culture: arr("Culture cards.", obj("A culture card.", cultureItem)),
-  sections: arr("Extra Markdown tabs.", obj("A tab.", {
-    title: str("Tab label."),
-    body: str("Markdown body."),
-  })),
+  sections: arr(
+    "Extra Markdown tabs.",
+    obj("A tab.", {
+      title: str("Tab label."),
+      body: str("Markdown body."),
+    }),
+  ),
 });
 
 const notFound = (noun: string) => errorResponse(`\`${noun} not found\`.`);
@@ -136,42 +161,57 @@ const notFound = (noun: string) => errorResponse(`\`${noun} not found\`.`);
 export const aiLessonDocs = {
   list: {
     docResponses: {
-      200: arr("Every AI lesson, summarized.", obj("An AI lesson summary.", {
-        id: str("AI lesson id."),
-        slug: str("Slug: GET /api/ai-lessons/{slug} for the full lesson."),
-        title: str("Title."),
-        subtitle: str("Subtitle."),
-        targetLevel: str("Target level."),
-        createdAt: str("Imported (ISO)."),
-        counts: obj("How many items of each kind.", {
-          categories: int("Categories."),
-          vocab: int("Vocab items."),
-          grammar: int("Grammar patterns."),
-          source: int("Source sentences."),
-          culture: int("Culture cards."),
+      200: arr(
+        "Every AI lesson, summarized.",
+        obj("An AI lesson summary.", {
+          id: str("AI lesson id."),
+          slug: str("Slug: GET /api/ai-lessons/{slug} for the full lesson."),
+          title: str("Title."),
+          subtitle: str("Subtitle."),
+          targetLevel: str("Target level."),
+          createdAt: str("Imported (ISO)."),
+          counts: obj("How many items of each kind.", {
+            categories: int("Categories."),
+            vocab: int("Vocab items."),
+            grammar: int("Grammar patterns."),
+            source: int("Source sentences."),
+            culture: int("Culture cards."),
+          }),
         }),
-      })),
+      ),
     },
   },
   content: {
     docResponses: {
       200: obj("Every AI lesson's content, flattened. Each item also names its lesson.", {
-        vocab: arr("All vocab items.", obj("A vocab item.", {
-          ...vocabItem,
-          ...lessonRef,
-        })),
-        culture: arr("All culture cards.", obj("A culture card.", {
-          ...cultureItem,
-          ...lessonRef,
-        })),
-        grammar: arr("All grammar patterns.", obj("A grammar item.", {
-          ...grammarItem,
-          ...lessonRef,
-        })),
-        sentences: arr("All source sentences.", obj("A source sentence.", {
-          ...sourceItem,
-          ...lessonRef,
-        })),
+        vocab: arr(
+          "All vocab items.",
+          obj("A vocab item.", {
+            ...vocabItem,
+            ...lessonRef,
+          }),
+        ),
+        culture: arr(
+          "All culture cards.",
+          obj("A culture card.", {
+            ...cultureItem,
+            ...lessonRef,
+          }),
+        ),
+        grammar: arr(
+          "All grammar patterns.",
+          obj("A grammar item.", {
+            ...grammarItem,
+            ...lessonRef,
+          }),
+        ),
+        sentences: arr(
+          "All source sentences.",
+          obj("A source sentence.", {
+            ...sourceItem,
+            ...lessonRef,
+          }),
+        ),
       }),
     },
   },
@@ -188,7 +228,7 @@ export const aiLessonDocs = {
         description: "Imported. The full lesson.",
       },
       400: validationError,
-      409: errorResponse("`An AI Lesson with slug \"…\" already exists`. Pick another slug."),
+      409: errorResponse('`An AI Lesson with slug "…" already exists`. Pick another slug.'),
     },
   },
   vocab: {

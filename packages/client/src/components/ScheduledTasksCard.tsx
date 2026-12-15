@@ -16,9 +16,10 @@ function subtitleFor(
   if (t.kind === "resource") return t.section?.label ?? null;
   if (!t.partId) return null;
   // A question sheet resolves parts directly; a legacy answer sheet hops through its question sheet.
-  const questionSheetId = t.kind === "question-sheet"
-    ? t.questionSheetId
-    : answerSheets.find(a => a.id === t.answerSheetId)?.questionSheetId;
+  const questionSheetId =
+    t.kind === "question-sheet"
+      ? t.questionSheetId
+      : answerSheets.find(a => a.id === t.answerSheetId)?.questionSheetId;
   const questionSheet = questionSheetId
     ? questionSheets.find(q => q.id === questionSheetId)
     : undefined;
@@ -52,9 +53,7 @@ export function ScheduledTasksCard({
 }) {
   if (tasks.length === 0) return null;
 
-  const groups: { key: string;
-    label: string;
-    tasks: ScheduledTask[]; }[] = [
+  const groups: { key: string; label: string; tasks: ScheduledTask[] }[] = [
     {
       key: "today",
       label: "Today",
@@ -86,12 +85,7 @@ export function ScheduledTasksCard({
             key={group.key}
             className="space-y-2"
           >
-            <p
-              className="
-                text-xs font-semibold tracking-wide text-muted-foreground
-                uppercase
-              "
-            >
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {group.label}
             </p>
             <ul className="space-y-2">

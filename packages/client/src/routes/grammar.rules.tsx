@@ -13,9 +13,7 @@ export const Route = createFileRoute("/grammar/rules")({
 /** Link settled grammar points to the sentence analyzer's rules, so analysis can report them. */
 function GrammarRuleLinksPage() {
   usePageTitle("Link grammar to rules");
-  const {
-    rules, suggestions, isLoading, error,
-  } = useRuleLinkSuggestions();
+  const { rules, suggestions, isLoading, error } = useRuleLinkSuggestions();
 
   return (
     <section className="space-y-6">
@@ -31,21 +29,21 @@ function GrammarRuleLinksPage() {
           </Link>
         </Button>
         <p className="text-sm text-muted-foreground">
-          The sentence analyzer only reports a grammar point once it is linked to the rule that finds
-          it. Each settled point gets a proposed rule from its title and example sentences; accept,
-          change or clear it, then apply.
+          The sentence analyzer only reports a grammar point once it is linked to the rule that
+          finds it. Each settled point gets a proposed rule from its title and example sentences;
+          accept, change or clear it, then apply.
         </p>
       </div>
       {error ? <p className="text-destructive">{error.message}</p> : null}
-      {isLoading ? <p className="text-muted-foreground">Checking your grammar points against the rules…</p> : null}
-      {rules && suggestions
-        ? (
-          <GrammarRuleLinkReview
-            rules={rules}
-            suggestions={suggestions}
-          />
-        )
-        : null}
+      {isLoading ? (
+        <p className="text-muted-foreground">Checking your grammar points against the rules…</p>
+      ) : null}
+      {rules && suggestions ? (
+        <GrammarRuleLinkReview
+          rules={rules}
+          suggestions={suggestions}
+        />
+      ) : null}
     </section>
   );
 }

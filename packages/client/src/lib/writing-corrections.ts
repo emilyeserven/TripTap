@@ -13,8 +13,7 @@ export function correctedText(correction: WritingCorrection): string {
 
 /** Whether a correction records "this was already right" rather than an actual fix. */
 export function isUnchanged(correction: WritingCorrection): boolean {
-  return !correction.corrected.trim()
-    || correction.corrected.trim() === correction.original.trim();
+  return !correction.corrected.trim() || correction.corrected.trim() === correction.original.trim();
 }
 
 // The segmenters are shared with the API (which addresses writing lines by position), so they live
@@ -33,7 +32,7 @@ export function fullyCorrectedText(writing: Pick<Writing, "text" | "corrections"
   if (corrections.length === 0) return writing.text;
   const byOriginal = new Map(corrections.map(c => [c.original.trim(), c] as const));
   return splitLines(writing.text)
-    .map((segment) => {
+    .map(segment => {
       const correction = byOriginal.get(segment.trim());
       return correction ? correctedText(correction) : segment;
     })

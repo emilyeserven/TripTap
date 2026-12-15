@@ -13,8 +13,9 @@ import { handwritingApi } from "../lib/api";
 export function useRecognizeHandwriting() {
   return useMutation({
     mutationFn: (input: RecognizeHandwritingInput) => handwritingApi.recognize(input),
-    onError: err => toast.error("Couldn't recognize that drawing", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't recognize that drawing", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

@@ -16,16 +16,14 @@ function NewAiLessonPage() {
       <div>
         <Link
           to="/ai-lessons"
-          className="
-            mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground
-            hover:underline
-          "
+          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           AI Lessons
         </Link>
         <p className="text-sm text-muted-foreground">
-          Generate a prompt, run it in Claude with the AI Lesson skill, then paste the JSON to import.
+          Generate a prompt, run it in Claude with the AI Lesson skill, then paste the JSON to
+          import.
         </p>
       </div>
       <AiLessonPromptGenerator />

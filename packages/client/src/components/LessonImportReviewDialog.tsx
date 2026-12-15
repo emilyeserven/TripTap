@@ -1,7 +1,7 @@
 import type { LessonImportSelection } from "@/lib/lesson-import";
 import type { LessonImportPlan } from "@sentence-bank/types";
-import type { ReactNode } from "react";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Loader2 } from "lucide-react";
@@ -23,7 +23,10 @@ type ListKey = "words" | "queue" | "sentences" | "grammar";
 
 /** One reviewable row: a checkbox, the item, and why it's unchecked when it's a duplicate. */
 function Row({
-  checked, onToggle, duplicate, children,
+  checked,
+  onToggle,
+  duplicate,
+  children,
 }: {
   checked: boolean;
   onToggle: () => void;
@@ -40,26 +43,20 @@ function Row({
       />
       <div className="min-w-0 flex-1 space-y-1">
         {children}
-        {duplicate ? <p className="text-xs text-muted-foreground">Skipped by default: {duplicate}.</p> : null}
+        {duplicate ? (
+          <p className="text-xs text-muted-foreground">Skipped by default: {duplicate}.</p>
+        ) : null}
       </div>
     </li>
   );
 }
 
-function Group({
-  title, count, children,
-}: {
-  title: string;
-  count: number;
-  children: ReactNode;
-}) {
+function Group({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   if (count === 0) return null;
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-semibold">
-        {title}
-        {" "}
-        <span className="font-normal text-muted-foreground">({count})</span>
+        {title} <span className="font-normal text-muted-foreground">({count})</span>
       </h3>
       <ul className="space-y-2">{children}</ul>
     </section>
@@ -72,7 +69,12 @@ function Group({
  * duplicate. Nothing is written until Apply.
  */
 export function LessonImportReviewDialog({
-  plan, open, onOpenChange, onApply, applying, error,
+  plan,
+  open,
+  onOpenChange,
+  onApply,
+  applying,
+  error,
 }: {
   plan: LessonImportPlan;
   open: boolean;
@@ -83,15 +85,16 @@ export function LessonImportReviewDialog({
 }) {
   const [selection, setSelection] = useState<LessonImportSelection>(() => initialSelection(plan));
 
-  const toggle = (key: ListKey, index: number) => setSelection((prev) => {
-    const next = new Set(prev[key]);
-    if (next.has(index)) next.delete(index);
-    else next.add(index);
-    return {
-      ...prev,
-      [key]: next,
-    };
-  });
+  const toggle = (key: ListKey, index: number) =>
+    setSelection(prev => {
+      const next = new Set(prev[key]);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return {
+        ...prev,
+        [key]: next,
+      };
+    });
 
   const count = selectionCount(selection);
 
@@ -100,48 +103,42 @@ export function LessonImportReviewDialog({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        className="
-          max-h-[90vh] overflow-y-auto
-          sm:max-w-2xl
-        "
-      >
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Review what to add</DialogTitle>
           <DialogDescription>
-            Untick anything you don&apos;t want. Words go to this lesson&apos;s flagged words, sentences to its My
-            Sentences, and grammar points to the grammar list as new points for the next condensing review.
+            Untick anything you don&apos;t want. Words go to this lesson&apos;s flagged words,
+            sentences to its My Sentences, and grammar points to the grammar list as new points for
+            the next condensing review.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
-          {plan.title
-            ? (
-              <Group
-                title="Lesson title"
-                count={1}
-              >
-                <Row
-                  checked={selection.title}
-                  onToggle={() => setSelection(prev => ({
+          {plan.title ? (
+            <Group
+              title="Lesson title"
+              count={1}
+            >
+              <Row
+                checked={selection.title}
+                onToggle={() =>
+                  setSelection(prev => ({
                     ...prev,
                     title: !prev.title,
-                  }))}
-                  duplicate={null}
-                >
-                  <p className="font-medium">{plan.title}</p>
-                </Row>
-              </Group>
-            )
-            : null}
+                  }))
+                }
+                duplicate={null}
+              >
+                <p className="font-medium">{plan.title}</p>
+              </Row>
+            </Group>
+          ) : null}
 
           <Group
             title="Flagged words"
             count={plan.words.length}
           >
-            {plan.words.map(({
-              item, duplicate,
-            }, i) => (
+            {plan.words.map(({ item, duplicate }, i) => (
               <Row
                 key={`w-${i}`}
                 checked={selection.words.has(i)}
@@ -150,23 +147,18 @@ export function LessonImportReviewDialog({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-base font-medium">{item.word}</span>
-                  {item.reading ? <span className="text-muted-foreground">{item.reading}</span> : null}
-                  <Badge variant="outline">{item.status === "shaky" ? "Shaky" : "Didn't know"}</Badge>
+                  {item.reading ? (
+                    <span className="text-muted-foreground">{item.reading}</span>
+                  ) : null}
+                  <Badge variant="outline">
+                    {item.status === "shaky" ? "Shaky" : "Didn't know"}
+                  </Badge>
                 </div>
                 {item.meaning ? <p>{item.meaning}</p> : null}
-                {item.notes
-                  ? (
-                    <p
-                      className="whitespace-pre-wrap text-muted-foreground"
-                    >{item.notes}
-                    </p>
-                  )
-                  : null}
-                <label
-                  className="
-                    flex w-fit cursor-pointer items-center gap-2 text-xs
-                  "
-                >
+                {item.notes ? (
+                  <p className="whitespace-pre-wrap text-muted-foreground">{item.notes}</p>
+                ) : null}
+                <label className="flex w-fit cursor-pointer items-center gap-2 text-xs">
                   <Checkbox
                     checked={selection.queue.has(i)}
                     onCheckedChange={() => toggle("queue", i)}
@@ -182,9 +174,7 @@ export function LessonImportReviewDialog({
             title="My Sentences"
             count={plan.sentences.length}
           >
-            {plan.sentences.map(({
-              item, duplicate,
-            }, i) => (
+            {plan.sentences.map(({ item, duplicate }, i) => (
               <Row
                 key={`s-${i}`}
                 checked={selection.sentences.has(i)}
@@ -197,7 +187,9 @@ export function LessonImportReviewDialog({
                   {item.correction ? <Badge variant="secondary">Corrected</Badge> : null}
                 </div>
                 {item.translation ? <p>{item.translation}</p> : null}
-                {item.explanation ? <p className="text-muted-foreground">{item.explanation}</p> : null}
+                {item.explanation ? (
+                  <p className="text-muted-foreground">{item.explanation}</p>
+                ) : null}
               </Row>
             ))}
           </Group>
@@ -206,9 +198,7 @@ export function LessonImportReviewDialog({
             title="Grammar points"
             count={plan.grammar.length}
           >
-            {plan.grammar.map(({
-              item, duplicate,
-            }, i) => (
+            {plan.grammar.map(({ item, duplicate }, i) => (
               <Row
                 key={`g-${i}`}
                 checked={selection.grammar.has(i)}

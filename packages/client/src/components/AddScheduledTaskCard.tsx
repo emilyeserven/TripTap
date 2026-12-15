@@ -13,11 +13,7 @@ import { ChevronDown, Plus } from "lucide-react";
 import { BookmarkPicker } from "@/components/BookmarkPicker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -65,8 +61,8 @@ export function AddScheduledTaskCard({
     return questionSheetDisplayTitle(sheet).trim() || "Untitled exercise";
   }
 
-  const canAdd = date.length > 0
-    && (kind === "resource" ? Boolean(resource) : Boolean(questionSheetId));
+  const canAdd =
+    date.length > 0 && (kind === "resource" ? Boolean(resource) : Boolean(questionSheetId));
 
   function reset() {
     setResource(null);
@@ -86,8 +82,7 @@ export function AddScheduledTaskCard({
         resourceTitle: resource.title,
         section,
       };
-    }
-    else {
+    } else {
       if (!selectedQuestionSheet) return;
       target = {
         kind: "question-sheet",
@@ -126,12 +121,7 @@ export function AddScheduledTaskCard({
               variant="ghost"
               aria-label={open ? "Hide the task scheduler" : "Schedule a task"}
             >
-              <ChevronDown
-                className={`
-                  size-4 transition-transform
-                  ${open ? "rotate-180" : ""}
-                `}
-              />
+              <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""} `} />
             </Button>
           </CollapsibleTrigger>
         </CardHeader>
@@ -163,81 +153,72 @@ export function AddScheduledTaskCard({
               </div>
             </div>
 
-            {kind === "resource"
-              ? (
-                <BookmarkPicker
-                  category="resource"
-                  label="Resource"
-                  selectedBookmarkId={resource?.id ?? null}
-                  selectedBookmarkTitle={resource?.title ?? null}
-                  onPick={(record) => {
-                    setResource(record);
-                    setSection(null);
-                  }}
-                  enableSections
-                  selectedSection={section}
-                  onPickSection={setSection}
-                />
-              )
-              : (
-                <div
-                  className="
-                    grid gap-3
-                    sm:grid-cols-2
-                  "
-                >
+            {kind === "resource" ? (
+              <BookmarkPicker
+                category="resource"
+                label="Resource"
+                selectedBookmarkId={resource?.id ?? null}
+                selectedBookmarkTitle={resource?.title ?? null}
+                onPick={record => {
+                  setResource(record);
+                  setSection(null);
+                }}
+                enableSections
+                selectedSection={section}
+                onPickSection={setSection}
+              />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Exercise</Label>
+                  <Select
+                    value={questionSheetId}
+                    onValueChange={v => {
+                      setQuestionSheetId(v);
+                      setPartId(WHOLE_SHEET);
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Pick an exercise" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {questionSheets.map(sheet => (
+                        <SelectItem
+                          key={sheet.id}
+                          value={sheet.id}
+                        >
+                          {sheetLabel(sheet)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {parts.length > 1 ? (
                   <div className="space-y-1.5">
-                    <Label>Exercise</Label>
+                    <Label>Part</Label>
                     <Select
-                      value={questionSheetId}
-                      onValueChange={(v) => {
-                        setQuestionSheetId(v);
-                        setPartId(WHOLE_SHEET);
-                      }}
+                      value={partId}
+                      onValueChange={setPartId}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Pick an exercise" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {questionSheets.map(sheet => (
+                        <SelectItem value={WHOLE_SHEET}>Whole sheet</SelectItem>
+                        {parts.map((part, i) => (
                           <SelectItem
-                            key={sheet.id}
-                            value={sheet.id}
+                            key={part.id}
+                            value={part.id}
                           >
-                            {sheetLabel(sheet)}
+                            Part {i + 1} — {part.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
-                  {parts.length > 1
-                    ? (
-                      <div className="space-y-1.5">
-                        <Label>Part</Label>
-                        <Select
-                          value={partId}
-                          onValueChange={setPartId}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value={WHOLE_SHEET}>Whole sheet</SelectItem>
-                            {parts.map((part, i) => (
-                              <SelectItem
-                                key={part.id}
-                                value={part.id}
-                              >
-                                Part {i + 1} — {part.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )
-                    : null}
-                </div>
-              )}
+                ) : null}
+              </div>
+            )}
 
             <Button
               type="button"

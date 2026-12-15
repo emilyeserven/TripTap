@@ -23,12 +23,14 @@ export function filterNavSections(
   query: string,
 ): FilteredNavSection[] {
   return sections
-    .map((section) => {
+    .map(section => {
       const tiles = sectionTiles(section);
       const wholeSection = matches(query, section.label, section.description);
       return {
         section,
-        tiles: wholeSection ? tiles : tiles.filter(t => matches(query, t.title, t.description, t.to)),
+        tiles: wholeSection
+          ? tiles
+          : tiles.filter(t => matches(query, t.title, t.description, t.to)),
       };
     })
     .filter(s => s.tiles.length > 0);

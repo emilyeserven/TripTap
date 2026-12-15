@@ -12,13 +12,9 @@ export const Route = createFileRoute("/my-writing/$id")({
 });
 
 function WritingEntryPage() {
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
-  const {
-    data, isLoading, error,
-  } = useWriting(id);
+  const { data, isLoading, error } = useWriting(id);
   const deleteWriting = useDeleteWriting();
   usePageTitle(data ? writingLabel(data) : "");
 
@@ -37,22 +33,23 @@ function WritingEntryPage() {
 
       {error ? <p className="text-destructive">{error.message}</p> : null}
       {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-      {!isLoading && !error && !data ? <p className="text-muted-foreground">Writing not found.</p> : null}
+      {!isLoading && !error && !data ? (
+        <p className="text-muted-foreground">Writing not found.</p>
+      ) : null}
 
-      {data
-        ? (
-          <WritingEditor
-            writing={data}
-            onDelete={writingId =>
-              deleteWriting.mutate(writingId, {
-                onSuccess: () =>
-                  navigate({
-                    to: "/my-writing",
-                  }),
-              })}
-          />
-        )
-        : null}
+      {data ? (
+        <WritingEditor
+          writing={data}
+          onDelete={writingId =>
+            deleteWriting.mutate(writingId, {
+              onSuccess: () =>
+                navigate({
+                  to: "/my-writing",
+                }),
+            })
+          }
+        />
+      ) : null}
     </section>
   );
 }

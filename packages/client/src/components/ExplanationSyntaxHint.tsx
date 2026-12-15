@@ -20,21 +20,16 @@ export function ExplanationSyntaxHint({
   return (
     <div className="space-y-0.5 text-xs text-muted-foreground">
       <p>
-        Markdown supported. Start a line with an exact phrase from the sentence and a colon —
-        {" "}
-        <code className="rounded-sm bg-muted px-1">は: topic marker, not が</code>
-        {" "}
-        — to underline that phrase and attach the note to it.
+        Markdown supported. Start a line with an exact phrase from the sentence and a colon —{" "}
+        <code className="rounded-sm bg-muted px-1">は: topic marker, not が</code> — to underline
+        that phrase and attach the note to it.
       </p>
-      {unmatched.length > 0
-        ? (
-          <p className="text-destructive">
-            Not found in the sentence, so {unmatched.length === 1 ? "this stays" : "these stay"}
-            {" "}
-            plain text: {unmatched.join(", ")}
-          </p>
-        )
-        : null}
+      {unmatched.length > 0 ? (
+        <p className="text-destructive">
+          Not found in the sentence, so {unmatched.length === 1 ? "this stays" : "these stay"} plain
+          text: {unmatched.join(", ")}
+        </p>
+      ) : null}
     </div>
   );
 }

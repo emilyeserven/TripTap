@@ -6,14 +6,12 @@ import { ExplainedSentence } from "./ExplainedSentence";
 const SENTENCE = "昨日は友達と映画を見ました。";
 
 function triggers(container: HTMLElement) {
-  return container.querySelectorAll("[data-slot=\"hover-card-trigger\"]");
+  return container.querySelectorAll('[data-slot="hover-card-trigger"]');
 }
 
 describe("ExplainedSentence", () => {
   it("renders the sentence unchanged when there is no explanation", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation={null}
@@ -24,9 +22,7 @@ describe("ExplainedSentence", () => {
   });
 
   it("adds no reference when the explanation is ordinary prose", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation="Note: watch the tense here."
@@ -37,9 +33,7 @@ describe("ExplainedSentence", () => {
   });
 
   it("underlines the referenced phrase without altering the sentence text", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation="見ました: past tense — 〜ました, not 〜ます"
@@ -52,9 +46,7 @@ describe("ExplainedSentence", () => {
   });
 
   it("underlines every occurrence of a phrase", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text="はははは"
         explanation="は: topic marker"
@@ -74,9 +66,7 @@ describe("ExplainedSentence", () => {
   });
 
   it("highlights the span whose snippet is being hovered elsewhere", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation="友達: friend"
@@ -88,9 +78,7 @@ describe("ExplainedSentence", () => {
   });
 
   it("does not highlight when the hovered snippet is a different phrase", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation="友達: friend"
@@ -140,9 +128,7 @@ describe("ExplainedSentence furigana", () => {
   ];
 
   it("renders ruby without altering the sentence text", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation={null}
@@ -156,9 +142,7 @@ describe("ExplainedSentence furigana", () => {
   });
 
   it("keeps ruby on a referenced phrase, so a hover card and furigana coexist", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation="友達: the person you went with"
@@ -173,9 +157,7 @@ describe("ExplainedSentence furigana", () => {
   });
 
   it("renders plain when no reading is supplied", () => {
-    const {
-      container,
-    } = render(
+    const { container } = render(
       <ExplainedSentence
         text={SENTENCE}
         explanation="友達: note"

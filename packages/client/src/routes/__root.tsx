@@ -12,11 +12,7 @@ import { Basket } from "@/components/Basket";
 import { DisplayOptions } from "@/components/DisplayOptions";
 import { RefreshButton } from "@/components/RefreshButton";
 import { SlideMode } from "@/components/SlideMode";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { resolveTheme, useDisplayStore } from "@/stores/displayStore";
@@ -68,12 +64,7 @@ function RootComponent() {
       <SidebarProvider>
         {hideSidebar ? null : <AppSidebar />}
         <SidebarInset>
-          <header
-            className="
-              sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b
-              bg-background px-4
-            "
-          >
+          <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4">
             {hideSidebar ? null : <SidebarTrigger className="-ml-1" />}
             <span className="truncate text-lg font-semibold">{pageTitle || "sentence-bank"}</span>
             <div className="ml-auto flex items-center gap-2">

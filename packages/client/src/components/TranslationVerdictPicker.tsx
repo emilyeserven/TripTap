@@ -3,9 +3,7 @@ import type { TranslationVerdict } from "@sentence-bank/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { value: TranslationVerdict;
-  label: string;
-  activeClass: string; }[] = [
+const OPTIONS: { value: TranslationVerdict; label: string; activeClass: string }[] = [
   {
     value: "correct",
     label: "Correct",
@@ -41,7 +39,7 @@ export function TranslationVerdictPicker({
       role="group"
       aria-label="Translation verdict"
     >
-      {OPTIONS.map((opt) => {
+      {OPTIONS.map(opt => {
         const active = value === opt.value;
         return (
           <Button

@@ -73,12 +73,13 @@ function sec(
 }
 
 function summary(xpByArea: Partial<Record<string, number>>): XpSummary {
-  const areas = (["Speaking", "Listening", "Reading", "Writing", "Grammar", "Vocabulary"] as const)
-    .map(area => ({
-      area,
-      xp: xpByArea[area] ?? 0,
-      byFeature: {},
-    }));
+  const areas = (
+    ["Speaking", "Listening", "Reading", "Writing", "Grammar", "Vocabulary"] as const
+  ).map(area => ({
+    area,
+    xp: xpByArea[area] ?? 0,
+    byFeature: {},
+  }));
   return {
     totalXp: areas.reduce((sum, a) => sum + a.xp, 0),
     areas,
@@ -140,14 +141,18 @@ function sheet(over: Partial<QuestionSheet>): QuestionSheet {
 
 describe("lowestXpArea", () => {
   it("picks the area with the least XP", () => {
-    expect(lowestXpArea(summary({
-      Speaking: 5,
-      Listening: 2,
-      Reading: 9,
-      Writing: 4,
-      Grammar: 3,
-      Vocabulary: 8,
-    }))).toBe("Listening");
+    expect(
+      lowestXpArea(
+        summary({
+          Speaking: 5,
+          Listening: 2,
+          Reading: 9,
+          Writing: 4,
+          Grammar: 3,
+          Vocabulary: 8,
+        }),
+      ),
+    ).toBe("Listening");
   });
 
   it("breaks ties in enum order", () => {
@@ -161,9 +166,11 @@ describe("buildStartSuggestions", () => {
       summary: summary({
         Speaking: 10,
       }),
-      questionSheets: [sheet({
-        dueDate: "2026-07-21T00:00:00Z",
-      })],
+      questionSheets: [
+        sheet({
+          dueDate: "2026-07-21T00:00:00Z",
+        }),
+      ],
       answerSheets: [],
       now: NOW,
     });
@@ -181,19 +188,23 @@ describe("buildStartSuggestions", () => {
         Vocabulary: 3,
       }),
       areaTags: AREA_TAGS,
-      resources: [res({
-        id: "b1",
-        title: "Terrace House",
-        url: "https://example.com/th",
-        mediaType: "Video",
-        tagIds: ["t-speaking"],
-      })],
-      sections: [sec("b1", "s1", {
-        label: "Ep. 3 › 12:00–14:30",
-        type: "timestamp",
-        startValue: "12:00",
-        endValue: "14:30",
-      })],
+      resources: [
+        res({
+          id: "b1",
+          title: "Terrace House",
+          url: "https://example.com/th",
+          mediaType: "Video",
+          tagIds: ["t-speaking"],
+        }),
+      ],
+      sections: [
+        sec("b1", "s1", {
+          label: "Ep. 3 › 12:00–14:30",
+          type: "timestamp",
+          startValue: "12:00",
+          endValue: "14:30",
+        }),
+      ],
       now: NOW,
     });
     const pick = suggestions.find(s => s.id === "section-s1");
@@ -216,17 +227,21 @@ describe("buildStartSuggestions", () => {
         Vocabulary: 9,
       }),
       areaTags: AREA_TAGS,
-      resources: [res({
-        id: "bk",
-        title: "初級読解",
-        url: "https://example.com/r",
-        mediaType: "Book",
-        tagIds: ["t-reading"],
-      })],
-      sections: [sec("bk", "s1", {
-        label: "Day 1",
-        startValue: "1",
-      })],
+      resources: [
+        res({
+          id: "bk",
+          title: "初級読解",
+          url: "https://example.com/r",
+          mediaType: "Book",
+          tagIds: ["t-reading"],
+        }),
+      ],
+      sections: [
+        sec("bk", "s1", {
+          label: "Day 1",
+          startValue: "1",
+        }),
+      ],
       now: NOW,
     });
     const pick = suggestions.find(s => s.id === "section-s1");
@@ -259,10 +274,12 @@ describe("buildStartSuggestions", () => {
       summary: summary({
         Grammar: 50,
       }),
-      grammarNotes: [note({
-        id: "n-starred",
-        starred: true,
-      })],
+      grammarNotes: [
+        note({
+          id: "n-starred",
+          starred: true,
+        }),
+      ],
       now: NOW,
     });
     // Every area now gets a pick, so a basketed note surfaces via the Grammar area pick when it isn't
@@ -462,11 +479,13 @@ describe("buildStartSuggestions", () => {
           },
         ],
       },
-      grammarNotes: [note({
-        id: "n-goal",
-        tagId: "t-goal",
-        title: "に vs で",
-      })],
+      grammarNotes: [
+        note({
+          id: "n-goal",
+          tagId: "t-goal",
+          title: "に vs で",
+        }),
+      ],
       now: NOW,
     });
     // The goal's grammar note surfaces in Up Next — via the Grammar area pick or the dedicated goal
@@ -751,7 +770,7 @@ describe("retargetLineupItem", () => {
     id: "section-a1",
     kind: "area",
     area: "Reading",
-    title: "Read \"Ch. 1\" of Book A",
+    title: 'Read "Ch. 1" of Book A',
     description: "Reading practice from your resources.",
     to: "/reading-sessions/new",
     search: {
@@ -774,7 +793,7 @@ describe("retargetLineupItem", () => {
       }).section,
     );
     expect(next.id).toBe("section-a2");
-    expect(next.title).toBe("Read \"Ch. 2\" of Book A");
+    expect(next.title).toBe('Read "Ch. 2" of Book A');
     expect(next.sectionId).toBe("a2");
     expect(next.to).toBe("/reading-sessions/new");
     expect(next.area).toBe("Reading");
@@ -814,24 +833,27 @@ describe("activity-specific session links", () => {
     },
   };
 
-  const lowestFor = (area: string) => summary({
-    Speaking: 9,
-    Listening: 9,
-    Reading: 9,
-    Writing: 9,
-    Grammar: 9,
-    Vocabulary: 9,
-    [area]: 0,
-  });
+  const lowestFor = (area: string) =>
+    summary({
+      Speaking: 9,
+      Listening: 9,
+      Reading: 9,
+      Writing: 9,
+      Grammar: 9,
+      Vocabulary: 9,
+      [area]: 0,
+    });
 
   it("sends a Writing-tagged resource to My Writing with no bookmark params", () => {
     const suggestions = buildStartSuggestions({
       summary: lowestFor("Writing"),
       areaTags: FULL_AREA_TAGS,
-      resources: [res({
-        id: "essay-prompts",
-        tagIds: ["t-writing"],
-      })],
+      resources: [
+        res({
+          id: "essay-prompts",
+          tagIds: ["t-writing"],
+        }),
+      ],
       now: NOW,
     });
     const pick = suggestions.find(s => s.id === "resource-essay-prompts");
@@ -844,10 +866,12 @@ describe("activity-specific session links", () => {
     const suggestions = buildStartSuggestions({
       summary: lowestFor("Writing"),
       areaTags: FULL_AREA_TAGS,
-      resources: [res({
-        id: "essay-prompts",
-        tagIds: ["t-writing"],
-      })],
+      resources: [
+        res({
+          id: "essay-prompts",
+          tagIds: ["t-writing"],
+        }),
+      ],
       exclusions: {
         mediaTypes: [],
         sessionTypes: ["writing"],

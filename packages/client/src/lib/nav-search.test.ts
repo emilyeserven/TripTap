@@ -11,8 +11,7 @@ describe("filterNavSections", () => {
   it("returns every section and tile for an empty query", () => {
     const shown = filterNavSections(allNavSections, "");
     expect(shown).toHaveLength(allNavSections.length);
-    expect(shown.flatMap(s => s.tiles))
-      .toHaveLength(allNavSections.flatMap(sectionTiles).length);
+    expect(shown.flatMap(s => s.tiles)).toHaveLength(allNavSections.flatMap(sectionTiles).length);
   });
 
   it("ignores surrounding whitespace", () => {

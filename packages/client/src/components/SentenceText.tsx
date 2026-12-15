@@ -26,22 +26,17 @@ export function SentenceText({
   return (
     <>
       {reading.map((token, i) =>
-        (showFuri && token.r
-          ? (
-            <ruby key={i}>
-              {token.t}
-              <rt
-                className="
-                  text-[0.55em] font-normal text-muted-foreground select-none
-                "
-              >
-                {blurFurigana
-                  ? <BlurReveal label="Reveal reading">{token.r}</BlurReveal>
-                  : token.r}
-              </rt>
-            </ruby>
-          )
-          : <span key={i}>{token.t}</span>))}
+        showFuri && token.r ? (
+          <ruby key={i}>
+            {token.t}
+            <rt className="text-[0.55em] font-normal text-muted-foreground select-none">
+              {blurFurigana ? <BlurReveal label="Reveal reading">{token.r}</BlurReveal> : token.r}
+            </rt>
+          </ruby>
+        ) : (
+          <span key={i}>{token.t}</span>
+        ),
+      )}
     </>
   );
 }

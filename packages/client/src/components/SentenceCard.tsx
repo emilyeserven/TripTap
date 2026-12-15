@@ -2,6 +2,9 @@ import type { Sentence } from "@sentence-bank/types";
 
 import { Volume2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
 import { AddToBasketButton } from "./AddToBasketButton";
 import { AddToSentenceListButton } from "./AddToSentenceListButton";
 import { speak } from "./ai-lesson/speak";
@@ -12,9 +15,6 @@ import { SentenceText } from "./SentenceText";
 import { SentenceTranslationReveal } from "./SentenceTranslationReveal";
 import { ShadowableToggle } from "./ShadowableToggle";
 import { SortStateToggle } from "./SortStateToggle";
-
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
 interface SentenceCardProps {
   sentence: Sentence;
@@ -32,7 +32,12 @@ interface SentenceCardProps {
 }
 
 export function SentenceCard({
-  sentence, showTranslation = true, sourceName, onEdit, onDelete, onGrammarTagClick,
+  sentence,
+  showTranslation = true,
+  sourceName,
+  onEdit,
+  onDelete,
+  onGrammarTagClick,
   allowFuriganaEdit = true,
 }: SentenceCardProps) {
   const hasMedia = sentence.hasAudio || sentence.hasImage;
@@ -63,9 +68,7 @@ export function SentenceCard({
               <div className="flex shrink-0 items-center gap-3">
                 <SortStateToggle sentence={sentence} />
                 <ShadowableToggle sentence={sentence} />
-                <AddToSentenceListButton
-                  id={sentence.id}
-                />
+                <AddToSentenceListButton id={sentence.id} />
                 <AddToBasketButton
                   item={{
                     kind: "sentence",
@@ -76,34 +79,24 @@ export function SentenceCard({
                     source: sentence.kind,
                   }}
                 />
-                {onEdit
-                  ? (
-                    <button
-                      type="button"
-                      onClick={() => onEdit(sentence)}
-                      className="
-                        text-sm text-muted-foreground
-                        hover:underline
-                      "
-                    >
-                      Edit
-                    </button>
-                  )
-                  : null}
-                {onDelete && !hasMedia
-                  ? (
-                    <button
-                      type="button"
-                      onClick={() => onDelete(sentence.id)}
-                      className="
-                        text-sm text-destructive
-                        hover:underline
-                      "
-                    >
-                      Delete
-                    </button>
-                  )
-                  : null}
+                {onEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(sentence)}
+                    className="text-sm text-muted-foreground hover:underline"
+                  >
+                    Edit
+                  </button>
+                ) : null}
+                {onDelete && !hasMedia ? (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(sentence.id)}
+                    className="text-sm text-destructive hover:underline"
+                  >
+                    Delete
+                  </button>
+                ) : null}
               </div>
             </div>
 
@@ -125,24 +118,20 @@ export function SentenceCard({
               allowFuriganaEdit={allowFuriganaEdit}
             />
           </div>
-          {onDelete && hasMedia
-            ? (
-              <div className="relative shrink-0">
-                <SentenceCardMedia sentence={sentence} />
-                <button
-                  type="button"
-                  onClick={() => onDelete(sentence.id)}
-                  className="
-                    absolute top-1 right-1 rounded-sm bg-background/80 px-1.5
-                    py-0.5 text-xs text-destructive backdrop-blur-sm
-                    hover:underline
-                  "
-                >
-                  Delete
-                </button>
-              </div>
-            )
-            : <SentenceCardMedia sentence={sentence} />}
+          {onDelete && hasMedia ? (
+            <div className="relative shrink-0">
+              <SentenceCardMedia sentence={sentence} />
+              <button
+                type="button"
+                onClick={() => onDelete(sentence.id)}
+                className="absolute top-1 right-1 rounded-sm bg-background/80 px-1.5 py-0.5 text-xs text-destructive backdrop-blur-sm hover:underline"
+              >
+                Delete
+              </button>
+            </div>
+          ) : (
+            <SentenceCardMedia sentence={sentence} />
+          )}
         </div>
       </CardContent>
     </Card>

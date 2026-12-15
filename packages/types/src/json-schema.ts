@@ -79,11 +79,14 @@ export function anyInt() {
  * back out yields the clean sub-schema the route fragments need.
  */
 export function fieldJsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const wrapped = z.toJSONSchema(z.object({
-    field: schema,
-  }), {
-    target: "draft-7",
-  }) as unknown as { properties: { field: Record<string, unknown> } };
+  const wrapped = z.toJSONSchema(
+    z.object({
+      field: schema,
+    }),
+    {
+      target: "draft-7",
+    },
+  ) as unknown as { properties: { field: Record<string, unknown> } };
   return collapseNullableUnions(wrapped.properties.field) as Record<string, unknown>;
 }
 
@@ -111,26 +114,26 @@ function collapseNullableUnions(node: unknown): unknown {
   const branches = obj.anyOf;
   if (Array.isArray(branches) && Object.keys(obj).length === 1) {
     const isBareType = (b: unknown): b is { type: string } =>
-      !!b && typeof b === "object" && typeof (b as { type?: unknown }).type === "string"
-      && Object.keys(b).length === 1;
+      !!b &&
+      typeof b === "object" &&
+      typeof (b as { type?: unknown }).type === "string" &&
+      Object.keys(b).length === 1;
 
     if (branches.length === 2) {
       const [first, second] = branches as Record<string, unknown>[];
       const isNull = (b: unknown) => isBareType(b) && b.type === "null";
       const value = isNull(second) ? first : isNull(first) ? second : null;
       if (value && typeof value.type === "string") {
-        const {
-          type, enum: values, ...rest
-        } = value;
+        const { type, enum: values, ...rest } = value;
         return {
           type: [type, "null"],
           // A bare `type` union still has to admit null through the enum, as the originals did.
           ...(Array.isArray(values)
             ? {
-              enum: [...values, null],
-            }
+                enum: [...values, null],
+              }
             : {}),
-          ...collapseNullableUnions(rest) as Record<string, unknown>,
+          ...(collapseNullableUnions(rest) as Record<string, unknown>),
         };
       }
     }
@@ -161,7 +164,9 @@ export interface GeneratedObjectSchema {
  * published document, and the existing `practiceSentenceImportJsonSchema` has shipped that way.
  */
 export function objectJsonSchema(schema: z.ZodType): GeneratedObjectSchema {
-  return collapseNullableUnions(z.toJSONSchema(schema, {
-    target: "draft-7",
-  })) as GeneratedObjectSchema;
+  return collapseNullableUnions(
+    z.toJSONSchema(schema, {
+      target: "draft-7",
+    }),
+  ) as GeneratedObjectSchema;
 }

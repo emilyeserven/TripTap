@@ -1,3 +1,5 @@
+import type { ResourcePropertyIds } from "@/services/bookmarks/mappers";
+import type { BookmarksImage } from "@/services/bookmarks/util";
 import type {
   BookmarkRecord,
   BookmarkResource,
@@ -9,9 +11,6 @@ import type {
   SentenceTermCategory,
   TagTermOption,
 } from "@sentence-bank/types";
-
-import type { BookmarksImage } from "@/services/bookmarks/util";
-import type { ResourcePropertyIds } from "@/services/bookmarks/mappers";
 
 import { apiUrl, resolveBookmarksConfig } from "@/services/bookmarks/config";
 import { BookmarksNotConfiguredError } from "@/services/bookmarks/errors";
@@ -32,17 +31,13 @@ export { toBookmarkResource } from "@/services/bookmarks/mappers";
 
 /** All flat tags from the bookmarks app. */
 export async function fetchTags(): Promise<TagTermOption[]> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   return toOptions(await fetchBookmarksJson<unknown>(apiUrl(baseUrl, "/tags")));
 }
 
 /** All taxonomies from the bookmarks app. */
 export async function fetchTaxonomies(): Promise<BookmarksTaxonomy[]> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   const raw = await fetchBookmarksJson<unknown>(apiUrl(baseUrl, "/taxonomies"));
   return Array.isArray(raw)
     ? raw.map(toTaxonomy).filter((t): t is BookmarksTaxonomy => t !== null)
@@ -51,11 +46,11 @@ export async function fetchTaxonomies(): Promise<BookmarksTaxonomy[]> {
 
 /** The terms belonging to one taxonomy. */
 export async function fetchTerms(taxonomyId: string): Promise<TagTermOption[]> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   return toOptions(
-    await fetchBookmarksJson<unknown>(apiUrl(baseUrl, `/taxonomies/${encodeURIComponent(taxonomyId)}/terms`)),
+    await fetchBookmarksJson<unknown>(
+      apiUrl(baseUrl, `/taxonomies/${encodeURIComponent(taxonomyId)}/terms`),
+    ),
   );
 }
 
@@ -68,14 +63,14 @@ export async function fetchTerms(taxonomyId: string): Promise<TagTermOption[]> {
 export async function fetchVocabulary(
   category: SentenceTermCategory = "vocabulary",
 ): Promise<TagTermOption[]> {
-  const {
-    baseUrl, sources,
-  } = await resolveBookmarksConfig();
+  const { baseUrl, sources } = await resolveBookmarksConfig();
   const source = sources[category];
   if (!source) return [];
   if (source.kind === "taxonomy") {
     const terms = toOptions(
-      await fetchBookmarksJson<unknown>(apiUrl(baseUrl, `/taxonomies/${encodeURIComponent(source.id)}/terms`)),
+      await fetchBookmarksJson<unknown>(
+        apiUrl(baseUrl, `/taxonomies/${encodeURIComponent(source.id)}/terms`),
+      ),
     );
     return source.termId ? terms.filter(t => t.parentId === source.termId) : terms;
   }
@@ -84,7 +79,10 @@ export async function fetchVocabulary(
 }
 
 /** Raw upstream bookmark objects tagged with the given tag id, using a caller-resolved base URL. */
-async function fetchRawBookmarksByTag(baseUrl: string, tagId: string): Promise<Record<string, unknown>[]> {
+async function fetchRawBookmarksByTag(
+  baseUrl: string,
+  tagId: string,
+): Promise<Record<string, unknown>[]> {
   const raw = await fetchBookmarksJson<unknown>(
     apiUrl(baseUrl, `/bookmarks?tags=${encodeURIComponent(tagId)}`),
   );
@@ -92,8 +90,13 @@ async function fetchRawBookmarksByTag(baseUrl: string, tagId: string): Promise<R
 }
 
 /** The raw upstream bookmark object for one id, or null when not found/unreadable. */
-async function fetchRawBookmarkById(baseUrl: string, id: string): Promise<Record<string, unknown> | null> {
-  const raw = await fetchBookmarksJson<unknown>(apiUrl(baseUrl, `/bookmarks/${encodeURIComponent(id)}`));
+async function fetchRawBookmarkById(
+  baseUrl: string,
+  id: string,
+): Promise<Record<string, unknown> | null> {
+  const raw = await fetchBookmarksJson<unknown>(
+    apiUrl(baseUrl, `/bookmarks/${encodeURIComponent(id)}`),
+  );
   return isRecord(raw) ? raw : null;
 }
 
@@ -107,7 +110,10 @@ async function fetchTaxonomyBookmarkAssignments(
   taxonomyId: string,
 ): Promise<Record<string, string[]>> {
   const raw = await fetchBookmarksJson<unknown>(
-    apiUrl(baseUrl, `/taxonomy-assignments/by-owner-type/${encodeURIComponent(taxonomyId)}/bookmark`),
+    apiUrl(
+      baseUrl,
+      `/taxonomy-assignments/by-owner-type/${encodeURIComponent(taxonomyId)}/bookmark`,
+    ),
   );
   const out: Record<string, string[]> = {};
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
@@ -149,8 +155,7 @@ async function listRawBookmarksForSource(
       .map(([bookmarkId]) => bookmarkId);
     const fetched = await Promise.all(ids.map(id => fetchRawBookmarkById(baseUrl, id)));
     raws = fetched.filter((r): r is Record<string, unknown> => r !== null);
-  }
-  else {
+  } else {
     const ids = [...new Set([source.id, ...children.map(item => item.id)])];
     const lists = await Promise.all(ids.map(id => fetchRawBookmarksByTag(baseUrl, id)));
     raws = lists.flat();
@@ -166,9 +171,7 @@ async function listRawBookmarksForSource(
 export async function listBookmarksForCategory(
   category: SentenceTermCategory = "vocabulary",
 ): Promise<BookmarkRecord[]> {
-  const {
-    baseUrl, sources,
-  } = await resolveBookmarksConfig();
+  const { baseUrl, sources } = await resolveBookmarksConfig();
   const source = sources[category];
   if (!source) return [];
   const children = await fetchVocabulary(category);
@@ -184,9 +187,7 @@ export async function listBookmarksForCategory(
  * directly — used to auto-gather the bookmarks under a grammar note's Grammar Source tag.
  */
 export async function listBookmarksByTag(tagId: string): Promise<BookmarkResource[]> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   const raws = await fetchRawBookmarksByTag(baseUrl, tagId);
   // Widen to the resource shape (thumbnail + website) so the grammar note can show images and sources.
   // Runtime isn't needed here, so skip resolving the runtime property (pass null → runtimeSeconds null).
@@ -217,9 +218,7 @@ export async function listBookmarksByTag(tagId: string): Promise<BookmarkResourc
  * carrying that tag (a grammar note's gather); with `null`, every section (the Start Something pool).
  */
 async function listSections(tagId: string | null): Promise<BookmarkSectionMatch[]> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   const raw = await fetchBookmarksJson<unknown>(apiUrl(baseUrl, "/bookmarks"));
   const bookmarks = Array.isArray(raw) ? raw.filter(isRecord) : [];
   const out: BookmarkSectionMatch[] = [];
@@ -230,9 +229,10 @@ async function listSections(tagId: string | null): Promise<BookmarkSectionMatch[
       runtimePropId: null,
       complexityPropId: null,
     });
-    const sections = tagId === null
-      ? allSectionRefs(b.sectionsValues)
-      : matchSectionsByTag(b.sectionsValues, tagId);
+    const sections =
+      tagId === null
+        ? allSectionRefs(b.sectionsValues)
+        : matchSectionsByTag(b.sectionsValues, tagId);
     for (const section of sections) {
       out.push({
         bookmarkId: b.id,
@@ -245,8 +245,11 @@ async function listSections(tagId: string | null): Promise<BookmarkSectionMatch[
       });
     }
   }
-  return out.sort((a, b) =>
-    a.bookmarkTitle.localeCompare(b.bookmarkTitle) || a.section.label.localeCompare(b.section.label));
+  return out.sort(
+    (a, b) =>
+      a.bookmarkTitle.localeCompare(b.bookmarkTitle) ||
+      a.section.label.localeCompare(b.section.label),
+  );
 }
 
 export function listSectionsByTag(tagId: string): Promise<BookmarkSectionMatch[]> {
@@ -260,10 +263,10 @@ export function listAllSections(): Promise<BookmarkSectionMatch[]> {
 
 /** A single bookmark by id, including its flattened timestamp sections. Null when not found/unreadable. */
 export async function getBookmark(id: string): Promise<BookmarkRecord | null> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
-  const raw = await fetchBookmarksJson<unknown>(apiUrl(baseUrl, `/bookmarks/${encodeURIComponent(id)}`));
+  const { baseUrl } = await resolveBookmarksConfig();
+  const raw = await fetchBookmarksJson<unknown>(
+    apiUrl(baseUrl, `/bookmarks/${encodeURIComponent(id)}`),
+  );
   return toBookmarkRecord(raw, true);
 }
 
@@ -277,9 +280,7 @@ export async function getBookmarkImage(
   imageId: string,
   query = "",
 ): Promise<BookmarksImage> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   const path = `/bookmarks/${encodeURIComponent(bookmarkId)}/images/${encodeURIComponent(imageId)}`;
   return fetchBookmarksImage(apiUrl(baseUrl, path) + query);
 }
@@ -293,9 +294,7 @@ export async function getBookmarkScreenshot(
   bookmarkId: string,
   query = "",
 ): Promise<BookmarksImage> {
-  const {
-    baseUrl,
-  } = await resolveBookmarksConfig();
+  const { baseUrl } = await resolveBookmarksConfig();
   const path = `/bookmarks/${encodeURIComponent(bookmarkId)}/screenshot`;
   return fetchBookmarksImage(apiUrl(baseUrl, path) + query);
 }
@@ -332,21 +331,29 @@ function maxLabelLevel(labels: Record<string, string>): number | null {
  * then to 5. Beyond the default `ratingLabels` scheme, each `ratingCategoryLabels` entry becomes a named
  * scheme the user can switch to (its category id resolved to a name via `categoryNames`).
  */
-function toComplexityScale(prop: Record<string, unknown>, categoryNames: Map<string, string>): ComplexityScale {
+function toComplexityScale(
+  prop: Record<string, unknown>,
+  categoryNames: Map<string, string>,
+): ComplexityScale {
   const labels = readLabelMap(prop.ratingLabels);
   const min = prop.ratingAllowZero === false ? 1 : 0;
-  const max = typeof prop.ratingMax === "number"
-    ? prop.ratingMax
-    : maxLabelLevel(labels) ?? 5;
+  const max = typeof prop.ratingMax === "number" ? prop.ratingMax : (maxLabelLevel(labels) ?? 5);
 
-  const schemes: ComplexityScale["schemes"] = [{
-    id: "default",
-    name: "Default",
-    labels,
-  }];
-  if (prop.ratingCategoryLabels && typeof prop.ratingCategoryLabels === "object"
-    && !Array.isArray(prop.ratingCategoryLabels)) {
-    for (const [categoryId, raw] of Object.entries(prop.ratingCategoryLabels as Record<string, unknown>)) {
+  const schemes: ComplexityScale["schemes"] = [
+    {
+      id: "default",
+      name: "Default",
+      labels,
+    },
+  ];
+  if (
+    prop.ratingCategoryLabels &&
+    typeof prop.ratingCategoryLabels === "object" &&
+    !Array.isArray(prop.ratingCategoryLabels)
+  ) {
+    for (const [categoryId, raw] of Object.entries(
+      prop.ratingCategoryLabels as Record<string, unknown>,
+    )) {
       const schemeLabels = readLabelMap(raw);
       if (Object.keys(schemeLabels).length === 0) continue;
       schemes.push({
@@ -372,19 +379,19 @@ async function fetchCategoryNames(baseUrl: string): Promise<Map<string, string>>
     const raw = await fetchBookmarksJson<unknown>(apiUrl(baseUrl, "/categories"));
     const list = Array.isArray(raw)
       ? raw
-      : (raw && typeof raw === "object"
+      : raw && typeof raw === "object"
         ? ((raw as Record<string, unknown>).categories ?? (raw as Record<string, unknown>).items)
-        : null);
+        : null;
     if (Array.isArray(list)) {
       for (const c of list) {
         if (c && typeof c === "object") {
           const cat = c as Record<string, unknown>;
-          if (typeof cat.id === "string" && typeof cat.name === "string") names.set(cat.id, cat.name);
+          if (typeof cat.id === "string" && typeof cat.name === "string")
+            names.set(cat.id, cat.name);
         }
       }
     }
-  }
-  catch {
+  } catch {
     // Category names are cosmetic (scheme labels); degrade to ids-only rather than fail the request.
   }
   return names;
@@ -403,54 +410,82 @@ async function resolveResourceProperties(baseUrl: string): Promise<ResolvedResou
     complexityScale: null,
   };
   if (!Array.isArray(raw)) return empty;
-  const props = raw.filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === "object");
+  const props = raw.filter(
+    (p): p is Record<string, unknown> => Boolean(p) && typeof p === "object",
+  );
 
-  const runtime = props.find(p => typeof p.name === "string" && p.name.toLowerCase() === "runtime")
-    ?? props.find(p => p.type === "number" && p.numberFormat === "duration");
+  const runtime =
+    props.find(p => typeof p.name === "string" && p.name.toLowerCase() === "runtime") ??
+    props.find(p => p.type === "number" && p.numberFormat === "duration");
 
-  const complexity = props.find(p =>
-    p.type === "ratingScale"
-    && ((typeof p.name === "string" && p.name.toLowerCase().includes("complexity"))
-      || p.slug === "complexity-scale"));
+  const complexity = props.find(
+    p =>
+      p.type === "ratingScale" &&
+      ((typeof p.name === "string" && p.name.toLowerCase().includes("complexity")) ||
+        p.slug === "complexity-scale"),
+  );
 
   // The "Progress" itemInItems property (matched by name/slug — the host also has a "Page Range"
   // itemInItems). Capture its default text segments so the mapper can compose the display label.
-  const progress = props.find(p =>
-    p.type === "itemInItems"
-    && ((typeof p.name === "string" && p.name.toLowerCase() === "progress") || p.slug === "progress"));
+  const progress = props.find(
+    p =>
+      p.type === "itemInItems" &&
+      ((typeof p.name === "string" && p.name.toLowerCase() === "progress") ||
+        p.slug === "progress"),
+  );
 
-  const favorite = props.find(p =>
-    p.type === "boolean"
-    && ((typeof p.name === "string" && p.name.toLowerCase() === "favorite") || p.slug === "favorite"));
+  const favorite = props.find(
+    p =>
+      p.type === "boolean" &&
+      ((typeof p.name === "string" && p.name.toLowerCase() === "favorite") ||
+        p.slug === "favorite"),
+  );
 
   // The "Content Status" choices property (e.g. reading / shortlist / finished) — informs which
   // resources the Start Something page prefers.
-  const contentStatus = props.find(p =>
-    p.type === "choices"
-    && ((typeof p.name === "string" && p.name.toLowerCase() === "content status")
-      || p.slug === "content-status"));
+  const contentStatus = props.find(
+    p =>
+      p.type === "choices" &&
+      ((typeof p.name === "string" && p.name.toLowerCase() === "content status") ||
+        p.slug === "content-status"),
+  );
 
   // Resolve category names only when the complexity property carries per-category label schemes.
-  const hasCategoryLabels = Boolean(complexity?.ratingCategoryLabels
-    && typeof complexity.ratingCategoryLabels === "object"
-    && !Array.isArray(complexity.ratingCategoryLabels)
-    && Object.keys(complexity.ratingCategoryLabels).length > 0);
-  const categoryNames = hasCategoryLabels ? await fetchCategoryNames(baseUrl) : new Map<string, string>();
+  const hasCategoryLabels = Boolean(
+    complexity?.ratingCategoryLabels &&
+    typeof complexity.ratingCategoryLabels === "object" &&
+    !Array.isArray(complexity.ratingCategoryLabels) &&
+    Object.keys(complexity.ratingCategoryLabels).length > 0,
+  );
+  const categoryNames = hasCategoryLabels
+    ? await fetchCategoryNames(baseUrl)
+    : new Map<string, string>();
 
   return {
     runtimePropId: runtime && typeof runtime.id === "string" ? runtime.id : null,
     complexityPropId: complexity && typeof complexity.id === "string" ? complexity.id : null,
     complexityScale: complexity ? toComplexityScale(complexity, categoryNames) : null,
-    progress: progress && typeof progress.id === "string"
-      ? {
-        id: progress.id,
-        before: typeof progress.itemInItemsBeforeText === "string" ? progress.itemInItemsBeforeText : "",
-        between: typeof progress.itemInItemsBetweenText === "string" ? progress.itemInItemsBetweenText : " of ",
-        after: typeof progress.itemInItemsAfterText === "string" ? progress.itemInItemsAfterText : "",
-      }
-      : null,
+    progress:
+      progress && typeof progress.id === "string"
+        ? {
+            id: progress.id,
+            before:
+              typeof progress.itemInItemsBeforeText === "string"
+                ? progress.itemInItemsBeforeText
+                : "",
+            between:
+              typeof progress.itemInItemsBetweenText === "string"
+                ? progress.itemInItemsBetweenText
+                : " of ",
+            after:
+              typeof progress.itemInItemsAfterText === "string"
+                ? progress.itemInItemsAfterText
+                : "",
+          }
+        : null,
     favoritePropId: favorite && typeof favorite.id === "string" ? favorite.id : null,
-    contentStatusPropId: contentStatus && typeof contentStatus.id === "string" ? contentStatus.id : null,
+    contentStatusPropId:
+      contentStatus && typeof contentStatus.id === "string" ? contentStatus.id : null,
   };
 }
 
@@ -464,14 +499,13 @@ async function resolveResourceProperties(baseUrl: string): Promise<ResolvedResou
  * to null rather than failing the whole request.
  */
 export async function listBookmarkResources(): Promise<BookmarkResourceList> {
-  const {
-    baseUrl, sources,
-  } = await resolveBookmarksConfig();
+  const { baseUrl, sources } = await resolveBookmarksConfig();
   const source = sources.resource;
-  if (!source) return {
-    resources: [],
-    complexityScale: null,
-  };
+  if (!source)
+    return {
+      resources: [],
+      complexityScale: null,
+    };
   const [children, props] = await Promise.all([
     fetchVocabulary("resource"),
     resolveResourceProperties(baseUrl).catch(() => ({
@@ -514,11 +548,7 @@ async function createTerm(
 }
 
 /** Create a child tag nested under a parent tag. Returns the created tag. */
-async function createTag(
-  baseUrl: string,
-  name: string,
-  parentId: string,
-): Promise<TagTermOption> {
+async function createTag(baseUrl: string, name: string, parentId: string): Promise<TagTermOption> {
   return createdOption(
     await fetchBookmarksJson<unknown>(apiUrl(baseUrl, "/tags"), {
       method: "POST",
@@ -540,9 +570,7 @@ export async function createVocabularyTerm(
   name: string,
   category: SentenceTermCategory = "vocabulary",
 ): Promise<TagTermOption> {
-  const {
-    baseUrl, sources,
-  } = await resolveBookmarksConfig();
+  const { baseUrl, sources } = await resolveBookmarksConfig();
   const source = sources[category];
   if (!source) throw new BookmarksNotConfiguredError();
   if (source.kind === "taxonomy") {

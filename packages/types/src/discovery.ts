@@ -66,33 +66,39 @@ export interface SimpleGrammarBaseline {
  * Parse `simpleGrammar`: a comma list of at most one JLPT level (`n5`…`n1`) and any rule slugs or
  * grammar point ids, or `none` for no baseline (every grammar point counts as context).
  */
-export function parseSimpleGrammar(input: string): { baseline: SimpleGrammarBaseline } | { error: string } {
-  const parts = input.split(",").map(p => p.trim()).filter(Boolean);
-  if (parts.length === 0) return {
-    error: "simpleGrammar is empty",
-  };
-  if (parts.length === 1 && parts[0].toLowerCase() === "none") return {
-    baseline: {
-      level: null,
-      points: [],
-    },
-  };
+export function parseSimpleGrammar(
+  input: string,
+): { baseline: SimpleGrammarBaseline } | { error: string } {
+  const parts = input
+    .split(",")
+    .map(p => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0)
+    return {
+      error: "simpleGrammar is empty",
+    };
+  if (parts.length === 1 && parts[0].toLowerCase() === "none")
+    return {
+      baseline: {
+        level: null,
+        points: [],
+      },
+    };
   let level: JlptLevel | null = null;
   const points: string[] = [];
   for (const part of parts) {
     const upper = part.toUpperCase() as JlptLevel;
     if ((JLPT_LEVELS as readonly string[]).includes(upper)) {
-      if (level && level !== upper) return {
-        error: "simpleGrammar names more than one JLPT level",
-      };
+      if (level && level !== upper)
+        return {
+          error: "simpleGrammar names more than one JLPT level",
+        };
       level = upper;
-    }
-    else if (part.toLowerCase() === "none") {
+    } else if (part.toLowerCase() === "none") {
       return {
         error: "simpleGrammar `none` can't be combined with anything else",
       };
-    }
-    else points.push(part);
+    } else points.push(part);
   }
   return {
     baseline: {
@@ -105,11 +111,10 @@ export function parseSimpleGrammar(input: string): { baseline: SimpleGrammarBase
 /** True when a grammar point is inside the baseline: named in it, or at or below its level. */
 export function isBaselineGrammar(
   baseline: SimpleGrammarBaseline,
-  point: { slug: string;
-    grammarPointId: string;
-    level: JlptLevel | null; },
+  point: { slug: string; grammarPointId: string; level: JlptLevel | null },
 ): boolean {
-  if (baseline.points.includes(point.slug) || baseline.points.includes(point.grammarPointId)) return true;
+  if (baseline.points.includes(point.slug) || baseline.points.includes(point.grammarPointId))
+    return true;
   if (!baseline.level || !point.level) return false;
   return JLPT_LEVELS.indexOf(point.level) <= JLPT_LEVELS.indexOf(baseline.level);
 }
@@ -163,24 +168,18 @@ export interface IPlusOneQuery {
 }
 
 /** Where a sentence lives, so it can be linked back to or given feedback on. */
-export type SentenceRef
-  = | { source: "renshuu" | "tatoeba";
-    externalId: string; }
-    | { source: "bank" | "ai-lesson";
-      id: string; };
+export type SentenceRef =
+  | { source: "renshuu" | "tatoeba"; externalId: string }
+  | { source: "bank" | "ai-lesson"; id: string };
 
 /** One thing the learner may not know: a word (by dictionary form) or a grammar point. */
-export type UnitRef
-  = | { kind: "vocab";
-    lemma: string; }
-    | { kind: "grammar";
-      grammarPointId: string; };
+export type UnitRef =
+  | { kind: "vocab"; lemma: string }
+  | { kind: "grammar"; grammarPointId: string };
 
 export interface NewPart {
   /** Where it sits in the sentence's `text`, for highlighting. */
-  span: { start: number;
-    end: number;
-    text: string; };
+  span: { start: number; end: number; text: string };
   unit: UnitRef;
   /** `target` is what was asked for; `extra` is the additional new part (i+2). */
   role: "target" | "extra";
@@ -267,15 +266,20 @@ export type DiscoveryQuota = Partial<Record<QuotaSource, number>>;
  */
 export function parseQuota(input: string): { quota: DiscoveryQuota } | { error: string } {
   const counts = new Map<QuotaSource, number>();
-  const parts = input.split(",").map(p => p.trim()).filter(Boolean);
-  if (parts.length === 0) return {
-    error: "quota is empty",
-  };
+  const parts = input
+    .split(",")
+    .map(p => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0)
+    return {
+      error: "quota is empty",
+    };
   for (const part of parts) {
     const m = /^([a-z-]+):(\d+)$/.exec(part);
-    if (!m) return {
-      error: `quota part "${part}" is not source:count`,
-    };
+    if (!m)
+      return {
+        error: `quota part "${part}" is not source:count`,
+      };
     const source = m[1] as QuotaSource;
     if (!(QUOTA_SOURCES as readonly string[]).includes(source)) {
       return {
@@ -283,15 +287,17 @@ export function parseQuota(input: string): { quota: DiscoveryQuota } | { error: 
       };
     }
     const count = Number(m[2]);
-    if (count > MAX_QUOTA_PER_SOURCE) return {
-      error: `quota for ${source} is over ${MAX_QUOTA_PER_SOURCE}`,
-    };
+    if (count > MAX_QUOTA_PER_SOURCE)
+      return {
+        error: `quota for ${source} is over ${MAX_QUOTA_PER_SOURCE}`,
+      };
     counts.set(source, count);
   }
   const quota: DiscoveryQuota = Object.fromEntries([...counts].filter(([, n]) => n > 0));
-  if (Object.keys(quota).length === 0) return {
-    error: "quota asks for no sentences",
-  };
+  if (Object.keys(quota).length === 0)
+    return {
+      error: "quota asks for no sentences",
+    };
   return {
     quota,
   };

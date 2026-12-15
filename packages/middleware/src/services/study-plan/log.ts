@@ -1,9 +1,10 @@
+import type { StudyApiLogRow } from "@/db/schema";
 import type { StudyApiLogEntry } from "@sentence-bank/types";
 
 import { and, desc, gte, like, lt } from "drizzle-orm";
 
 import { db } from "@/db";
-import { studyApiLog, type StudyApiLogRow } from "@/db/schema";
+import { studyApiLog } from "@/db/schema";
 
 /** How long call logs are kept. */
 const RETENTION_DAYS = 30;
@@ -12,7 +13,8 @@ const RETENTION_DAYS = 30;
  * Paths whose calls are logged: the study API, and the bookmark reading-state proxy the LLM uses to
  * mark sections done. The UI's own traffic to other routes is left out on purpose.
  */
-const LOGGED_PATH = /^\/api\/(study\/(?!log(\/|$))|bookmarks\/[^/]+\/(reading|sections|progress|choices)(\/|$))/;
+const LOGGED_PATH =
+  /^\/api\/(study\/(?!log(\/|$))|bookmarks\/[^/]+\/(reading|sections|progress|choices)(\/|$))/;
 
 export function isLoggedStudyPath(path: string): boolean {
   return LOGGED_PATH.test(path);
@@ -29,8 +31,7 @@ export function parsePayload(payload: unknown): unknown {
   if (typeof payload !== "string") return payload;
   try {
     return JSON.parse(payload);
-  }
-  catch {
+  } catch {
     return payload;
   }
 }
@@ -52,9 +53,10 @@ export async function recordStudyCall(entry: StudyLogInput): Promise<void> {
       ...entry,
       durationMs: Math.round(entry.durationMs),
     });
-    await db.delete(studyApiLog).where(lt(studyApiLog.createdAt, new Date(Date.now() - RETENTION_DAYS * 86_400_000)));
-  }
-  catch {
+    await db
+      .delete(studyApiLog)
+      .where(lt(studyApiLog.createdAt, new Date(Date.now() - RETENTION_DAYS * 86_400_000)));
+  } catch {
     // The database may be unavailable (tests, boot); the call itself already succeeded.
   }
 }
@@ -74,14 +76,20 @@ function toEntry(row: StudyApiLogRow): StudyApiLogEntry {
 }
 
 /** Newest first, optionally narrowed to paths starting with `pathPrefix` and/or calls since `since`. */
-export async function listStudyCalls(filters: { pathPrefix?: string;
+export async function listStudyCalls(filters: {
+  pathPrefix?: string;
   since?: Date;
-  limit: number; }): Promise<StudyApiLogEntry[]> {
+  limit: number;
+}): Promise<StudyApiLogEntry[]> {
   const conditions = [
-    filters.pathPrefix ? like(studyApiLog.path, `${filters.pathPrefix.replace(/[%_\\]/g, "\\$&")}%`) : undefined,
+    filters.pathPrefix
+      ? like(studyApiLog.path, `${filters.pathPrefix.replace(/[%_\\]/g, "\\$&")}%`)
+      : undefined,
     filters.since ? gte(studyApiLog.createdAt, filters.since) : undefined,
   ].filter(c => c !== undefined);
-  const rows = await db.select().from(studyApiLog)
+  const rows = await db
+    .select()
+    .from(studyApiLog)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(studyApiLog.createdAt))
     .limit(filters.limit);

@@ -35,9 +35,7 @@ function tocRank(sheet: QuestionSheet, tocIndex: Map<string, Map<string, number>
   if (!sheet.bookmarkId || sheet.sections.length === 0) return Infinity;
   const positions = tocIndex.get(sheet.bookmarkId);
   if (!positions) return Infinity;
-  return Math.min(
-    ...sheet.sections.map(s => positions.get(s.id) ?? Infinity),
-  );
+  return Math.min(...sheet.sections.map(s => positions.get(s.id) ?? Infinity));
 }
 
 /** The first integer in a free-text page string ("p. 12–13" → 12); Infinity when it has no number. */

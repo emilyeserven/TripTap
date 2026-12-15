@@ -1,4 +1,3 @@
-import { eq, inArray } from "drizzle-orm";
 import type {
   HermesSettings,
   UpdateHermesSettingsInput,
@@ -45,6 +44,7 @@ import type {
   XpRates,
   XpSettings,
 } from "@sentence-bank/types";
+
 import {
   ATTENTION_KINDS,
   DEFAULT_XP_RATES,
@@ -59,6 +59,8 @@ import {
   THEORY_TAGS,
   XP_RATE_KEYS,
 } from "@sentence-bank/types";
+import { eq, inArray } from "drizzle-orm";
+
 import { db } from "@/db";
 import { grammarPoints, settings } from "@/db/schema";
 
@@ -193,10 +195,11 @@ const BOOKMARKS_KEYS = {
  * Parse a stored `{ key: { id, name } }` tag map, keeping only the given known keys whose entry is a
  * valid `{id, name}` tag. Backs both the learning-area and material-type maps. Corrupt JSON → empty.
  */
-function parseTagMap<K extends string>(raw: string | null, keys: readonly K[]): Partial<Record<K, { id: string;
-  name: string; }>> {
-  const out: Partial<Record<K, { id: string;
-    name: string; }>> = {};
+function parseTagMap<K extends string>(
+  raw: string | null,
+  keys: readonly K[],
+): Partial<Record<K, { id: string; name: string }>> {
+  const out: Partial<Record<K, { id: string; name: string }>> = {};
   if (!raw) return out;
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -212,8 +215,7 @@ function parseTagMap<K extends string>(raw: string | null, keys: readonly K[]): 
         }
       }
     }
-  }
-  catch {
+  } catch {
     // Corrupt value — treat as unset.
   }
   return out;
@@ -231,10 +233,10 @@ function parseBookmarksSource(raw: string | null): BookmarksSource | null {
   try {
     const parsed = JSON.parse(raw) as BookmarksSource;
     if (
-      parsed
-      && (parsed.kind === "tag" || parsed.kind === "taxonomy")
-      && typeof parsed.id === "string"
-      && typeof parsed.label === "string"
+      parsed &&
+      (parsed.kind === "tag" || parsed.kind === "taxonomy") &&
+      typeof parsed.id === "string" &&
+      typeof parsed.label === "string"
     ) {
       return {
         kind: parsed.kind,
@@ -245,8 +247,7 @@ function parseBookmarksSource(raw: string | null): BookmarksSource | null {
       };
     }
     return null;
-  }
-  catch {
+  } catch {
     return null;
   }
 }
@@ -260,8 +261,14 @@ export async function getBookmarksSettings(): Promise<BookmarksSettings> {
     grammarSource: parseBookmarksSource(stored[BOOKMARKS_KEYS.grammarSource] ?? null),
     generalSource: parseBookmarksSource(stored[BOOKMARKS_KEYS.generalSource] ?? null),
     resourceSource: parseBookmarksSource(stored[BOOKMARKS_KEYS.resourceSource] ?? null),
-    learningAreaTags: parseTagMap<LearningArea>(stored[BOOKMARKS_KEYS.learningAreaTags] ?? null, LEARNING_AREAS),
-    materialTypeTags: parseTagMap<MaterialType>(stored[BOOKMARKS_KEYS.materialTypeTags] ?? null, MATERIAL_TYPES),
+    learningAreaTags: parseTagMap<LearningArea>(
+      stored[BOOKMARKS_KEYS.learningAreaTags] ?? null,
+      LEARNING_AREAS,
+    ),
+    materialTypeTags: parseTagMap<MaterialType>(
+      stored[BOOKMARKS_KEYS.materialTypeTags] ?? null,
+      MATERIAL_TYPES,
+    ),
     drillTags: parseTagMap<DrillTag>(stored[BOOKMARKS_KEYS.drillTags] ?? null, DRILL_TAGS),
     theoryTags: parseTagMap<TheoryTag>(stored[BOOKMARKS_KEYS.theoryTags] ?? null, THEORY_TAGS),
   };
@@ -387,16 +394,20 @@ function parseStoredGoal(goal: Record<string, unknown>): ParsedGoal {
       notes: typeof goal.notes === "string" ? goal.notes : null,
       learningAreas: Array.isArray(goal.learningAreas)
         ? goal.learningAreas.filter((area): area is LearningArea =>
-          (LEARNING_AREAS as readonly string[]).includes(area as string))
+            (LEARNING_AREAS as readonly string[]).includes(area as string),
+          )
         : [],
       grammarPointIds: stringArray(goal.grammarPointIds),
       resources: parseGoalResources(goal.resources),
     },
-    legacyGrammarTagIds: hasPoints || !Array.isArray(goal.grammarTerms)
-      ? []
-      : goal.grammarTerms
-        .map(term => (term && typeof term === "object" ? (term as Record<string, unknown>).id : null))
-        .filter((id): id is string => typeof id === "string"),
+    legacyGrammarTagIds:
+      hasPoints || !Array.isArray(goal.grammarTerms)
+        ? []
+        : goal.grammarTerms
+            .map(term =>
+              term && typeof term === "object" ? (term as Record<string, unknown>).id : null,
+            )
+            .filter((id): id is string => typeof id === "string"),
   };
 }
 
@@ -409,8 +420,7 @@ function parseGoalRecords(raw: string | null): Record<string, unknown>[] {
     return parsed
       .filter((goal): goal is Record<string, unknown> => Boolean(goal) && typeof goal === "object")
       .filter(goal => typeof goal.id === "string" && typeof goal.title === "string");
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -451,14 +461,14 @@ async function withLegacyGrammarPoints(parsed: ParsedGoal[]): Promise<LearnerGoa
     .from(grammarPoints)
     .where(inArray(grammarPoints.tagId, tagIds));
   const live = rows.filter(r => r.status === "settled" || r.status === "new");
-  return parsed.map(({
-    goal, legacyGrammarTagIds,
-  }) => ({
+  return parsed.map(({ goal, legacyGrammarTagIds }) => ({
     ...goal,
-    grammarPointIds: [...new Set([
-      ...goal.grammarPointIds,
-      ...live.filter(r => r.tagId && legacyGrammarTagIds.includes(r.tagId)).map(r => r.id),
-    ])],
+    grammarPointIds: [
+      ...new Set([
+        ...goal.grammarPointIds,
+        ...live.filter(r => r.tagId && legacyGrammarTagIds.includes(r.tagId)).map(r => r.id),
+      ]),
+    ],
   }));
 }
 
@@ -518,7 +528,8 @@ export async function updateLearnerProfile(
   }
   if (input.dayStartHour !== undefined) {
     // Clamp to 0–23; null or 0 (midnight, the default) clears the row.
-    const hour = input.dayStartHour == null ? 0 : Math.min(23, Math.max(0, Math.floor(input.dayStartHour)));
+    const hour =
+      input.dayStartHour == null ? 0 : Math.min(23, Math.max(0, Math.floor(input.dayStartHour)));
     await setSetting(PROFILE_DAY_START_HOUR_KEY, hour > 0 ? String(hour) : null);
   }
   return getLearnerProfile();
@@ -546,8 +557,7 @@ export function parseFavoriteResourceIds(raw: string | null): string[] {
   try {
     const parsed = JSON.parse(raw) as unknown;
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -555,8 +565,9 @@ export function parseFavoriteResourceIds(raw: string | null): string[] {
 /** Keep only string-valued entries of a snapshotted params/search record. */
 function parseStringRecord(value: unknown): Record<string, string> | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter((entry): entry is [string, string] => typeof entry[1] === "string");
+  const entries = Object.entries(value as Record<string, unknown>).filter(
+    (entry): entry is [string, string] => typeof entry[1] === "string",
+  );
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
@@ -570,12 +581,16 @@ const SUGGESTION_KINDS = ["due-sheet", "area", "starred-grammar", "goal", "custo
  */
 /** True for a well-formed lineup item object (before mapping). */
 function isLineupItemShape(item: unknown): item is Record<string, unknown> {
-  return Boolean(item)
-    && typeof item === "object"
-    && typeof (item as Record<string, unknown>).id === "string"
-    && typeof (item as Record<string, unknown>).title === "string"
-    && typeof (item as Record<string, unknown>).to === "string"
-    && (SUGGESTION_KINDS as readonly string[]).includes((item as Record<string, unknown>).kind as string);
+  return (
+    Boolean(item) &&
+    typeof item === "object" &&
+    typeof (item as Record<string, unknown>).id === "string" &&
+    typeof (item as Record<string, unknown>).title === "string" &&
+    typeof (item as Record<string, unknown>).to === "string" &&
+    (SUGGESTION_KINDS as readonly string[]).includes(
+      (item as Record<string, unknown>).kind as string,
+    )
+  );
 }
 
 /** Map a validated raw item object to a {@link LineupItem}, coercing/defaulting defensively. */
@@ -584,7 +599,7 @@ function mapLineupItem(item: Record<string, unknown>): LineupItem {
     id: item.id as string,
     kind: item.kind as StartSuggestionKind,
     area: (LEARNING_AREAS as readonly string[]).includes(item.area as string)
-      ? item.area as LearningArea
+      ? (item.area as LearningArea)
       : null,
     title: item.title as string,
     description: typeof item.description === "string" ? item.description : null,
@@ -605,13 +620,14 @@ export function parseDeferredItems(raw: string | null): DeferredLineupItem[] {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter(isLineupItemShape)
-      .filter(item => typeof item.deferredTo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.deferredTo))
+      .filter(
+        item => typeof item.deferredTo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.deferredTo),
+      )
       .map(item => ({
         ...mapLineupItem(item),
         deferredTo: item.deferredTo as string,
       }));
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -635,18 +651,21 @@ export function parseDailyLineup(raw: string | null): DailyLineup | null {
           : [],
         sessionTypes: Array.isArray(exclusions.sessionTypes)
           ? exclusions.sessionTypes.filter((t): t is LineupSessionType =>
-            (LINEUP_SESSION_TYPES as readonly string[]).includes(t as string))
+              (LINEUP_SESSION_TYPES as readonly string[]).includes(t as string),
+            )
           : [],
         learningAreas: Array.isArray(exclusions.learningAreas)
           ? exclusions.learningAreas.filter((a): a is LearningArea =>
-            (LEARNING_AREAS as readonly string[]).includes(a as string))
+              (LEARNING_AREAS as readonly string[]).includes(a as string),
+            )
           : [],
-        complexityMin: typeof exclusions.complexityMin === "number" ? exclusions.complexityMin : null,
-        complexityMax: typeof exclusions.complexityMax === "number" ? exclusions.complexityMax : null,
+        complexityMin:
+          typeof exclusions.complexityMin === "number" ? exclusions.complexityMin : null,
+        complexityMax:
+          typeof exclusions.complexityMax === "number" ? exclusions.complexityMax : null,
       },
     };
-  }
-  catch {
+  } catch {
     return null;
   }
 }
@@ -666,11 +685,10 @@ export function parseDailyTasks(raw: string | null): DailyTask[] {
         resourceTitle: typeof t.resourceTitle === "string" ? t.resourceTitle : "",
         label: typeof t.label === "string" ? t.label : null,
         area: (LEARNING_AREAS as readonly string[]).includes(t.area as string)
-          ? t.area as LearningArea
+          ? (t.area as LearningArea)
           : null,
       }));
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -688,8 +706,7 @@ export function parseDailyTaskDone(raw: string | null): DailyTaskDone | null {
         ? parsed.doneIds.filter((id): id is string => typeof id === "string")
         : [],
     };
-  }
-  catch {
+  } catch {
     return null;
   }
 }
@@ -717,8 +734,7 @@ export function parseScheduledTasks(raw: string | null): ScheduledTask[] {
       });
     }
     return out;
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -733,7 +749,8 @@ function mapScheduledTaskTarget(value: unknown): ScheduledTaskTarget | null {
       resourceId: t.resourceId,
       resourceTitle: typeof t.resourceTitle === "string" ? t.resourceTitle : "",
       // The section is a denormalized snapshot; keep it as-is when present and object-shaped.
-      section: t.section && typeof t.section === "object" ? (t.section as BookmarkSectionRef) : null,
+      section:
+        t.section && typeof t.section === "object" ? (t.section as BookmarkSectionRef) : null,
     };
   }
   if (t.kind === "question-sheet" && typeof t.questionSheetId === "string") {
@@ -817,9 +834,9 @@ export function parseHiddenAttentionKinds(raw: string | null): AttentionKind[] {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((k): k is AttentionKind =>
-      (ATTENTION_KINDS as readonly string[]).includes(k as string));
-  }
-  catch {
+      (ATTENTION_KINDS as readonly string[]).includes(k as string),
+    );
+  } catch {
     return [];
   }
 }
@@ -832,16 +849,18 @@ export function parseHiddenAttentionItems(raw: string | null): HiddenAttentionIt
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
-      .filter(item => typeof item.id === "string"
-        && (ATTENTION_KINDS as readonly string[]).includes(item.kind as string))
+      .filter(
+        item =>
+          typeof item.id === "string" &&
+          (ATTENTION_KINDS as readonly string[]).includes(item.kind as string),
+      )
       .map(item => ({
         kind: item.kind as AttentionKind,
         id: item.id as string,
         title: typeof item.title === "string" ? item.title : null,
         hiddenAt: typeof item.hiddenAt === "string" ? item.hiddenAt : new Date(0).toISOString(),
       }));
-  }
-  catch {
+  } catch {
     return [];
   }
 }
@@ -870,7 +889,7 @@ export async function updateAttentionSettings(
   }
   if (input.hiddenItems !== undefined) {
     const seen = new Set<string>();
-    const items = (input.hiddenItems ?? []).filter((item) => {
+    const items = (input.hiddenItems ?? []).filter(item => {
       const key = `${item.kind}:${item.id}`;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -894,8 +913,7 @@ export function parseXpRateOverrides(raw: string | null): Partial<XpRates> {
       const value = parsed[key];
       if (typeof value === "number" && Number.isFinite(value) && value >= 0) out[key] = value;
     }
-  }
-  catch {
+  } catch {
     // Corrupt value — treat as unset.
   }
   return out;
@@ -927,8 +945,7 @@ export async function updateXpSettings(input: UpdateXpSettingsInput): Promise<Xp
   if (input.rates !== undefined) {
     if (input.rates === null) {
       await setSetting(XP_RATES_KEY, null);
-    }
-    else {
+    } else {
       const stored = await getSettings([XP_RATES_KEY]);
       const overrides = parseXpRateOverrides(stored[XP_RATES_KEY] ?? null);
       for (const key of XP_RATE_KEYS) {
@@ -986,7 +1003,11 @@ export async function updateRenshuuSettings(
   if (input.apiKey !== undefined) {
     await setSetting(RENSHUU_SECRET_KEY, input.apiKey?.trim() ?? null);
   }
-  if (input.dailyVocabTarget !== undefined || input.schedules !== undefined || input.loadScheduleId !== undefined) {
+  if (
+    input.dailyVocabTarget !== undefined ||
+    input.schedules !== undefined ||
+    input.loadScheduleId !== undefined
+  ) {
     const next = normalizeRenshuuStudySettings(await getRenshuuStudySettings(), {
       dailyVocabTarget: input.dailyVocabTarget,
       schedules: input.schedules,
@@ -1033,7 +1054,9 @@ export async function getHermesSettings(): Promise<HermesSettings> {
 }
 
 /** Apply a partial update to the Hermes settings (tri-state fields) and return the masked view. */
-export async function updateHermesSettings(input: UpdateHermesSettingsInput): Promise<HermesSettings> {
+export async function updateHermesSettings(
+  input: UpdateHermesSettingsInput,
+): Promise<HermesSettings> {
   const trimmed = (value: string | null) => value?.trim() ?? null;
   await setFieldIfPresent(HERMES_KEYS.url, input.url, trimmed);
   await setFieldIfPresent(HERMES_KEYS.model, input.model, trimmed);

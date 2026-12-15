@@ -11,11 +11,7 @@ import { useUpdateDrillSession } from "@/hooks/useDrillSessions";
  * nothing to batch. The Edit page also exposes this value as a plain number field for entering a
  * larger count directly.
  */
-export function DrillQuestionsCounter({
-  session,
-}: {
-  session: DrillSession;
-}) {
+export function DrillQuestionsCounter({ session }: { session: DrillSession }) {
   const update = useUpdateDrillSession();
   const setQuestions = (questions: number) => {
     update.mutate({

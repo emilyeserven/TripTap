@@ -4,7 +4,11 @@ import type { SentenceTermCategory, SentenceTermRef } from "@sentence-bank/types
 import { Link } from "@tanstack/react-router";
 
 import { MultiSelect } from "@/components/ui/multi-select";
-import { useBookmarksVocabulary, useCreateBookmarkTerm, useGrammarTagTree } from "@/hooks/useBookmarks";
+import {
+  useBookmarksVocabulary,
+  useCreateBookmarkTerm,
+  useGrammarTagTree,
+} from "@/hooks/useBookmarks";
 import { useBookmarksSettings } from "@/hooks/useSettings";
 import { tagSectionOptions } from "@/lib/tag-sections";
 
@@ -52,17 +56,19 @@ export function TermPicker({
   const baseOptions: ComboboxOption[] = isGrammar
     ? tagSectionOptions(grammarTree.nodes, grammarTree.rootId, grammarTree.rootLabel)
     : (vocab.data ?? []).map(o => ({
-      value: o.id,
-      label: o.name,
-    }));
+        value: o.id,
+        label: o.name,
+      }));
 
   // Prepend any already-selected terms not in the base list (stale / cross-source picks stay removable).
   const knownIds = new Set(baseOptions.map(o => o.value));
   const options = [
-    ...value.filter(t => !knownIds.has(t.id)).map(t => ({
-      value: t.id,
-      label: t.name,
-    })),
+    ...value
+      .filter(t => !knownIds.has(t.id))
+      .map(t => ({
+        value: t.id,
+        label: t.name,
+      })),
     ...baseOptions,
   ];
 
@@ -86,10 +92,12 @@ export function TermPicker({
   }
 
   function handleChange(ids: string[]) {
-    onChange(ids.map((id) => {
-      const existing = value.find(t => t.id === id);
-      return existing ?? stamp(id, nameById.get(id) ?? id);
-    }));
+    onChange(
+      ids.map(id => {
+        const existing = value.find(t => t.id === id);
+        return existing ?? stamp(id, nameById.get(id) ?? id);
+      }),
+    );
   }
 
   async function handleCreate(name: string) {
@@ -100,8 +108,7 @@ export function TermPicker({
       });
       const stamped = stamp(created.id, created.name);
       onChange(single ? [stamped] : [...value, stamped]);
-    }
-    catch {
+    } catch {
       // Surfaced via createTerm.isError below; the typed value is preserved for a retry.
     }
   }
@@ -112,56 +119,50 @@ export function TermPicker({
         {label}
         {value.length > 0 ? ` (${value.length})` : ""}
       </span>
-      {!source
-        ? (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Choose a bookmarks tag or taxonomy in
-            {" "}
-            <Link
-              to="/settings"
-              className="underline underline-offset-2"
-            >
-              Settings
-            </Link>
-            {" "}
-            to tag with terms.
-          </p>
-        )
-        : (
-          <div className="mt-1">
-            <MultiSelect
-              value={value.map(t => t.id)}
-              onChange={handleChange}
-              options={options}
-              ariaLabel={label}
-              single={single}
-              placeholder={`Add from “${source.label}”…`}
-              searchPlaceholder="Search or create a term…"
-              creatable
-              onCreate={name => void handleCreate(name)}
-              creating={createTerm.isPending}
-              emptyText={isError
+      {!source ? (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Choose a bookmarks tag or taxonomy in{" "}
+          <Link
+            to="/settings"
+            className="underline underline-offset-2"
+          >
+            Settings
+          </Link>{" "}
+          to tag with terms.
+        </p>
+      ) : (
+        <div className="mt-1">
+          <MultiSelect
+            value={value.map(t => t.id)}
+            onChange={handleChange}
+            options={options}
+            ariaLabel={label}
+            single={single}
+            placeholder={`Add from “${source.label}”…`}
+            searchPlaceholder="Search or create a term…"
+            creatable
+            onCreate={name => void handleCreate(name)}
+            creating={createTerm.isPending}
+            emptyText={
+              isError
                 ? "Bookmarks host unreachable."
                 : isLoading
                   ? "Loading terms…"
-                  : "No terms found."}
-            />
-            {isError
-              ? (
-                <p className="mt-1 text-xs text-destructive">
-                  Couldn’t reach the bookmarks host — existing tags are still editable.
-                </p>
-              )
-              : null}
-            {createTerm.isError
-              ? (
-                <p className="mt-1 text-xs text-destructive">
-                  Couldn’t create the term: {createTerm.error.message}
-                </p>
-              )
-              : null}
-          </div>
-        )}
+                  : "No terms found."
+            }
+          />
+          {isError ? (
+            <p className="mt-1 text-xs text-destructive">
+              Couldn’t reach the bookmarks host — existing tags are still editable.
+            </p>
+          ) : null}
+          {createTerm.isError ? (
+            <p className="mt-1 text-xs text-destructive">
+              Couldn’t create the term: {createTerm.error.message}
+            </p>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

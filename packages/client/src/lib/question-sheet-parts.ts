@@ -71,12 +71,12 @@ export function partLabel(style: PartLabelStyle, index: number): string {
  * decimal "1, 2, 3", upper/lower letters "A, B, C" / "a, b, c", upper/lower roman "I, II, III" /
  * "i, ii, iii". Used to seed question prompts in bulk (worksheets often number sections this way).
  */
-export type QuestionLabelStyle
-  = | "decimal"
-    | "upper-alpha"
-    | "lower-alpha"
-    | "upper-roman"
-    | "lower-roman";
+export type QuestionLabelStyle =
+  | "decimal"
+  | "upper-alpha"
+  | "lower-alpha"
+  | "upper-roman"
+  | "lower-roman";
 
 /** Build a plain main-question label for a 0-based `index` in the chosen `style` — e.g. "A", "iii", "3". */
 export function questionLabel(style: QuestionLabelStyle, index: number): string {

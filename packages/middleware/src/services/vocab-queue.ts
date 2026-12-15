@@ -4,18 +4,20 @@
  * `@sentence-bank/types`; this file is the DB side of them.
  */
 
-import { and, asc, eq, inArray } from "drizzle-orm";
-import {
-  isBlockedWord,
-  isSameWord,
-  type CreateVocabInput,
-  type OfferSkipReason,
-  type OfferWordInput,
-  type Vocab,
-  type VocabBlocklistEntry,
+import type { VocabBlocklistRow } from "@/db/schema";
+import type {
+  CreateVocabInput,
+  OfferSkipReason,
+  OfferWordInput,
+  Vocab,
+  VocabBlocklistEntry,
 } from "@sentence-bank/types";
+
+import { isBlockedWord, isSameWord } from "@sentence-bank/types";
+import { and, asc, eq, inArray } from "drizzle-orm";
+
 import { db } from "@/db";
-import { vocab, vocabBlocklist, type VocabBlocklistRow } from "@/db/schema";
+import { vocab, vocabBlocklist } from "@/db/schema";
 import { invalidateMasteryProfile } from "@/services/discovery/profile";
 import { lookupRenshuuWord, requireRenshuuApiKey } from "@/services/renshuu/words";
 import { toIso } from "@/services/rows";
@@ -37,8 +39,9 @@ export async function listBlocklist(): Promise<VocabBlocklistEntry[]> {
 }
 
 /** Drop blocklisted words from a batch of creates. Used by the plain bulk-create path. */
-export async function withoutBlocked<T extends { term: string;
-  reading?: string | null; }>(inputs: T[]): Promise<T[]> {
+export async function withoutBlocked<T extends { term: string; reading?: string | null }>(
+  inputs: T[],
+): Promise<T[]> {
   if (inputs.length === 0) return inputs;
   const blocklist = await listBlocklist();
   return blocklist.length === 0 ? inputs : inputs.filter(input => !isBlockedWord(blocklist, input));
@@ -46,9 +49,7 @@ export async function withoutBlocked<T extends { term: string;
 
 export interface OfferResult {
   created: Vocab[];
-  skipped: { term: string;
-    reading: string | null;
-    reason: OfferSkipReason; }[];
+  skipped: { term: string; reading: string | null; reason: OfferSkipReason }[];
 }
 
 /**
@@ -58,10 +59,12 @@ export interface OfferResult {
 export async function offerWords(words: OfferWordInput[]): Promise<OfferResult> {
   const [blocklist, existing] = await Promise.all([
     listBlocklist(),
-    db.select({
-      term: vocab.term,
-      reading: vocab.reading,
-    }).from(vocab),
+    db
+      .select({
+        term: vocab.term,
+        reading: vocab.reading,
+      })
+      .from(vocab),
   ]);
 
   const accepted: CreateVocabInput[] = [];
@@ -101,9 +104,13 @@ export async function offerWords(words: OfferWordInput[]): Promise<OfferResult> 
 
 async function setQueueState(ids: string[], queueState: Vocab["queueState"]): Promise<Vocab[]> {
   if (ids.length === 0) return [];
-  const rows = await db.update(vocab).set({
-    queueState,
-  }).where(inArray(vocab.id, ids)).returning();
+  const rows = await db
+    .update(vocab)
+    .set({
+      queueState,
+    })
+    .where(inArray(vocab.id, ids))
+    .returning();
   return rows.map(toVocab);
 }
 
@@ -111,19 +118,29 @@ async function setQueueState(ids: string[], queueState: Vocab["queueState"]): Pr
 export const markVocabAdded = (ids: string[]) => setQueueState(ids, "added");
 
 /** Record what the learner saw in Renshuu for one word, without a lookup. */
-export async function setRenshuuStatus(id: string, status: Vocab["renshuuStatus"]): Promise<Vocab | null> {
-  const [row] = await db.update(vocab).set({
-    renshuuStatus: status,
-  }).where(eq(vocab.id, id)).returning();
+export async function setRenshuuStatus(
+  id: string,
+  status: Vocab["renshuuStatus"],
+): Promise<Vocab | null> {
+  const [row] = await db
+    .update(vocab)
+    .set({
+      renshuuStatus: status,
+    })
+    .where(eq(vocab.id, id))
+    .returning();
   return row ? toVocab(row) : null;
 }
 
 async function block(term: string, reading: string | null, reason: string | null): Promise<void> {
-  await db.insert(vocabBlocklist).values({
-    term: term.trim(),
-    reading: reading?.trim() ?? "",
-    reason: reason?.trim() || null,
-  }).onConflictDoNothing();
+  await db
+    .insert(vocabBlocklist)
+    .values({
+      term: term.trim(),
+      reading: reading?.trim() ?? "",
+      reason: reason?.trim() || null,
+    })
+    .onConflictDoNothing();
 }
 
 /** Eject a word: it leaves the queue and goes on the blocklist. Null when the id doesn't exist. */
@@ -140,10 +157,11 @@ export async function restoreVocab(id: string): Promise<Vocab | null> {
   const [updated] = await setQueueState([id], "queued");
   if (!updated) return null;
   const readings = ["", ...(updated.reading?.trim() ? [updated.reading.trim()] : [])];
-  await db.delete(vocabBlocklist).where(and(
-    eq(vocabBlocklist.term, updated.term.trim()),
-    inArray(vocabBlocklist.reading, readings),
-  ));
+  await db
+    .delete(vocabBlocklist)
+    .where(
+      and(eq(vocabBlocklist.term, updated.term.trim()), inArray(vocabBlocklist.reading, readings)),
+    );
   invalidateMasteryProfile();
   return updated;
 }
@@ -156,11 +174,16 @@ export async function addToBlocklist(
 ): Promise<VocabBlocklistEntry[]> {
   await block(term, reading, reason);
   const queued = await db.select().from(vocab).where(eq(vocab.queueState, "queued"));
-  const entry = [{
-    term,
-    reading: reading ?? "",
-  }];
-  await setQueueState(queued.filter(row => isBlockedWord(entry, row)).map(row => row.id), "ejected");
+  const entry = [
+    {
+      term,
+      reading: reading ?? "",
+    },
+  ];
+  await setQueueState(
+    queued.filter(row => isBlockedWord(entry, row)).map(row => row.id),
+    "ejected",
+  );
   // A blocked word is a word the learner won't study: i+1 and feedback ignore it from now on.
   invalidateMasteryProfile();
   return listBlocklist();
@@ -174,7 +197,10 @@ export async function removeFromBlocklist(id: string): Promise<boolean> {
   const [entry] = await db.delete(vocabBlocklist).where(eq(vocabBlocklist.id, id)).returning();
   if (!entry) return false;
   const ejected = await db.select().from(vocab).where(eq(vocab.queueState, "ejected"));
-  await setQueueState(ejected.filter(row => isBlockedWord([entry], row)).map(row => row.id), "queued");
+  await setQueueState(
+    ejected.filter(row => isBlockedWord([entry], row)).map(row => row.id),
+    "queued",
+  );
   invalidateMasteryProfile();
   return true;
 }
@@ -201,16 +227,20 @@ export async function checkRenshuu(ids: string[]): Promise<RenshuuCheckResult> {
       unreadable += 1;
       continue;
     }
-    const [updated] = await db.update(vocab).set({
-      renshuuStatus: lookup.status,
-      renshuuWordId: lookup.wordId,
-      renshuuCheckedAt: new Date(),
-      ...(lookup.status === "studying" && row.queueState === "queued"
-        ? {
-          queueState: "added" as const,
-        }
-        : {}),
-    }).where(eq(vocab.id, row.id)).returning();
+    const [updated] = await db
+      .update(vocab)
+      .set({
+        renshuuStatus: lookup.status,
+        renshuuWordId: lookup.wordId,
+        renshuuCheckedAt: new Date(),
+        ...(lookup.status === "studying" && row.queueState === "queued"
+          ? {
+              queueState: "added" as const,
+            }
+          : {}),
+      })
+      .where(eq(vocab.id, row.id))
+      .returning();
     checked.push(toVocab(updated));
   }
   return {

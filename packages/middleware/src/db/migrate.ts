@@ -6,12 +6,10 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 
-const {
-  Pool,
-} = pg;
+const { Pool } = pg;
 
-const connectionString
-  = process.env.DATABASE_URL ?? "postgresql://postgres:password@localhost:5432/sentence_bank";
+const connectionString =
+  process.env.DATABASE_URL ?? "postgresql://postgres:password@localhost:5432/sentence_bank";
 
 // The committed SQL lives at `packages/middleware/drizzle`. This file resolves the same way whether
 // it runs from `src/db/` (tsx, dev) or `dist/db/` (node, production).
@@ -38,8 +36,7 @@ async function waitForDatabase(pool: pg.Pool): Promise<void> {
       const client = await pool.connect();
       client.release();
       return;
-    }
-    catch (err) {
+    } catch (err) {
       if (attempt === CONNECT_ATTEMPTS) throw err;
       const message = err instanceof Error ? err.message : String(err);
       console.warn(
@@ -63,15 +60,14 @@ async function main(): Promise<void> {
       migrationsFolder,
     });
     console.log("[migrate] migrations up to date.");
-  }
-  finally {
+  } finally {
     await pool.end();
   }
 }
 
 main()
   .then(() => process.exit(0))
-  .catch((err) => {
+  .catch(err => {
     console.error("[migrate] migration failed:", err);
     process.exit(1);
   });

@@ -48,9 +48,11 @@ export function QuestionSheetForm({
 }: {
   questionSheet?: QuestionSheet;
   /** Pre-fills the resource on a new sheet (e.g. "New sheet" from a resource block). Ignored in edit mode. */
-  initialResource?: { bookmarkId: string | null;
+  initialResource?: {
+    bookmarkId: string | null;
     bookmarkTitle: string | null;
-    bookmarkUrl: string | null; };
+    bookmarkUrl: string | null;
+  };
   onSuccess?: (id: string) => void;
 }) {
   const create = useCreateQuestionSheet();
@@ -143,8 +145,7 @@ export function QuestionSheetForm({
     setLayout(nextLayout);
     if (nextLayout === "list") {
       setQuestions(prev => [...prev, ...importedQuestions(data)]);
-    }
-    else {
+    } else {
       const cols = (data.grid?.columns ?? []).map(c => c.trim()).filter(Boolean);
       if (cols.length > 0 && columns.every(c => !c.trim())) setColumns(cols);
       setRows(prev => [...prev, ...importedGridRows(data)]);
@@ -187,18 +188,19 @@ export function QuestionSheetForm({
       grammarTerms,
       dailyQuestionEnabled,
       questions: layout === "list" ? questions : [],
-      grid: layout === "grid"
-        ? {
-          columns: cleanColumns,
-          rows,
-        }
-        : null,
+      grid:
+        layout === "grid"
+          ? {
+              columns: cleanColumns,
+              rows,
+            }
+          : null,
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: questionSheet.id,
-        input,
-      })
+          id: questionSheet.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -206,7 +208,7 @@ export function QuestionSheetForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
@@ -217,18 +219,13 @@ export function QuestionSheetForm({
             title="Source"
             description="Where these questions come from and when they're due."
           >
-            <div
-              className="
-                grid gap-4
-                sm:grid-cols-[1fr_auto_auto]
-              "
-            >
+            <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto]">
               <BookmarkPicker
                 category="resource"
                 label="Resources"
                 selectedBookmarkId={bookmarkId}
                 selectedBookmarkTitle={bookmarkTitle}
-                onPick={(record) => {
+                onPick={record => {
                   setBookmarkId(record?.id ?? null);
                   setBookmarkTitle(record?.title ?? null);
                   setBookmarkUrl(record?.url ?? null);
@@ -239,7 +236,7 @@ export function QuestionSheetForm({
                 <Input
                   id="qs-page"
                   value={page}
-                  onChange={(e) => {
+                  onChange={e => {
                     setPage(e.target.value);
                     setPageTouched(true);
                   }}
@@ -259,24 +256,22 @@ export function QuestionSheetForm({
               </div>
             </div>
 
-            {bookmarkId && sectionTree.length > 0
-              ? (
-                <div className="space-y-2">
-                  <Label>Sections</Label>
-                  <BookmarkSectionMultiSelect
-                    nodes={sectionTree}
-                    value={sections}
-                    onChange={changeSections}
-                    usedSectionIds={usedSectionIds}
-                    className="w-full max-w-sm"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Attach one or more sections of this resource (optional). Search and check as many
-                    as you like. Sections that already have a sheet are dimmed.
-                  </p>
-                </div>
-              )
-              : null}
+            {bookmarkId && sectionTree.length > 0 ? (
+              <div className="space-y-2">
+                <Label>Sections</Label>
+                <BookmarkSectionMultiSelect
+                  nodes={sectionTree}
+                  value={sections}
+                  onChange={changeSections}
+                  usedSectionIds={usedSectionIds}
+                  className="w-full max-w-sm"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Attach one or more sections of this resource (optional). Search and check as many
+                  as you like. Sections that already have a sheet are dimmed.
+                </p>
+              </div>
+            ) : null}
           </CollapsibleSection>
         </CardContent>
       </Card>
@@ -292,7 +287,7 @@ export function QuestionSheetForm({
               <Input
                 id="qs-title"
                 value={title}
-                onChange={(e) => {
+                onChange={e => {
                   setTitle(e.target.value);
                   setTitleTouched(true);
                 }}
@@ -318,8 +313,8 @@ export function QuestionSheetForm({
                 onChange={setLearningAreas}
               />
               <p className="text-xs text-muted-foreground">
-                Tag the skills this sheet practises (optional). Attempts inherit these, and XP
-                from answering is split evenly across the areas you pick.
+                Tag the skills this sheet practises (optional). Attempts inherit these, and XP from
+                answering is split evenly across the areas you pick.
               </p>
             </div>
 
@@ -358,39 +353,37 @@ export function QuestionSheetForm({
               </Tabs>
             </div>
 
-            {layout === "list"
-              ? (
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="qs-first-number">First question number</Label>
-                    <Input
-                      id="qs-first-number"
-                      type="number"
-                      min={1}
-                      value={firstQuestionNumber}
-                      onChange={e => setFirstQuestionNumber(e.target.value)}
-                      className="w-24"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      If this section starts partway through a worksheet (e.g. Question 8), set the
-                      starting number — the slots number up from there.
-                    </p>
-                  </div>
-                  <QuestionListEditor
-                    questions={questions}
-                    onChange={setQuestions}
-                    firstNumber={firstNumber}
+            {layout === "list" ? (
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="qs-first-number">First question number</Label>
+                  <Input
+                    id="qs-first-number"
+                    type="number"
+                    min={1}
+                    value={firstQuestionNumber}
+                    onChange={e => setFirstQuestionNumber(e.target.value)}
+                    className="w-24"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    If this section starts partway through a worksheet (e.g. Question 8), set the
+                    starting number — the slots number up from there.
+                  </p>
                 </div>
-              )
-              : (
-                <QuestionGridEditor
-                  columns={columns}
-                  rows={rows}
-                  onColumnsChange={setColumns}
-                  onRowsChange={setRows}
+                <QuestionListEditor
+                  questions={questions}
+                  onChange={setQuestions}
+                  firstNumber={firstNumber}
                 />
-              )}
+              </div>
+            ) : (
+              <QuestionGridEditor
+                columns={columns}
+                rows={rows}
+                onColumnsChange={setColumns}
+                onRowsChange={setRows}
+              />
+            )}
 
             <div className="space-y-1.5 border-t pt-4">
               <label className="flex items-center gap-2 text-sm font-medium">
@@ -415,11 +408,7 @@ export function QuestionSheetForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create exercise"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create exercise"}
         </Button>
       </div>
     </form>

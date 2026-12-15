@@ -26,11 +26,9 @@ export interface ReviewRow {
 }
 
 /** The parsed LLM answer, or the reasons it couldn't be read. */
-export type ParsedCondense
-  = | { ok: true;
-    decisions: CondenseDecision[]; }
-    | { ok: false;
-      errors: string[]; };
+export type ParsedCondense =
+  | { ok: true; decisions: CondenseDecision[] }
+  | { ok: false; errors: string[] };
 
 /**
  * The text to paste into an LLM: the prompt (minus the file's own how-to header, which is addressed
@@ -61,8 +59,7 @@ export function parseCondenseResult(text: string): ParsedCondense {
   let raw: unknown;
   try {
     raw = JSON.parse(text.slice(start, end + 1));
-  }
-  catch (err) {
+  } catch (err) {
     return {
       ok: false,
       errors: [`Invalid JSON: ${(err as Error).message}`],
@@ -94,8 +91,7 @@ export function parseCondenseResult(text: string): ParsedCondense {
 export function buildReviewRows(
   data: GrammarCondenseExport,
   decisions: CondenseDecision[],
-): { rows: ReviewRow[];
-  strays: CondenseDecision[]; } {
+): { rows: ReviewRow[]; strays: CondenseDecision[] } {
   const blank = {
     examples: [],
     easyExamples: [],
@@ -136,11 +132,13 @@ export function buildReviewRows(
 
   const rows = data.new.map((point): ReviewRow => {
     const decision = firstDecision.get(point.id) ?? null;
-    const problem = decision ? problemById.get(point.id) ?? null : "The LLM returned no decision for this point";
+    const problem = decision
+      ? (problemById.get(point.id) ?? null)
+      : "The LLM returned no decision for this point";
     return {
       point,
       decision,
-      target: decision?.intoId ? targets.get(decision.intoId) ?? null : null,
+      target: decision?.intoId ? (targets.get(decision.intoId) ?? null) : null,
       initialAction: decision && !problem ? decision.action : "skip",
       problem,
     };
@@ -166,9 +164,11 @@ export function decisionsToApply(
     if (action === "skip") return [];
     if (row.decision && row.decision.action === action) return [row.decision];
     if (action === "merge") return [];
-    return [{
-      id: row.point.id,
-      action,
-    }];
+    return [
+      {
+        id: row.point.id,
+        action,
+      },
+    ];
   });
 }

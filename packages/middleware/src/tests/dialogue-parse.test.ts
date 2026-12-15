@@ -1,6 +1,8 @@
+import type { DialogueLine } from "@sentence-bank/types";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DialogueLine } from "@sentence-bank/types";
+
 import {
   dialogueLineCounts,
   dialogueSpeakers,
@@ -54,8 +56,14 @@ test("parses a three-speaker script on full-width colons", () => {
 
 test("accepts ASCII colons, and both kinds within one script", () => {
   const lines = parseDialogueScript("Tanaka: Hello\n私：はい\nNakamura:Hi");
-  assert.deepEqual(lines.map(l => l.speaker), ["Tanaka", "私", "Nakamura"]);
-  assert.deepEqual(lines.map(l => l.text), ["Hello", "はい", "Hi"]);
+  assert.deepEqual(
+    lines.map(l => l.speaker),
+    ["Tanaka", "私", "Nakamura"],
+  );
+  assert.deepEqual(
+    lines.map(l => l.text),
+    ["Hello", "はい", "Hi"],
+  );
 });
 
 test("splits on the first separator only, so a time in the line survives", () => {
@@ -117,10 +125,12 @@ test("reconcile keeps ids, readings, and translations for unchanged lines", () =
       speaker: "田中さん",
       text: "こんにちは",
       translation: "Hello",
-      reading: [{
-        t: "こんにちは",
-        r: null,
-      }],
+      reading: [
+        {
+          t: "こんにちは",
+          r: null,
+        },
+      ],
     }),
     line({
       id: "b",
@@ -130,12 +140,20 @@ test("reconcile keeps ids, readings, and translations for unchanged lines", () =
     }),
   ];
   const next = reconcileDialogueLines("田中さん：こんにちは\n私：はい", previous, counter());
-  assert.deepEqual(next.map(l => l.id), ["a", "b"]);
-  assert.deepEqual(next.map(l => l.translation), ["Hello", "Yes"]);
-  assert.deepEqual(next[0].reading, [{
-    t: "こんにちは",
-    r: null,
-  }]);
+  assert.deepEqual(
+    next.map(l => l.id),
+    ["a", "b"],
+  );
+  assert.deepEqual(
+    next.map(l => l.translation),
+    ["Hello", "Yes"],
+  );
+  assert.deepEqual(next[0].reading, [
+    {
+      t: "こんにちは",
+      r: null,
+    },
+  ]);
 });
 
 test("reconcile follows a line that shifted position, and flags the new one", () => {
@@ -152,7 +170,10 @@ test("reconcile follows a line that shifted position, and flags the new one", ()
     previous,
     counter(),
   );
-  assert.deepEqual(next.map(l => l.id), ["new-1", "a"]);
+  assert.deepEqual(
+    next.map(l => l.id),
+    ["new-1", "a"],
+  );
   assert.equal(next[0].translation, null);
   // A new line comes back with no reading, which is the API's signal to generate furigana for it.
   assert.equal(next[0].reading, null);
@@ -175,8 +196,14 @@ test("reconcile gives each copy of a repeated line its own carried translation",
     }),
   ];
   const next = reconcileDialogueLines("私：はい\n私：はい", previous, counter());
-  assert.deepEqual(next.map(l => l.id), ["a", "b"]);
-  assert.deepEqual(next.map(l => l.translation), ["Yes", "Yeah"]);
+  assert.deepEqual(
+    next.map(l => l.id),
+    ["a", "b"],
+  );
+  assert.deepEqual(
+    next.map(l => l.translation),
+    ["Yes", "Yeah"],
+  );
 });
 
 test("reconcile drops a translation whose line is gone", () => {

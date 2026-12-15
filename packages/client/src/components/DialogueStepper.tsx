@@ -47,9 +47,7 @@ export function DialogueStepper({
   const [index, setIndex] = useState(0);
   // Which way the learner is travelling, so the bubbles can move with them rather than just swap.
   const [direction, setDirection] = useState<"back" | "forward">("forward");
-  const {
-    isHidden, reveal,
-  } = useHiddenDialogueLines(hiddenSpeakers);
+  const { isHidden, reveal } = useHiddenDialogueLines(hiddenSpeakers);
 
   const clamped = Math.min(index, Math.max(0, lines.length - 1));
   const listRef = useDialogueStepMotion(clamped, direction);
@@ -65,10 +63,12 @@ export function DialogueStepper({
   // A primitive dep (the text, or null when nothing should be read) keeps the effect from re-firing
   // on unrelated rerenders — line objects change identity whenever the parent re-renders. Reading a
   // still-hidden line aloud would hand the learner the answer, so it waits for the reveal.
-  const readText
-    = autoRead && current !== undefined && current.speaker !== null
-      && !isSelfSpeaker(current.speaker, selfSpeakers)
-      && !isHidden(current)
+  const readText =
+    autoRead &&
+    current !== undefined &&
+    current.speaker !== null &&
+    !isSelfSpeaker(current.speaker, selfSpeakers) &&
+    !isHidden(current)
       ? current.text
       : null;
   useEffect(() => {
@@ -136,27 +136,25 @@ export function DialogueStepper({
             <ArrowLeft className="size-4" />
             Back
           </Button>
-          {atEnd
-            ? (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => go(0, "back")}
-              >
-                <RotateCcw className="size-4" />
-                Start over
-              </Button>
-            )
-            : (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => go(clamped + 1, "forward")}
-              >
-                Next line
-                <ArrowRight className="size-4" />
-              </Button>
-            )}
+          {atEnd ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => go(0, "back")}
+            >
+              <RotateCcw className="size-4" />
+              Start over
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => go(clamped + 1, "forward")}
+            >
+              Next line
+              <ArrowRight className="size-4" />
+            </Button>
+          )}
         </div>
       </div>
     </div>

@@ -7,6 +7,8 @@
  * calls made while unconfigured throw {@link MediaNotConfiguredError}, which routes map to 503.
  */
 
+import type { MediaConnectionTestResult, MediaStorageStatus } from "@sentence-bank/types";
+
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -14,7 +16,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import type { MediaConnectionTestResult, MediaStorageStatus } from "@sentence-bank/types";
+
 import { newId } from "@/lib/id";
 import { MediaNotConfiguredError, MediaUnavailableError } from "@/services/media/errors";
 
@@ -88,7 +90,8 @@ export async function testMediaConnection(): Promise<MediaConnectionTestResult> 
     return {
       ok: false,
       checks,
-      error: "Not configured — set S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.",
+      error:
+        "Not configured — set S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.",
     };
   }
   const probeKey = `${MEDIA_PREFIX}.healthcheck-${newId()}`;
@@ -107,13 +110,11 @@ export async function testMediaConnection(): Promise<MediaConnectionTestResult> 
       checks,
       error: checks.read ? null : "Wrote the probe object but read back unexpected contents.",
     };
-  }
-  catch (err) {
+  } catch (err) {
     // Best-effort cleanup so a partial failure doesn't leave the probe object behind.
     try {
       await deleteMedia(probeKey);
-    }
-    catch {
+    } catch {
       // ignore — the probe may never have been written
     }
     return {
@@ -124,11 +125,9 @@ export async function testMediaConnection(): Promise<MediaConnectionTestResult> 
   }
 }
 
-let cachedClient: { client: S3Client;
-  bucket: string; } | null = null;
+let cachedClient: { client: S3Client; bucket: string } | null = null;
 
-function getClient(): { client: S3Client;
-  bucket: string; } {
+function getClient(): { client: S3Client; bucket: string } {
   const config = resolveConfig();
   if (!config) throw new MediaNotConfiguredError();
   // Reuse the client across requests, but rebuild if the target bucket changed (e.g. in tests).
@@ -157,41 +156,39 @@ export interface StoredMedia {
 
 /** Upload one object; returns the key it was stored under. */
 export async function putMedia(key: string, body: Buffer, contentType: string): Promise<string> {
-  const {
-    client, bucket,
-  } = getClient();
+  const { client, bucket } = getClient();
   try {
-    await client.send(new PutObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-    }));
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+      }),
+    );
     return key;
-  }
-  catch (err) {
+  } catch (err) {
     throw new MediaUnavailableError(`Failed to store media "${key}": ${String(err)}`);
   }
 }
 
 /** Fetch one object's bytes + content type, or null when it does not exist. */
 export async function getMedia(key: string): Promise<StoredMedia | null> {
-  const {
-    client, bucket,
-  } = getClient();
+  const { client, bucket } = getClient();
   try {
-    const res = await client.send(new GetObjectCommand({
-      Bucket: bucket,
-      Key: key,
-    }));
+    const res = await client.send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: key,
+      }),
+    );
     if (!res.Body) return null;
     const bytes = await res.Body.transformToByteArray();
     return {
       body: Buffer.from(bytes),
       contentType: res.ContentType ?? "application/octet-stream",
     };
-  }
-  catch (err) {
+  } catch (err) {
     // Missing object → null; anything else is a real backend failure.
     if (err instanceof Error && err.name === "NoSuchKey") return null;
     throw new MediaUnavailableError(`Failed to read media "${key}": ${String(err)}`);
@@ -202,16 +199,15 @@ export async function getMedia(key: string): Promise<StoredMedia | null> {
 export async function deleteMedia(key: string | null | undefined): Promise<void> {
   if (!key) return;
   if (!isMediaConfigured()) return;
-  const {
-    client, bucket,
-  } = getClient();
+  const { client, bucket } = getClient();
   try {
-    await client.send(new DeleteObjectCommand({
-      Bucket: bucket,
-      Key: key,
-    }));
-  }
-  catch (err) {
+    await client.send(
+      new DeleteObjectCommand({
+        Bucket: bucket,
+        Key: key,
+      }),
+    );
+  } catch (err) {
     throw new MediaUnavailableError(`Failed to delete media "${key}": ${String(err)}`);
   }
 }
@@ -225,28 +221,28 @@ export interface MediaObject {
 
 /** List every object under the app's media prefix (with upload times), paginating fully. */
 export async function listMediaObjects(prefix = MEDIA_PREFIX): Promise<MediaObject[]> {
-  const {
-    client, bucket,
-  } = getClient();
+  const { client, bucket } = getClient();
   const objects: MediaObject[] = [];
   let token: string | undefined;
   try {
     do {
-      const res = await client.send(new ListObjectsV2Command({
-        Bucket: bucket,
-        Prefix: prefix,
-        ContinuationToken: token,
-      }));
+      const res = await client.send(
+        new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: prefix,
+          ContinuationToken: token,
+        }),
+      );
       for (const obj of res.Contents ?? []) {
-        if (obj.Key) objects.push({
-          key: obj.Key,
-          lastModified: obj.LastModified ?? null,
-        });
+        if (obj.Key)
+          objects.push({
+            key: obj.Key,
+            lastModified: obj.LastModified ?? null,
+          });
       }
       token = res.IsTruncated ? res.NextContinuationToken : undefined;
     } while (token);
-  }
-  catch (err) {
+  } catch (err) {
     throw new MediaUnavailableError(`Failed to list media: ${String(err)}`);
   }
   return objects;

@@ -3,13 +3,7 @@ import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
@@ -18,25 +12,23 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 export function PracticeBreakdownPromptGenerator() {
   const [sentence, setSentence] = useState("");
   const outputRef = useRef<HTMLTextAreaElement>(null);
-  const {
-    copied, copy,
-  } = useCopyToClipboard({
+  const { copied, copy } = useCopyToClipboard({
     resetAfterMs: 1500,
   });
 
   const target = sentence.trim() || "<paste the Japanese sentence>";
-  const prompt
-    = "Use the sentence-bank-breakdown skill. Break this sentence down and output only the JSON:\n\n"
-      + `${target}\n\n`
-      + "If I've attached a screenshot, use it for context (who's speaking, the situation).";
+  const prompt =
+    "Use the sentence-bank-breakdown skill. Break this sentence down and output only the JSON:\n\n" +
+    `${target}\n\n` +
+    "If I've attached a screenshot, use it for context (who's speaking, the situation).";
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Generate a breakdown prompt</CardTitle>
         <CardDescription>
-          Paste the sentence, copy the prompt, and run it in Claude with the skill installed. Attach a
-          screenshot in your chat if the sentence needs context. Paste the JSON it returns below.
+          Paste the sentence, copy the prompt, and run it in Claude with the skill installed. Attach
+          a screenshot in your chat if the sentence needs context. Paste the JSON it returns below.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

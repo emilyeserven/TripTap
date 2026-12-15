@@ -10,8 +10,9 @@ import { tatoebaApi } from "../lib/api";
 export function useExampleSentences() {
   return useMutation({
     mutationFn: (query: string) => tatoebaApi.search(query),
-    onError: err => toast.error("Couldn't reach Tatoeba", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't reach Tatoeba", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

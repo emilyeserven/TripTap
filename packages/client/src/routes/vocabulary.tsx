@@ -70,29 +70,19 @@ const toOffer = (v: VocabItem) => ({
 
 function VocabularyPage() {
   usePageTitle("Vocabulary");
-  const {
-    tab = "to-add",
-  } = Route.useSearch();
+  const { tab = "to-add" } = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  const {
-    data, isLoading, error,
-  } = useAiLessonContent();
+  const { data, isLoading, error } = useAiLessonContent();
   const updateVocab = useUpdateVocabRenshuu();
 
-  const {
-    data: standalone,
-  } = useVocab();
-  const {
-    data: blocklist,
-  } = useVocabBlocklist();
+  const { data: standalone } = useVocab();
+  const { data: blocklist } = useVocabBlocklist();
   const deleteVocab = useDeleteVocab();
   const offer = useOfferWords();
-  const {
-    data: sources,
-  } = useSources();
+  const { data: sources } = useSources();
   const sourceName = (id: string | null) =>
-    (id ? sources?.find(s => s.id === id)?.name ?? null : null);
+    id ? (sources?.find(s => s.id === id)?.name ?? null) : null;
 
   const items = useMemo(() => data?.vocab ?? [], [data]);
   const bank = useMemo(() => standalone ?? [], [standalone]);
@@ -124,19 +114,23 @@ function VocabularyPage() {
     if (isBlockedWord(blocklist ?? [], word)) return "Blocked";
     const known = bank.find(b => isSameWord(b, word));
     if (!known) return v.renshuuAdded ? "In Renshuu" : null;
-    return known.queueState === "queued" ? "In queue" : known.queueState === "added" ? "In Renshuu" : "Blocked";
+    return known.queueState === "queued"
+      ? "In queue"
+      : known.queueState === "added"
+        ? "In Renshuu"
+        : "Blocked";
   };
   const queueable = aiLessonShown.filter(v => queueBlocker(v) === null);
 
-  const queueWords = (words: VocabItem[]) => offer.mutate(words.map(toOffer), {
-    onSuccess: ({
-      created, skipped,
-    }) => toast.success(
-      `Queued ${created.length} word${created.length === 1 ? "" : "s"}`
-      + (skipped.length ? `, skipped ${skipped.length} already known or blocked` : ""),
-    ),
-    onError: err => toast.error(err.message),
-  });
+  const queueWords = (words: VocabItem[]) =>
+    offer.mutate(words.map(toOffer), {
+      onSuccess: ({ created, skipped }) =>
+        toast.success(
+          `Queued ${created.length} word${created.length === 1 ? "" : "s"}` +
+            (skipped.length ? `, skipped ${skipped.length} already known or blocked` : ""),
+        ),
+      onError: err => toast.error(err.message),
+    });
 
   return (
     <FuriganaScope>
@@ -169,11 +163,13 @@ function VocabularyPage() {
 
         <Tabs
           value={tab}
-          onValueChange={v => void navigate({
-            search: {
-              tab: v as VocabTab,
-            },
-          })}
+          onValueChange={v =>
+            void navigate({
+              search: {
+                tab: v as VocabTab,
+              },
+            })
+          }
         >
           <TabsList className="h-auto flex-wrap">
             {(Object.keys(TAB_LABELS) as VocabTab[]).map(t => (
@@ -189,113 +185,102 @@ function VocabularyPage() {
 
         <Input
           value={filters.search}
-          onChange={e => patchFilters({
-            search: e.target.value,
-          })}
+          onChange={e =>
+            patchFilters({
+              search: e.target.value,
+            })
+          }
           placeholder="Search words, readings, meanings…"
           aria-label="Search vocabulary"
         />
 
-        {tab === "lessons"
-          ? (
-            <>
-              <VocabFilterBar
-                filters={filters}
-                onPatch={patchFilters}
-                levels={levels}
-                categories={categories}
-              />
-              <AiLessonFilterChips
-                aiLessons={aiLessons}
-                value={filters.aiLesson}
-                onChange={aiLesson => patchFilters({
+        {tab === "lessons" ? (
+          <>
+            <VocabFilterBar
+              filters={filters}
+              onPatch={patchFilters}
+              levels={levels}
+              categories={categories}
+            />
+            <AiLessonFilterChips
+              aiLessons={aiLessons}
+              value={filters.aiLesson}
+              onChange={aiLesson =>
+                patchFilters({
                   aiLesson,
-                })}
-              />
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={queueable.length === 0 || offer.isPending}
-                  onClick={() => queueWords(queueable)}
-                >
-                  {`Queue ${queueable.length} shown`}
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  {`${aiLessonShown.length} of ${items.length} AI lesson words. Queue the ones you want in Renshuu.`}
-                </span>
-              </div>
-              {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-              {error ? <p className="text-destructive">{error.message}</p> : null}
-              <div
-                className="
-                  grid gap-3
-                  sm:grid-cols-2
-                  lg:grid-cols-3
-                "
+                })
+              }
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={queueable.length === 0 || offer.isPending}
+                onClick={() => queueWords(queueable)}
               >
-                {aiLessonShown.map((v) => {
-                  const blocker = queueBlocker(v);
-                  return (
-                    <div
-                      key={v.id}
-                      className="space-y-1"
-                    >
-                      <VocabCard
-                        vocab={v}
-                        aiLesson={{
-                          slug: v.aiLessonSlug,
-                          title: v.aiLessonTitle,
-                        }}
-                        onRenshuuChange={patch => updateVocab.mutate({
+                {`Queue ${queueable.length} shown`}
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                {`${aiLessonShown.length} of ${items.length} AI lesson words. Queue the ones you want in Renshuu.`}
+              </span>
+            </div>
+            {isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
+            {error ? <p className="text-destructive">{error.message}</p> : null}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {aiLessonShown.map(v => {
+                const blocker = queueBlocker(v);
+                return (
+                  <div
+                    key={v.id}
+                    className="space-y-1"
+                  >
+                    <VocabCard
+                      vocab={v}
+                      aiLesson={{
+                        slug: v.aiLessonSlug,
+                        title: v.aiLessonTitle,
+                      }}
+                      onRenshuuChange={patch =>
+                        updateVocab.mutate({
                           id: v.id,
                           patch,
-                        })}
-                      />
-                      {blocker
-                        ? (
-                          <p
-                            className="
-                              text-center text-xs text-muted-foreground
-                            "
-                          >{blocker}
-                          </p>
-                        )
-                        : (
-                          <button
-                            type="button"
-                            onClick={() => queueWords([v])}
-                            className="
-                              block w-full text-center text-xs text-blue-700
-                              hover:underline
-                            "
-                          >
-                            Queue for Renshuu
-                          </button>
-                        )}
-                    </div>
-                  );
-                })}
-              </div>
-              {!isLoading && aiLessonShown.length === 0
-                ? <p className="text-muted-foreground">No matching vocabulary.</p>
-                : null}
-            </>
-          )
-          : (
-            <>
-              <VocabQueueView
-                tab={tab}
-                words={queue[tab].filter(v =>
-                  matches(filters.search, v.term, v.reading, v.meaning, v.tags, v.notes))}
-                sourceName={sourceName}
-                onDelete={(id) => {
-                  if (globalThis.confirm("Delete this vocab entry?")) deleteVocab.mutate(id);
-                }}
-              />
-              {tab === "ejected" ? <VocabBlocklistPanel /> : null}
-            </>
-          )}
+                        })
+                      }
+                    />
+                    {blocker ? (
+                      <p className="text-center text-xs text-muted-foreground">{blocker}</p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => queueWords([v])}
+                        className="block w-full text-center text-xs text-blue-700 hover:underline"
+                      >
+                        Queue for Renshuu
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {!isLoading && aiLessonShown.length === 0 ? (
+              <p className="text-muted-foreground">No matching vocabulary.</p>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <VocabQueueView
+              tab={tab}
+              words={queue[tab].filter(v =>
+                matches(filters.search, v.term, v.reading, v.meaning, v.tags, v.notes),
+              )}
+              sourceName={sourceName}
+              onDelete={id => {
+                if (globalThis.confirm("Delete this vocab entry?")) deleteVocab.mutate(id);
+              }}
+            />
+            {tab === "ejected" ? <VocabBlocklistPanel /> : null}
+          </>
+        )}
       </section>
     </FuriganaScope>
   );

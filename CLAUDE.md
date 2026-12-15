@@ -20,6 +20,7 @@ workspaces, mirroring the tooling and architecture of
 - **Frontend:** React 19, Vite, TanStack Router/Query/Form, Tailwind CSS 4
 - **Backend:** Fastify 5, Drizzle ORM, PostgreSQL, Swagger UI
 - **Testing:** Vitest + Testing Library (client), Node test runner (middleware)
+- **Lint & format:** oxlint (`.oxlintrc.json`) + oxfmt (`.oxfmtrc.json`)
 
 ## Monorepo layout
 
@@ -152,8 +153,9 @@ pnpm dev              # Postgres (Docker) + apply migrations + all packages conc
 pnpm build            # build types → middleware → client
 pnpm test             # run all tests
 pnpm typecheck        # strict type checks
-pnpm lint:fix         # auto-fix ESLint issues (always run from the repo root)
-pnpm verify:changed   # lint/typecheck/test only changed packages
+pnpm lint:fix         # auto-fix oxlint issues (always run from the repo root)
+pnpm format           # oxfmt: format in place (CI runs format:check)
+pnpm verify:changed   # lint/format check/typecheck/test only changed packages
 pnpm fallow           # dead-code / duplication / complexity audit
 pnpm studio           # Drizzle Studio
 pnpm db:generate      # generate a versioned SQL migration from the schema (commit the result)
@@ -174,9 +176,16 @@ still pass. The two suites that require a live DB are gated behind `RUN_DB_TESTS
 
 ## Conventions
 
-- **ESLint** uses the flat config in `eslint.config.js`, which re-exports
-  `@emilyeserven/eslint-config`. Run `pnpm lint:fix` from the repo root — running from a package
-  produces import ordering that CI rejects.
+- **Lint and format** are oxlint (`.oxlintrc.json`) and oxfmt (`.oxfmtrc.json`), both run from
+  the repo root (`pnpm lint:fix`, `pnpm format`); the pre-commit hook runs both on staged files.
+  The oxlint config is a port of the old `@emilyeserven/eslint-config` ESLint setup: formatting
+  (indent, quotes, import order, Tailwind class order) is oxfmt's job now, and the TanStack
+  Query/Router and better-tailwindcss ESLint plugins still run through oxlint's `jsPlugins`. The
+  `crypto.randomUUID` ban is a repo-local plugin, `scripts/oxlint/triptap-plugin.js`
+  (`triptap/no-random-uuid`). Not ported, because oxlint lacks them: `import/no-relative-packages`,
+  `import/no-unresolved`/`named`/`export`, `no-undef` (TypeScript covers these), and
+  `react/no-children-prop`'s `allowFunctions` option (no code needs it today). Disable comments
+  may use either `oxlint-disable` or `eslint-disable`.
 - **Conventional Commits** are enforced by commitlint (commit-msg hook) and the `pr-title` workflow.
   Valid types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`. release-please derives `CHANGELOG.md` and version bumps from them.

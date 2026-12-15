@@ -35,10 +35,7 @@ export function CultureNoteCard({
             params={{
               id: note.id,
             }}
-            className="
-              flex size-9 shrink-0 items-center justify-center rounded-md
-              bg-muted
-            "
+            className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted"
             aria-label="Open note"
           >
             <AiLessonIcon
@@ -47,45 +44,38 @@ export function CultureNoteCard({
             />
           </Link>
           <div className="min-w-0">
-            {note.titleJp || note.titleEn
-              ? (
-                <>
-                  {note.titleJp
-                    ? (
-                      <CardTitle className="text-base">
-                        <Link
-                          to="/culture/$id"
-                          params={{
-                            id: note.id,
-                          }}
-                          className="hover:underline"
-                        >
-                          {note.titleJp}
-                        </Link>
-                      </CardTitle>
-                    )
-                    : null}
-                  <div className="text-sm text-muted-foreground">
-                    {note.titleJp
-                      ? note.titleEn
-                      : (
-                        <Link
-                          to="/culture/$id"
-                          params={{
-                            id: note.id,
-                          }}
-                          className="
-                            font-medium text-foreground
-                            hover:underline
-                          "
-                        >
-                          {note.titleEn}
-                        </Link>
-                      )}
-                  </div>
-                </>
-              )
-              : null}
+            {note.titleJp || note.titleEn ? (
+              <>
+                {note.titleJp ? (
+                  <CardTitle className="text-base">
+                    <Link
+                      to="/culture/$id"
+                      params={{
+                        id: note.id,
+                      }}
+                      className="hover:underline"
+                    >
+                      {note.titleJp}
+                    </Link>
+                  </CardTitle>
+                ) : null}
+                <div className="text-sm text-muted-foreground">
+                  {note.titleJp ? (
+                    note.titleEn
+                  ) : (
+                    <Link
+                      to="/culture/$id"
+                      params={{
+                        id: note.id,
+                      }}
+                      className="font-medium text-foreground hover:underline"
+                    >
+                      {note.titleEn}
+                    </Link>
+                  )}
+                </div>
+              </>
+            ) : null}
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <Badge variant="secondary">Yours</Badge>
@@ -109,27 +99,19 @@ export function CultureNoteCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {note.bodyJa
-          ? (
-            <p
-              lang="ja"
-              className="text-sm/relaxed"
-            >
-              {note.bodyJa}
-            </p>
-          )
-          : null}
-        {note.bodyEn
-          ? (
-            <p
-              className={note.bodyJa
-                ? "text-sm/relaxed text-muted-foreground"
-                : "text-sm/relaxed"}
-            >
-              {note.bodyEn}
-            </p>
-          )
-          : null}
+        {note.bodyJa ? (
+          <p
+            lang="ja"
+            className="text-sm/relaxed"
+          >
+            {note.bodyJa}
+          </p>
+        ) : null}
+        {note.bodyEn ? (
+          <p className={note.bodyJa ? "text-sm/relaxed text-muted-foreground" : "text-sm/relaxed"}>
+            {note.bodyEn}
+          </p>
+        ) : null}
         {topicNames.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {topicNames.map(name => (

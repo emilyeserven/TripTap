@@ -9,9 +9,7 @@ import { useBlockWord, useUnblockWord, useVocabBlocklist } from "@/hooks/useVoca
  * here; this panel also blocks a word that was never queued, and lifts a block.
  */
 export function VocabBlocklistPanel() {
-  const {
-    data: entries,
-  } = useVocabBlocklist();
+  const { data: entries } = useVocabBlocklist();
   const block = useBlockWord();
   const unblock = useUnblockWord();
   const [term, setTerm] = useState("");
@@ -21,17 +19,20 @@ export function VocabBlocklistPanel() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!term.trim()) return;
-    block.mutate({
-      term: term.trim(),
-      reading: reading.trim() || null,
-      reason: reason.trim() || null,
-    }, {
-      onSuccess: () => {
-        setTerm("");
-        setReading("");
-        setReason("");
+    block.mutate(
+      {
+        term: term.trim(),
+        reading: reading.trim() || null,
+        reason: reason.trim() || null,
       },
-    });
+      {
+        onSuccess: () => {
+          setTerm("");
+          setReading("");
+          setReason("");
+        },
+      },
+    );
   };
 
   return (
@@ -42,7 +43,8 @@ export function VocabBlocklistPanel() {
       <div>
         <h2 className="font-semibold">{`Blocklist (${entries?.length ?? 0})`}</h2>
         <p className="text-sm text-muted-foreground">
-          Blocked words are your “won’t study” list: they are skipped whenever a lesson, capture or import tries to queue them, and i+1 sentence suggestions never count them as new.
+          Blocked words are your “won’t study” list: they are skipped whenever a lesson, capture or
+          import tries to queue them, and i+1 sentence suggestions never count them as new.
         </p>
       </div>
 
@@ -82,34 +84,33 @@ export function VocabBlocklistPanel() {
       </form>
       {block.isError ? <p className="text-sm text-destructive">{block.error.message}</p> : null}
 
-      {entries?.length
-        ? (
-          <ul className="divide-y text-sm">
-            {entries.map(entry => (
-              <li
-                key={entry.id}
-                className="flex items-center justify-between gap-3 py-1.5"
+      {entries?.length ? (
+        <ul className="divide-y text-sm">
+          {entries.map(entry => (
+            <li
+              key={entry.id}
+              className="flex items-center justify-between gap-3 py-1.5"
+            >
+              <span>
+                <span className="font-medium">{entry.term}</span>
+                {entry.reading ? (
+                  <span className="text-muted-foreground">{` (${entry.reading})`}</span>
+                ) : null}
+                {entry.reason ? (
+                  <span className="text-muted-foreground">{` · ${entry.reason}`}</span>
+                ) : null}
+              </span>
+              <button
+                type="button"
+                onClick={() => unblock.mutate(entry.id)}
+                className="text-xs text-blue-700 hover:underline"
               >
-                <span>
-                  <span className="font-medium">{entry.term}</span>
-                  {entry.reading ? <span className="text-muted-foreground">{` (${entry.reading})`}</span> : null}
-                  {entry.reason ? <span className="text-muted-foreground">{` · ${entry.reason}`}</span> : null}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => unblock.mutate(entry.id)}
-                  className="
-                    text-xs text-blue-700
-                    hover:underline
-                  "
-                >
-                  Unblock
-                </button>
-              </li>
-            ))}
-          </ul>
-        )
-        : null}
+                Unblock
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

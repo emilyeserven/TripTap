@@ -1,25 +1,9 @@
-import type {
-  Capture,
-  CleanedBlocks,
-  CleanedGroupKind,
-} from "@sentence-bank/types";
+import type { Capture, CleanedBlocks, CleanedGroupKind } from "@sentence-bank/types";
 
 import { useEffect, useMemo, useState } from "react";
 
-import { CleanedBulkActionBar } from "./CleanedBulkActionBar";
-import { CleanedItemsPreview } from "./CleanedItemsPreview";
-import { CleanedLangFilterBar } from "./CleanedLangFilterBar";
-import { CleanedLineRow } from "./CleanedLineRow";
-import { SharedCaptureFields } from "./SharedCaptureFields";
-
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUpdateCapture } from "@/hooks/useCaptures";
 import { useCreateSentencesMany } from "@/hooks/useSentences";
 import { useCreateVocabMany, useVocab } from "@/hooks/useVocab";
@@ -46,6 +30,12 @@ import {
 } from "@/lib/cleanedBlocks";
 import { GROUP_TINTS } from "@/lib/cleanedBlocksUi";
 
+import { CleanedBulkActionBar } from "./CleanedBulkActionBar";
+import { CleanedItemsPreview } from "./CleanedItemsPreview";
+import { CleanedLangFilterBar } from "./CleanedLangFilterBar";
+import { CleanedLineRow } from "./CleanedLineRow";
+import { SharedCaptureFields } from "./SharedCaptureFields";
+
 /**
  * Alternative to {@link CaptureParseWorkspace}: an editable, per-line view of the OCR blocks. The
  * user fixes text, sets each line's language, groups continuation/translation/furigana lines
@@ -53,9 +43,7 @@ import { GROUP_TINTS } from "@/lib/cleanedBlocksUi";
  * becomes one sentence or vocab entry. The grouping is persisted on the capture so associations
  * survive reloads; a live preview card drives creation into the bank.
  */
-export function CleanedBlocksWorkspace({
-  capture,
-}: { capture: Capture }) {
+export function CleanedBlocksWorkspace({ capture }: { capture: Capture }) {
   // A stable seed (computed once) is the fallback baseline before the column is first saved; using
   // it for both the initial draft and the dirty comparison keeps line/group ids consistent.
   const [seeded] = useState(() => seedCleanedBlocks(capture));
@@ -74,12 +62,9 @@ export function CleanedBlocksWorkspace({
   const [anchorIndex, setAnchorIndex] = useState<number | null>(null);
 
   // Caret position in the focused line's text input, driving the "split at cursor" control.
-  const [caret, setCaret] = useState<{ id: string;
-    index: number; } | null>(null);
+  const [caret, setCaret] = useState<{ id: string; index: number } | null>(null);
 
-  const {
-    data: vocab,
-  } = useVocab();
+  const { data: vocab } = useVocab();
   const updateCapture = useUpdateCapture();
   const createSentences = useCreateSentencesMany();
   const createVocab = useCreateVocabMany();
@@ -105,9 +90,7 @@ export function CleanedBlocksWorkspace({
 
   // Item (linked-stitch) ordering + which line opens each item (for the kind/move controls) + tint.
   // An "item" key is a stitch's link, or its own id when unlinked — matching how deriveItems bundles.
-  const {
-    itemTint, firstLineOfItem, presentLangs, itemOrder, linkedGroupIds,
-  } = useMemo(() => {
+  const { itemTint, firstLineOfItem, presentLangs, itemOrder, linkedGroupIds } = useMemo(() => {
     const linkOf = new Map(draft.groups.map(g => [g.id, g.link]));
     const keyOf = (line: (typeof draft.lines)[number]) => linkOf.get(line.group) ?? line.group;
     const order: string[] = [];
@@ -142,13 +125,12 @@ export function CleanedBlocksWorkspace({
 
   // --- Selection + bulk actions ---
   function toggleSelect(index: number, shift: boolean) {
-    setSelected((prev) => {
+    setSelected(prev => {
       const next = new Set(prev);
       if (shift && anchorIndex !== null) {
         const [lo, hi] = anchorIndex <= index ? [anchorIndex, index] : [index, anchorIndex];
         for (let i = lo; i <= hi; i += 1) next.add(draft.lines[i].id);
-      }
-      else {
+      } else {
         const id = draft.lines[index].id;
         if (next.has(id)) next.delete(id);
         else next.add(id);
@@ -186,7 +168,7 @@ export function CleanedBlocksWorkspace({
   /** Remove a single line and drop it from the selection. */
   function removeLine(id: string) {
     setDraft(d => deleteLine(d, id));
-    setSelected((prev) => {
+    setSelected(prev => {
       if (!prev.has(id)) return prev;
       const next = new Set(prev);
       next.delete(id);
@@ -248,38 +230,18 @@ export function CleanedBlocksWorkspace({
   const busy = createSentences.isPending || createVocab.isPending;
 
   return (
-    <div
-      className="
-        grid items-start gap-4
-        xl:grid-cols-2
-      "
-    >
+    <div className="grid items-start gap-4 xl:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Cleaned blocks</CardTitle>
           <CardDescription>
-            Fix each line and set its language. Select rows (Shift-click for a range), then
-            {" "}
-            <strong>Stitch</strong>
-            {" "}
-            OCR-split continuation lines into one text, or
-            {" "}
-            <strong>Link</strong>
-            {" "}
-            a text block to its translation so they combine into one item. Split a block that mixes
-            languages with
-            {" "}
-            <strong>あ/A</strong>
-            {" "}
-            (by script) or
-            {" "}
-            <strong>✂</strong>
-            {" "}
-            (at the cursor). Switch items to
-            {" "}
-            <strong>Vocab</strong>
-            , mark page furniture as “Structure”, set junk lines to “Ignore”, or ignore a whole
-            language to leave it out.
+            Fix each line and set its language. Select rows (Shift-click for a range), then{" "}
+            <strong>Stitch</strong> OCR-split continuation lines into one text, or{" "}
+            <strong>Link</strong> a text block to its translation so they combine into one item.
+            Split a block that mixes languages with <strong>あ/A</strong> (by script) or{" "}
+            <strong>✂</strong> (at the cursor). Switch items to <strong>Vocab</strong>, mark page
+            furniture as “Structure”, set junk lines to “Ignore”, or ignore a whole language to
+            leave it out.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -314,7 +276,9 @@ export function CleanedBlocksWorkspace({
                   key={line.id}
                   line={line}
                   checked={selected.has(line.id)}
-                  dimmed={line.role === "structure" || line.role === "ignore" || ignored.has(line.lang)}
+                  dimmed={
+                    line.role === "structure" || line.role === "ignore" || ignored.has(line.lang)
+                  }
                   tintClass={itemTint.get(itemKey) ?? ""}
                   opensItem={firstLineOfItem.get(itemKey) === line.id}
                   isLinked={linkedGroupIds.has(line.group)}
@@ -329,10 +293,12 @@ export function CleanedBlocksWorkspace({
                   onMoveDown={() => setDraft(d => moveItem(d, line.group, "down"))}
                   onUnlinkItem={() => unlinkItem(line.group)}
                   onTextChange={text => setDraft(d => updateLineText(d, line.id, text))}
-                  onCaretChange={index => setCaret({
-                    id: line.id,
-                    index,
-                  })}
+                  onCaretChange={index =>
+                    setCaret({
+                      id: line.id,
+                      index,
+                    })
+                  }
                   onLangChange={lang => setDraft(d => updateLineLang(d, line.id, lang))}
                   onRoleChange={role => setDraft(d => updateLineRole(d, line.id, role))}
                   onSplitByScript={() => setDraft(d => splitLineByScript(d, line.id))}
@@ -343,9 +309,9 @@ export function CleanedBlocksWorkspace({
                 />
               );
             })}
-            {draft.lines.length === 0
-              ? <p className="text-sm text-muted-foreground">No lines to clean.</p>
-              : null}
+            {draft.lines.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No lines to clean.</p>
+            ) : null}
           </div>
 
           {/* Shared values */}
@@ -379,17 +345,9 @@ export function CleanedBlocksWorkspace({
             >
               Reset
             </Button>
-            {!dirty && !updateCapture.isPending
-              ? (
-                <span
-                  className="
-                    text-sm text-green-600
-                    dark:text-green-400
-                  "
-                >Grouping saved.
-                </span>
-              )
-              : null}
+            {!dirty && !updateCapture.isPending ? (
+              <span className="text-sm text-green-600 dark:text-green-400">Grouping saved.</span>
+            ) : null}
           </div>
         </CardContent>
       </Card>

@@ -18,14 +18,8 @@ import {
  * A drop-in control for adding one sentence (any kind) to any number of named sentence lists.
  * Shows a checkbox per existing list plus an inline "create a list with this sentence in it" field.
  */
-export function AddToSentenceListButton({
-  id,
-}: {
-  id: string;
-}) {
-  const {
-    data: lists,
-  } = useSentenceLists();
+export function AddToSentenceListButton({ id }: { id: string }) {
+  const { data: lists } = useSentenceLists();
   const update = useUpdateSentenceList();
   const create = useCreateSentenceList();
   const [open, setOpen] = useState(false);
@@ -67,14 +61,11 @@ export function AddToSentenceListButton({
         <Button
           size="icon"
           variant="ghost"
-          className={`
-            size-7
-            ${memberOfCount > 0
-      ? "text-primary"
-      : "text-muted-foreground"}
-          `}
+          className={`size-7 ${memberOfCount > 0 ? "text-primary" : "text-muted-foreground"} `}
           aria-label="Add to a sentence list"
-          title={memberOfCount > 0 ? `In ${memberOfCount} sentence list(s)` : "Add to a sentence list"}
+          title={
+            memberOfCount > 0 ? `In ${memberOfCount} sentence list(s)` : "Add to a sentence list"
+          }
         >
           <ListPlus className="size-4" />
         </Button>
@@ -84,9 +75,10 @@ export function AddToSentenceListButton({
         align="end"
       >
         <p className="text-xs font-medium text-muted-foreground">Sentence lists</p>
-        {(lists ?? []).length === 0
-          ? <p className="text-xs text-muted-foreground">No lists yet — create one below.</p>
-          : (lists ?? []).map(l => (
+        {(lists ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground">No lists yet — create one below.</p>
+        ) : (
+          (lists ?? []).map(l => (
             <label
               key={l.id}
               className="flex cursor-pointer items-center gap-2 text-sm"
@@ -97,12 +89,13 @@ export function AddToSentenceListButton({
               />
               <span className="truncate">{l.name}</span>
             </label>
-          ))}
+          ))
+        )}
         <div className="flex items-center gap-2 border-t pt-2">
           <Input
             value={newName}
             onChange={e => setNewName(e.target.value)}
-            onKeyDown={(e) => {
+            onKeyDown={e => {
               if (e.key === "Enter") {
                 e.preventDefault();
                 createAndAdd();

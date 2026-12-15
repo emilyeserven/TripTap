@@ -3,13 +3,7 @@ import type { Capture } from "@sentence-bank/types";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUpdateCapture } from "@/hooks/useCaptures";
 
 /**
@@ -17,9 +11,7 @@ import { useUpdateCapture } from "@/hooks/useCaptures";
  * (`cleanedText`, seeded from the raw `text` when unset) and keeps the pristine source text
  * viewable behind a collapsible toggle.
  */
-export function CaptureTextCard({
-  capture,
-}: { capture: Capture }) {
+export function CaptureTextCard({ capture }: { capture: Capture }) {
   const [cleaned, setCleaned] = useState(capture.cleanedText ?? capture.text);
   const [saved, setSaved] = useState(false);
   const updateCapture = useUpdateCapture();
@@ -48,14 +40,10 @@ export function CaptureTextCard({
       </CardHeader>
       <CardContent className="space-y-3">
         <textarea
-          className="
-            max-h-[70vh] w-full rounded-md border border-input bg-transparent
-            px-3 py-2 font-sans text-sm whitespace-pre-wrap
-            focus:border-ring focus:outline-none
-          "
+          className="max-h-[70vh] w-full rounded-md border border-input bg-transparent px-3 py-2 font-sans text-sm whitespace-pre-wrap focus:border-ring focus:outline-none"
           rows={16}
           value={cleaned}
-          onChange={(e) => {
+          onChange={e => {
             setCleaned(e.target.value);
             setSaved(false);
           }}
@@ -79,27 +67,18 @@ export function CaptureTextCard({
           >
             Reset to source
           </Button>
-          {saved && !dirty
-            ? (
-              <span
-                className="
-                  text-sm text-green-600
-                  dark:text-green-400
-                "
-              >Saved.
-              </span>
-            )
-            : null}
-          {updateCapture.isError ? <span className="text-sm text-destructive">Could not save.</span> : null}
+          {saved && !dirty ? (
+            <span className="text-sm text-green-600 dark:text-green-400">Saved.</span>
+          ) : null}
+          {updateCapture.isError ? (
+            <span className="text-sm text-destructive">Could not save.</span>
+          ) : null}
         </div>
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">Show original source text</summary>
-          <pre
-            className="
-              mt-2 max-h-[50vh] overflow-auto font-sans text-sm
-              whitespace-pre-wrap text-foreground
-            "
-          >
+          <summary className="cursor-pointer text-muted-foreground">
+            Show original source text
+          </summary>
+          <pre className="mt-2 max-h-[50vh] overflow-auto font-sans text-sm whitespace-pre-wrap text-foreground">
             {capture.text}
           </pre>
         </details>

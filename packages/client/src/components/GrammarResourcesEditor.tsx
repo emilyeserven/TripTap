@@ -25,21 +25,23 @@ export function GrammarResourcesEditor({
 }: {
   resources: GrammarResourceRef[];
   onChange: (resources: GrammarResourceRef[]) => void;
-  resourceOptions: { value: string;
-    label: string; }[];
+  resourceOptions: { value: string; label: string }[];
   /** The picked bookmark's display fields, or undefined when it can't be resolved. */
-  resolveResource: (id: string) => { title: string;
-    url: string | null; } | undefined;
+  resolveResource: (id: string) => { title: string; url: string | null } | undefined;
   /** True when the Resources source couldn't be reached. */
   loadError: boolean;
 }) {
   const patch = (id: string, p: Partial<GrammarResourceRef>) =>
-    onChange(resources.map(r => (r.id === id
-      ? {
-        ...r,
-        ...p,
-      }
-      : r)));
+    onChange(
+      resources.map(r =>
+        r.id === id
+          ? {
+              ...r,
+              ...p,
+            }
+          : r,
+      ),
+    );
 
   return (
     <section className="space-y-3">
@@ -56,40 +58,42 @@ export function GrammarResourcesEditor({
           variant="outline"
           size="sm"
           onClick={() =>
-            onChange([...resources, {
-              id: newId(),
-              title: "",
-              url: null,
-              note: null,
-            }])}
+            onChange([
+              ...resources,
+              {
+                id: newId(),
+                title: "",
+                url: null,
+                note: null,
+              },
+            ])
+          }
         >
           <Plus className="size-4" />
           Add resource
         </Button>
       </div>
-      {loadError
-        ? (
-          <p className="text-sm text-muted-foreground">
-            Couldn’t reach the Library channel. Configure it in Settings → Bookmarks.
-          </p>
-        )
-        : null}
-      {resources.length === 0
-        ? <p className="text-sm text-muted-foreground italic">No resources yet.</p>
-        : (
-          <ul className="space-y-4">
-            {resources.map(r => (
-              <ResourceRow
-                key={r.id}
-                resource={r}
-                resourceOptions={resourceOptions}
-                resolveResource={resolveResource}
-                onPatch={p => patch(r.id, p)}
-                onRemove={() => onChange(resources.filter(x => x.id !== r.id))}
-              />
-            ))}
-          </ul>
-        )}
+      {loadError ? (
+        <p className="text-sm text-muted-foreground">
+          Couldn’t reach the Library channel. Configure it in Settings → Bookmarks.
+        </p>
+      ) : null}
+      {resources.length === 0 ? (
+        <p className="text-sm text-muted-foreground italic">No resources yet.</p>
+      ) : (
+        <ul className="space-y-4">
+          {resources.map(r => (
+            <ResourceRow
+              key={r.id}
+              resource={r}
+              resourceOptions={resourceOptions}
+              resolveResource={resolveResource}
+              onPatch={p => patch(r.id, p)}
+              onRemove={() => onChange(resources.filter(x => x.id !== r.id))}
+            />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -106,10 +110,8 @@ function ResourceRow({
   onRemove,
 }: {
   resource: GrammarResourceRef;
-  resourceOptions: { value: string;
-    label: string; }[];
-  resolveResource: (id: string) => { title: string;
-    url: string | null; } | undefined;
+  resourceOptions: { value: string; label: string }[];
+  resolveResource: (id: string) => { title: string; url: string | null } | undefined;
   onPatch: (p: Partial<GrammarResourceRef>) => void;
   onRemove: () => void;
 }) {
@@ -123,7 +125,7 @@ function ResourceRow({
         <div className="min-w-48 flex-1">
           <Combobox
             value={isBookmark ? r.id : ""}
-            onChange={(value) => {
+            onChange={value => {
               const picked = resolveResource(value);
               onPatch({
                 id: value,
@@ -151,26 +153,28 @@ function ResourceRow({
           <Trash2 className="size-4" />
         </Button>
       </div>
-      {isBookmark && sectionTree.length > 0
-        ? (
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Section (optional)</Label>
-            <BookmarkSectionSelect
-              nodes={sectionTree}
-              value={r.section?.id ?? ""}
-              onChange={ref => onPatch({
+      {isBookmark && sectionTree.length > 0 ? (
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">Section (optional)</Label>
+          <BookmarkSectionSelect
+            nodes={sectionTree}
+            value={r.section?.id ?? ""}
+            onChange={ref =>
+              onPatch({
                 section: ref,
-              })}
-              className="w-full max-w-sm"
-            />
-          </div>
-        )
-        : null}
+              })
+            }
+            className="w-full max-w-sm"
+          />
+        </div>
+      ) : null}
       <Input
         value={r.note ?? ""}
-        onChange={e => onPatch({
-          note: e.target.value || null,
-        })}
+        onChange={e =>
+          onPatch({
+            note: e.target.value || null,
+          })
+        }
         placeholder="Locator, e.g. Genki I p.42 or watch 3:10–4:00 (optional)."
         aria-label="Resource note"
       />

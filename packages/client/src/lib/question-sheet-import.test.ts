@@ -14,9 +14,9 @@ describe("buildQuestionSheetImportPrompt", () => {
       resource: "Genki I Workbook",
       page: "p. 12",
     });
-    expect(prompt).toContain("\"Genki I Workbook\"");
+    expect(prompt).toContain('"Genki I Workbook"');
     expect(prompt).toContain("p. 12");
-    expect(prompt).toContain("\"questions\"");
+    expect(prompt).toContain('"questions"');
   });
 });
 
@@ -40,9 +40,11 @@ describe("parseQuestionSheetImport", () => {
     expect(questions[0].parts?.[0]).toMatchObject({
       label: "(a)",
       text: "東京＿＿行きます。",
-      parts: [{
-        label: "(i)",
-      }],
+      parts: [
+        {
+          label: "(i)",
+        },
+      ],
     });
     expect(questions[0].parts?.[0].parts?.[0].text).toBeUndefined();
     expect(questions[1]).toMatchObject({
@@ -59,7 +61,7 @@ describe("parseQuestionSheetImport", () => {
 
   it("infers a grid layout and builds rows", () => {
     const result = parseQuestionSheetImport(
-      "{\"grid\":{\"columns\":[\"te-form\"],\"rows\":[\"食べる\",\"飲む\"]}}",
+      '{"grid":{"columns":["te-form"],"rows":["食べる","飲む"]}}',
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -70,7 +72,7 @@ describe("parseQuestionSheetImport", () => {
   it("reports invalid JSON and schema errors", () => {
     const bad = parseQuestionSheetImport("{nope");
     expect(bad.ok).toBe(false);
-    const wrong = parseQuestionSheetImport("{\"questions\":[{\"parts\":[{\"text\":\"no label\"}]}]}");
+    const wrong = parseQuestionSheetImport('{"questions":[{"parts":[{"text":"no label"}]}]}');
     expect(wrong.ok).toBe(false);
     if (wrong.ok) return;
     expect(wrong.errors[0]).toContain("questions.0.parts.0.label");

@@ -11,11 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
  * Tatoeba/Renshuu lookup ({@link ExampleLookupTabs}) seeded from the row's word — the same lookup a
  * drill mistake offers. Disabled until the row has a word to search.
  */
-export function WordExampleLookup({
-  word,
-}: {
-  word: string;
-}) {
+export function WordExampleLookup({ word }: { word: string }) {
   const [open, setOpen] = useState(false);
   const query = word.trim();
 

@@ -7,18 +7,31 @@
 
 import type { DocResponsesConfig, Schema } from "@/routes/schemas/docs";
 
-import { arr, bool, errorResponse, int, nullableStr, obj, str, validationError } from "@/routes/schemas/docs";
+import {
+  arr,
+  bool,
+  errorResponse,
+  int,
+  nullableStr,
+  obj,
+  str,
+  validationError,
+} from "@/routes/schemas/docs";
 import { vocabSchema } from "@/routes/schemas/vocab-docs";
 
-const strings = (description: string) => arr(description, {
-  type: "string",
-});
+const strings = (description: string) =>
+  arr(description, {
+    type: "string",
+  });
 
 const furigana = (description: string): Schema => ({
-  ...arr(description, obj("A token.", {
-    t: str("Text run."),
-    r: nullableStr("Its reading (kanji runs), or null."),
-  })),
+  ...arr(
+    description,
+    obj("A token.", {
+      t: str("Text run."),
+      r: nullableStr("Its reading (kanji runs), or null."),
+    }),
+  ),
   nullable: true,
 });
 
@@ -34,7 +47,10 @@ function upstream(service: string, notConfigured: string | null): Record<number,
   return responses;
 }
 
-const storage = upstream("Object storage", "Object storage (S3) is not configured on this deployment.");
+const storage = upstream(
+  "Object storage",
+  "Object storage (S3) is not configured on this deployment.",
+);
 
 /* ── Vocab ───────────────────────────────────────────────────────────────────────────────────── */
 
@@ -63,7 +79,9 @@ export const vocabDocs = {
     docResponses: {
       201: updatedVocab("Created. The new vocab item (queued)."),
       400: validationError,
-      409: errorResponse("`\"<term>\" is on your vocabulary blocklist. Remove it from the blocklist to add it.`"),
+      409: errorResponse(
+        '`"<term>" is on your vocabulary blocklist. Remove it from the blocklist to add it.`',
+      ),
     },
   },
   bulk: {
@@ -77,10 +95,10 @@ export const vocabDocs = {
   },
   sentences: {
     docResponses: {
-      200: arr("Sentences linked to the item, oldest first. Empty for an unknown id.", obj(
-        "A sentence, shaped like GET /api/sentences/{id}.",
-        {},
-      )),
+      200: arr(
+        "Sentences linked to the item, oldest first. Empty for an unknown id.",
+        obj("A sentence, shaped like GET /api/sentences/{id}.", {}),
+      ),
       400: invalidId,
     },
   },
@@ -108,7 +126,7 @@ export const vocabDocs = {
 const blocklistEntry = obj("A blocklisted word.", {
   id: str("Entry id (UUID)."),
   term: str("The word."),
-  reading: str("The reading it blocks, or `\"\"` to block the term under any reading."),
+  reading: str('The reading it blocks, or `""` to block the term under any reading.'),
   reason: nullableStr("Why it was blocked, or null."),
   createdAt: str("Blocked (ISO timestamp)."),
 });
@@ -118,12 +136,17 @@ export const queueDocs = {
     docResponses: {
       200: obj("What was queued and what wasn't.", {
         created: arr("The words queued (new vocab items).", vocabSchema),
-        skipped: arr("The words not queued.", obj("A skipped word.", {
-          term: str("The word (trimmed)."),
-          reading: nullableStr("Its reading, or null."),
-          reason: str("`blocked` (on the blocklist) or `duplicate` (already a vocab item in any state, or "
-            + "repeated in this request)."),
-        })),
+        skipped: arr(
+          "The words not queued.",
+          obj("A skipped word.", {
+            term: str("The word (trimmed)."),
+            reading: nullableStr("Its reading, or null."),
+            reason: str(
+              "`blocked` (on the blocklist) or `duplicate` (already a vocab item in any state, or " +
+                "repeated in this request).",
+            ),
+          }),
+        ),
       }),
       400: validationError,
     },
@@ -137,13 +160,21 @@ export const queueDocs = {
   renshuuCheck: {
     docResponses: {
       200: obj("The lookup results.", {
-        checked: arr("Items whose renshuuStatus was set (a `studying` word that was queued is also moved to "
-          + "`added`). Unknown ids are ignored.", vocabSchema),
-        unreadable: int("Lookups whose response could not be read; those items are left unchanged, not marked "
-          + "not_found."),
+        checked: arr(
+          "Items whose renshuuStatus was set (a `studying` word that was queued is also moved to " +
+            "`added`). Unknown ids are ignored.",
+          vocabSchema,
+        ),
+        unreadable: int(
+          "Lookups whose response could not be read; those items are left unchanged, not marked " +
+            "not_found.",
+        ),
       }),
       400: validationError,
-      ...upstream("Renshuu", "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`)."),
+      ...upstream(
+        "Renshuu",
+        "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`).",
+      ),
     },
   },
   single: (what: string) => ({
@@ -178,7 +209,8 @@ export const queueDocs = {
 
 /* ── Kanji ───────────────────────────────────────────────────────────────────────────────────── */
 
-const KANJI_STATUS = "The learner's mark: `new` (the default, never marked), `learning` or `known`.";
+const KANJI_STATUS =
+  "The learner's mark: `new` (the default, never marked), `learning` or `known`.";
 const KINDS = "`sentence`, `my-sentence`, `practice`, `vocab`, `dialogue` or `writing`";
 
 const kanjiSummary = {
@@ -194,23 +226,31 @@ const kanjiSummary = {
 const kanjiDetail = obj("One character with every item it appears in.", {
   ...kanjiSummary,
   note: nullableStr("The learner's note on it, or null."),
-  items: arr("Every item containing it, newest first.", obj("An item containing the character.", {
-    kind: str(`Which kind of item: ${KINDS}.`),
-    id: str("The item's id."),
-    text: str("The item's text."),
-    reading: furigana("Furigana for the text when the item stores it, else null."),
-    gloss: nullableStr("A one-line gloss (translation, meaning or title), or null."),
-    count: int("Times the character occurs in this item."),
-    createdAt: str("When the item was created (ISO timestamp)."),
-  })),
+  items: arr(
+    "Every item containing it, newest first.",
+    obj("An item containing the character.", {
+      kind: str(`Which kind of item: ${KINDS}.`),
+      id: str("The item's id."),
+      text: str("The item's text."),
+      reading: furigana("Furigana for the text when the item stores it, else null."),
+      gloss: nullableStr("A one-line gloss (translation, meaning or title), or null."),
+      count: int("Times the character occurs in this item."),
+      createdAt: str("When the item was created (ISO timestamp)."),
+    }),
+  ),
 });
 
-const kanjiNotFound = errorResponse("`Kanji not found`: the character appears nowhere in the corpus.");
+const kanjiNotFound = errorResponse(
+  "`Kanji not found`: the character appears nowhere in the corpus.",
+);
 
 export const kanjiDocs = {
   list: {
     docResponses: {
-      200: arr("Every kanji in the corpus that passes the filters.", obj("A kanji grid row.", kanjiSummary)),
+      200: arr(
+        "Every kanji in the corpus that passes the filters.",
+        obj("A kanji grid row.", kanjiSummary),
+      ),
       400: validationError,
     },
   },
@@ -237,14 +277,17 @@ export const kanjiDocs = {
 
 export const dictionaryDocs = {
   docResponses: {
-    200: arr("Matching entries, in the provider's order. Empty when nothing matches.", obj("A dictionary entry.", {
-      word: str("The headword (kanji form, or the reading for kana-only words)."),
-      reading: str("Kana reading."),
-      meanings: strings("English definitions from the primary sense(s)."),
-      partsOfSpeech: strings("Parts of speech, e.g. `Noun`, `Suru verb`."),
-      jlpt: nullableStr("JLPT level, e.g. `N5`, or null."),
-      common: bool("Marked as a common word."),
-    })),
+    200: arr(
+      "Matching entries, in the provider's order. Empty when nothing matches.",
+      obj("A dictionary entry.", {
+        word: str("The headword (kanji form, or the reading for kana-only words)."),
+        reading: str("Kana reading."),
+        meanings: strings("English definitions from the primary sense(s)."),
+        partsOfSpeech: strings("Parts of speech, e.g. `Noun`, `Suru verb`."),
+        jlpt: nullableStr("JLPT level, e.g. `N5`, or null."),
+        common: bool("Marked as a common word."),
+      }),
+    ),
     400: validationError,
     ...upstream("The dictionary", "No dictionary endpoint is configured."),
   },
@@ -258,39 +301,56 @@ const exampleFields = {
 
 export const renshuuExampleDocs = {
   docResponses: {
-    200: arr("Example sentences, up to `limit`.", obj("A Renshuu example sentence.", {
-      id: int("Renshuu's example-sentence id."),
-      ...exampleFields,
-      text: str("The Japanese sentence, rewritten toward common kana spellings (Renshuu over-kanjifies, e.g. "
-        + "此の → この)."),
-    })),
+    200: arr(
+      "Example sentences, up to `limit`.",
+      obj("A Renshuu example sentence.", {
+        id: int("Renshuu's example-sentence id."),
+        ...exampleFields,
+        text: str(
+          "The Japanese sentence, rewritten toward common kana spellings (Renshuu over-kanjifies, e.g. " +
+            "此の → この).",
+        ),
+      }),
+    ),
     400: validationError,
-    ...upstream("Renshuu", "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`)."),
+    ...upstream(
+      "Renshuu",
+      "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`).",
+    ),
   },
 } satisfies DocResponsesConfig;
 
 export const renshuuGrammarSearchDocs = {
   docResponses: {
-    200: arr("Grammar entries, up to `limit`, in Renshuu's order. Empty when nothing matched.", obj("A Renshuu grammar entry.", {
-      id: str("Renshuu's grammar id: the value for a grammar point's `renshuuGrammarId`."),
-      titleJapanese: nullableStr("Japanese title, e.g. さえ～ば."),
-      titleEnglish: nullableStr("English title."),
-      meaning: nullableStr("Short English meaning, when Renshuu gives one."),
-      url: str("The entry's page on renshuu.org."),
-    })),
+    200: arr(
+      "Grammar entries, up to `limit`, in Renshuu's order. Empty when nothing matched.",
+      obj("A Renshuu grammar entry.", {
+        id: str("Renshuu's grammar id: the value for a grammar point's `renshuuGrammarId`."),
+        titleJapanese: nullableStr("Japanese title, e.g. さえ～ば."),
+        titleEnglish: nullableStr("English title."),
+        meaning: nullableStr("Short English meaning, when Renshuu gives one."),
+        url: str("The entry's page on renshuu.org."),
+      }),
+    ),
     400: validationError,
-    ...upstream("Renshuu", "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`)."),
+    ...upstream(
+      "Renshuu",
+      "No Renshuu API key is configured (Settings page or `RENSHUU_API_KEY`).",
+    ),
   },
 } satisfies DocResponsesConfig;
 
 export const tatoebaExampleDocs = {
   docResponses: {
-    200: arr("Example sentences, up to `limit`.", obj("A Tatoeba example sentence.", {
-      id: int("Tatoeba's sentence id (for attribution)."),
-      ...exampleFields,
-      license: str("The sentence's license, e.g. `CC BY 2.0 FR`."),
-      owner: nullableStr("The contributor's username, or null."),
-    })),
+    200: arr(
+      "Example sentences, up to `limit`.",
+      obj("A Tatoeba example sentence.", {
+        id: int("Tatoeba's sentence id (for attribution)."),
+        ...exampleFields,
+        license: str("The sentence's license, e.g. `CC BY 2.0 FR`."),
+        owner: nullableStr("The contributor's username, or null."),
+      }),
+    ),
     400: validationError,
     ...upstream("Tatoeba", null),
   },
@@ -298,7 +358,9 @@ export const tatoebaExampleDocs = {
 
 export const handwritingDocs = {
   docResponses: {
-    200: strings("Candidate characters, best match first. Empty for empty ink or an unrecognized response."),
+    200: strings(
+      "Candidate characters, best match first. Empty for empty ink or an unrecognized response.",
+    ),
     400: validationError,
     ...upstream("The handwriting recognizer", null),
   },
@@ -309,8 +371,10 @@ export const handwritingDocs = {
 const importFields = {
   id: str("Import id (UUID)."),
   filename: str("The uploaded file's name."),
-  format: str("`migaku` (Migaku's Sentence note type: each note becomes a focus vocab plus its example "
-    + "sentence(s), linked) or `generic` (any other deck: one sentence or vocab row per note)."),
+  format: str(
+    "`migaku` (Migaku's Sentence note type: each note becomes a focus vocab plus its example " +
+      "sentence(s), linked) or `generic` (any other deck: one sentence or vocab row per note).",
+  ),
   deckName: str("Deck name; every committed row is tagged `deck:<name>`."),
   status: str("`parsed` (awaiting review) or `committed`."),
   candidateCount: int("Cards extracted."),
@@ -331,28 +395,39 @@ const importFields = {
 
 const importDetail = obj("A staged import with its candidates.", {
   ...importFields,
-  candidates: arr("The cards, for review.", obj("A card extracted from the deck.", {
-    id: str("Candidate id within this import."),
-    kind: str("Detected target: `sentence` or `vocab`."),
-    text: str("Sentence text or vocab term, ruby markup stripped."),
-    reading: arr("Furigana parsed from `漢字[かな]` markup; empty when none.", obj("A token.", {
-      t: str("Text run."),
-      r: nullableStr("Its reading, or null."),
-    })),
-    meaning: nullableStr("Meaning or translation, or null."),
-    notes: nullableStr("Focus-word explanation (vocab, Migaku format), or null."),
-    tags: nullableStr("Comma-separated tags from the Anki note (always includes `migaku`)."),
-    hasAudio: bool("Audio is in the package (preview via …/candidates/{candidateId}/audio)."),
-    hasImage: bool("An image is in the package (preview via …/candidates/{candidateId}/image)."),
-    alreadyExists: bool("A matching sentence or vocab row already exists; skipped on commit unless "
-      + "`dedupAction` says otherwise."),
-  })),
-  noteGroups: arr("Vocab ↔ sentence groupings (Migaku format; empty for generic).", obj("A note group.", {
-    id: str("Group id (the Anki note)."),
-    vocabId: nullableStr("Candidate id of the focus vocab, or null."),
-    sentenceIds: strings("Candidate ids of its example sentences."),
-    hasImage: bool("The note has an image."),
-  })),
+  candidates: arr(
+    "The cards, for review.",
+    obj("A card extracted from the deck.", {
+      id: str("Candidate id within this import."),
+      kind: str("Detected target: `sentence` or `vocab`."),
+      text: str("Sentence text or vocab term, ruby markup stripped."),
+      reading: arr(
+        "Furigana parsed from `漢字[かな]` markup; empty when none.",
+        obj("A token.", {
+          t: str("Text run."),
+          r: nullableStr("Its reading, or null."),
+        }),
+      ),
+      meaning: nullableStr("Meaning or translation, or null."),
+      notes: nullableStr("Focus-word explanation (vocab, Migaku format), or null."),
+      tags: nullableStr("Comma-separated tags from the Anki note (always includes `migaku`)."),
+      hasAudio: bool("Audio is in the package (preview via …/candidates/{candidateId}/audio)."),
+      hasImage: bool("An image is in the package (preview via …/candidates/{candidateId}/image)."),
+      alreadyExists: bool(
+        "A matching sentence or vocab row already exists; skipped on commit unless " +
+          "`dedupAction` says otherwise.",
+      ),
+    }),
+  ),
+  noteGroups: arr(
+    "Vocab ↔ sentence groupings (Migaku format; empty for generic).",
+    obj("A note group.", {
+      id: str("Group id (the Anki note)."),
+      vocabId: nullableStr("Candidate id of the focus vocab, or null."),
+      sentenceIds: strings("Candidate ids of its example sentences."),
+      hasImage: bool("The note has an image."),
+    }),
+  ),
 });
 
 const importNotFound = errorResponse("`Import not found`.");
@@ -388,7 +463,9 @@ export const migakuDocs = {
         description: `The candidate's ${which} (binary), read from the staged package.`,
       },
       400: invalidId,
-      404: errorResponse(`\`No ${which} for this candidate\` (also once the import is committed or discarded).`),
+      404: errorResponse(
+        `\`No ${which} for this candidate\` (also once the import is committed or discarded).`,
+      ),
       ...storage,
     },
   }),
@@ -401,8 +478,10 @@ export const migakuDocs = {
         skipped: int("Kept items skipped because a matching row already existed."),
       }),
       400: validationError,
-      404: errorResponse("`Import not found` (unknown or already committed), or `Staged import package is no "
-        + "longer available`."),
+      404: errorResponse(
+        "`Import not found` (unknown or already committed), or `Staged import package is no " +
+          "longer available`.",
+      ),
       ...storage,
     },
   },
@@ -433,8 +512,12 @@ export const migakuDocs = {
       200: obj("What was deleted.", {
         sentencesDeleted: int("Sentences deleted."),
         vocabDeleted: int("Vocab items deleted."),
-        legacySentencesKept: int("Sentences tagged with this deck but not stamped with any import id (imported before ids were recorded, ambiguous). Left in place."),
-        legacyVocabKept: int("Vocab items tagged with this deck but not stamped with any import id. Left in place."),
+        legacySentencesKept: int(
+          "Sentences tagged with this deck but not stamped with any import id (imported before ids were recorded, ambiguous). Left in place.",
+        ),
+        legacyVocabKept: int(
+          "Vocab items tagged with this deck but not stamped with any import id. Left in place.",
+        ),
       }),
       400: invalidId,
       404: importNotFound,

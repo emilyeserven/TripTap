@@ -8,9 +8,7 @@ import { useSources } from "@/hooks/useSources";
 import { cn } from "@/lib/utils";
 
 /** One tier: its name links to the source page, its own URL (if any) opens the thing itself. */
-function Tier({
-  source,
-}: { source: Source }) {
+function Tier({ source }: { source: Source }) {
   return (
     <span className="inline-flex items-center gap-1">
       <Link
@@ -22,23 +20,18 @@ function Tier({
       >
         {source.name}
       </Link>
-      {source.url
-        ? (
-          <a
-            href={source.url}
-            target="_blank"
-            rel="noreferrer"
-            title={source.url}
-            className="
-              text-blue-700
-              hover:text-blue-800
-            "
-            aria-label={`Open ${source.name}`}
-          >
-            <ExternalLink className="size-3.5" />
-          </a>
-        )
-        : null}
+      {source.url ? (
+        <a
+          href={source.url}
+          target="_blank"
+          rel="noreferrer"
+          title={source.url}
+          className="text-blue-700 hover:text-blue-800"
+          aria-label={`Open ${source.name}`}
+        >
+          <ExternalLink className="size-3.5" />
+        </a>
+      ) : null}
     </span>
   );
 }
@@ -58,18 +51,14 @@ export function SourceTrail({
   sourceId: string | null;
   className?: string;
 }) {
-  const {
-    data: sources,
-  } = useSources();
+  const { data: sources } = useSources();
   const all = sources ?? [];
   const source = sourceId ? all.find(s => s.id === sourceId) : null;
   if (!source) return null;
 
   const trail = [...sourceAncestors(all, source.id), source];
   return (
-    <span
-      className={cn("inline-flex flex-wrap items-center gap-1", className)}
-    >
+    <span className={cn("inline-flex flex-wrap items-center gap-1", className)}>
       {trail.map((tier, i) => (
         <span
           key={tier.id}

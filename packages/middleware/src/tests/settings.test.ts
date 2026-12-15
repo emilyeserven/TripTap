@@ -1,7 +1,10 @@
+import type { OcrSettings } from "@sentence-bank/types";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { OcrSettings } from "@sentence-bank/types";
+
 import { XP_RATE_KEYS } from "@sentence-bank/types";
+
 import { buildApp } from "@/app";
 import {
   parseDailyLineup,
@@ -46,14 +49,18 @@ test("PATCH /api/settings/renshuu validates the study fields", async () => {
       dailyVocabTarget: 1.5,
     },
     {
-      schedules: [{
-        label: "no id",
-      }],
+      schedules: [
+        {
+          label: "no id",
+        },
+      ],
     },
     {
-      schedules: [{
-        id: "",
-      }],
+      schedules: [
+        {
+          id: "",
+        },
+      ],
     },
   ]) {
     const res = await app.inject({
@@ -517,105 +524,128 @@ test("PATCH /api/settings/start rejects a daily task missing its resourceId", as
 });
 
 test("parseScheduledTasks keeps well-formed dated tasks and drops the rest", () => {
-  const tasks = parseScheduledTasks(JSON.stringify([
-    {
-      id: "sched-1",
-      date: "2026-08-01",
-      label: null,
-      done: false,
-      target: {
-        kind: "question-sheet",
-        questionSheetId: "qs-1",
-        title: "Exercise 3",
-        partId: "q2",
-      },
-    },
-    {
-      id: "sched-2",
-      date: "2026-08-02",
-      done: true,
-      target: {
-        kind: "resource",
-        resourceId: "r-1",
-        resourceTitle: "Genki",
-        section: {
-          id: "s1",
-          label: "Ch. 3",
-          type: "page",
+  const tasks = parseScheduledTasks(
+    JSON.stringify([
+      {
+        id: "sched-1",
+        date: "2026-08-01",
+        label: null,
+        done: false,
+        target: {
+          kind: "question-sheet",
+          questionSheetId: "qs-1",
+          title: "Exercise 3",
+          partId: "q2",
         },
       },
-    },
-    // Legacy answer-sheet target → still kept.
-    {
-      id: "sched-legacy",
-      date: "2026-08-04",
-      target: {
-        kind: "answer-sheet",
-        answerSheetId: "as-1",
-        title: "Old exercise",
-        partId: "q2",
+      {
+        id: "sched-2",
+        date: "2026-08-02",
+        done: true,
+        target: {
+          kind: "resource",
+          resourceId: "r-1",
+          resourceTitle: "Genki",
+          section: {
+            id: "s1",
+            label: "Ch. 3",
+            type: "page",
+          },
+        },
       },
-    },
-    // Bad date → dropped.
-    {
-      id: "sched-3",
-      date: "nope",
-      target: {
-        kind: "resource",
-        resourceId: "r",
+      // Legacy answer-sheet target → still kept.
+      {
+        id: "sched-legacy",
+        date: "2026-08-04",
+        target: {
+          kind: "answer-sheet",
+          answerSheetId: "as-1",
+          title: "Old exercise",
+          partId: "q2",
+        },
       },
-    },
-    // Unknown target kind → dropped.
-    {
-      id: "sched-4",
-      date: "2026-08-03",
-      target: {
-        kind: "spaceship",
+      // Bad date → dropped.
+      {
+        id: "sched-3",
+        date: "nope",
+        target: {
+          kind: "resource",
+          resourceId: "r",
+        },
       },
-    },
-  ]));
+      // Unknown target kind → dropped.
+      {
+        id: "sched-4",
+        date: "2026-08-03",
+        target: {
+          kind: "spaceship",
+        },
+      },
+    ]),
+  );
 
-  assert.deepEqual(tasks.map(t => t.id), ["sched-1", "sched-2", "sched-legacy"]);
+  assert.deepEqual(
+    tasks.map(t => t.id),
+    ["sched-1", "sched-2", "sched-legacy"],
+  );
   assert.equal(tasks[0].target.kind, "question-sheet");
-  assert.equal(tasks[0].target.kind === "question-sheet" && tasks[0].target.questionSheetId, "qs-1");
+  assert.equal(
+    tasks[0].target.kind === "question-sheet" && tasks[0].target.questionSheetId,
+    "qs-1",
+  );
   assert.equal(tasks[1].done, true);
   assert.equal(tasks[1].target.kind === "resource" && tasks[1].target.section?.label, "Ch. 3");
   assert.equal(tasks[2].target.kind, "answer-sheet");
 });
 
 test("parseDailyTasks drops malformed entries; parseDailyTaskDone requires a valid date", () => {
-  const tasks = parseDailyTasks(JSON.stringify([
-    {
-      id: "t1",
-      resourceId: "r1",
-      resourceTitle: "R",
-      label: null,
-      area: "Reading",
-    },
-    {
-      id: "t2",
-    }, // missing resourceId → dropped
-    {
-      id: "t3",
-      resourceId: "r3",
-      area: "Nope",
-    }, // unknown area → nulled, kept
-  ]));
-  assert.deepEqual(tasks.map(t => t.id), ["t1", "t3"]);
+  const tasks = parseDailyTasks(
+    JSON.stringify([
+      {
+        id: "t1",
+        resourceId: "r1",
+        resourceTitle: "R",
+        label: null,
+        area: "Reading",
+      },
+      {
+        id: "t2",
+      }, // missing resourceId → dropped
+      {
+        id: "t3",
+        resourceId: "r3",
+        area: "Nope",
+      }, // unknown area → nulled, kept
+    ]),
+  );
+  assert.deepEqual(
+    tasks.map(t => t.id),
+    ["t1", "t3"],
+  );
   assert.equal(tasks[0].area, "Reading");
   assert.equal(tasks[1].area, null);
 
-  assert.equal(parseDailyTaskDone(JSON.stringify({
-    date: "nope",
-    doneIds: [],
-  })), null);
-  assert.deepEqual(parseDailyTaskDone(JSON.stringify({
-    date: "2026-07-24",
-    doneIds: ["a", 2, "b"],
-  })), {
-    date: "2026-07-24",
-    doneIds: ["a", "b"],
-  });
+  assert.equal(
+    parseDailyTaskDone(
+      JSON.stringify({
+        date: "nope",
+        doneIds: [],
+      }),
+    ),
+    null,
+  );
+  assert.deepEqual(
+    parseDailyTaskDone(
+      JSON.stringify({
+        date: "2026-07-24",
+        doneIds: ["a", 2, "b"],
+      }),
+    ),
+    {
+      date: "2026-07-24",
+      doneIds: ["a", "b"],
+    },
+  );
 });
 
 test("PATCH /api/settings/start rejects a deferred item without a deferredTo date", async () => {
@@ -642,73 +672,77 @@ test("PATCH /api/settings/start rejects a deferred item without a deferredTo dat
 });
 
 test("parseDeferredItems keeps valid entries and drops those with a bad/absent deferredTo", () => {
-  const parsed = parseDeferredItems(JSON.stringify([
-    {
-      id: "ok",
-      kind: "custom",
-      area: null,
-      title: "Carried",
-      to: "/practice",
-      done: false,
-      deferredTo: "2026-07-21",
-    },
-    // Missing deferredTo → dropped.
-    {
-      id: "nodate",
-      kind: "area",
-      title: "No date",
-      to: "/practice",
-      done: false,
-    },
-    // Malformed deferredTo → dropped.
-    {
-      id: "baddate",
-      kind: "area",
-      title: "Bad date",
-      to: "/practice",
-      done: false,
-      deferredTo: "tomorrow",
-    },
-  ]));
+  const parsed = parseDeferredItems(
+    JSON.stringify([
+      {
+        id: "ok",
+        kind: "custom",
+        area: null,
+        title: "Carried",
+        to: "/practice",
+        done: false,
+        deferredTo: "2026-07-21",
+      },
+      // Missing deferredTo → dropped.
+      {
+        id: "nodate",
+        kind: "area",
+        title: "No date",
+        to: "/practice",
+        done: false,
+      },
+      // Malformed deferredTo → dropped.
+      {
+        id: "baddate",
+        kind: "area",
+        title: "Bad date",
+        to: "/practice",
+        done: false,
+        deferredTo: "tomorrow",
+      },
+    ]),
+  );
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].id, "ok");
   assert.equal(parsed[0].deferredTo, "2026-07-21");
 });
 
 test("parseDailyLineup drops malformed items and unknown exclusion values", () => {
-  const parsed = parseDailyLineup(JSON.stringify({
-    date: "2026-07-20",
-    items: [
-      {
-        id: "ok",
-        kind: "area",
-        area: "Nonsense",
-        title: "Fine",
-        to: "/practice",
-        done: "yes",
+  const parsed = parseDailyLineup(
+    JSON.stringify({
+      date: "2026-07-20",
+      items: [
+        {
+          id: "ok",
+          kind: "area",
+          area: "Nonsense",
+          title: "Fine",
+          to: "/practice",
+          done: "yes",
+        },
+        {
+          id: "custom-ok",
+          kind: "custom",
+          area: null,
+          title: "My own item",
+          to: "/reading-sessions/new",
+          done: true,
+        },
+        {
+          kind: "area",
+          title: "No id",
+          to: "/practice",
+        },
+      ],
+      exclusions: {
+        mediaTypes: ["Book", 3],
+        sessionTypes: ["drills", "juggling"],
+        learningAreas: ["Reading", "Cooking"],
+        complexityMin: 1,
+        complexityMax: "nope",
       },
-      {
-        id: "custom-ok",
-        kind: "custom",
-        area: null,
-        title: "My own item",
-        to: "/reading-sessions/new",
-        done: true,
-      },
-      {
-        kind: "area",
-        title: "No id",
-        to: "/practice",
-      },
-    ],
-    exclusions: {
-      mediaTypes: ["Book", 3],
-      sessionTypes: ["drills", "juggling"],
-      learningAreas: ["Reading", "Cooking"],
-      complexityMin: 1,
-      complexityMax: "nope",
-    },
-  }));
+    }),
+  );
   // The valid "area" and learner-authored "custom" items are kept; the id-less one is dropped.
   assert.equal(parsed?.items.length, 2);
   assert.equal(parsed?.items[0].id, "ok");
@@ -726,31 +760,38 @@ test("parseDailyLineup drops malformed items and unknown exclusion values", () =
 });
 
 test("parseDailyLineup preserves the resource/section origin of a content item", () => {
-  const parsed = parseDailyLineup(JSON.stringify({
-    date: "2026-07-20",
-    items: [
-      {
-        id: "section-a1",
-        kind: "area",
-        area: "Reading",
-        title: "Read \"Ch. 1\" of Book A",
-        to: "/reading-sessions/new",
-        resourceId: "bookA",
-        sectionId: "a1",
-        done: false,
-      },
-    ],
-  }));
+  const parsed = parseDailyLineup(
+    JSON.stringify({
+      date: "2026-07-20",
+      items: [
+        {
+          id: "section-a1",
+          kind: "area",
+          area: "Reading",
+          title: 'Read "Ch. 1" of Book A',
+          to: "/reading-sessions/new",
+          resourceId: "bookA",
+          sectionId: "a1",
+          done: false,
+        },
+      ],
+    }),
+  );
   assert.equal(parsed?.items[0].resourceId, "bookA");
   assert.equal(parsed?.items[0].sectionId, "a1");
 });
 
 test("parseDailyLineup and parseFavoriteResourceIds tolerate corrupt values", () => {
   assert.equal(parseDailyLineup("not json"), null);
-  assert.equal(parseDailyLineup(JSON.stringify({
-    date: "yesterday",
-    items: [],
-  })), null);
+  assert.equal(
+    parseDailyLineup(
+      JSON.stringify({
+        date: "yesterday",
+        items: [],
+      }),
+    ),
+    null,
+  );
   assert.deepEqual(parseFavoriteResourceIds("not json"), []);
   assert.deepEqual(parseFavoriteResourceIds(JSON.stringify(["a", 2, "b"])), ["a", "b"]);
 });
@@ -774,11 +815,13 @@ test("PATCH /api/settings/attention rejects a hidden item missing its id", async
     method: "PATCH",
     url: "/api/settings/attention",
     payload: {
-      hiddenItems: [{
-        kind: "rewrite-ready",
-        title: "Untitled",
-        hiddenAt: "2026-08-09T12:00:00Z",
-      }],
+      hiddenItems: [
+        {
+          kind: "rewrite-ready",
+          title: "Untitled",
+          hiddenAt: "2026-08-09T12:00:00Z",
+        },
+      ],
     },
   });
   assert.equal(res.statusCode, 400);
@@ -793,12 +836,14 @@ test("PATCH /api/settings/attention accepts hidden kinds and rows", async () => 
     url: "/api/settings/attention",
     payload: {
       hiddenKinds: ["flashcard-pending"],
-      hiddenItems: [{
-        kind: "rewrite-ready",
-        id: "wr1",
-        title: "映画について",
-        hiddenAt: "2026-08-09T12:00:00Z",
-      }],
+      hiddenItems: [
+        {
+          kind: "rewrite-ready",
+          id: "wr1",
+          title: "映画について",
+          hiddenAt: "2026-08-09T12:00:00Z",
+        },
+      ],
     },
   });
   assert.notEqual(res.statusCode, 400);
@@ -806,38 +851,42 @@ test("PATCH /api/settings/attention accepts hidden kinds and rows", async () => 
 });
 
 test("parseHiddenAttentionKinds keeps known kinds and tolerates corrupt values", () => {
-  assert.deepEqual(
-    parseHiddenAttentionKinds(JSON.stringify(["rewrite-ready", "made-up", 7])),
-    ["rewrite-ready"],
-  );
+  assert.deepEqual(parseHiddenAttentionKinds(JSON.stringify(["rewrite-ready", "made-up", 7])), [
+    "rewrite-ready",
+  ]);
   assert.deepEqual(parseHiddenAttentionKinds("not json"), []);
   assert.deepEqual(parseHiddenAttentionKinds(null), []);
 });
 
 test("parseHiddenAttentionItems drops entries without a known kind and a string id", () => {
-  const items = parseHiddenAttentionItems(JSON.stringify([
-    {
-      kind: "rewrite-ready",
-      id: "wr1",
-      title: "映画について",
-      hiddenAt: "2026-08-09T12:00:00Z",
-    },
-    // Kept, with the missing title/timestamp defaulted rather than the row dropped.
-    {
-      kind: "sheet-due",
-      id: "qs1",
-    },
-    {
-      kind: "made-up",
-      id: "x1",
-    },
-    {
-      kind: "sheet-due",
-      id: 12,
-    },
-    null,
-  ]));
-  assert.deepEqual(items.map(i => i.id), ["wr1", "qs1"]);
+  const items = parseHiddenAttentionItems(
+    JSON.stringify([
+      {
+        kind: "rewrite-ready",
+        id: "wr1",
+        title: "映画について",
+        hiddenAt: "2026-08-09T12:00:00Z",
+      },
+      // Kept, with the missing title/timestamp defaulted rather than the row dropped.
+      {
+        kind: "sheet-due",
+        id: "qs1",
+      },
+      {
+        kind: "made-up",
+        id: "x1",
+      },
+      {
+        kind: "sheet-due",
+        id: 12,
+      },
+      null,
+    ]),
+  );
+  assert.deepEqual(
+    items.map(i => i.id),
+    ["wr1", "qs1"],
+  );
   assert.equal(items[0].title, "映画について");
   assert.equal(items[1].title, null);
   assert.equal(items[1].hiddenAt, new Date(0).toISOString());
@@ -911,8 +960,7 @@ test(
       assert.equal(clearedView.ocrSpace.configured, false);
       assert.equal(clearedView.ocrSpace.hint, null);
       assert.equal(clearedView.googleVision.configured, true);
-    }
-    finally {
+    } finally {
       // Leave the settings table clean for re-runs.
       await app.inject({
         method: "PATCH",
@@ -935,18 +983,20 @@ test("PATCH /api/settings/start validates scheduledTasks instead of dropping the
     method: "PATCH",
     url: "/api/settings/start",
     payload: {
-      scheduledTasks: [{
-        id: "sched-1",
-        date: "tomorrow",
-        label: null,
-        target: {
-          kind: "resource",
-          resourceId: "r1",
-          resourceTitle: "Book",
-          section: null,
+      scheduledTasks: [
+        {
+          id: "sched-1",
+          date: "tomorrow",
+          label: null,
+          target: {
+            kind: "resource",
+            resourceId: "r1",
+            resourceTitle: "Book",
+            section: null,
+          },
+          done: false,
         },
-        done: false,
-      }],
+      ],
     },
   });
   assert.equal(badDate.statusCode, 400);
@@ -954,14 +1004,16 @@ test("PATCH /api/settings/start validates scheduledTasks instead of dropping the
     method: "PATCH",
     url: "/api/settings/start",
     payload: {
-      scheduledTasks: [{
-        id: "sched-1",
-        date: "2026-07-21",
-        target: {
-          kind: "video",
+      scheduledTasks: [
+        {
+          id: "sched-1",
+          date: "2026-07-21",
+          target: {
+            kind: "video",
+          },
+          done: false,
         },
-        done: false,
-      }],
+      ],
     },
   });
   assert.equal(badKind.statusCode, 400);

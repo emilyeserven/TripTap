@@ -9,11 +9,13 @@
  * a 429, lookups pause for a while.
  */
 
+import type { RenshuuWordCacheRow } from "@/db/schema";
 import type { RenshuuWordLookup, WordRef } from "@sentence-bank/types";
 
 import { inArray, sql } from "drizzle-orm";
+
 import { db } from "@/db";
-import { renshuuWordCache, type RenshuuWordCacheRow } from "@/db/schema";
+import { renshuuWordCache } from "@/db/schema";
 import { lookupRenshuuWord } from "@/services/renshuu/words";
 import { getRenshuuApiKey } from "@/services/settings";
 
@@ -35,9 +37,15 @@ export const RENSHUU_LOOKUP_PAUSE_MS = 15 * 60_000;
 
 let pausedUntil = 0;
 
-export type CachedRenshuuWord = Pick<RenshuuWordCacheRow, "term" | "status" | "wordId" | "checkedAt">;
+export type CachedRenshuuWord = Pick<
+  RenshuuWordCacheRow,
+  "term" | "status" | "wordId" | "checkedAt"
+>;
 
-export function isFreshRenshuuWord(entry: Pick<CachedRenshuuWord, "status" | "checkedAt">, now: number): boolean {
+export function isFreshRenshuuWord(
+  entry: Pick<CachedRenshuuWord, "status" | "checkedAt">,
+  now: number,
+): boolean {
   return now - entry.checkedAt.getTime() < RENSHUU_WORD_CACHE_TTL_MS[entry.status];
 }
 
@@ -50,17 +58,21 @@ export interface WordCacheDeps {
   store?: (entries: CachedRenshuuWord[]) => Promise<void>;
 }
 
-const defaultLoad = (terms: string[]) => db.select().from(renshuuWordCache).where(inArray(renshuuWordCache.term, terms));
+const defaultLoad = (terms: string[]) =>
+  db.select().from(renshuuWordCache).where(inArray(renshuuWordCache.term, terms));
 
 async function defaultStore(entries: CachedRenshuuWord[]): Promise<void> {
-  await db.insert(renshuuWordCache).values(entries).onConflictDoUpdate({
-    target: renshuuWordCache.term,
-    set: {
-      status: sql`excluded.status`,
-      wordId: sql`excluded.word_id`,
-      checkedAt: sql`excluded.checked_at`,
-    },
-  });
+  await db
+    .insert(renshuuWordCache)
+    .values(entries)
+    .onConflictDoUpdate({
+      target: renshuuWordCache.term,
+      set: {
+        status: sql`excluded.status`,
+        wordId: sql`excluded.word_id`,
+        checkedAt: sql`excluded.checked_at`,
+      },
+    });
 }
 
 /**
@@ -68,7 +80,10 @@ async function defaultStore(entries: CachedRenshuuWord[]): Promise<void> {
  * most `max` of them, and store the answers. Returns only the newly stored entries. Without a key,
  * while paused, or when Renshuu fails, returns what it managed (possibly nothing) and never throws.
  */
-export async function lookUpUncachedRenshuuWords(terms: string[], deps: WordCacheDeps = {}): Promise<CachedRenshuuWord[]> {
+export async function lookUpUncachedRenshuuWords(
+  terms: string[],
+  deps: WordCacheDeps = {},
+): Promise<CachedRenshuuWord[]> {
   const now = deps.now ?? Date.now();
   const unique = [...new Set(terms.filter(Boolean))];
   if (unique.length === 0 || now < pausedUntil) return [];
@@ -76,10 +91,12 @@ export async function lookUpUncachedRenshuuWords(terms: string[], deps: WordCach
   if (!apiKey) return [];
 
   const cached = new Map((await (deps.load ?? defaultLoad)(unique)).map(e => [e.term, e]));
-  const due = unique.filter((term) => {
-    const entry = cached.get(term);
-    return !entry || !isFreshRenshuuWord(entry, now);
-  }).slice(0, deps.max ?? MAX_RENSHUU_LOOKUPS_PER_CALL);
+  const due = unique
+    .filter(term => {
+      const entry = cached.get(term);
+      return !entry || !isFreshRenshuuWord(entry, now);
+    })
+    .slice(0, deps.max ?? MAX_RENSHUU_LOOKUPS_PER_CALL);
 
   const lookup = deps.lookup ?? lookupRenshuuWord;
   const found: CachedRenshuuWord[] = [];
@@ -89,33 +106,41 @@ export async function lookUpUncachedRenshuuWords(terms: string[], deps: WordCach
     while (!stop && queue.length > 0) {
       const term = queue.shift()!;
       try {
-        const result = await lookup({
-          term,
-          reading: null,
-        }, apiKey);
+        const result = await lookup(
+          {
+            term,
+            reading: null,
+          },
+          apiKey,
+        );
         // An unreadable answer is not stored: better unknown than a wrong "not found".
-        if (result) found.push({
-          term,
-          status: result.status,
-          wordId: result.wordId,
-          checkedAt: new Date(now),
-        });
-      }
-      catch (err) {
+        if (result)
+          found.push({
+            term,
+            status: result.status,
+            wordId: result.wordId,
+            checkedAt: new Date(now),
+          });
+      } catch (err) {
         stop = true;
-        if (err instanceof Error && /\b429\b/.test(err.message)) pausedUntil = now + RENSHUU_LOOKUP_PAUSE_MS;
+        if (err instanceof Error && /\b429\b/.test(err.message))
+          pausedUntil = now + RENSHUU_LOOKUP_PAUSE_MS;
       }
     }
   };
-  await Promise.all(Array.from({
-    length: Math.min(LOOKUP_CONCURRENCY, due.length),
-  }, worker));
+  await Promise.all(
+    Array.from(
+      {
+        length: Math.min(LOOKUP_CONCURRENCY, due.length),
+      },
+      worker,
+    ),
+  );
 
   if (found.length > 0) {
     try {
       await (deps.store ?? defaultStore)(found);
-    }
-    catch {
+    } catch {
       return [];
     }
   }

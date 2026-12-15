@@ -38,7 +38,7 @@ export function WordCountDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         setOpen(next);
         if (!next) setText("");
       }}

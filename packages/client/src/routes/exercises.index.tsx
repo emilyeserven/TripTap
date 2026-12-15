@@ -31,13 +31,12 @@ type ExercisesTab = "questions" | "answers";
 
 export const Route = createFileRoute("/exercises/")({
   // `?tab=` deep-links a specific tab (the retired question-/answer-sheets list routes redirect here).
-  validateSearch: (search: Record<string, unknown>): { tab?: ExercisesTab } => (
+  validateSearch: (search: Record<string, unknown>): { tab?: ExercisesTab } =>
     search.tab === "questions" || search.tab === "answers"
       ? {
-        tab: search.tab,
-      }
-      : {}
-  ),
+          tab: search.tab,
+        }
+      : {},
   component: ExercisesPage,
 });
 
@@ -50,15 +49,17 @@ export const Route = createFileRoute("/exercises/")({
 function ExercisesPage() {
   usePageTitle("Exercises");
   const navigate = useNavigate();
-  const {
-    tab = "questions",
-  } = Route.useSearch();
+  const { tab = "questions" } = Route.useSearch();
 
   const {
-    data: questionSheets, isLoading: questionSheetsLoading, error: questionSheetsError,
+    data: questionSheets,
+    isLoading: questionSheetsLoading,
+    error: questionSheetsError,
   } = useQuestionSheets();
   const {
-    data: answerSheets, isLoading: answerSheetsLoading, error: answerSheetsError,
+    data: answerSheets,
+    isLoading: answerSheetsLoading,
+    error: answerSheetsError,
   } = useAnswerSheets();
   const bookmarkResources = useBookmarkResources();
   const bookmarksSettings = useBookmarksSettings();
@@ -67,7 +68,10 @@ function ExercisesPage() {
   const [resource, setResource] = useState(ALL_FILTER);
   const [area, setArea] = useState(ALL_FILTER);
 
-  const areaTags = useMemo(() => bookmarksSettings.data?.learningAreaTags ?? {}, [bookmarksSettings.data]);
+  const areaTags = useMemo(
+    () => bookmarksSettings.data?.learningAreaTags ?? {},
+    [bookmarksSettings.data],
+  );
   const bookResources = useMemo(
     () => (bookmarkResources.data?.resources ?? []).filter(r => r.mediaType === "Book"),
     [bookmarkResources.data],
@@ -79,9 +83,7 @@ function ExercisesPage() {
     [bookmarkResources.data],
   );
   // Per-resource TOC order, so each group's sheets read in the book's reading order.
-  const {
-    data: allSections,
-  } = useAllBookmarkSections();
+  const { data: allSections } = useAllBookmarkSections();
   const tocIndex = useMemo(() => buildTocIndex(allSections ?? []), [allSections]);
 
   const parentById = useMemo(
@@ -95,7 +97,7 @@ function ExercisesPage() {
 
   const shownQuestionSheets = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (questionSheets ?? []).filter((s) => {
+    return (questionSheets ?? []).filter(s => {
       // Match the display title, the stored title, every section label (the display title only shows the
       // first/last as a range), and notes — so searching a middle section still finds the sheet.
       const haystack = [
@@ -103,7 +105,9 @@ function ExercisesPage() {
         s.title,
         ...s.sections.map(sec => sec.label),
         s.notes ?? "",
-      ].join(" ").toLowerCase();
+      ]
+        .join(" ")
+        .toLowerCase();
       if (q && !haystack.includes(q)) return false;
       return matchesResource(s, resource) && matchesLearningArea(s, area);
     });
@@ -125,14 +129,16 @@ function ExercisesPage() {
   // Answer sheets inherit resource/learning-area from their parent question sheet.
   const shownAnswerSheets = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (answerSheets ?? []).filter((s) => {
+    return (answerSheets ?? []).filter(s => {
       const parent = parentById.get(s.questionSheetId);
       if (q) {
         const haystack = [
           s.title ?? "",
           parent ? questionSheetDisplayTitle(parent) : "",
           ...(parent?.sections ?? []).map(sec => sec.label),
-        ].join(" ").toLowerCase();
+        ]
+          .join(" ")
+          .toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return matchesResource(parent, resource) && matchesLearningArea(parent, area);
@@ -148,11 +154,12 @@ function ExercisesPage() {
   const setTab = (next: string) => {
     void navigate({
       to: "/exercises",
-      search: next === "answers"
-        ? {
-          tab: "answers",
-        }
-        : {},
+      search:
+        next === "answers"
+          ? {
+              tab: "answers",
+            }
+          : {},
       replace: true,
     });
   };
@@ -166,7 +173,7 @@ function ExercisesPage() {
 
       <HubSection
         title="Books"
-        action={(
+        action={
           <Link
             to="/library"
             search={{
@@ -176,7 +183,7 @@ function ExercisesPage() {
           >
             View more →
           </Link>
-        )}
+        }
       >
         <ResourceRow
           resources={bookResources}
@@ -212,100 +219,83 @@ function ExercisesPage() {
           onAreaChange={setArea}
         />
         <div className="ml-auto">
-          {tab === "questions"
-            ? (
-              <Button asChild>
-                <Link to="/exercises/new">
-                  <Plus className="size-4" />
-                  New exercise
-                </Link>
-              </Button>
-            )
-            : (
-              <Button asChild>
-                <Link to="/attempts/new">
-                  <Plus className="size-4" />
-                  New attempt
-                </Link>
-              </Button>
-            )}
+          {tab === "questions" ? (
+            <Button asChild>
+              <Link to="/exercises/new">
+                <Plus className="size-4" />
+                New exercise
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild>
+              <Link to="/attempts/new">
+                <Plus className="size-4" />
+                New attempt
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
-      {tab === "questions"
-        ? (
-          <>
-            {questionSheetsError
-              ? <p className="text-destructive">{questionSheetsError.message}</p>
-              : null}
-            {questionSheetsLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-            {!questionSheetsLoading && shownQuestionSheets.length === 0
-              ? (
-                <p className="text-muted-foreground">
-                  No exercises yet. Create one with “New exercise”.
-                </p>
-              )
-              : null}
-            <ul
-              className="
-                grid gap-4
-                sm:grid-cols-2
-              "
-            >
-              {questionGroups.map((group) => {
-                const record = group.bookmarkId ? recordById.get(group.bookmarkId) : undefined;
-                return (
-                  <QuestionSheetResourceGroup
-                    key={group.bookmarkId ?? "__none__"}
-                    bookmarkId={group.bookmarkId}
-                    bookmarkTitle={record?.title ?? group.sheets[0]?.bookmarkTitle ?? null}
-                    bookmarkUrl={record?.url ?? group.sheets[0]?.bookmarkUrl ?? null}
-                    imageUrl={record?.imageUrl ?? null}
-                    mediaType={record?.mediaType ?? null}
-                    sheets={group.sheets}
-                    progressBySheetId={progressBySheetId}
-                  />
-                );
-              })}
-            </ul>
-          </>
-        )
-        : (
-          <>
-            {answerSheetsError ? <p className="text-destructive">{answerSheetsError.message}</p> : null}
-            {answerSheetsLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-            {!answerSheetsLoading && shownAnswerSheets.length === 0
-              ? (
-                <p className="text-muted-foreground">
-                  No attempts yet. Create one with “New attempt”, or answer a question
-                  sheet directly.
-                </p>
-              )
-              : null}
-            <ul
-              className="
-                grid gap-4
-                sm:grid-cols-2
-              "
-            >
-              {answerGroups.map((group) => {
-                const record = group.bookmarkId ? recordById.get(group.bookmarkId) : undefined;
-                const parent = parentById.get(group.answerSheets[0]?.questionSheetId ?? "");
-                return (
-                  <AnswerSheetResourceGroup
-                    key={group.bookmarkId ?? "__none__"}
-                    bookmarkId={group.bookmarkId}
-                    bookmarkTitle={record?.title ?? parent?.bookmarkTitle ?? null}
-                    imageUrl={record?.imageUrl ?? null}
-                    mediaType={record?.mediaType ?? null}
-                    answerSheets={group.answerSheets}
-                    questionSheetById={parentById}
-                  />
-                );
-              })}
-            </ul>
-          </>
-        )}
+      {tab === "questions" ? (
+        <>
+          {questionSheetsError ? (
+            <p className="text-destructive">{questionSheetsError.message}</p>
+          ) : null}
+          {questionSheetsLoading ? <p className="text-muted-foreground">Loading…</p> : null}
+          {!questionSheetsLoading && shownQuestionSheets.length === 0 ? (
+            <p className="text-muted-foreground">
+              No exercises yet. Create one with “New exercise”.
+            </p>
+          ) : null}
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {questionGroups.map(group => {
+              const record = group.bookmarkId ? recordById.get(group.bookmarkId) : undefined;
+              return (
+                <QuestionSheetResourceGroup
+                  key={group.bookmarkId ?? "__none__"}
+                  bookmarkId={group.bookmarkId}
+                  bookmarkTitle={record?.title ?? group.sheets[0]?.bookmarkTitle ?? null}
+                  bookmarkUrl={record?.url ?? group.sheets[0]?.bookmarkUrl ?? null}
+                  imageUrl={record?.imageUrl ?? null}
+                  mediaType={record?.mediaType ?? null}
+                  sheets={group.sheets}
+                  progressBySheetId={progressBySheetId}
+                />
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <>
+          {answerSheetsError ? (
+            <p className="text-destructive">{answerSheetsError.message}</p>
+          ) : null}
+          {answerSheetsLoading ? <p className="text-muted-foreground">Loading…</p> : null}
+          {!answerSheetsLoading && shownAnswerSheets.length === 0 ? (
+            <p className="text-muted-foreground">
+              No attempts yet. Create one with “New attempt”, or answer a question sheet directly.
+            </p>
+          ) : null}
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {answerGroups.map(group => {
+              const record = group.bookmarkId ? recordById.get(group.bookmarkId) : undefined;
+              const parent = parentById.get(group.answerSheets[0]?.questionSheetId ?? "");
+              return (
+                <AnswerSheetResourceGroup
+                  key={group.bookmarkId ?? "__none__"}
+                  bookmarkId={group.bookmarkId}
+                  bookmarkTitle={record?.title ?? parent?.bookmarkTitle ?? null}
+                  imageUrl={record?.imageUrl ?? null}
+                  mediaType={record?.mediaType ?? null}
+                  answerSheets={group.answerSheets}
+                  questionSheetById={parentById}
+                />
+              );
+            })}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

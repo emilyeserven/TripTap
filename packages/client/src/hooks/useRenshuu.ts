@@ -10,9 +10,10 @@ import { renshuuApi } from "../lib/api";
 export function useRenshuuExamples() {
   return useMutation({
     mutationFn: (query: string) => renshuuApi.search(query),
-    onError: err => toast.error("Couldn't reach Renshuu", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't reach Renshuu", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }
 
@@ -23,8 +24,9 @@ export function useRenshuuExamples() {
 export function useRenshuuGrammarSearch() {
   return useMutation({
     mutationFn: (query: string) => renshuuApi.grammarSearch(query),
-    onError: err => toast.error("Couldn't reach Renshuu", {
-      description: err instanceof Error ? err.message : undefined,
-    }),
+    onError: err =>
+      toast.error("Couldn't reach Renshuu", {
+        description: err instanceof Error ? err.message : undefined,
+      }),
   });
 }

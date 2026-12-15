@@ -10,14 +10,15 @@ import { loadYouTubeApi } from "@/lib/youtube";
  * callbacks. The current time is polled and pushed through `onTick` so consumers can keep it in a ref
  * without re-rendering per tick. Swappable with the stopwatch fallback — both share the same contract.
  */
-export const YouTubePlayer = forwardRef<PlayerHandle, {
-  videoId: string;
-  onTick?: (ms: number) => void;
-  onRunningChange?: (running: boolean) => void;
-  onReady?: () => void;
-}>(function YouTubePlayer({
-  videoId, onTick, onRunningChange, onReady,
-}, ref) {
+export const YouTubePlayer = forwardRef<
+  PlayerHandle,
+  {
+    videoId: string;
+    onTick?: (ms: number) => void;
+    onRunningChange?: (running: boolean) => void;
+    onReady?: () => void;
+  }
+>(function YouTubePlayer({ videoId, onTick, onRunningChange, onReady }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const currentMsRef = useRef(0);
@@ -31,15 +32,19 @@ export const YouTubePlayer = forwardRef<PlayerHandle, {
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
 
-  useImperativeHandle(ref, () => ({
-    getCurrentTimeMs: () => currentMsRef.current,
-    seekToMs: (ms) => {
-      playerRef.current?.seekTo(Math.max(0, ms) / 1000, true);
-      currentMsRef.current = Math.max(0, ms);
-    },
-    play: () => playerRef.current?.playVideo(),
-    pause: () => playerRef.current?.pauseVideo(),
-  }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      getCurrentTimeMs: () => currentMsRef.current,
+      seekToMs: ms => {
+        playerRef.current?.seekTo(Math.max(0, ms) / 1000, true);
+        currentMsRef.current = Math.max(0, ms);
+      },
+      play: () => playerRef.current?.playVideo(),
+      pause: () => playerRef.current?.pauseVideo(),
+    }),
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -63,7 +68,7 @@ export const YouTubePlayer = forwardRef<PlayerHandle, {
       }
     };
 
-    void loadYouTubeApi().then((YT) => {
+    void loadYouTubeApi().then(YT => {
       if (cancelled || !containerRef.current) return;
       const host = document.createElement("div");
       containerRef.current.appendChild(host);
@@ -75,7 +80,7 @@ export const YouTubePlayer = forwardRef<PlayerHandle, {
         },
         events: {
           onReady: () => onReadyRef.current?.(),
-          onStateChange: (event) => {
+          onStateChange: event => {
             const running = event.data === YT.PlayerState.PLAYING;
             onRunningChangeRef.current?.(running);
             if (running) startPolling();
@@ -105,10 +110,7 @@ export const YouTubePlayer = forwardRef<PlayerHandle, {
     <div className="aspect-video w-full overflow-hidden rounded-md bg-black">
       <div
         ref={containerRef}
-        className="
-          size-full
-          [&_iframe]:size-full
-        "
+        className="size-full [&_iframe]:size-full"
       />
     </div>
   );

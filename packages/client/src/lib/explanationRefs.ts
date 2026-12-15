@@ -48,11 +48,9 @@ export interface ExplanationSegment {
 }
 
 /** Order-preserving blocks for rendering the explanation in full. */
-export type ExplanationBlock
-  = | { kind: "prose";
-    text: string; }
-    | { kind: "ref";
-      ref: ExplanationRef; };
+export type ExplanationBlock =
+  | { kind: "prose"; text: string }
+  | { kind: "ref"; ref: ExplanationRef };
 
 /** Only look this far into an explanation — a guard against pathological input, not a real limit. */
 const MAX_LINES = 200;
@@ -76,7 +74,7 @@ const WRAPPERS: [string, string][] = [
   ["`", "`"],
   ["*", "*"],
   ["_", "_"],
-  ["\"", "\""],
+  ['"', '"'],
   ["'", "'"],
   ["「", "」"],
   ["『", "』"],
@@ -87,8 +85,10 @@ const WRAPPERS: [string, string][] = [
 function unwrap(value: string): string {
   let out = value.trim();
   for (let depth = 0; depth < MAX_UNWRAP_DEPTH; depth++) {
-    const pair = WRAPPERS.find(([open, close]) =>
-      out.length > open.length + close.length && out.startsWith(open) && out.endsWith(close));
+    const pair = WRAPPERS.find(
+      ([open, close]) =>
+        out.length > open.length + close.length && out.startsWith(open) && out.endsWith(close),
+    );
     if (!pair) break;
     out = out.slice(pair[0].length, out.length - pair[1].length).trim();
   }
@@ -205,20 +205,20 @@ export function parseExplanationRefs(
 export function annotateSentence(target: string, refs: ExplanationRef[]): ExplanationSegment[] {
   if (!target) return [];
   if (refs.length === 0 || target.length > MAX_TARGET_LENGTH) {
-    return [{
-      text: target,
-      refs: [],
-    }];
+    return [
+      {
+        text: target,
+        refs: [],
+      },
+    ];
   }
 
   const order = new Map(refs.map((ref, i) => [ref, i] as const));
 
   // Every occurrence of every phrase, merged by the exact span it covers: two notes on the same
   // phrase (same text, same place) share one interval and travel together onto that span.
-  const bySpan = new Map<string, { start: number;
-    end: number;
-    refs: ExplanationRef[]; }>();
-  refs.forEach((ref) => {
+  const bySpan = new Map<string, { start: number; end: number; refs: ExplanationRef[] }>();
+  refs.forEach(ref => {
     // An empty phrase would make indexOf loop forever; a too-long one can never match.
     if (!ref.snippet || ref.snippet.length > target.length) return;
     let from = 0;
@@ -245,15 +245,20 @@ export function annotateSentence(target: string, refs: ExplanationRef[]): Explan
   // Keep each span's notes in the author's order.
   intervals.forEach(iv => iv.refs.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)));
   // Longest span first (ties by earliest author order, then position) so a nested phrase yields.
-  intervals.sort((a, b) =>
-    (b.end - b.start) - (a.end - a.start)
-    || minOrder(a.refs) - minOrder(b.refs)
-    || a.start - b.start);
+  intervals.sort(
+    (a, b) =>
+      b.end - b.start - (a.end - a.start) ||
+      minOrder(a.refs) - minOrder(b.refs) ||
+      a.start - b.start,
+  );
 
   // Claim characters greedily in priority order, so accepted intervals can never overlap.
-  const taken = Array.from({
-    length: target.length,
-  }, () => false);
+  const taken = Array.from(
+    {
+      length: target.length,
+    },
+    () => false,
+  );
   const accepted: typeof intervals = [];
   for (const interval of intervals) {
     let free = true;
@@ -271,9 +276,7 @@ export function annotateSentence(target: string, refs: ExplanationRef[]): Explan
 
   const segments: ExplanationSegment[] = [];
   let cursor = 0;
-  for (const {
-    start, end, refs: spanRefs,
-  } of accepted) {
+  for (const { start, end, refs: spanRefs } of accepted) {
     if (start > cursor) {
       segments.push({
         text: target.slice(cursor, start),
@@ -340,7 +343,10 @@ export function explanationBlocks(
 }
 
 /** One-call helper for components that need the sentence and its explanation rendered together. */
-export function explainSentence(target: string, explanation: string | null | undefined): {
+export function explainSentence(
+  target: string,
+  explanation: string | null | undefined,
+): {
   refs: ExplanationRef[];
   segments: ExplanationSegment[];
   blocks: ExplanationBlock[];

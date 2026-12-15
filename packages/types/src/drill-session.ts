@@ -66,16 +66,23 @@ const drillReasonSchema = z.object({
 
 export const createDrillReasonCategorySchema = z.object({
   name: z.string().min(1),
-  subcategories: z.array(z.object({
-    id: z.string(),
-    name: z.string(),
-    reasons: z.array(drillReasonSchema),
-  })).nullable().optional(),
+  subcategories: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        reasons: z.array(drillReasonSchema),
+      }),
+    )
+    .nullable()
+    .optional(),
   reasons: z.array(drillReasonSchema).nullable().optional(),
 });
 
 /** JSON Schema (draft-07) for the create payload, used verbatim as the route body. */
-export const createDrillReasonCategoryJsonSchema = objectJsonSchema(createDrillReasonCategorySchema);
+export const createDrillReasonCategoryJsonSchema = objectJsonSchema(
+  createDrillReasonCategorySchema,
+);
 
 export type CreateDrillReasonCategoryInput = z.infer<typeof createDrillReasonCategorySchema>;
 
@@ -170,8 +177,11 @@ export const createDrillSessionSchema = z.object({
 export const createDrillSessionJsonSchema = objectJsonSchema(createDrillSessionSchema);
 
 /** Payload for creating a drill session — see {@link bookmarkRefWriteFields} on the `Omit`. */
-export type CreateDrillSessionInput
-  = Omit<z.infer<typeof createDrillSessionSchema>, keyof BookmarkRef> & Partial<BookmarkRef>;
+export type CreateDrillSessionInput = Omit<
+  z.infer<typeof createDrillSessionSchema>,
+  keyof BookmarkRef
+> &
+  Partial<BookmarkRef>;
 
 /** Payload for partially updating a drill session. */
 export type UpdateDrillSessionInput = Partial<CreateDrillSessionInput>;

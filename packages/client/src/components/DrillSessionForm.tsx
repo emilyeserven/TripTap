@@ -41,9 +41,7 @@ export function DrillSessionForm({
   session?: DrillSession;
   onSuccess?: (id: string) => void;
   /** Seed a brand-new session from a bookmark (e.g. from the Resources page); ignored when editing. */
-  initialBookmark?: { id: string;
-    title: string;
-    url: string | null; };
+  initialBookmark?: { id: string; title: string; url: string | null };
 }) {
   const create = useCreateDrillSession();
   const update = useUpdateDrillSession();
@@ -55,9 +53,7 @@ export function DrillSessionForm({
   const [mistakes, setMistakes] = useState<DrillMistake[]>(session?.mistakes ?? []);
   const [questions, setQuestions] = useState(String(session?.questions ?? 0));
   // New sessions default to fill-in-the-blank; existing ones keep their stored type (may be null legacy).
-  const [type, setType] = useState<DrillType | null>(
-    session ? session.type : "fill-in-the-blank",
-  );
+  const [type, setType] = useState<DrillType | null>(session ? session.type : "fill-in-the-blank");
   const [learningArea, setLearningArea] = useState<LearningArea | null>(
     session?.learningArea ?? null,
   );
@@ -65,7 +61,9 @@ export function DrillSessionForm({
   const [bookmarkTitle, setBookmarkTitle] = useState(
     session?.bookmarkTitle ?? initialBookmark?.title ?? null,
   );
-  const [bookmarkUrl, setBookmarkUrl] = useState(session?.bookmarkUrl ?? initialBookmark?.url ?? null);
+  const [bookmarkUrl, setBookmarkUrl] = useState(
+    session?.bookmarkUrl ?? initialBookmark?.url ?? null,
+  );
   const [section, setSection] = useState<BookmarkSectionRef | null>(session?.section ?? null);
   // The last title we auto-filled from the resource — so we only overwrite an untouched/auto title.
   const lastAutoTitle = useRef("");
@@ -80,9 +78,10 @@ export function DrillSessionForm({
   };
 
   // Multiple-choice questions earn less; a null (legacy) type scores at the fill-in-the-blank rate.
-  const xpPerQuestion = type === "multiple-choice"
-    ? DEFAULT_XP_RATES.drillQuestionMultipleChoice
-    : DEFAULT_XP_RATES.drillQuestion;
+  const xpPerQuestion =
+    type === "multiple-choice"
+      ? DEFAULT_XP_RATES.drillQuestionMultipleChoice
+      : DEFAULT_XP_RATES.drillQuestion;
 
   const pending = create.isPending || update.isPending;
   const canSubmit = date.trim().length > 0 && !pending;
@@ -98,7 +97,9 @@ export function DrillSessionForm({
         reflection: m.reflection?.trim() || null,
       }))
       // Keep a row with any real content; an empty `prompt` just records a skipped answer.
-      .filter(m => m.question || m.prompt || m.correctAnswer || m.reflection || m.reasons.length > 0);
+      .filter(
+        m => m.question || m.prompt || m.correctAnswer || m.reflection || m.reasons.length > 0,
+      );
     const input = {
       date,
       title: title.trim() || null,
@@ -114,9 +115,9 @@ export function DrillSessionForm({
     };
     const saved = editing
       ? await update.mutateAsync({
-        id: session.id,
-        input,
-      })
+          id: session.id,
+          input,
+        })
       : await create.mutateAsync(input);
     onSuccess?.(saved.id);
   };
@@ -124,17 +125,12 @@ export function DrillSessionForm({
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
         void submit();
       }}
     >
-      <div
-        className="
-          grid gap-4
-          sm:grid-cols-2
-        "
-      >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="drill-date">Date</Label>
           <Input
@@ -159,7 +155,7 @@ export function DrillSessionForm({
         selectedBookmarkId={bookmarkId}
         selectedBookmarkTitle={bookmarkTitle}
         label="Resource (optional)"
-        onPick={(record) => {
+        onPick={record => {
           setBookmarkId(record?.id ?? null);
           setBookmarkTitle(record?.title ?? null);
           setBookmarkUrl(record?.url ?? null);
@@ -169,7 +165,7 @@ export function DrillSessionForm({
         }}
         enableSections
         selectedSection={section}
-        onPickSection={(ref) => {
+        onPickSection={ref => {
           setSection(ref);
           applyResourceTitle(bookmarkTitle, ref);
         }}
@@ -189,14 +185,8 @@ export function DrillSessionForm({
       <div className="space-y-1.5">
         <Label>Drill type</Label>
         <p className="text-xs text-muted-foreground">
-          Multiple-choice questions earn
-          {" "}
-          {DEFAULT_XP_RATES.drillQuestionMultipleChoice}
-          {" "}
-          XP each; fill-in-the-blank earn
-          {" "}
-          {DEFAULT_XP_RATES.drillQuestion}
-          .
+          Multiple-choice questions earn {DEFAULT_XP_RATES.drillQuestionMultipleChoice} XP each;
+          fill-in-the-blank earn {DEFAULT_XP_RATES.drillQuestion}.
         </p>
         <DrillTypeSelect
           value={type}
@@ -207,11 +197,7 @@ export function DrillSessionForm({
       <div className="space-y-1.5">
         <Label htmlFor="drill-questions">Questions attempted</Label>
         <p className="text-xs text-muted-foreground">
-          How many questions you drilled this session. Earns
-          {" "}
-          {xpPerQuestion}
-          {" "}
-          XP each.
+          How many questions you drilled this session. Earns {xpPerQuestion} XP each.
         </p>
         <Input
           id="drill-questions"
@@ -246,11 +232,7 @@ export function DrillSessionForm({
           type="submit"
           disabled={!canSubmit}
         >
-          {pending
-            ? "Saving…"
-            : editing
-              ? "Save changes"
-              : "Create session"}
+          {pending ? "Saving…" : editing ? "Save changes" : "Create session"}
         </Button>
       </div>
     </form>

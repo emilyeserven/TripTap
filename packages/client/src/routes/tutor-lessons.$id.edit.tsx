@@ -13,14 +13,10 @@ export const Route = createFileRoute("/tutor-lessons/$id/edit")({
 
 function EditLessonPage() {
   usePageTitle("Edit lesson");
-  const {
-    id,
-  } = Route.useParams();
+  const { id } = Route.useParams();
   const navigate = useNavigate();
   const deleteLesson = useDeleteLesson();
-  const {
-    data, isLoading, error,
-  } = useLesson(id);
+  const { data, isLoading, error } = useLesson(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;
@@ -28,9 +24,10 @@ function EditLessonPage() {
 
   const remove = () => {
     deleteLesson.mutate(id, {
-      onSuccess: () => navigate({
-        to: "/tutor-lessons",
-      }),
+      onSuccess: () =>
+        navigate({
+          to: "/tutor-lessons",
+        }),
     });
   };
 

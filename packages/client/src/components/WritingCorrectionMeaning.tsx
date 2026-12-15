@@ -9,12 +9,8 @@ import { useSentence, useUpdateSentence } from "@/hooks/useSentences";
  * These fields (intended meaning, what it actually says) live only on the linked My Sentence — not on
  * the writing's correction copy — so patching the My Sentence directly needs no sync. Autosaves on blur.
  */
-export function WritingCorrectionMeaning({
-  mySentenceId,
-}: { mySentenceId: string }) {
-  const {
-    data,
-  } = useSentence(mySentenceId);
+export function WritingCorrectionMeaning({ mySentenceId }: { mySentenceId: string }) {
+  const { data } = useSentence(mySentenceId);
   const update = useUpdateSentence();
 
   const [translation, setTranslation] = useState("");
@@ -41,12 +37,7 @@ export function WritingCorrectionMeaning({
   }
 
   return (
-    <div
-      className="
-        grid gap-3
-        sm:grid-cols-2
-      "
-    >
+    <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1.5">
         <Label
           htmlFor={`meaning-${mySentenceId}`}

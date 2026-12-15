@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+
 import {
   cuesToSegments,
   extractCaptionTracks,
@@ -42,9 +43,11 @@ describe("extractCaptionTracks", () => {
               languageCode: "en",
               kind: "asr",
               name: {
-                runs: [{
-                  text: "English (auto-generated)",
-                }],
+                runs: [
+                  {
+                    text: "English (auto-generated)",
+                  },
+                ],
               },
             },
           ],
@@ -63,7 +66,7 @@ describe("extractCaptionTracks", () => {
 
   it("returns an empty list when the marker or captions are absent", () => {
     assert.deepEqual(extractCaptionTracks("<html>no player here</html>"), []);
-    assert.deepEqual(extractCaptionTracks("ytInitialPlayerResponse = {\"videoDetails\":{}};"), []);
+    assert.deepEqual(extractCaptionTracks('ytInitialPlayerResponse = {"videoDetails":{}};'), []);
   });
 });
 
@@ -104,15 +107,19 @@ describe("json3ToCues", () => {
         {
           tStartMs: 0,
           dDurationMs: 1200,
-          segs: [{
-            utf8: "おはよう",
-          }],
+          segs: [
+            {
+              utf8: "おはよう",
+            },
+          ],
         },
         {
           tStartMs: 1200,
-          segs: [{
-            utf8: "\n",
-          }],
+          segs: [
+            {
+              utf8: "\n",
+            },
+          ],
         }, // blank → dropped
         {
           tStartMs: 2000,
@@ -120,11 +127,14 @@ describe("json3ToCues", () => {
         {
           tStartMs: 2500,
           dDurationMs: 800,
-          segs: [{
-            utf8: "ござ",
-          }, {
-            utf8: "います",
-          }],
+          segs: [
+            {
+              utf8: "ござ",
+            },
+            {
+              utf8: "います",
+            },
+          ],
         },
       ],
     });

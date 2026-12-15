@@ -41,11 +41,7 @@ function ReferenceSpan({
           tabIndex={0}
           className={cn(
             REFERENCE_UNDERLINE,
-            `
-              cursor-help rounded-sm outline-none
-              hover:decoration-foreground
-              focus-visible:ring-2 focus-visible:ring-ring
-            `,
+            `cursor-help rounded-sm outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring`,
             highlighted && REFERENCE_HIGHLIGHT,
           )}
         >
@@ -105,7 +101,7 @@ export function ExplainedSentence({
   // which is what the token slice has to match.
   const withReadings = useMemo(() => {
     let offset = 0;
-    return segments.map((segment) => {
+    return segments.map(segment => {
       const start = offset;
       offset += segment.text.length;
       return {
@@ -117,26 +113,25 @@ export function ExplainedSentence({
 
   return (
     <p className={className}>
-      {withReadings.map(({
-        segment, reading: segmentReading,
-      }, i) =>
-        (segment.refs.length > 0
-          ? (
-            <ReferenceSpan
-              key={i}
-              segment={segment}
-              reading={segmentReading}
-              highlighted={Boolean(highlightSnippet)
-                && segment.refs.some(ref => ref.snippet === highlightSnippet)}
-            />
-          )
-          : (
-            <SentenceText
-              key={i}
-              text={segment.text}
-              reading={segmentReading}
-            />
-          )))}
+      {withReadings.map(({ segment, reading: segmentReading }, i) =>
+        segment.refs.length > 0 ? (
+          <ReferenceSpan
+            key={i}
+            segment={segment}
+            reading={segmentReading}
+            highlighted={
+              Boolean(highlightSnippet) &&
+              segment.refs.some(ref => ref.snippet === highlightSnippet)
+            }
+          />
+        ) : (
+          <SentenceText
+            key={i}
+            text={segment.text}
+            reading={segmentReading}
+          />
+        ),
+      )}
     </p>
   );
 }

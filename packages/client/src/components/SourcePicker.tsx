@@ -2,8 +2,6 @@ import { useState } from "react";
 
 import { flattenSourceTree } from "@sentence-bank/types";
 
-import { useCreateSource, useSources } from "../hooks/useSources";
-
 import { SourceParentSelect } from "@/components/SourceParentSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { sourceMenuIndent } from "@/lib/source-options";
+
+import { useCreateSource, useSources } from "../hooks/useSources";
 
 // Radix Select forbids empty-string item values, so map "no source" to a sentinel.
 const NONE = "__none";
@@ -38,9 +38,7 @@ export function SourcePicker({
   value: string | null;
   onChange: (sourceId: string | null) => void;
 }) {
-  const {
-    data: sources,
-  } = useSources();
+  const { data: sources } = useSources();
   const createSource = useCreateSource();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
@@ -82,12 +80,7 @@ export function SourcePicker({
           value={name}
           onChange={e => setName(e.target.value)}
         />
-        <div
-          className="
-            grid gap-2
-            sm:grid-cols-2
-          "
-        >
+        <div className="grid gap-2 sm:grid-cols-2">
           <Input
             placeholder="Type (book, show, …)"
             aria-label="Origin type"
@@ -130,9 +123,9 @@ export function SourcePicker({
             Cancel
           </Button>
         </div>
-        {createSource.isError
-          ? <p className="text-xs text-destructive">{createSource.error?.message}</p>
-          : null}
+        {createSource.isError ? (
+          <p className="text-xs text-destructive">{createSource.error?.message}</p>
+        ) : null}
       </div>
     );
   }
@@ -142,7 +135,7 @@ export function SourcePicker({
       <Label htmlFor="source-picker">Origin</Label>
       <Select
         value={value ?? NONE}
-        onValueChange={(next) => {
+        onValueChange={next => {
           if (next === NEW) {
             startCreating();
             return;
@@ -158,9 +151,7 @@ export function SourcePicker({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={NONE}>No origin</SelectItem>
-          {flattenSourceTree(sources ?? []).map(({
-            source, depth,
-          }) => (
+          {flattenSourceTree(sources ?? []).map(({ source, depth }) => (
             <SelectItem
               key={source.id}
               value={source.id}

@@ -12,28 +12,34 @@ export const aiLessonImportFixture: AiLessonImportInput = {
   sourceUrl: null,
   videoUrl: null,
   sourceLabel: "Examples",
-  categories: [{
-    key: "drinks",
-    jp: "飲み物",
-    en: "Drinks",
-    icon: "utensils",
-  }],
-  vocab: [{
-    jp: "珈琲",
-    yomi: "コーヒー",
-    en: "coffee",
-    lvl: "N5",
-    cat: "drinks",
-  }],
+  categories: [
+    {
+      key: "drinks",
+      jp: "飲み物",
+      en: "Drinks",
+      icon: "utensils",
+    },
+  ],
+  vocab: [
+    {
+      jp: "珈琲",
+      yomi: "コーヒー",
+      en: "coffee",
+      lvl: "N5",
+      cat: "drinks",
+    },
+  ],
   grammar: [
     {
       pat: "〜をください",
       gloss: "Please give me ~",
       note: "Noun + をください is the basic polite request.",
-      ex: [{
-        jp: "コーヒーをください。",
-        en: "A coffee, please.",
-      }],
+      ex: [
+        {
+          jp: "コーヒーをください。",
+          en: "A coffee, please.",
+        },
+      ],
     },
   ],
   source: [
@@ -41,16 +47,20 @@ export const aiLessonImportFixture: AiLessonImportInput = {
       jp: "ホットコーヒーを一つお願いします。",
       en: "One hot coffee, please.",
       where: "Example",
-      grammar: [{
-        p: "お願いします",
-        d: "'Please' — a polite request.",
-      }],
-      vocab: [{
-        w: "一つ",
-        y: "ひとつ",
-        m: "one (thing)",
-        lvl: "N5",
-      }],
+      grammar: [
+        {
+          p: "お願いします",
+          d: "'Please' — a polite request.",
+        },
+      ],
+      vocab: [
+        {
+          w: "一つ",
+          y: "ひとつ",
+          m: "one (thing)",
+          lvl: "N5",
+        },
+      ],
     },
   ],
   culture: [

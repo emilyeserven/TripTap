@@ -10,12 +10,8 @@ export const Route = createFileRoute("/theory-sessions/$id/")({
 });
 
 function ViewTheorySessionPage() {
-  const {
-    id,
-  } = Route.useParams();
-  const {
-    data, isLoading, error,
-  } = useTheorySession(id);
+  const { id } = Route.useParams();
+  const { data, isLoading, error } = useTheorySession(id);
 
   if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
   if (error) return <p className="text-destructive">{error.message}</p>;

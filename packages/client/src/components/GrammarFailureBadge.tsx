@@ -17,12 +17,8 @@ function daysAgo(iso: string): string {
  * whose rule tag links to this grammar tag; renders nothing until there's at least one. Links to the
  * error log so the learner sees the failures against the explanation.
  */
-export function GrammarFailureBadge({
-  tagId,
-}: { tagId: string }) {
-  const {
-    data: stats,
-  } = useGrammarFailureStats(tagId);
+export function GrammarFailureBadge({ tagId }: { tagId: string }) {
+  const { data: stats } = useGrammarFailureStats(tagId);
   if (!stats || stats.count === 0) return null;
 
   return (
@@ -33,9 +29,7 @@ export function GrammarFailureBadge({
         title="Rule-gap corrections tagged to this grammar point"
       >
         <TriangleAlert className="size-3" />
-        Broken
-        {" "}
-        {stats.count}
+        Broken {stats.count}
         {stats.count === 1 ? " time" : " times"}
         {stats.lastSeenAt ? ` · last ${daysAgo(stats.lastSeenAt)}` : ""}
       </Badge>

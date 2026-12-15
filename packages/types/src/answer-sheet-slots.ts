@@ -42,8 +42,7 @@ function collectPartSlots(
     const label = `${base} — ${part.label}`;
     if (part.parts && part.parts.length > 0) {
       collectPartSlots(label, part.parts, choices, slots);
-    }
-    else {
+    } else {
       const text = part.text?.trim();
       slots.push({
         id: part.id,
@@ -51,8 +50,8 @@ function collectPartSlots(
         choices,
         ...(text
           ? {
-            text,
-          }
+              text,
+            }
           : {}),
       });
     }
@@ -96,8 +95,7 @@ export function questionSheetSlots(qs: QuestionSheet): QuestionSheetSlot[] {
     const choices = questionAnswerChoices(question);
     if (question.parts && question.parts.length > 0) {
       collectPartSlots(base, question.parts, choices, slots);
-    }
-    else {
+    } else {
       slots.push({
         id: question.id,
         label: base,
@@ -123,12 +121,17 @@ export interface QuestionLeafSlot {
  * single slot (`id = question.id`, empty label). Nested parts recurse to their leaves, so a sub-sub
  * part like (1) → (i) yields the label "(1) — (i)". A part that has sub-parts is a heading, not a slot.
  */
-export function questionLeafSlots(question: QuestionSheet["questions"][number]): QuestionLeafSlot[] {
+export function questionLeafSlots(
+  question: QuestionSheet["questions"][number],
+): QuestionLeafSlot[] {
   const parts = question.parts ?? [];
-  if (parts.length === 0) return [{
-    id: question.id,
-    label: "",
-  }];
+  if (parts.length === 0)
+    return [
+      {
+        id: question.id,
+        label: "",
+      },
+    ];
   const out: QuestionLeafSlot[] = [];
   const walk = (nodes: QuestionSheetPart[], prefix: string): void => {
     for (const node of nodes) {
@@ -136,15 +139,16 @@ export function questionLeafSlots(question: QuestionSheet["questions"][number]):
       const kids = node.parts ?? [];
       const text = node.text?.trim();
       if (kids.length > 0) walk(kids, label);
-      else out.push({
-        id: node.id,
-        label,
-        ...(text
-          ? {
-            text,
-          }
-          : {}),
-      });
+      else
+        out.push({
+          id: node.id,
+          label,
+          ...(text
+            ? {
+                text,
+              }
+            : {}),
+        });
     }
   };
   walk(parts, "");
@@ -181,11 +185,13 @@ export const FLAT_SHEET_PART_ID = "all";
  */
 export function questionSheetPartSlots(qs: QuestionSheet): QuestionSheetPartSlots[] {
   if (qs.layout === "grid") {
-    return [{
-      id: "grid",
-      label: "Grid",
-      slotIds: questionSheetSlots(qs).map(s => s.id),
-    }];
+    return [
+      {
+        id: "grid",
+        label: "Grid",
+        slotIds: questionSheetSlots(qs).map(s => s.id),
+      },
+    ];
   }
   const firstNumber = qs.firstQuestionNumber ?? 1;
   const perQuestion = qs.questions.map((q, i) => ({
@@ -195,11 +201,13 @@ export function questionSheetPartSlots(qs: QuestionSheet): QuestionSheetPartSlot
   }));
   const hasSubparts = qs.questions.some(q => (q.parts?.length ?? 0) > 0);
   if (perQuestion.length > 0 && !hasSubparts) {
-    return [{
-      id: FLAT_SHEET_PART_ID,
-      label: "All questions",
-      slotIds: perQuestion.flatMap(p => p.slotIds),
-    }];
+    return [
+      {
+        id: FLAT_SHEET_PART_ID,
+        label: "All questions",
+        slotIds: perQuestion.flatMap(p => p.slotIds),
+      },
+    ];
   }
   return perQuestion;
 }

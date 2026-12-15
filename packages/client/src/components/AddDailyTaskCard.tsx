@@ -7,11 +7,7 @@ import { ChevronDown, Plus } from "lucide-react";
 import { BookmarkPicker } from "@/components/BookmarkPicker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { newId } from "@/lib/id";
 
 /**
@@ -28,8 +24,7 @@ export function AddDailyTaskCard({
 }) {
   const [open, setOpen] = useState(false);
 
-  const addResource = (record: { id: string;
-    title: string; } | null) => {
+  const addResource = (record: { id: string; title: string } | null) => {
     if (!record) return;
     // One task per resource — re-picking an existing one is a no-op.
     if (tasks.some(t => t.resourceId === record.id)) return;
@@ -62,12 +57,7 @@ export function AddDailyTaskCard({
               variant="ghost"
               aria-label={open ? "Hide the resource picker" : "Add a daily task"}
             >
-              <ChevronDown
-                className={`
-                  size-4 transition-transform
-                  ${open ? "rotate-180" : ""}
-                `}
-              />
+              <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""} `} />
             </Button>
           </CollapsibleTrigger>
         </CardHeader>

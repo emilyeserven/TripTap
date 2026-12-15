@@ -12,8 +12,7 @@ export function useAutosave<T>(
   input: T,
   onSave: (input: T) => Promise<unknown>,
   delay = 600,
-): { status: AutosaveStatus;
-  flush: () => void; } {
+): { status: AutosaveStatus; flush: () => void } {
   const [status, setStatus] = useState<AutosaveStatus>("idle");
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;

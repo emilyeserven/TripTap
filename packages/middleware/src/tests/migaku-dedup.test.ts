@@ -1,6 +1,9 @@
+import type { ExistingBankKeys } from "@/services/migaku/dedup";
+
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { candidateExists, type ExistingBankKeys } from "@/services/migaku/dedup";
+
+import { candidateExists } from "@/services/migaku/dedup";
 
 const keys: ExistingBankKeys = {
   sentenceTexts: new Set(["日本が好きです。"]),
