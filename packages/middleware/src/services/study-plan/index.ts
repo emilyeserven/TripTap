@@ -124,7 +124,7 @@ export async function gatherStudyInput(
   ]);
   const goalActivity =
     profile.goals.length > 0
-      ? await loadGoalActivity(query.tzOffsetMinutes, profile.dayStartHour)
+      ? await loadGoalActivity(query.tzOffsetMinutes, profile.dayStartHour, summary.dailyAreas)
       : [];
 
   const baseUrl =

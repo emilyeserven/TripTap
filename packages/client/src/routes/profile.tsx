@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { ActivityLogCard } from "@/components/ActivityLogCard";
+import { CompletedGoalsCard } from "@/components/CompletedGoalsCard";
 import { DailyXpGoalCard } from "@/components/DailyXpGoalCard";
 import { DayStartHourCard } from "@/components/DayStartHourCard";
 import { LearnerGoalsEditor } from "@/components/LearnerGoalsEditor";
@@ -47,6 +48,7 @@ function ProfilePage() {
           <DailyXpGoalCard />
           <DayStartHourCard />
           <LearnerGoalsEditor />
+          <CompletedGoalsCard />
         </TabsContent>
         <TabsContent
           value="activity"

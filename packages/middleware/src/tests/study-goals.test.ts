@@ -8,6 +8,7 @@ import {
   goalProgressDays,
   goalStreakDays,
   grammarPointMatches,
+  isAreaOnlyGoal,
   normalizeGoalInput,
   shiftDay,
   unknownGrammarPointIds,
@@ -72,6 +73,79 @@ test("goalProgressDays counts sessions on an attached resource, tagged exercises
     },
   ]);
   assert.deepEqual([...days].sort(), ["2026-12-01", "2026-12-02", "2026-12-03"]);
+});
+
+test("goalProgressDays narrows a resource to its attached sections, but a whole-bookmark session still counts", () => {
+  const days = goalProgressDays(goal, points, [
+    {
+      day: "2026-12-01",
+      kind: "reading-session",
+      bookmarkId: "bk1",
+      sectionId: "ch15",
+    },
+    {
+      day: "2026-12-02",
+      kind: "reading-session",
+      bookmarkId: "bk1",
+      sectionId: null,
+    },
+    // Another chapter of the same book is not this goal's.
+    {
+      day: "2026-12-03",
+      kind: "reading-session",
+      bookmarkId: "bk1",
+      sectionId: "ch14",
+    },
+  ]);
+  assert.deepEqual([...days].sort(), ["2026-12-01", "2026-12-02"]);
+  const wholeBook = {
+    ...goal,
+    resources: [
+      {
+        resourceId: "bk1",
+        sectionIds: [],
+      },
+    ],
+  };
+  assert.ok(
+    goalProgressDays(wholeBook, points, [
+      {
+        day: "2026-12-03",
+        kind: "reading-session",
+        bookmarkId: "bk1",
+        sectionId: "ch14",
+      },
+    ]).has("2026-12-03"),
+  );
+});
+
+test("goalProgressDays reads area XP only for a goal with no grammar points or resources", () => {
+  const xpDay = {
+    day: "2026-12-05",
+    kind: "xp",
+    learningAreas: ["Grammar" as const],
+  };
+  const areaOnly = {
+    ...goal,
+    grammarPointIds: [],
+    resources: [],
+  };
+  assert.equal(isAreaOnlyGoal(areaOnly), true);
+  assert.deepEqual([...goalProgressDays(areaOnly, points, [xpDay])], ["2026-12-05"]);
+  assert.equal(
+    goalProgressDays(
+      {
+        ...areaOnly,
+        learningAreas: ["Listening"],
+      },
+      points,
+      [xpDay],
+    ).size,
+    0,
+  );
+  // A goal with its own grammar points or resources ignores area XP.
+  assert.equal(isAreaOnlyGoal(goal), false);
+  assert.equal(goalProgressDays(goal, points, [xpDay]).size, 0);
 });
 
 test("goalStreakDays counts back from today, or from yesterday when today has nothing yet", () => {
