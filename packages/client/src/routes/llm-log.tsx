@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePreviewDailyOptions, useStudyLog } from "@/hooks/useStudy";
 
@@ -47,6 +48,9 @@ function dayBounds(day: string): { since: string; until: Date } {
 
 function JsonBlock({ label, value }: { label: string; value: unknown }) {
   const text = value === null || value === undefined ? "" : JSON.stringify(value, null, 2);
+  const { copied, copy } = useCopyToClipboard({
+    resetAfterMs: 1500,
+  });
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
@@ -56,11 +60,11 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => void navigator.clipboard.writeText(text)}
+            onClick={() => void copy(text)}
             aria-label={`Copy ${label.toLowerCase()}`}
           >
             <CopyIcon className="size-3.5" />
-            Copy
+            {copied ? "Copied" : "Copy"}
           </Button>
         )}
       </div>

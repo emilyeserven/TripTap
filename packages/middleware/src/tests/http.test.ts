@@ -103,6 +103,53 @@ describe("fetchJsonWithTimeout", () => {
     assert.equal(headers.Accept, "application/json");
   });
 
+  it("reads the real reason off Node's bare 'fetch failed' error", async () => {
+    mock.method(globalThis, "fetch", async () => {
+      throw new TypeError("fetch failed", {
+        cause: Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:8642"), {
+          code: "ECONNREFUSED",
+        }),
+      });
+    });
+    const failures: unknown[] = [];
+
+    await assert.rejects(
+      () =>
+        fetchJsonWithTimeout("https://host.test/x", {}, "Host", (message, failure) => {
+          failures.push(failure);
+          return makeError(message);
+        }),
+      (err: Error) => {
+        assert.match(err.message, /Host unreachable: connection refused \(ECONNREFUSED\)/);
+        return true;
+      },
+    );
+    assert.deepEqual(failures, [
+      {
+        kind: "network",
+        reason: "connection refused (ECONNREFUSED)",
+      },
+    ]);
+  });
+
+  it("reports an abort as a timeout", async () => {
+    mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+      await new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () =>
+          reject(new Error("This operation was aborted")),
+        );
+      });
+    });
+
+    await assert.rejects(
+      () => fetchJsonWithTimeout("https://host.test/x", {}, "Host", makeError, 5),
+      (err: Error) => {
+        assert.match(err.message, /Host timed out after 0s/);
+        return true;
+      },
+    );
+  });
+
   it("maps a thrown fetch (connection failure) to the caller's error type", async () => {
     mock.method(globalThis, "fetch", async () => {
       throw new Error("ECONNREFUSED");

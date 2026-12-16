@@ -14,6 +14,44 @@ export interface FetchJsonOptions {
 }
 
 /**
+ * Which step of {@link fetchJsonWithTimeout} failed, passed to `makeError` so a service can word its
+ * own advice (e.g. Hermes explains where its URL has to be reachable from). `network` is a request
+ * that never got an answer (DNS, refused connection, TLS); `timeout` is the abort.
+ */
+export type FetchFailure =
+  | { kind: "network"; reason: string }
+  | { kind: "timeout"; timeoutMs: number }
+  | { kind: "status"; status: number }
+  | { kind: "json"; reason: string };
+
+/** Node error codes worth translating, since undici's own message is just "fetch failed". */
+const NETWORK_CODES: Record<string, string> = {
+  ECONNREFUSED: "connection refused",
+  ENOTFOUND: "host not found",
+  EAI_AGAIN: "host lookup failed",
+  ETIMEDOUT: "connection timed out",
+  EHOSTUNREACH: "host unreachable",
+  ENETUNREACH: "network unreachable",
+  ECONNRESET: "connection reset",
+};
+
+/**
+ * A readable reason for a thrown `fetch`. Node's fetch rejects with a bare `TypeError("fetch failed")`
+ * and keeps the real cause (`ECONNREFUSED`, `ENOTFOUND`, a TLS error…) on `err.cause`, so read that.
+ */
+export function describeFetchError(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const cause = err.cause as { code?: unknown; message?: unknown } | undefined;
+  const code = typeof cause?.code === "string" ? cause.code : null;
+  if (code) {
+    const label = NETWORK_CODES[code];
+    return label ? `${label} (${code})` : code;
+  }
+  if (typeof cause?.message === "string" && cause.message) return cause.message;
+  return err.message;
+}
+
+/**
  * `fetch` with an abort-based timeout, mapping the recoverable failure modes — a thrown request
  * (DNS/connection/timeout), a non-2xx response, and an unparsable body — to the error produced by
  * `makeError`. `hostLabel` names the upstream in messages (e.g. "Bookmarks host"). Returns the
@@ -23,7 +61,7 @@ export async function fetchJsonWithTimeout<T>(
   url: string,
   opts: FetchJsonOptions,
   hostLabel: string,
-  makeError: (message: string) => Error,
+  makeError: (message: string, failure: FetchFailure) => Error,
   timeoutMs = 10_000,
 ): Promise<T> {
   const controller = new AbortController();
@@ -51,20 +89,35 @@ export async function fetchJsonWithTimeout<T>(
         : {}),
     });
   } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
-    throw makeError(`${hostLabel} unreachable: ${reason}`);
+    if (controller.signal.aborted) {
+      throw makeError(`${hostLabel} timed out after ${Math.round(timeoutMs / 1000)}s`, {
+        kind: "timeout",
+        timeoutMs,
+      });
+    }
+    const reason = describeFetchError(err);
+    throw makeError(`${hostLabel} unreachable: ${reason}`, {
+      kind: "network",
+      reason,
+    });
   } finally {
     clearTimeout(timeout);
   }
 
   if (!res.ok) {
-    throw makeError(`${hostLabel} returned ${res.status}`);
+    throw makeError(`${hostLabel} returned ${res.status}`, {
+      kind: "status",
+      status: res.status,
+    });
   }
 
   try {
     return (await res.json()) as T;
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
-    throw makeError(`${hostLabel} returned invalid JSON: ${reason}`);
+    throw makeError(`${hostLabel} returned invalid JSON: ${reason}`, {
+      kind: "json",
+      reason,
+    });
   }
 }

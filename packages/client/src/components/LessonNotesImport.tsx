@@ -11,6 +11,7 @@ import { LessonImportReviewDialog } from "@/components/LessonImportReviewDialog"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useGrammarPoints } from "@/hooks/useGrammarPoints";
 import { useHermesComplete, useImportLessonNotes } from "@/hooks/useLessons";
 import { useSentencesForLesson } from "@/hooks/useSentences";
@@ -42,7 +43,9 @@ export function LessonNotesImport({ lesson }: { lesson: Lesson }) {
 
   const [answer, setAnswer] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard({
+    resetAfterMs: 1500,
+  });
   const [plan, setPlan] = useState<LessonImportPlan | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
 
@@ -52,12 +55,13 @@ export function LessonNotesImport({ lesson }: { lesson: Lesson }) {
   const hermesReady = hermes.data?.configured ?? false;
 
   async function copyPrompt() {
-    try {
-      await navigator.clipboard.writeText(prompt());
-      setCopied(true);
-      globalThis.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Couldn't copy the prompt");
+    // The shared hook falls back to execCommand: on plain HTTP (the app on a Tailnet) the browser
+    // doesn't expose navigator.clipboard at all, which is what made this button always fail.
+    if (!(await copy(prompt()))) {
+      toast.error("Couldn't copy the prompt", {
+        description:
+          "Your browser blocked clipboard access. Try again, or select the prompt text by hand.",
+      });
     }
   }
 
