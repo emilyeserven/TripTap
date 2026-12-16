@@ -96,6 +96,14 @@ export const lessonImportSchema = z.strictObject({
   grammar: z.array(lessonImportGrammarSchema).optional(),
 });
 
+/**
+ * The same contract for reading an LLM's answer, except that unknown top-level keys are dropped
+ * instead of refused. Models often echo the input's `date`, `tutor` or `notes` back beside the real
+ * keys; that is harmless, so it shouldn't block the import. Inside items, stray fields are still an
+ * error, since they usually mean a renamed field (`furigana` for `reading`) whose value would be lost.
+ */
+const lessonImportAnswerSchema = z.object(lessonImportSchema.shape);
+
 /** JSON Schema (draft-07) derived from the Zod contract, used verbatim as the import route's body. */
 export const lessonImportJsonSchema = z.toJSONSchema(lessonImportSchema, {
   target: "draft-7",
@@ -269,7 +277,7 @@ export function parseLessonImport(text: string): ParsedLessonImport {
       errors: [`Invalid JSON: ${(err as Error).message}`],
     };
   }
-  const result = lessonImportSchema.safeParse(raw);
+  const result = lessonImportAnswerSchema.safeParse(raw);
   if (!result.success) {
     return {
       ok: false,

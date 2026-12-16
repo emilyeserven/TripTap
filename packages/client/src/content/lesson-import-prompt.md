@@ -17,7 +17,8 @@ At the end of this message is JSON describing the lesson: its `title`, `date`, `
 homework already recorded for it.
 
 Read all of it and return **one JSON object and nothing else** (no prose, no code fence) with these
-optional keys. Leave a key out, or use an empty list, when the notes give you nothing for it.
+optional keys. Leave a key out, or use an empty list, when the notes give you nothing for it. Use
+only these keys: don't copy `date`, `tutor` or anything else from the input into the answer.
 
 ```json
 {

@@ -22,6 +22,23 @@ describe("parseLessonImport", () => {
     if (parsed.ok) assert.equal(parsed.data.words?.[0]?.word, "予約");
   });
 
+  it("ignores input fields the model echoed back at the top level", () => {
+    const parsed = parseLessonImport(
+      JSON.stringify({
+        title: "Grammar: 〜たり and なかなか",
+        date: "2026-12-15",
+        tutor: "Mizuki-sensei",
+        words: [],
+        homework: [{ title: "Workbook lesson 13, part 8" }],
+      }),
+    );
+    assert.equal(parsed.ok, true);
+    if (parsed.ok) {
+      assert.equal(parsed.data.homework?.[0]?.title, "Workbook lesson 13, part 8");
+      assert.equal("date" in parsed.data, false);
+    }
+  });
+
   it("rejects stray keys and names the path", () => {
     const parsed = parseLessonImport(
       JSON.stringify({
