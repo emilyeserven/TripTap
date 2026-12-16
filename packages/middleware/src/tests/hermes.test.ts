@@ -4,7 +4,7 @@ import { describe, it, test } from "node:test";
 import { hermesChatCompletionsUrl } from "@sentence-bank/types";
 
 import { buildApp } from "@/app";
-import { readChatCompletion } from "@/services/hermes";
+import { hermesFailureMessage, readChatCompletion } from "@/services/hermes";
 
 describe("hermesChatCompletionsUrl", () => {
   it("appends the chat-completions path to a base, a /v1 base or a profile prefix", () => {
@@ -17,6 +17,41 @@ describe("hermesChatCompletionsUrl", () => {
       hermesChatCompletionsUrl(" http://pi:8642/p/jp-study/ "),
       "http://pi:8642/p/jp-study/v1/chat/completions",
     );
+  });
+
+  it("assumes http:// when no scheme was typed", () => {
+    assert.equal(hermesChatCompletionsUrl("pi:8642"), "http://pi:8642/v1/chat/completions");
+    assert.equal(
+      hermesChatCompletionsUrl("https://hermes.example.ts.net"),
+      "https://hermes.example.ts.net/v1/chat/completions",
+    );
+  });
+});
+
+describe("hermesFailureMessage", () => {
+  const url = "http://pi:8642/v1/chat/completions";
+
+  it("names the URL and the reason when Hermes can't be reached", () => {
+    const message = hermesFailureMessage(url, {
+      kind: "network",
+      reason: "connection refused (ECONNREFUSED)",
+    });
+    assert.match(message, /Couldn't reach Hermes at http:\/\/pi:8642/);
+    assert.match(message, /ECONNREFUSED/);
+    assert.match(message, /API_SERVER_HOST/);
+  });
+
+  it("explains localhost inside Docker", () => {
+    const message = hermesFailureMessage("http://localhost:8642/v1/chat/completions", {
+      kind: "network",
+      reason: "connection refused (ECONNREFUSED)",
+    });
+    assert.match(message, /localhost is TripTap's own container/);
+  });
+
+  it("points at the key on 401 and the URL on 404", () => {
+    assert.match(hermesFailureMessage(url, { kind: "status", status: 401 }), /API_SERVER_KEY/);
+    assert.match(hermesFailureMessage(url, { kind: "status", status: 404 }), /API server's base/);
   });
 });
 

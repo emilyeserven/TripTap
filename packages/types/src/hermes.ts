@@ -49,9 +49,11 @@ export const HERMES_DEFAULT_MODEL = "hermes-agent";
 
 /**
  * The chat-completions URL for a configured base. Strips trailing slashes and a trailing `/v1` (people
- * paste either form), then appends `/v1/chat/completions`.
+ * paste either form), assumes `http://` when no scheme was typed (`pi:8642`), then appends
+ * `/v1/chat/completions`.
  */
 export function hermesChatCompletionsUrl(base: string): string {
-  const root = base.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
+  const trimmed = base.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
+  const root = /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
   return `${root}/v1/chat/completions`;
 }

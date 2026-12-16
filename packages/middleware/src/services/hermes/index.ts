@@ -5,6 +5,7 @@
  * one user message in, the assistant's reply text out. Called server-side, so Hermes needs no CORS.
  */
 
+import type { FetchFailure } from "@/services/http";
 import type { HermesCompleteResult } from "@sentence-bank/types";
 
 import { HERMES_DEFAULT_MODEL, hermesChatCompletionsUrl } from "@sentence-bank/types";
@@ -53,13 +54,47 @@ export function readChatCompletion(
   };
 }
 
+/**
+ * What to tell the learner when a call to `url` fails, with the fix for the usual cause. The call is
+ * made by TripTap's server, not the browser, so the URL has to be reachable from wherever the
+ * middleware runs (often a Docker container, where `localhost` is the container itself), and the
+ * Hermes API server listens only on 127.0.0.1 unless `API_SERVER_HOST` says otherwise.
+ */
+export function hermesFailureMessage(url: string, failure: FetchFailure): string {
+  switch (failure.kind) {
+    case "network": {
+      const loopback = /^https?:\/\/(localhost|127\.|\[?::1\]?)/i.test(url);
+      return (
+        `Couldn't reach Hermes at ${url}: ${failure.reason}. TripTap's server makes this call, ` +
+        "not your browser, so the URL must be reachable from where TripTap runs" +
+        (loopback
+          ? "; inside Docker, localhost is TripTap's own container, so use the Hermes machine's address instead."
+          : ". Check Hermes is running and that its API server listens beyond 127.0.0.1 (set API_SERVER_HOST=0.0.0.0).")
+      );
+    }
+    case "timeout":
+      return `Hermes didn't answer within ${Math.round(failure.timeoutMs / 1000)} seconds.`;
+    case "status":
+      if (failure.status === 401 || failure.status === 403) {
+        return `Hermes refused the API key (${failure.status}). Check the key in Settings matches its API_SERVER_KEY.`;
+      }
+      if (failure.status === 404) {
+        return `Hermes answered 404 at ${url}. The URL in Settings should be the API server's base, such as http://host:8642.`;
+      }
+      return `Hermes returned an error (${failure.status}).`;
+    case "json":
+      return `Hermes answered with something that isn't JSON (${failure.reason}). Check the URL points at its API server.`;
+  }
+}
+
 /** Send one prompt to Hermes and return its reply. */
 export async function completeWithHermes(prompt: string): Promise<HermesCompleteResult> {
   const config = await getHermesConfig();
   if (!config.url || !config.apiKey) throw new HermesNotConfiguredError();
 
+  const url = hermesChatCompletionsUrl(config.url);
   const body = await fetchJsonWithTimeout<ChatCompletionResponse>(
-    hermesChatCompletionsUrl(config.url),
+    url,
     {
       body: {
         model: config.model || HERMES_DEFAULT_MODEL,
@@ -76,7 +111,7 @@ export async function completeWithHermes(prompt: string): Promise<HermesComplete
       },
     },
     "Hermes",
-    message => new HermesUnavailableError(message),
+    (_message, failure) => new HermesUnavailableError(hermesFailureMessage(url, failure)),
     REQUEST_TIMEOUT_MS,
   );
 
