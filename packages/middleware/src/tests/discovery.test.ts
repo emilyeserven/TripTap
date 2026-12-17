@@ -593,6 +593,58 @@ describe("i+1 discovery: the whole call", () => {
     });
   });
 
+  it("searches a two-part point by its rule's search text, not the parts run together", async () => {
+    const result = await discoverIPlusOne(
+      {
+        target: "gp-nakanaka",
+      },
+      deps({
+        grammarPoints: async () => [
+          {
+            id: "gp-nakanaka",
+            title: "なかなか ... ない",
+            status: "settled" as const,
+            ruleSlug: "nakanaka-nai",
+            tagId: null,
+          },
+        ],
+        pools: {
+          "renshuu": pool("彼はなかなか来ない。", "なかなかいいね。"),
+          "tatoeba": pool(),
+          "bank": pool(),
+          "ai-lesson": pool(),
+        },
+        loadProfile: async () =>
+          profileOf({
+            彼: 0.9,
+            来る: 0.9,
+          }),
+        analyze: sentence =>
+          analyzeSentence(
+            {
+              sentence,
+            },
+            {
+              lookup: async () => [
+                {
+                  id: "gp-nakanaka",
+                  slug: "nakanaka-nai",
+                  title: "なかなか ... ない",
+                },
+              ],
+            },
+          ),
+      }),
+    );
+    assert.equal(result.target.search, "なかなか");
+    assert.deepEqual(
+      result.sentences.map(s => s.text),
+      ["彼はなかなか来ない。"],
+      "なかなか without a negative is not the point",
+    );
+    assert.equal(result.sentences[0].grammar[0].readings[0].slug, "nakanaka-nai");
+  });
+
   it("names the provider of every sentence", async () => {
     const result = await discoverIPlusOne(
       {

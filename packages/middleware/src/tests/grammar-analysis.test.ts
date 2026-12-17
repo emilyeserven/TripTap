@@ -107,6 +107,20 @@ const GOLD: [string, string[]][] = [
   ["雨が降り始めた", ["hajimeru"]],
   ["本を読み終わった", ["owaru"]],
   ["ずっと走り続ける", ["tsuzukeru"]],
+  // なかなか〜ない: the negative can sit several tokens on, but never past a clause break.
+  ["彼はなかなか来ない。", ["nakanaka-nai"]],
+  ["天気はなかなか降らない。", ["nakanaka-nai"]],
+  ["仕事がなかなか終わらない。", ["nakanaka-nai"]],
+  ["なかなか見つからなかった。", ["nakanaka-nai"]],
+  ["なかなか眠れず、困った。", ["nakanaka-nai"]],
+  ["彼女はなかなか帰ってこない。", ["nakanaka-nai"]],
+  ["日本語はなかなか上手になりません。", ["masu", "nakanaka-nai"]],
+  ["なかなか機会がない", ["nakanaka-nai"]],
+  ["彼は中々来ない。", ["nakanaka-nai"]],
+  ["なかなかいいね。", []],
+  ["彼はなかなか来る。", []],
+  ["なかなかいいけど、行かない", []],
+  ["なかなかいいけど行かない", []],
 ];
 
 describe("gold sentences", () => {
@@ -238,6 +252,50 @@ describe("dsl", () => {
     start: 0,
     end: 0,
     ...extra,
+  });
+
+  it("a gap skips the fewest tokens it can, and never a stop token", () => {
+    const tok = (surface: string): AnalyzedToken => ({
+      surface,
+      lemma: surface,
+      reading: null,
+      pos: "noun",
+      posDetail: null,
+      conjType: null,
+      conjForm: "none",
+      start: 0,
+      end: 0,
+    });
+    const rule: GrammarRule = {
+      slug: "a-gap-z",
+      title: "a … z",
+      patterns: [
+        [
+          {
+            surface: "a",
+          },
+          {
+            gap: {
+              max: 2,
+              stopAt: [
+                {
+                  surface: "|",
+                },
+              ],
+            },
+          },
+          {
+            surface: "z",
+          },
+        ],
+      ],
+    };
+    const spans = (...surfaces: string[]) =>
+      findHits(surfaces.map(tok), [rule]).map(h => [h.start, h.end]);
+    assert.deepEqual(spans("a", "z"), [[0, 2]]);
+    assert.deepEqual(spans("a", "b", "z", "z"), [[0, 3]], "nearest z wins");
+    assert.deepEqual(spans("a", "b", "c", "d", "z"), [], "more than max tokens apart");
+    assert.deepEqual(spans("a", "|", "z"), [], "the stop token is never skipped");
   });
 
   it("optional tokens are skipped when absent", () => {

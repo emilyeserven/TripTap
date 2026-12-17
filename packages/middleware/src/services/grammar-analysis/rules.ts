@@ -50,6 +50,35 @@ const NEGATIVE_END: TokenTest[] = [
   },
 ];
 
+/**
+ * Any negative ending: ない/ず (lemma ぬ)/ません's ん as auxiliaries, plus ない the adjective
+ * (時間がない).
+ */
+const NEGATIVE: TokenTest = {
+  lemma: /^(ない|ぬ|ん)$/,
+  pos: ["auxiliary", "adjective"],
+};
+
+/**
+ * The words between なかなか and its negative (来ない, 上手になりません, 新聞が読めない). Stops at a
+ * clause break, so なかなかいいけど、行かない is not read as one point.
+ */
+const NAKANAKA_GAP: TokenTest = {
+  gap: {
+    max: 8,
+    stopAt: [
+      {
+        pos: "symbol",
+        posDetail: /^(句点|読点)$/,
+      },
+      {
+        surface: /^(けど|けれど|けれども|が|から|ので|のに|し|ば|たら)$/,
+        posDetail: "接続助詞",
+      },
+    ],
+  },
+};
+
 /** A non-independent noun (ところ, うち, たび…) followed by a particle, e.g. 〜うちに. */
 function nounParticle(
   slug: string,
@@ -799,12 +828,50 @@ export const RULES: GrammarRule[] = [
   {
     slug: "tari-tari",
     title: "〜たり〜たりする (doing things like)",
+    search: "たりする",
     patterns: [
       [
         {
           surface: /^(たり|だり)$/,
           pos: "particle",
           feature: "tari",
+        },
+      ],
+    ],
+  },
+  {
+    // Spelled なかなか (one adverb token) or 中々 (中 + 々: IPADIC has no entry for the kanji form).
+    // The negative is what makes it this point; なかなかいい ("quite good") is a different one.
+    slug: "nakanaka-nai",
+    title: "なかなか〜ない (not easily, hardly)",
+    search: "なかなか",
+    patterns: [
+      [
+        {
+          surface: "なかなか",
+          pos: "adverb",
+          feature: "nakanaka",
+        },
+        NAKANAKA_GAP,
+        {
+          ...NEGATIVE,
+          feature: "negative",
+        },
+      ],
+      [
+        {
+          surface: "中",
+          pos: "noun",
+        },
+        {
+          surface: "々",
+          pos: "symbol",
+          feature: "nakanaka",
+        },
+        NAKANAKA_GAP,
+        {
+          ...NEGATIVE,
+          feature: "negative",
         },
       ],
     ],
