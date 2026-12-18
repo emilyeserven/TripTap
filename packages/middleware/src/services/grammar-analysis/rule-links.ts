@@ -38,7 +38,8 @@ export function normalizePattern(text: string): string {
     text
       .normalize("NFKC")
       .replace(/[(（][^)）]*[)）]/g, "")
-      .replace(/[〜~～・\s「」『』…+＋\-－/]/g, "")
+      // NFKC has already turned … into "...", so the dots are stripped one by one.
+      .replace(/[〜~～・\s「」『』….+＋\-－/]/g, "")
       // Slot letters in learner notation: Vたい, Nのために, Aすぎる.
       .replace(/[A-Za-z]/g, "")
       .trim()

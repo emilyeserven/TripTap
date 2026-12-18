@@ -19,6 +19,16 @@ export interface TokenTest {
   optional?: boolean;
   /** Names the clue this token provides, reported as evidence. */
   feature?: string;
+  /**
+   * Makes this test a gap instead of a token: it skips 0 to `max` tokens of any kind, nearest first,
+   * so the pattern's next test finds the closest token that passes it. A gap never skips a token that
+   * passes one of `stopAt`, which keeps a two-part point (なかなか〜ない) inside one clause. Every
+   * other field is ignored on a gap test, and a gap is never reported as evidence.
+   */
+  gap?: {
+    max: number;
+    stopAt?: TokenTest[];
+  };
 }
 
 export interface GrammarRule {
@@ -32,6 +42,12 @@ export interface GrammarRule {
   notFollowedBy?: TokenTest;
   /** Rejects a match when the token right before it passes this test. */
   notPrecededBy?: TokenTest;
+  /**
+   * What i+1 discovery searches example pools for when a point linked to this rule is the target.
+   * Defaults to the first core of the title (`ruleCores`), which for a two-part title is both parts
+   * run together (たりたりする), a string no sentence contains.
+   */
+  search?: string;
 }
 
 /** A raw hit: which rule, which tokens, and the clues read from them. */
@@ -76,6 +92,16 @@ function matchAt(
 ): number[] | null {
   if (p === pattern.length) return [];
   const test = pattern[p];
+  if (test.gap) {
+    const { max, stopAt = [] } = test.gap;
+    for (let skip = 0; skip <= max; skip += 1) {
+      const rest = matchAt(tokens, pattern, at + skip, p + 1);
+      if (rest) return [-1, ...rest];
+      const skipped = tokens.at(at + skip);
+      if (!skipped || stopAt.some(stop => tokenPasses(skipped, stop))) break;
+    }
+    return null;
+  }
   const token = tokens.at(at);
   if (token && tokenPasses(token, test)) {
     const rest = matchAt(tokens, pattern, at + 1, p + 1);

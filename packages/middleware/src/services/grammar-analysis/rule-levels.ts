@@ -38,6 +38,7 @@ export const RULE_JLPT: Readonly<Record<string, JlptLevel>> = {
   "te-ageru": "N4",
   "te-kureru": "N4",
   "te-morau": "N4",
+  "nakanaka-nai": "N4",
   "te-mo": "N4",
   "tara": "N4",
   "ba-conditional": "N4",

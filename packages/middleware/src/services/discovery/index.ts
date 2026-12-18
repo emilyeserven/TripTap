@@ -125,7 +125,8 @@ async function resolveGrammar(
       grammarPointId: point.id,
       label: point.title,
     },
-    search: query.search?.trim() || ruleCores(rule)[0] || normalizePattern(point.title),
+    search:
+      query.search?.trim() || rule.search || ruleCores(rule)[0] || normalizePattern(point.title),
     tagId: point.tagId,
   };
 }
