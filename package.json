@@ -1,6 +1,6 @@
 {
   "name": "sentence-bank",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Self-deploy app for building a personal bank of example sentences",
   "type": "module",
